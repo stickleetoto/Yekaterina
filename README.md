@@ -162,13 +162,13 @@ Verification evidence applies to the stated test suites and contracts. It is not
 
 ## Documentation
 
-- [`CURRENT_STATE.md`](CURRENT_STATE.md) — release-candidate state
+- [`CURRENT_STATE.md`](CURRENT_STATE.md) — current development state
 - [`docs/V14_CORE_GAP_AUDIT.md`](docs/V14_CORE_GAP_AUDIT.md) — capability-overlap audit
 - [`docs/V14_FREE_COMPATIBILITY_CONTRACT.md`](docs/V14_FREE_COMPATIBILITY_CONTRACT.md) — free-line compatibility contract
 - [`CHANGELOG.md`](CHANGELOG.md) — release history
 
-## License boundary
+## License
 
-The public v1.4 development source remains under the license shipped with this public source line. Official binary distribution may carry a separate binary license in the stable distribution branch.
+Yekaterina source and official binaries are licensed under the [Apache License 2.0](LICENSE).
 
-Previously granted open-source rights to already-published source snapshots are not revoked by the later commercial transition. Proprietary v1.5+ implementation source is developed outside the public source-development line.
+v1.5+ is developed openly on public `dev/*` branches of this repository. There is no separate private implementation line.

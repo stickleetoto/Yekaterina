@@ -288,3 +288,14 @@ prefixes with `op.starts_with` and answers `OP` for anything it does not
 implement, which swallowed all 27 new `test.*` operations. `inference` matches an
 explicit list, so going first cannot shadow an operation that already worked.
 — `src/engine.rs`
+
+## v1.5+ is developed openly under Apache-2.0
+
+**Decision:** Yekaterina source and official binaries are licensed under the
+Apache License 2.0, and v1.5+ is developed on public `dev/*` branches of this
+repository. The planned private commercial v1.5+ line is dropped (2026-12-10).
+**Reason:** the v1.4 source was already public under Apache-2.0 on `dev/v1.4`
+while `main` still described a proprietary freeware binary license; the owner
+chose to resolve the conflict by going fully open source. — `CURRENT_STATE.md`,
+`docs/V14_FREE_COMPATIBILITY_CONTRACT.md` ("Boundary to v1.5+"), `README.md` ("License")
+**Reconsider only if:** the owner decides to change the license again.
