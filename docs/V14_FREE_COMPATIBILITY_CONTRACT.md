@@ -6,7 +6,7 @@ This document defines the stable compatibility contract for the Yekaterina v1.4 
 
 ## Product role
 
-Yekaterina v1.4 is the durable **free baseline** before post-v1.4 feature development moves to the private commercial line.
+Yekaterina v1.4 is the durable **free baseline**. Feature development continues openly in v1.5+.
 
 The purpose of v1.4 is not to maximize operation count. It is to provide a stable, deterministic, compact compute surface that agents can reliably discover and call.
 
@@ -75,10 +75,10 @@ Appropriate v1.4.x changes include:
 - packaging/install documentation fixes;
 - additive discovery hints that do not change execution semantics.
 
-Feature development intended to create new commercial value belongs to the post-v1.4 private line rather than being backported into the free baseline by default.
+New features belong to the v1.5+ line rather than being backported into v1.4.x by default.
 
 ## Boundary to v1.5+
 
-The final v1.4 release source is the public free-line boundary.
+The final v1.4 release source is the v1.4.x maintenance boundary.
 
-Post-v1.4 commercial development uses a private development location. The public repository may continue to contain binaries, release notes, public documentation, SDK/interface material, checksums, and support/security information, but proprietary post-v1.4 implementation source is not developed on public branches.
+Updated 2026-12-10: v1.5+ is developed in the open, on public `dev/*` branches of this repository, under the Apache License 2.0. The earlier plan for a private commercial v1.5+ line was dropped. The operation-compatibility and MCP-surface rules above continue to apply to v1.5+.

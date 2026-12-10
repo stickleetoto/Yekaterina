@@ -65,20 +65,17 @@ The Windows release pipeline builds from the exact recorded source commit, runs 
 
 See [v1.4.0 release notes](releases/v1.4.0/RELEASE_NOTES.md).
 
-## Public/free boundary
+## Open-source development
 
-v1.4.0 closes the public feature-development line.
+Yekaterina is open source under the Apache License 2.0. Development continues in this public repository:
 
 ```text
-v1.4.x
-  public free baseline
-  correctness / security / compatibility maintenance only
-
-v1.5+
-  private commercial development
+main       distribution, release notes, documentation
+dev/v1.4   v1.4.0 release source and v1.4.x maintenance
+dev/*      v1.5+ feature development
 ```
 
-The public repository remains the distribution, documentation, issue-tracking, and free-line maintenance home. Proprietary post-v1.4 implementation source is developed separately.
+There is no separate private implementation line.
 
 ## Download
 
@@ -103,9 +100,9 @@ The MCP `initialize` version remains deliberately compatibility-gated at `1.0.0`
 
 ## License
 
-Official stable Yekaterina binaries are distributed under the [Yekaterina Freeware License v1.0](LICENSE.txt).
+Yekaterina source and official binaries are licensed under the [Apache License 2.0](LICENSE.txt).
 
-The source that formed the public v1.4 line was published under the Apache License 2.0 on its development branch. That historical source license remains applicable to source already published under it. Post-v1.4 commercial source is not part of the public development line.
+The release notes for v1.0.0 through v1.4.0 refer to the Yekaterina Freeware License v1.0, under which those binaries were first distributed. They are kept unchanged as historical records.
 
 Third-party components retain their respective licenses.
 
