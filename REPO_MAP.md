@@ -29,7 +29,7 @@ are snapshots, not part of this tree.
 | Library root | `src/lib.rs` | Aliases the frozen v1.2/v1.3/v1.4 registry layers and exposes `registry_v15` as the live `registry`, with `engine_v14` as the live `engine`. |
 | MCP tools | `src/server.rs`, `#[tool_router] impl Yekaterina` | `yk.compute`, `yk.find`, `yk.spec`. |
 | Historical operation dispatch | `src/engine.rs`, `execute` | Frozen v1.2 execution engine for the legacy surface. |
-| Live operation dispatch | `src/engine_v13.rs` | Dispatches `xfmr.*` to transformer-native modules and delegates legacy operations to the historical engine. |
+| Live operation dispatch | `src/engine_v15.rs` | Dispatches the v1.5 CAD operations to `cad_v15` and delegates everything else to `engine_v14` -> `engine_v13` -> the frozen v1.2 engine. |
 | Historical opcode table | `src/registry.rs`, `OPERATIONS` | Frozen v1.2 catalog: 1,410 operations. |
 | Live aggregate opcode table | `src/registry_v15.rs` | v1.4 aggregate (1,429 operations) with real argument names laid over the 320 `args...` entries. |
 
@@ -56,6 +56,12 @@ The live aggregate read-only registry for v1.3.
 Frozen v1.2 static opcode table and name-resolution implementation.
 - Retained as an auditable baseline rather than rewritten during the v1.3 migration.
 - Historical operation count: **1,410**.
+
+### `cad_v15` — `src/cad_v15.rs`
+17 2D CAD geometry operations under `geo.*`: intersections, construction, DXF bulge arcs, point transforms and hole patterns. Gated by `scripts/static_audit_v15.py` and `scripts/verify_v15_cad_runtime.py`; manifest `full_audit/opcodes_v15_cad.json`, fixtures `full_audit/fixtures_v15_cad.json`.
+
+### `engine_v15` — `src/engine_v15.rs`
+Live dispatcher: `cad_v15` first, then the frozen `engine_v14`.
 
 ### `engine_v13` — `src/engine_v13.rs`
 Live aggregate dispatcher.

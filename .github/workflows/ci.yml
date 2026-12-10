@@ -43,6 +43,7 @@ jobs:
       # v1.4 gate: additive common math plus natural-language yk.find ranking.
       - run: python scripts/verify_v14_math_agent_runtime.py ./target/release/yekaterina
       - run: python scripts/verify_v15_signatures.py ./target/release/yekaterina
+      - run: python scripts/verify_v15_cad_runtime.py ./target/release/yekaterina
 
       # Frozen v1.2 reference/acceptance suite remains a regression layer.
       - run: python scripts/verify_v12_operations.py

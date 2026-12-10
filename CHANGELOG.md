@@ -1,9 +1,17 @@
 # Yekaterina v1.5.0 (unreleased)
 
-Open development on `dev/v1.5` under the Apache License 2.0. Operation count stays at **1,429**.
+Open development on `dev/v1.5` under the Apache License 2.0. **1,429 -> 1,446** operations: 17 2D CAD geometry operations.
 
 **Changed**
 - `yk.spec` now reports real argument names for the 320 operations the frozen v1.2 table declared only as `args...` (for example `alg.arithmetic_sum` -> `first_term, common_diff, n_terms`). Opcodes, aliases, results and `yk.find` ranking are unchanged.
+
+**Added: 2D CAD geometry** (`geo.*`, points `[x, y]`, angles radians counter-clockwise)
+- Intersections and construction: `geo.line_intersection`, `geo.segment_intersection`, `geo.line_circle_intersection`, `geo.circle_circle_intersection`, `geo.circle_from_3_points`, `geo.tangent_points`, `geo.fillet`, `geo.closest_point_on_segment`, `geo.vertex_angle`.
+- DXF: `geo.bulge_to_arc` turns a polyline bulge into centre, radius, start angle, sweep and arc length.
+- 2D transforms: `geo.rotate_points`, `geo.scale_points`, `geo.mirror_points`, `geo.translate_points`.
+- Patterns: `geo.bolt_circle`, `geo.grid_points`, `geo.convex_hull`.
+- `src/cad_v15.rs`, dispatched first by the new `src/engine_v15.rs`, which delegates everything else to the frozen v1.4 engine. Aliases and `yk.find` phrases for common CAD requests ("bolt circle", "dxf bulge", "fillet", "line intersection").
+- `scripts/verify_v15_cad_runtime.py`: real-process checks of all 17 operations by geometric properties that do not reuse the engine formulas (intersections lie on both inputs, tangent radius is perpendicular, transforms preserve distances), plus discovery.
 
 **Added**
 - `src/registry_v15.rs` overlay layer, `full_audit/signatures_v15.json` (names, a working fixture and code evidence per operation) and `scripts/gen_signatures_v15.py`.

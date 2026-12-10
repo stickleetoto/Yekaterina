@@ -1,0 +1,45 @@
+//! v1.5 execution shim.
+//!
+//! v1.5 CAD geometry operations dispatch here first. Every other operation
+//! continues through the frozen v1.4 engine shim unchanged.
+
+use serde_json::Value;
+
+use crate::{cad_v15, engine_v14, registry};
+
+pub fn execute(opcode: &str, args: &[Value]) -> Result<Value, &'static str> {
+    let spec = registry::resolve(opcode).ok_or("OP")?;
+    if let Some(result) = cad_v15::execute(spec.opcode, args) {
+        return result;
+    }
+    engine_v14::execute(spec.opcode, args)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn earlier_dispatch_is_preserved() {
+        assert_eq!(execute("math.add", &[json!(20), json!(22)]).unwrap(), json!(42.0));
+        assert_eq!(execute("rule_of_three", &[json!(2), json!(5), json!(8)]).unwrap(), json!(20.0));
+        assert!(execute("xfmr.skin_depth", &[json!(60.0), json!(1.724e-8), json!(1.0)]).is_ok());
+        assert_eq!(execute("geo.circle_area", &[json!(1.0)]).unwrap(), json!(std::f64::consts::PI));
+    }
+
+    #[test]
+    fn every_cad_operation_is_dispatched() {
+        for spec in registry::V15_CAD_OPERATIONS {
+            assert_ne!(execute(spec.opcode, &[]), Err("OP"), "{}", spec.opcode);
+        }
+        assert_eq!(
+            execute("intersect_lines", &[json!([0, 0]), json!([2, 2]), json!([0, 2]), json!([2, 0])]).unwrap(),
+            json!([1.0, 1.0])
+        );
+        assert_eq!(
+            execute("pcd_holes", &[json!([0, 0]), json!(1), json!(1), json!(0)]).unwrap(),
+            json!([[1.0, 0.0]])
+        );
+    }
+}
