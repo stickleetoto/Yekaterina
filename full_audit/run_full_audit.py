@@ -43,6 +43,9 @@ def load_primary_fixtures():
             out[c['op']]=c['a']
     for op,a in json.loads((ROOT/'full_audit/overrides_alpha12.json').read_text(encoding='utf-8')).items(): out.setdefault(op,a)
     for op,a in json.loads((ROOT/'full_audit/fixtures_v12.json').read_text(encoding='utf-8'))['fixtures'].items(): out.setdefault(op,a)
+    # v1.5 names the 320 former ``args...`` operations, which takes them off the
+    # legacy synthesis path below; their recorded working fixtures come first.
+    for op,e in json.loads((ROOT/'full_audit/signatures_v15.json').read_text(encoding='utf-8'))['signatures'].items(): out.setdefault(op,e['fixture'])
     out['expr.eval']=[{'e':'1+2'}]
     return out
 

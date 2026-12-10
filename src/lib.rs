@@ -10,6 +10,8 @@
 //! historical baselines, then places explicit aggregate/dispatch shims in front
 //! of them. v1.4 follows the same pattern: the complete v1.3 surface remains an
 //! explicit layer while a small math/discovery layer is placed in front of it.
+//! v1.5 adds `registry_v15`, which only lays real argument names over the
+//! 320 operations the frozen v1.2 table declares as `args...`.
 
 pub mod advanced_matrix;
 pub mod advanced_numerical;
@@ -64,6 +66,8 @@ pub mod registry_v12;
 #[path = "registry_v13.rs"]
 pub mod registry_v13;
 #[path = "registry_v14.rs"]
+pub mod registry_v14;
+#[path = "registry_v15.rs"]
 pub mod registry;
 pub mod safety;
 pub mod scheduler;

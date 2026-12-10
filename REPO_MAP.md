@@ -26,12 +26,12 @@ are snapshots, not part of this tree.
 | Entry point | File | Note |
 |---|---|---|
 | Process `main` | `src/main.rs` | Resolves worker count, then `Yekaterina::with_workers(n).serve(stdio())`. |
-| Library root | `src/lib.rs` | Aliases frozen v1.2 registry/engine modules and exposes the aggregate v1.3 live registry/engine surface. |
+| Library root | `src/lib.rs` | Aliases the frozen v1.2/v1.3/v1.4 registry layers and exposes `registry_v15` as the live `registry`, with `engine_v14` as the live `engine`. |
 | MCP tools | `src/server.rs`, `#[tool_router] impl Yekaterina` | `yk.compute`, `yk.find`, `yk.spec`. |
 | Historical operation dispatch | `src/engine.rs`, `execute` | Frozen v1.2 execution engine for the legacy surface. |
 | Live operation dispatch | `src/engine_v13.rs` | Dispatches `xfmr.*` to transformer-native modules and delegates legacy operations to the historical engine. |
 | Historical opcode table | `src/registry.rs`, `OPERATIONS` | Frozen v1.2 catalog: 1,410 operations. |
-| Live aggregate opcode table | `src/registry_v13.rs` | v1.2 catalog plus 15 transformer-native operations: 1,425 total. |
+| Live aggregate opcode table | `src/registry_v15.rs` | v1.4 aggregate (1,429 operations) with real argument names laid over the 320 `args...` entries. |
 
 ## Core modules
 
@@ -39,6 +39,12 @@ are snapshots, not part of this tree.
 MCP handler and request orchestration. Owns mutable server state.
 - Symbols include `Yekaterina`, `execute_any`, registry mutation helpers, batch execution, pipeline execution, argument resolution, rendering, and expression evaluation.
 - MCP surface remains exactly three tools: `yk.compute`, `yk.find`, `yk.spec`.
+
+### `registry_v15` — `src/registry_v15.rs`
+The live registry for v1.5. Re-exports the v1.4 aggregate and replaces only `args` for the 320 operations the frozen v1.2 table declares as `args...`.
+- Names come from `full_audit/signatures_v15.json` through `scripts/gen_signatures_v15.py`.
+- `resolve`, `search` and `OPERATIONS` return the same operations in the same order as v1.4.
+- Gated by `scripts/static_audit_v15.py` and `scripts/verify_v15_signatures.py`.
 
 ### `registry_v13` — `src/registry_v13.rs`
 The live aggregate read-only registry for v1.3.

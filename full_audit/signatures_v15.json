@@ -1,0 +1,4645 @@
+{
+ "version": "1.5",
+ "note": "Argument names for the 320 operations the frozen v1.2 table declares as args.... fixture is an argument list the v1.4.0 binary accepts. Source of the V15_SIGNATURES table in src/registry_v15.rs (scripts/gen_signatures_v15.py).",
+ "count": 320,
+ "signatures": {
+  "alg.arithmetic_sum": {
+   "args": [
+    "first_term",
+    "common_diff",
+    "n_terms"
+   ],
+   "fixture": [
+    10,
+    3,
+    7
+   ],
+   "evidence": "src/algebra.rs:arithmetic_sum n*(2a+(n-1)d)/2",
+   "note": "n_terms non-negative integer"
+  },
+  "alg.catalan": {
+   "args": [
+    "n"
+   ],
+   "fixture": [
+    10
+   ],
+   "evidence": "src/algebra.rs:catalan C(2n,n)/(n+1)",
+   "note": "n <= 20000; result as decimal string"
+  },
+  "alg.ceil_div": {
+   "args": [
+    "dividend",
+    "divisor"
+   ],
+   "fixture": [
+    10,
+    3
+   ],
+   "evidence": "src/algebra.rs:ceil_div div_ceil(a,b)",
+   "note": "i64 integers; divisor != 0"
+  },
+  "alg.combination_exact": {
+   "args": [
+    "n",
+    "k"
+   ],
+   "fixture": [
+    52,
+    5
+   ],
+   "evidence": "src/algebra.rs:combination_exact combination_big(n,k)",
+   "note": "result as decimal string; k>n gives \"0\""
+  },
+  "alg.crt_pair": {
+   "args": [
+    "residue1",
+    "modulus1",
+    "residue2",
+    "modulus2"
+   ],
+   "fixture": [
+    2,
+    3,
+    3,
+    5
+   ],
+   "evidence": "src/algebra.rs:crt_pair a1,m1,a2,m2 -> [x, lcm]",
+   "note": "solves x=r1 mod m1, x=r2 mod m2; moduli >0; returns [x, lcm(m1,m2)]"
+  },
+  "alg.divisor_count": {
+   "args": [
+    "n"
+   ],
+   "fixture": [
+    5
+   ],
+   "evidence": "src/algebra.rs:divisor_count prod(e+1)",
+   "note": "n >= 1"
+  },
+  "alg.divisor_sum": {
+   "args": [
+    "n"
+   ],
+   "fixture": [
+    5
+   ],
+   "evidence": "src/algebra.rs:divisor_sum sigma(n)",
+   "note": "n >= 1; result as decimal string"
+  },
+  "alg.divisors": {
+   "args": [
+    "n"
+   ],
+   "fixture": [
+    5
+   ],
+   "evidence": "src/algebra.rs:divisors_op sorted divisors",
+   "note": "1 <= n <= 1e12"
+  },
+  "alg.double_factorial": {
+   "args": [
+    "n"
+   ],
+   "fixture": [
+    5
+   ],
+   "evidence": "src/algebra.rs:double_factorial n*(n-2)*...",
+   "note": "result as decimal string"
+  },
+  "alg.ext_gcd": {
+   "args": [
+    "a",
+    "b"
+   ],
+   "fixture": [
+    10,
+    3
+   ],
+   "evidence": "src/algebra.rs:ext_gcd_op egcd(a,b) -> [g,x,y]",
+   "note": "returns [g, x, y] with a*x + b*y = g"
+  },
+  "alg.factorial": {
+   "args": [
+    "n"
+   ],
+   "fixture": [
+    10
+   ],
+   "evidence": "src/algebra.rs:factorial n!",
+   "note": "n <= 100000; result as decimal string"
+  },
+  "alg.fibonacci": {
+   "args": [
+    "n"
+   ],
+   "fixture": [
+    20
+   ],
+   "evidence": "src/algebra.rs:fibonacci fib_pair(n).0",
+   "note": "F(0)=0; result as decimal string"
+  },
+  "alg.floor_div": {
+   "args": [
+    "dividend",
+    "divisor"
+   ],
+   "fixture": [
+    10,
+    3
+   ],
+   "evidence": "src/algebra.rs:floor_div div_floor(a,b)",
+   "note": "i64 integers; divisor != 0"
+  },
+  "alg.gcd_many": {
+   "args": [
+    "integers"
+   ],
+   "fixture": [
+    [
+     48,
+     18,
+     30
+    ]
+   ],
+   "evidence": "src/algebra.rs:gcd_many bigint_array(args[0]) fold gcd",
+   "note": "array of integers (numbers or decimal strings); non-empty"
+  },
+  "alg.geometric_sum": {
+   "args": [
+    "first_term",
+    "ratio",
+    "n_terms"
+   ],
+   "fixture": [
+    10,
+    3,
+    7
+   ],
+   "evidence": "src/algebra.rs:geometric_sum a*(1-r^n)/(1-r)",
+   "note": "n_terms non-negative integer"
+  },
+  "alg.harmonic_number": {
+   "args": [
+    "n"
+   ],
+   "fixture": [
+    5
+   ],
+   "evidence": "src/algebra.rs:harmonic_number sum 1/k, k=1..n"
+  },
+  "alg.is_prime": {
+   "args": [
+    "n"
+   ],
+   "fixture": [
+    97
+   ],
+   "evidence": "src/algebra.rs:is_prime_op is_prime(u64)"
+  },
+  "alg.lcm_many": {
+   "args": [
+    "integers"
+   ],
+   "fixture": [
+    [
+     48,
+     18,
+     30
+    ]
+   ],
+   "evidence": "src/algebra.rs:lcm_many bigint_array(args[0]) fold lcm",
+   "note": "array of integers (numbers or decimal strings); non-empty"
+  },
+  "alg.lucas": {
+   "args": [
+    "n"
+   ],
+   "fixture": [
+    10
+   ],
+   "evidence": "src/algebra.rs:lucas F(n-1)+F(n+1)",
+   "note": "L(0)=2; result as decimal string"
+  },
+  "alg.mobius": {
+   "args": [
+    "n"
+   ],
+   "fixture": [
+    30
+   ],
+   "evidence": "src/algebra.rs:mobius mu(n)",
+   "note": "n >= 1"
+  },
+  "alg.mod_inverse": {
+   "args": [
+    "a",
+    "modulus"
+   ],
+   "fixture": [
+    3,
+    11
+   ],
+   "evidence": "src/algebra.rs:mod_inverse egcd(a,m)",
+   "note": "modulus > 0; gcd(a,modulus) must be 1"
+  },
+  "alg.mod_pow": {
+   "args": [
+    "base",
+    "exponent",
+    "modulus"
+   ],
+   "fixture": [
+    2,
+    10,
+    1000
+   ],
+   "evidence": "src/algebra.rs:mod_pow base^exp mod m",
+   "note": "non-negative integers; modulus != 0"
+  },
+  "alg.next_prime": {
+   "args": [
+    "n"
+   ],
+   "fixture": [
+    5
+   ],
+   "evidence": "src/algebra.rs:next_prime smallest prime > n",
+   "note": "strictly greater than n"
+  },
+  "alg.permutation_exact": {
+   "args": [
+    "n",
+    "k"
+   ],
+   "fixture": [
+    10,
+    3
+   ],
+   "evidence": "src/algebra.rs:permutation_exact prod(n-i), i<k",
+   "note": "k <= n; result as decimal string"
+  },
+  "alg.poly_derivative": {
+   "args": [
+    "coeffs_desc"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ]
+   ],
+   "evidence": "src/algebra.rs:poly_derivative a*(n-i) over take(n)",
+   "note": "coefficients highest degree first"
+  },
+  "alg.poly_eval": {
+   "args": [
+    "coeffs_desc",
+    "x"
+   ],
+   "fixture": [
+    [
+     2,
+     3,
+     4
+    ],
+    5
+   ],
+   "evidence": "src/algebra.rs:poly_eval Horner y=y*x+a",
+   "note": "coefficients highest degree first"
+  },
+  "alg.poly_integral": {
+   "args": [
+    "coeffs_desc"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ]
+   ],
+   "evidence": "src/algebra.rs:poly_integral a/(n-i), then push c0",
+   "note": "coefficients highest degree first; code also accepts optional 2nd arg integration_constant (default 0)"
+  },
+  "alg.prev_prime": {
+   "args": [
+    "n"
+   ],
+   "fixture": [
+    5
+   ],
+   "evidence": "src/algebra.rs:prev_prime largest prime < n",
+   "note": "strictly less than n; n > 2"
+  },
+  "alg.prime_count": {
+   "args": [
+    "n"
+   ],
+   "fixture": [
+    5
+   ],
+   "evidence": "src/algebra.rs:prime_count sieve count of primes <= n",
+   "note": "n <= 1e7"
+  },
+  "alg.prime_factors": {
+   "args": [
+    "n"
+   ],
+   "fixture": [
+    360
+   ],
+   "evidence": "src/algebra.rs:prime_factors_op factors(n) -> [[p,e],...]",
+   "note": "n >= 1; returns [[prime, exponent], ...]"
+  },
+  "alg.quadratic_roots": {
+   "args": [
+    "a",
+    "b",
+    "c"
+   ],
+   "fixture": [
+    1,
+    -5,
+    6
+   ],
+   "evidence": "src/algebra.rs:quadratic_roots a*x^2+b*x+c",
+   "note": "a != 0; real roots only (discriminant >= 0); sorted ascending"
+  },
+  "alg.square_pyramidal": {
+   "args": [
+    "n"
+   ],
+   "fixture": [
+    5
+   ],
+   "evidence": "src/algebra.rs:square_pyramidal n(n+1)(2n+1)/6"
+  },
+  "alg.stirling2": {
+   "args": [
+    "n",
+    "k"
+   ],
+   "fixture": [
+    10,
+    3
+   ],
+   "evidence": "src/algebra.rs:stirling2 S(n,k) dp",
+   "note": "n,k <= 1000; result as decimal string"
+  },
+  "alg.synthetic_div": {
+   "args": [
+    "coeffs_desc",
+    "root"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ],
+    2
+   ],
+   "evidence": "src/algebra.rs:synthetic_div divides by (x - r), returns {q, r}",
+   "note": "coefficients highest degree first; root is r in divisor (x - r); returns {q: quotient coeffs, r: remainder}"
+  },
+  "alg.totient": {
+   "args": [
+    "n"
+   ],
+   "fixture": [
+    36
+   ],
+   "evidence": "src/algebra.rs:totient r/p*(p-1)",
+   "note": "n >= 1"
+  },
+  "alg.triangular": {
+   "args": [
+    "n"
+   ],
+   "fixture": [
+    5
+   ],
+   "evidence": "src/algebra.rs:triangular n(n+1)/2"
+  },
+  "cplx.abs": {
+   "args": [
+    "z"
+   ],
+   "fixture": [
+    [
+     3,
+     4
+    ]
+   ],
+   "evidence": "src/complex_math.rs:one/unary c(&args[0]) -> a.abs()",
+   "note": "z is a [re, im] 2-element array"
+  },
+  "cplx.add": {
+   "args": [
+    "z1",
+    "z2"
+   ],
+   "fixture": [
+    [
+     1,
+     2
+    ],
+    [
+     3,
+     4
+    ]
+   ],
+   "evidence": "src/complex_math.rs:binary -> a.add(b)",
+   "note": "both are [re, im] arrays"
+  },
+  "cplx.approx_eq": {
+   "args": [
+    "z1",
+    "z2",
+    "tolerance"
+   ],
+   "fixture": [
+    [
+     1,
+     2
+    ],
+    [
+     3,
+     4
+    ],
+    0.5
+   ],
+   "evidence": "src/complex_math.rs:approx_eq -> |a-b|<=e",
+   "note": "z1,z2 are [re, im]; tolerance >=0"
+  },
+  "cplx.arg": {
+   "args": [
+    "z"
+   ],
+   "fixture": [
+    [
+     0,
+     1
+    ]
+   ],
+   "evidence": "src/complex_math.rs:one/unary c(&args[0]) -> a.arg() rad",
+   "note": "z is a [re, im] 2-element array"
+  },
+  "cplx.conj": {
+   "args": [
+    "z"
+   ],
+   "fixture": [
+    [
+     1,
+     2
+    ]
+   ],
+   "evidence": "src/complex_math.rs:one/unary c(&args[0]) -> a.conj()",
+   "note": "z is a [re, im] 2-element array"
+  },
+  "cplx.cos": {
+   "args": [
+    "z"
+   ],
+   "fixture": [
+    [
+     1,
+     2
+    ]
+   ],
+   "evidence": "src/complex_math.rs:one/unary c(&args[0]) -> a.cos()",
+   "note": "z is a [re, im] 2-element array"
+  },
+  "cplx.cosh": {
+   "args": [
+    "z"
+   ],
+   "fixture": [
+    [
+     1,
+     2
+    ]
+   ],
+   "evidence": "src/complex_math.rs:one/unary c(&args[0]) -> a.cosh()",
+   "note": "z is a [re, im] 2-element array"
+  },
+  "cplx.div": {
+   "args": [
+    "z1",
+    "z2"
+   ],
+   "fixture": [
+    [
+     1,
+     2
+    ],
+    [
+     3,
+     4
+    ]
+   ],
+   "evidence": "src/complex_math.rs:binary -> a.div(b)",
+   "note": "both are [re, im] arrays"
+  },
+  "cplx.exp": {
+   "args": [
+    "z"
+   ],
+   "fixture": [
+    [
+     0,
+     3.141592653589793
+    ]
+   ],
+   "evidence": "src/complex_math.rs:one/unary c(&args[0]) -> a.exp()",
+   "note": "z is a [re, im] 2-element array"
+  },
+  "cplx.from_imag": {
+   "args": [
+    "im"
+   ],
+   "fixture": [
+    2.0
+   ],
+   "evidence": "src/complex_math.rs:run need(args,1) -> C{0,im}"
+  },
+  "cplx.from_polar": {
+   "args": [
+    "r",
+    "theta_rad"
+   ],
+   "fixture": [
+    2,
+    1.5707963267948966
+   ],
+   "evidence": "src/complex_math.rs:from_polar need(args,2) -> r*cos t, r*sin t",
+   "note": "r>=0"
+  },
+  "cplx.from_polar_deg": {
+   "args": [
+    "r",
+    "theta_deg"
+   ],
+   "fixture": [
+    1,
+    2
+   ],
+   "evidence": "src/complex_math.rs:from_polar deg=true -> t.to_radians()",
+   "note": "r>=0"
+  },
+  "cplx.from_real": {
+   "args": [
+    "re"
+   ],
+   "fixture": [
+    2.0
+   ],
+   "evidence": "src/complex_math.rs:run need(args,1) -> C{re,0}"
+  },
+  "cplx.is_imag": {
+   "args": [
+    "z"
+   ],
+   "fixture": [
+    [
+     1,
+     2
+    ]
+   ],
+   "evidence": "src/complex_math.rs:one/unary c(&args[0]) -> re==0&&im!=0",
+   "note": "z is a [re, im] 2-element array"
+  },
+  "cplx.is_real": {
+   "args": [
+    "z"
+   ],
+   "fixture": [
+    [
+     1,
+     2
+    ]
+   ],
+   "evidence": "src/complex_math.rs:one/unary c(&args[0]) -> im==0",
+   "note": "z is a [re, im] 2-element array"
+  },
+  "cplx.ln": {
+   "args": [
+    "z"
+   ],
+   "fixture": [
+    [
+     1,
+     2
+    ]
+   ],
+   "evidence": "src/complex_math.rs:one/unary c(&args[0]) -> a.ln()",
+   "note": "z is a [re, im] 2-element array"
+  },
+  "cplx.mul": {
+   "args": [
+    "z1",
+    "z2"
+   ],
+   "fixture": [
+    [
+     1,
+     2
+    ],
+    [
+     3,
+     4
+    ]
+   ],
+   "evidence": "src/complex_math.rs:binary -> a.mul(b)",
+   "note": "both are [re, im] arrays"
+  },
+  "cplx.norm_sq": {
+   "args": [
+    "z"
+   ],
+   "fixture": [
+    [
+     1,
+     2
+    ]
+   ],
+   "evidence": "src/complex_math.rs:one/unary c(&args[0]) -> re*re+im*im",
+   "note": "z is a [re, im] 2-element array"
+  },
+  "cplx.normalize": {
+   "args": [
+    "z"
+   ],
+   "fixture": [
+    [
+     1,
+     2
+    ]
+   ],
+   "evidence": "src/complex_math.rs:one/unary c(&args[0]) -> a/|a|",
+   "note": "z is a [re, im] 2-element array"
+  },
+  "cplx.phase_deg": {
+   "args": [
+    "z"
+   ],
+   "fixture": [
+    [
+     1,
+     2
+    ]
+   ],
+   "evidence": "src/complex_math.rs:one/unary c(&args[0]) -> a.arg().to_degrees()",
+   "note": "z is a [re, im] 2-element array"
+  },
+  "cplx.pow_int": {
+   "args": [
+    "z",
+    "n"
+   ],
+   "fixture": [
+    [
+     1,
+     1
+    ],
+    2
+   ],
+   "evidence": "src/complex_math.rs:pow_int c(args[0]), args[1].as_i64()",
+   "note": "z is [re, im]; n must be a JSON integer (2.0 fails TYPE); negative allowed"
+  },
+  "cplx.pow_real": {
+   "args": [
+    "z",
+    "p"
+   ],
+   "fixture": [
+    [
+     1,
+     2
+    ],
+    2
+   ],
+   "evidence": "src/complex_math.rs:pow_real exp(p*ln z)",
+   "note": "z is [re, im]; p real exponent"
+  },
+  "cplx.recip": {
+   "args": [
+    "z"
+   ],
+   "fixture": [
+    [
+     1,
+     2
+    ]
+   ],
+   "evidence": "src/complex_math.rs:one/unary c(&args[0]) -> 1/a",
+   "note": "z is a [re, im] 2-element array"
+  },
+  "cplx.rotate": {
+   "args": [
+    "z",
+    "angle_rad"
+   ],
+   "fixture": [
+    [
+     1,
+     2
+    ],
+    2
+   ],
+   "evidence": "src/complex_math.rs:rotate -> z*e^(i t)",
+   "note": "z is a [re, im] 2-element array"
+  },
+  "cplx.rotate_deg": {
+   "args": [
+    "z",
+    "angle_deg"
+   ],
+   "fixture": [
+    [
+     1,
+     0
+    ],
+    90
+   ],
+   "evidence": "src/complex_math.rs:rotate deg=true -> t.to_radians()",
+   "note": "z is a [re, im] 2-element array"
+  },
+  "cplx.scale": {
+   "args": [
+    "z",
+    "factor"
+   ],
+   "fixture": [
+    [
+     1,
+     2
+    ],
+    2
+   ],
+   "evidence": "src/complex_math.rs:scale -> z*s",
+   "note": "z is [re, im]; factor real"
+  },
+  "cplx.sin": {
+   "args": [
+    "z"
+   ],
+   "fixture": [
+    [
+     1,
+     2
+    ]
+   ],
+   "evidence": "src/complex_math.rs:one/unary c(&args[0]) -> a.sin()",
+   "note": "z is a [re, im] 2-element array"
+  },
+  "cplx.sinh": {
+   "args": [
+    "z"
+   ],
+   "fixture": [
+    [
+     1,
+     2
+    ]
+   ],
+   "evidence": "src/complex_math.rs:one/unary c(&args[0]) -> a.sinh()",
+   "note": "z is a [re, im] 2-element array"
+  },
+  "cplx.sqrt": {
+   "args": [
+    "z"
+   ],
+   "fixture": [
+    [
+     -1,
+     0
+    ]
+   ],
+   "evidence": "src/complex_math.rs:one/unary c(&args[0]) -> a.sqrt()",
+   "note": "z is a [re, im] 2-element array"
+  },
+  "cplx.sub": {
+   "args": [
+    "z1",
+    "z2"
+   ],
+   "fixture": [
+    [
+     1,
+     2
+    ],
+    [
+     3,
+     4
+    ]
+   ],
+   "evidence": "src/complex_math.rs:binary -> a.sub(b)",
+   "note": "both are [re, im] arrays"
+  },
+  "cplx.tan": {
+   "args": [
+    "z"
+   ],
+   "fixture": [
+    [
+     1,
+     2
+    ]
+   ],
+   "evidence": "src/complex_math.rs:one/unary c(&args[0]) -> sin/cos",
+   "note": "z is a [re, im] 2-element array"
+  },
+  "cplx.tanh": {
+   "args": [
+    "z"
+   ],
+   "fixture": [
+    [
+     1,
+     2
+    ]
+   ],
+   "evidence": "src/complex_math.rs:one/unary c(&args[0]) -> sinh/cosh",
+   "note": "z is a [re, im] 2-element array"
+  },
+  "cplx.to_polar": {
+   "args": [
+    "z"
+   ],
+   "fixture": [
+    [
+     1,
+     2
+    ]
+   ],
+   "evidence": "src/complex_math.rs:one/unary c(&args[0]) -> [abs, arg rad]",
+   "note": "z is a [re, im] 2-element array"
+  },
+  "cplx.to_polar_deg": {
+   "args": [
+    "z"
+   ],
+   "fixture": [
+    [
+     1,
+     2
+    ]
+   ],
+   "evidence": "src/complex_math.rs:one/unary c(&args[0]) -> [abs, arg deg]",
+   "note": "z is a [re, im] 2-element array"
+  },
+  "eng.capacitance_parallel": {
+   "args": [
+    "capacitances_f"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ]
+   ],
+   "evidence": "src/engineering.rs:series array(args) -> sum(x)",
+   "note": "single array of capacitances (each >=0); plain sum"
+  },
+  "eng.capacitance_series": {
+   "args": [
+    "capacitances_f"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ]
+   ],
+   "evidence": "src/engineering.rs:parallel array(args) -> 1/sum(1/x)",
+   "note": "single array of capacitances (each >0); uses reciprocal-sum"
+  },
+  "eng.conductance": {
+   "args": [
+    "resistance_ohm"
+   ],
+   "fixture": [
+    2.0
+   ],
+   "evidence": "src/engineering.rs:run need(args,1) -> 1/r"
+  },
+  "eng.current_divider_two": {
+   "args": [
+    "total_current_a",
+    "r1_ohm",
+    "r2_ohm"
+   ],
+   "fixture": [
+    1.0,
+    2.0,
+    3.0
+   ],
+   "evidence": "src/engineering.rs:current_divider -> it*r2/(r1+r2)",
+   "note": "returns current through r1 (the branch opposite r2)"
+  },
+  "eng.dynamic_pressure": {
+   "args": [
+    "density_kg_m3",
+    "velocity_m_s"
+   ],
+   "fixture": [
+    2.0,
+    3.0
+   ],
+   "evidence": "src/engineering.rs:run two(args) -> 0.5*rho*v*v"
+  },
+  "eng.efficiency": {
+   "args": [
+    "output",
+    "input"
+   ],
+   "fixture": [
+    2.0,
+    3.0
+   ],
+   "evidence": "src/engineering.rs:run two(args) -> o/i*100",
+   "note": "returns percent; any consistent units"
+  },
+  "eng.energy_capacitor": {
+   "args": [
+    "capacitance_f",
+    "voltage_v"
+   ],
+   "fixture": [
+    2.0,
+    3.0
+   ],
+   "evidence": "src/engineering.rs:run two(args) -> 0.5*c*v*v"
+  },
+  "eng.energy_inductor": {
+   "args": [
+    "inductance_h",
+    "current_a"
+   ],
+   "fixture": [
+    2.0,
+    3.0
+   ],
+   "evidence": "src/engineering.rs:run two(args) -> 0.5*l*i*i"
+  },
+  "eng.flow_rate": {
+   "args": [
+    "area_m2",
+    "velocity_m_s"
+   ],
+   "fixture": [
+    2.0,
+    3.0
+   ],
+   "evidence": "src/engineering.rs:run two(args) -> a*v"
+  },
+  "eng.gear_ratio": {
+   "args": [
+    "driven_teeth",
+    "driver_teeth"
+   ],
+   "fixture": [
+    2.0,
+    3.0
+   ],
+   "evidence": "src/engineering.rs:run two(args) -> driven/driver",
+   "note": "code names only driven/driver; teeth count is the usual meaning"
+  },
+  "eng.heat_power": {
+   "args": [
+    "heat_j",
+    "time_s"
+   ],
+   "fixture": [
+    2.0,
+    3.0
+   ],
+   "evidence": "src/engineering.rs:run two(args) -> q/t"
+  },
+  "eng.hydraulic_power": {
+   "args": [
+    "density_kg_m3",
+    "gravity_m_s2",
+    "flow_rate_m3_s",
+    "head_m"
+   ],
+   "fixture": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ],
+   "evidence": "src/engineering.rs:run need(args,4) -> rho*g*q*h"
+  },
+  "eng.ideal_gas_pressure": {
+   "args": [
+    "moles",
+    "temperature_k",
+    "volume_m3"
+   ],
+   "fixture": [
+    1,
+    300,
+    0.024
+   ],
+   "evidence": "src/engineering.rs:run need(args,3) -> n*8.314*t/v",
+   "note": "R in SI; returns Pa"
+  },
+  "eng.ideal_gas_volume": {
+   "args": [
+    "moles",
+    "temperature_k",
+    "pressure_pa"
+   ],
+   "fixture": [
+    1.0,
+    2.0,
+    3.0
+   ],
+   "evidence": "src/engineering.rs:run need(args,3) -> n*8.314*t/p",
+   "note": "R in SI; returns m^3"
+  },
+  "eng.impedance_rc": {
+   "args": [
+    "resistance_ohm",
+    "reactance_ohm"
+   ],
+   "fixture": [
+    2.0,
+    3.0
+   ],
+   "evidence": "src/engineering.rs:run two(args) -> r.hypot(x)",
+   "note": "x is the reactance magnitude; same formula as eng.impedance_rl"
+  },
+  "eng.impedance_rl": {
+   "args": [
+    "resistance_ohm",
+    "reactance_ohm"
+   ],
+   "fixture": [
+    2.0,
+    3.0
+   ],
+   "evidence": "src/engineering.rs:run two(args) -> r.hypot(x)",
+   "note": "x is the reactance magnitude; same formula as eng.impedance_rc"
+  },
+  "eng.mechanical_advantage": {
+   "args": [
+    "output_force",
+    "input_force"
+   ],
+   "fixture": [
+    2.0,
+    3.0
+   ],
+   "evidence": "src/engineering.rs:run two(args) -> outf/inf"
+  },
+  "eng.ohm_current": {
+   "args": [
+    "voltage_v",
+    "resistance_ohm"
+   ],
+   "fixture": [
+    2.0,
+    3.0
+   ],
+   "evidence": "src/engineering.rs:run two(args) -> v/r"
+  },
+  "eng.ohm_resistance": {
+   "args": [
+    "voltage_v",
+    "current_a"
+   ],
+   "fixture": [
+    2.0,
+    3.0
+   ],
+   "evidence": "src/engineering.rs:run two(args) -> v/i"
+  },
+  "eng.ohm_voltage": {
+   "args": [
+    "current_a",
+    "resistance_ohm"
+   ],
+   "fixture": [
+    2,
+    5
+   ],
+   "evidence": "src/engineering.rs:run two(args) -> i*r"
+  },
+  "eng.power_ir": {
+   "args": [
+    "current_a",
+    "resistance_ohm"
+   ],
+   "fixture": [
+    2.0,
+    3.0
+   ],
+   "evidence": "src/engineering.rs:run two(args) -> i*i*r"
+  },
+  "eng.power_vi": {
+   "args": [
+    "voltage_v",
+    "current_a"
+   ],
+   "fixture": [
+    2.0,
+    3.0
+   ],
+   "evidence": "src/engineering.rs:run two(args) -> v*i"
+  },
+  "eng.power_vr": {
+   "args": [
+    "voltage_v",
+    "resistance_ohm"
+   ],
+   "fixture": [
+    2.0,
+    3.0
+   ],
+   "evidence": "src/engineering.rs:run two(args) -> v*v/r"
+  },
+  "eng.rc_tau": {
+   "args": [
+    "resistance_ohm",
+    "capacitance_f"
+   ],
+   "fixture": [
+    2.0,
+    3.0
+   ],
+   "evidence": "src/engineering.rs:run two(args) -> r*c"
+  },
+  "eng.reactance_capacitive": {
+   "args": [
+    "frequency_hz",
+    "capacitance_f"
+   ],
+   "fixture": [
+    50,
+    0.0001
+   ],
+   "evidence": "src/engineering.rs:run two(args) -> 1/(TAU*f*c)"
+  },
+  "eng.reactance_inductive": {
+   "args": [
+    "frequency_hz",
+    "inductance_h"
+   ],
+   "fixture": [
+    2.0,
+    3.0
+   ],
+   "evidence": "src/engineering.rs:run two(args) -> TAU*f*l"
+  },
+  "eng.resistance_parallel": {
+   "args": [
+    "resistances_ohm"
+   ],
+   "fixture": [
+    [
+     10,
+     10
+    ]
+   ],
+   "evidence": "src/engineering.rs:parallel array(args) -> 1/sum(1/x)",
+   "note": "single array of resistances (each >0)"
+  },
+  "eng.resistance_series": {
+   "args": [
+    "resistances_ohm"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ]
+   ],
+   "evidence": "src/engineering.rs:series array(args) -> sum(x)",
+   "note": "single array of resistances (1..100000 values, each >=0)"
+  },
+  "eng.reynolds": {
+   "args": [
+    "density_kg_m3",
+    "velocity_m_s",
+    "length_m",
+    "viscosity_pa_s"
+   ],
+   "fixture": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ],
+   "evidence": "src/engineering.rs:run need(args,4) -> rho*v*l/mu",
+   "note": "dynamic viscosity"
+  },
+  "eng.rl_tau": {
+   "args": [
+    "inductance_h",
+    "resistance_ohm"
+   ],
+   "fixture": [
+    2.0,
+    3.0
+   ],
+   "evidence": "src/engineering.rs:run two(args) -> l/r"
+  },
+  "eng.spring_constant": {
+   "args": [
+    "force_n",
+    "displacement_m"
+   ],
+   "fixture": [
+    2.0,
+    3.0
+   ],
+   "evidence": "src/engineering.rs:run two(args) -> f/x"
+  },
+  "eng.strain": {
+   "args": [
+    "delta_length",
+    "length"
+   ],
+   "fixture": [
+    2.0,
+    3.0
+   ],
+   "evidence": "src/engineering.rs:run two(args) -> dl/l",
+   "note": "any consistent length unit"
+  },
+  "eng.stress": {
+   "args": [
+    "force_n",
+    "area_m2"
+   ],
+   "fixture": [
+    1000,
+    0.01
+   ],
+   "evidence": "src/engineering.rs:run two(args) -> f/a"
+  },
+  "eng.thermal_energy": {
+   "args": [
+    "mass_kg",
+    "specific_heat_j_kg_k",
+    "delta_t_k"
+   ],
+   "fixture": [
+    1.0,
+    2.0,
+    3.0
+   ],
+   "evidence": "src/engineering.rs:run need(args,3) -> m*c*dt"
+  },
+  "eng.voltage_divider": {
+   "args": [
+    "vin_v",
+    "r1_ohm",
+    "r2_ohm"
+   ],
+   "fixture": [
+    12,
+    1000,
+    1000
+   ],
+   "evidence": "src/engineering.rs:voltage_divider -> vin*r2/(r1+r2)",
+   "note": "returns voltage across r2"
+  },
+  "eng.young_modulus": {
+   "args": [
+    "stress_pa",
+    "strain"
+   ],
+   "fixture": [
+    2.0,
+    3.0
+   ],
+   "evidence": "src/engineering.rs:run two(args) -> s/e"
+  },
+  "mat.adjugate": {
+   "args": [
+    "matrix"
+   ],
+   "fixture": [
+    [
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      2
+     ]
+    ]
+   ],
+   "evidence": "src/advanced_matrix.rs:adjugate_op one(args)",
+   "note": "square, n<=12"
+  },
+  "mat.cholesky": {
+   "args": [
+    "matrix"
+   ],
+   "fixture": [
+    [
+     [
+      4,
+      2
+     ],
+     [
+      2,
+      3
+     ]
+    ]
+   ],
+   "evidence": "src/advanced_matrix.rs:cholesky_op one(args) -> lower L",
+   "note": "square symmetric positive-definite, n<=64"
+  },
+  "mat.cofactor": {
+   "args": [
+    "matrix",
+    "row",
+    "col"
+   ],
+   "fixture": [
+    [
+     [
+      2,
+      0
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    0,
+    1
+   ],
+   "evidence": "src/advanced_matrix.rs:cofactor_op (-1)^(r+c)*det(remove_rc)",
+   "note": "square n>=2; row/col are 0-based non-negative integers"
+  },
+  "mat.col": {
+   "args": [
+    "matrix",
+    "index"
+   ],
+   "fixture": [
+    [
+     [
+      2,
+      0
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    0
+   ],
+   "evidence": "src/advanced_matrix.rs:row_col(args,false) r[i]",
+   "note": "0-based column index"
+  },
+  "mat.col_mean": {
+   "args": [
+    "matrix"
+   ],
+   "fixture": [
+    [
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      2
+     ]
+    ]
+   ],
+   "evidence": "src/advanced_matrix.rs:run one(args) -> per-column mean"
+  },
+  "mat.concat_cols": {
+   "args": [
+    "a",
+    "b"
+   ],
+   "fixture": [
+    [
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      2
+     ]
+    ],
+    [
+     [
+      2,
+      0
+     ],
+     [
+      0,
+      1
+     ]
+    ]
+   ],
+   "evidence": "src/advanced_matrix.rs:concat_cols a[i].extend(b[i])",
+   "note": "append b to right of a; same row count"
+  },
+  "mat.concat_rows": {
+   "args": [
+    "a",
+    "b"
+   ],
+   "fixture": [
+    [
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      2
+     ]
+    ],
+    [
+     [
+      2,
+      0
+     ],
+     [
+      0,
+      1
+     ]
+    ]
+   ],
+   "evidence": "src/advanced_matrix.rs:concat_rows a.extend(b)",
+   "note": "stack b below a; same column count"
+  },
+  "mat.condition_inf": {
+   "args": [
+    "matrix"
+   ],
+   "fixture": [
+    [
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      2
+     ]
+    ]
+   ],
+   "evidence": "src/advanced_matrix.rs:condition_inf ||A||inf*||A^-1||inf",
+   "note": "square, invertible"
+  },
+  "mat.diag_extract": {
+   "args": [
+    "matrix"
+   ],
+   "fixture": [
+    [
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      2
+     ]
+    ]
+   ],
+   "evidence": "src/advanced_matrix.rs:run one(args) -> m[i][i]"
+  },
+  "mat.flatten": {
+   "args": [
+    "matrix"
+   ],
+   "fixture": [
+    [
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      2
+     ]
+    ]
+   ],
+   "evidence": "src/advanced_matrix.rs:run one(args) -> row-major flatten"
+  },
+  "mat.hadamard": {
+   "args": [
+    "a",
+    "b"
+   ],
+   "fixture": [
+    [
+     [
+      1,
+      2
+     ],
+     [
+      3,
+      4
+     ]
+    ],
+    [
+     [
+      5,
+      6
+     ],
+     [
+      7,
+      8
+     ]
+    ]
+   ],
+   "evidence": "src/advanced_matrix.rs:binary(args,|a,b|a*b)",
+   "note": "same shape"
+  },
+  "mat.is_diagonal": {
+   "args": [
+    "matrix"
+   ],
+   "fixture": [
+    [
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      2
+     ]
+    ]
+   ],
+   "evidence": "src/advanced_matrix.rs:property_tol(args,\"diag\") args.len() 1..=2",
+   "note": "accepts 1 or 2 args; optional 2nd arg tolerance (default 1e-12)"
+  },
+  "mat.is_identity": {
+   "args": [
+    "matrix"
+   ],
+   "fixture": [
+    [
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      2
+     ]
+    ]
+   ],
+   "evidence": "src/advanced_matrix.rs:property_tol(args,\"id\") args.len() 1..=2",
+   "note": "accepts 1 or 2 args; optional 2nd arg tolerance (default 1e-12)"
+  },
+  "mat.is_lower_triangular": {
+   "args": [
+    "matrix"
+   ],
+   "fixture": [
+    [
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      2
+     ]
+    ]
+   ],
+   "evidence": "src/advanced_matrix.rs:property_tol(args,\"lower\") args.len() 1..=2",
+   "note": "accepts 1 or 2 args; optional 2nd arg tolerance (default 1e-12)"
+  },
+  "mat.is_square": {
+   "args": [
+    "matrix"
+   ],
+   "fixture": [
+    [
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      2
+     ]
+    ]
+   ],
+   "evidence": "src/advanced_matrix.rs:run one(args) -> rows==cols"
+  },
+  "mat.is_symmetric": {
+   "args": [
+    "matrix"
+   ],
+   "fixture": [
+    [
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      3
+     ]
+    ]
+   ],
+   "evidence": "src/advanced_matrix.rs:property_tol(args,\"sym\") args.len() 1..=2",
+   "note": "accepts 1 or 2 args; optional 2nd arg tolerance (default 1e-12)"
+  },
+  "mat.is_upper_triangular": {
+   "args": [
+    "matrix"
+   ],
+   "fixture": [
+    [
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      2
+     ]
+    ]
+   ],
+   "evidence": "src/advanced_matrix.rs:property_tol(args,\"upper\") args.len() 1..=2",
+   "note": "accepts 1 or 2 args; optional 2nd arg tolerance (default 1e-12)"
+  },
+  "mat.lu": {
+   "args": [
+    "matrix"
+   ],
+   "fixture": [
+    [
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      2
+     ]
+    ]
+   ],
+   "evidence": "src/advanced_matrix.rs:lu_op one(args) -> {l,u,p}",
+   "note": "square, n<=64; partial pivoting"
+  },
+  "mat.max_abs": {
+   "args": [
+    "matrix"
+   ],
+   "fixture": [
+    [
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      2
+     ]
+    ]
+   ],
+   "evidence": "src/advanced_matrix.rs:run one(args) -> max |x|"
+  },
+  "mat.mean": {
+   "args": [
+    "matrix"
+   ],
+   "fixture": [
+    [
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      2
+     ]
+    ]
+   ],
+   "evidence": "src/advanced_matrix.rs:run one(args) -> mean of all"
+  },
+  "mat.minor": {
+   "args": [
+    "matrix",
+    "row",
+    "col"
+   ],
+   "fixture": [
+    [
+     [
+      1,
+      2,
+      3
+     ],
+     [
+      0,
+      4,
+      5
+     ],
+     [
+      1,
+      0,
+      6
+     ]
+    ],
+    0,
+    0
+   ],
+   "evidence": "src/advanced_matrix.rs:minor_op det(remove_rc(m,r,c))",
+   "note": "square n>=2; row/col are 0-based non-negative integers"
+  },
+  "mat.norm1": {
+   "args": [
+    "matrix"
+   ],
+   "fixture": [
+    [
+     [
+      1,
+      -2
+     ],
+     [
+      3,
+      4
+     ]
+    ]
+   ],
+   "evidence": "src/advanced_matrix.rs:run one(args) -> max column abs sum"
+  },
+  "mat.norm_inf": {
+   "args": [
+    "matrix"
+   ],
+   "fixture": [
+    [
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      2
+     ]
+    ]
+   ],
+   "evidence": "src/advanced_matrix.rs:run one(args) -> max row abs sum"
+  },
+  "mat.power": {
+   "args": [
+    "matrix",
+    "exponent"
+   ],
+   "fixture": [
+    [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    5
+   ],
+   "evidence": "src/advanced_matrix.rs:power_op args1.as_i64()",
+   "note": "square n<=32; integer exponent, negative uses inverse"
+  },
+  "mat.qr": {
+   "args": [
+    "matrix"
+   ],
+   "fixture": [
+    [
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      2
+     ]
+    ]
+   ],
+   "evidence": "src/advanced_matrix.rs:qr_op one(args) -> {q,r}",
+   "note": "rows >= cols (Gram-Schmidt)"
+  },
+  "mat.rank": {
+   "args": [
+    "matrix"
+   ],
+   "fixture": [
+    [
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      4
+     ]
+    ]
+   ],
+   "evidence": "src/advanced_matrix.rs:rank_op one(args) Gauss-Jordan, tol 1e-12"
+  },
+  "mat.reshape": {
+   "args": [
+    "values",
+    "rows",
+    "cols"
+   ],
+   "fixture": [
+    [
+     1.0,
+     2.0,
+     3.0,
+     4.0
+    ],
+    2,
+    2
+   ],
+   "evidence": "src/advanced_matrix.rs:reshape_op xs[i*c..(i+1)*c]",
+   "note": "values is a flat array; filled row-major; rows*cols must equal len"
+  },
+  "mat.row": {
+   "args": [
+    "matrix",
+    "index"
+   ],
+   "fixture": [
+    [
+     [
+      2,
+      0
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    0
+   ],
+   "evidence": "src/advanced_matrix.rs:row_col(args,true) m[i]",
+   "note": "0-based row index"
+  },
+  "mat.row_mean": {
+   "args": [
+    "matrix"
+   ],
+   "fixture": [
+    [
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      2
+     ]
+    ]
+   ],
+   "evidence": "src/advanced_matrix.rs:run one(args) -> per-row mean"
+  },
+  "mat.solve": {
+   "args": [
+    "a",
+    "b"
+   ],
+   "fixture": [
+    [
+     [
+      2,
+      1
+     ],
+     [
+      1,
+      -1
+     ]
+    ],
+    [
+     5,
+     1
+    ]
+   ],
+   "evidence": "src/advanced_matrix.rs:solve_op matrix(args0), args1 vector -> x for A x = b",
+   "note": "a square n<=64; b is a vector of length n"
+  },
+  "mat.swap_cols": {
+   "args": [
+    "matrix",
+    "col_a",
+    "col_b"
+   ],
+   "fixture": [
+    [
+     [
+      2,
+      0
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    0,
+    1
+   ],
+   "evidence": "src/advanced_matrix.rs:swap_axis(args,false) r.swap(a,b)",
+   "note": "0-based indices"
+  },
+  "mat.swap_rows": {
+   "args": [
+    "matrix",
+    "row_a",
+    "row_b"
+   ],
+   "fixture": [
+    [
+     [
+      2,
+      0
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    0,
+    1
+   ],
+   "evidence": "src/advanced_matrix.rs:swap_axis(args,true) m.swap(a,b)",
+   "note": "0-based indices"
+  },
+  "num.absolute_error": {
+   "args": [
+    "exact",
+    "approx"
+   ],
+   "fixture": [
+    2.0,
+    2.0
+   ],
+   "evidence": "src/advanced_numerical.rs:error_metric abs |approx-exact|"
+  },
+  "num.argmax": {
+   "args": [
+    "values"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ]
+   ],
+   "evidence": "src/advanced_numerical.rs:argextreme(args,true) first index of max",
+   "note": "returns 0-based index"
+  },
+  "num.argmin": {
+   "args": [
+    "values"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ]
+   ],
+   "evidence": "src/advanced_numerical.rs:argextreme(args,false) first index of min",
+   "note": "returns 0-based index"
+  },
+  "num.backward_diff": {
+   "args": [
+    "samples",
+    "step"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ],
+    1.0
+   ],
+   "evidence": "src/advanced_numerical.rs:diff_seq(args,\"backward\") (w[1]-w[0])/h",
+   "note": "code is identical to forward_diff: both branches compute (y[i+1]-y[i])/h; step != 0"
+  },
+  "num.central_diff": {
+   "args": [
+    "samples",
+    "step"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ],
+    1.0
+   ],
+   "evidence": "src/advanced_numerical.rs:central_diff (y[i+1]-y[i-1])/(2h)",
+   "note": "samples evenly spaced by step; needs >=3 samples"
+  },
+  "num.cumulative_trapezoid": {
+   "args": [
+    "x_values",
+    "y_values"
+   ],
+   "fixture": [
+    [
+     0,
+     1,
+     2
+    ],
+    [
+     0,
+     1,
+     4
+    ]
+   ],
+   "evidence": "src/advanced_numerical.rs:cum_trap s+=(x[i]-x[i-1])*(y[i]+y[i-1])/2",
+   "note": "same length >=2; output starts with 0"
+  },
+  "num.euler_ode": {
+   "args": [
+    "expr",
+    "x0",
+    "y0",
+    "x_end",
+    "n_steps"
+   ],
+   "fixture": [
+    {
+     "e": "y"
+    },
+    0,
+    1,
+    1,
+    1000
+   ],
+   "evidence": "src/advanced_numerical.rs:ode(args,false) y+=h*f(x,y), h=(x1-x)/n",
+   "note": "expr is an object {\"e\": \"<formula>\", \"v\": {optional bound vars}}, not a bare string; formula is dy/dx = f(x, y) in variables x and y; returns y at x_end"
+  },
+  "num.false_position": {
+   "args": [
+    "expr",
+    "lower",
+    "upper"
+   ],
+   "fixture": [
+    {
+     "e": "x^2-2"
+    },
+    1.0,
+    2.0
+   ],
+   "evidence": "src/advanced_numerical.rs:false_position a=args[1], b=args[2], fa*fb>0 -> DOMAIN",
+   "note": "expr is an object {\"e\": \"<formula>\", \"v\": {optional bound vars}}, not a bare string; formula variable is x; f(lower) and f(upper) must differ in sign; code accepts optional 4th tol (1e-10) and 5th max_iter (100)"
+  },
+  "num.forward_diff": {
+   "args": [
+    "samples",
+    "step"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ],
+    1.0
+   ],
+   "evidence": "src/advanced_numerical.rs:diff_seq(args,\"forward\") (w[1]-w[0])/h",
+   "note": "step != 0; needs >=2 samples"
+  },
+  "num.geomspace": {
+   "args": [
+    "start",
+    "stop",
+    "count"
+   ],
+   "fixture": [
+    1.0,
+    10.0,
+    5
+   ],
+   "evidence": "src/advanced_numerical.rs:geomspace a*r^i, r=(b/a)^(1/(n-1))",
+   "note": "start, stop > 0"
+  },
+  "num.integrate_midpoint": {
+   "args": [
+    "expr",
+    "lower",
+    "upper",
+    "n_intervals"
+   ],
+   "fixture": [
+    {
+     "e": "x^2"
+    },
+    0,
+    1,
+    1000
+   ],
+   "evidence": "src/advanced_numerical.rs:integrate_midpoint s*h, h=(b-a)/n",
+   "note": "expr is an object {\"e\": \"<formula>\", \"v\": {optional bound vars}}, not a bare string; formula variable is x"
+  },
+  "num.integrate_simpson_expr": {
+   "args": [
+    "expr",
+    "lower",
+    "upper",
+    "n_intervals"
+   ],
+   "fixture": [
+    {
+     "e": "x^2"
+    },
+    0,
+    1,
+    100
+   ],
+   "evidence": "src/advanced_numerical.rs:integrate_simpson n%2!=0 -> SHAPE",
+   "note": "expr is an object {\"e\": \"<formula>\", \"v\": {optional bound vars}}, not a bare string; formula variable is x; n_intervals must be even"
+  },
+  "num.interpolate_lagrange": {
+   "args": [
+    "x_nodes",
+    "y_nodes",
+    "x_query"
+   ],
+   "fixture": [
+    [
+     0,
+     1,
+     2
+    ],
+    [
+     1,
+     2,
+     5
+    ],
+    1.5
+   ],
+   "evidence": "src/advanced_numerical.rs:interp_lagrange sum y_i*prod (q-x_j)/(x_i-x_j)",
+   "note": "x_nodes distinct, at most 100"
+  },
+  "num.interpolate_linear": {
+   "args": [
+    "x_nodes_asc",
+    "y_nodes",
+    "x_query"
+   ],
+   "fixture": [
+    [
+     0,
+     1,
+     2
+    ],
+    [
+     0,
+     1,
+     4
+    ],
+    1.5
+   ],
+   "evidence": "src/advanced_numerical.rs:interp_linear x[i]<=x[i-1] -> DOMAIN",
+   "note": "x_nodes strictly increasing; x_query within [x_first, x_last]"
+  },
+  "num.linspace": {
+   "args": [
+    "start",
+    "stop",
+    "count"
+   ],
+   "fixture": [
+    0,
+    1,
+    5
+   ],
+   "evidence": "src/advanced_numerical.rs:linspace a+i*(b-a)/(n-1)",
+   "note": "inclusive of stop"
+  },
+  "num.logspace": {
+   "args": [
+    "start_exp",
+    "stop_exp",
+    "count"
+   ],
+   "fixture": [
+    0.0,
+    1.0,
+    5
+   ],
+   "evidence": "src/advanced_numerical.rs:logspace base.powf(a+i*h)",
+   "note": "start/stop are exponents; code accepts optional 4th arg base (default 10)"
+  },
+  "num.newton_forward_step": {
+   "args": [
+    "x",
+    "f_x",
+    "df_x",
+    "damping"
+   ],
+   "fixture": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ],
+   "evidence": "src/advanced_numerical.rs:newton_forward_step x-damping*fx/dfx",
+   "note": "one Newton step from given values; df_x != 0; damping 1 = full step"
+  },
+  "num.percent_error": {
+   "args": [
+    "exact",
+    "approx"
+   ],
+   "fixture": [
+    2.0,
+    2.0
+   ],
+   "evidence": "src/advanced_numerical.rs:error_metric pct |approx-exact|/|exact|*100",
+   "note": "exact != 0; result is in percent"
+  },
+  "num.relative_error": {
+   "args": [
+    "exact",
+    "approx"
+   ],
+   "fixture": [
+    2.0,
+    2.0
+   ],
+   "evidence": "src/advanced_numerical.rs:error_metric rel |approx-exact|/|exact|",
+   "note": "exact != 0; result is a fraction, not percent"
+  },
+  "num.richardson_derivative": {
+   "args": [
+    "expr",
+    "x",
+    "h"
+   ],
+   "fixture": [
+    {
+     "e": "x^2-2"
+    },
+    1.0,
+    2.0
+   ],
+   "evidence": "src/advanced_numerical.rs:richardson (4*D(h/2)-D(h))/3 central diffs",
+   "note": "expr is an object {\"e\": \"<formula>\", \"v\": {optional bound vars}}, not a bare string; formula variable is x; h > 0; returns f'(x)"
+  },
+  "num.rk4_ode": {
+   "args": [
+    "expr",
+    "x0",
+    "y0",
+    "x_end",
+    "n_steps"
+   ],
+   "fixture": [
+    {
+     "e": "y"
+    },
+    0,
+    1,
+    1,
+    10
+   ],
+   "evidence": "src/advanced_numerical.rs:ode(args,true) RK4 k1..k4, h=(x1-x)/n",
+   "note": "expr is an object {\"e\": \"<formula>\", \"v\": {optional bound vars}}, not a bare string; formula is dy/dx = f(x, y) in variables x and y; returns y at x_end"
+  },
+  "num.root_mean_square_error": {
+   "args": [
+    "actual",
+    "predicted"
+   ],
+   "fixture": [
+    [
+     0,
+     1,
+     2
+    ],
+    [
+     0,
+     1,
+     4
+    ]
+   ],
+   "evidence": "src/advanced_numerical.rs:rmse sqrt(mean((a-b)^2))",
+   "note": "symmetric in the two arrays; same non-zero length"
+  },
+  "num.secant": {
+   "args": [
+    "expr",
+    "x0",
+    "x1"
+   ],
+   "fixture": [
+    {
+     "e": "x^2-2"
+    },
+    1,
+    2
+   ],
+   "evidence": "src/advanced_numerical.rs:secant x0=args[1], x1=args[2] initial guesses",
+   "note": "expr is an object {\"e\": \"<formula>\", \"v\": {optional bound vars}}, not a bare string; formula variable is x; code accepts optional 4th tol (1e-10) and 5th max_iter (100)"
+  },
+  "num.second_derivative_expr": {
+   "args": [
+    "expr",
+    "x",
+    "h"
+   ],
+   "fixture": [
+    {
+     "e": "x^2-2"
+    },
+    1.0,
+    2.0
+   ],
+   "evidence": "src/advanced_numerical.rs:second_derivative (f(x+h)-2f(x)+f(x-h))/h^2",
+   "note": "expr is an object {\"e\": \"<formula>\", \"v\": {optional bound vars}}, not a bare string; formula variable is x; h optional (default 1e-4), h > 0"
+  },
+  "num.trapezoid_uniform": {
+   "args": [
+    "samples",
+    "step"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ],
+    1.0
+   ],
+   "evidence": "src/advanced_numerical.rs:trap_uniform h*(y0/2+yn/2+sum interior)",
+   "note": "samples evenly spaced by step"
+  },
+  "phys.acceleration": {
+   "args": [
+    "delta_velocity_m_s",
+    "time_s"
+   ],
+   "fixture": [
+    2.0,
+    3.0
+   ],
+   "evidence": "src/physics.rs:run two(args) -> dv/t"
+  },
+  "phys.centripetal_accel": {
+   "args": [
+    "velocity_m_s",
+    "radius_m"
+   ],
+   "fixture": [
+    10,
+    5
+   ],
+   "evidence": "src/physics.rs:run two(args) -> v*v/r"
+  },
+  "phys.centripetal_force": {
+   "args": [
+    "mass_kg",
+    "velocity_m_s",
+    "radius_m"
+   ],
+   "fixture": [
+    1.0,
+    2.0,
+    3.0
+   ],
+   "evidence": "src/physics.rs:run need(args,3) -> m*v*v/r"
+  },
+  "phys.de_broglie": {
+   "args": [
+    "momentum_kg_m_s"
+   ],
+   "fixture": [
+    2.0
+   ],
+   "evidence": "src/physics.rs:run need(args,1) -> H/|p|"
+  },
+  "phys.density": {
+   "args": [
+    "mass_kg",
+    "volume_m3"
+   ],
+   "fixture": [
+    2.0,
+    3.0
+   ],
+   "evidence": "src/physics.rs:run two(args) -> m/v"
+  },
+  "phys.efficiency": {
+   "args": [
+    "output",
+    "input"
+   ],
+   "fixture": [
+    2.0,
+    3.0
+   ],
+   "evidence": "src/physics.rs:run two(args) -> outp/inp*100",
+   "note": "returns percent; any consistent units"
+  },
+  "phys.escape_velocity": {
+   "args": [
+    "mass_kg",
+    "radius_m"
+   ],
+   "fixture": [
+    2.0,
+    3.0
+   ],
+   "evidence": "src/physics.rs:run two(args) -> sqrt(2*G*m/r)",
+   "note": "mass of central body"
+  },
+  "phys.force": {
+   "args": [
+    "mass_kg",
+    "acceleration_m_s2"
+   ],
+   "fixture": [
+    2.0,
+    3.0
+   ],
+   "evidence": "src/physics.rs:run two(args) -> m*a"
+  },
+  "phys.frequency_from_period": {
+   "args": [
+    "period_s"
+   ],
+   "fixture": [
+    2.0
+   ],
+   "evidence": "src/physics.rs:run need(args,1) -> 1/t"
+  },
+  "phys.grav_force": {
+   "args": [
+    "mass1_kg",
+    "mass2_kg",
+    "distance_m"
+   ],
+   "fixture": [
+    1.0,
+    2.0,
+    3.0
+   ],
+   "evidence": "src/physics.rs:run need(args,3) -> G*m1*m2/(r*r)"
+  },
+  "phys.hooke_force": {
+   "args": [
+    "spring_k_n_m",
+    "displacement_m"
+   ],
+   "fixture": [
+    2.0,
+    3.0
+   ],
+   "evidence": "src/physics.rs:run two(args) -> -k*x"
+  },
+  "phys.impulse": {
+   "args": [
+    "force_n",
+    "time_s"
+   ],
+   "fixture": [
+    2.0,
+    3.0
+   ],
+   "evidence": "src/physics.rs:run two(args) -> f*t"
+  },
+  "phys.kinematic_s": {
+   "args": [
+    "initial_velocity_m_s",
+    "acceleration_m_s2",
+    "time_s"
+   ],
+   "fixture": [
+    1.0,
+    2.0,
+    3.0
+   ],
+   "evidence": "src/physics.rs:run need(args,3) -> u*t+0.5*a*t*t"
+  },
+  "phys.kinematic_v": {
+   "args": [
+    "initial_velocity_m_s",
+    "acceleration_m_s2",
+    "time_s"
+   ],
+   "fixture": [
+    1.0,
+    2.0,
+    3.0
+   ],
+   "evidence": "src/physics.rs:run need(args,3) -> args0+args1*args2",
+   "note": "v = u + a*t"
+  },
+  "phys.kinematic_v2": {
+   "args": [
+    "initial_velocity_m_s",
+    "acceleration_m_s2",
+    "distance_m"
+   ],
+   "fixture": [
+    1.0,
+    2.0,
+    3.0
+   ],
+   "evidence": "src/physics.rs:run need(args,3) -> sqrt(u*u+2*a*s)"
+  },
+  "phys.kinetic_energy": {
+   "args": [
+    "mass_kg",
+    "velocity_m_s"
+   ],
+   "fixture": [
+    2,
+    3
+   ],
+   "evidence": "src/physics.rs:run two(args) -> 0.5*m*v*v"
+  },
+  "phys.mass_energy": {
+   "args": [
+    "mass_kg"
+   ],
+   "fixture": [
+    1
+   ],
+   "evidence": "src/physics.rs:run need(args,1) -> m*C*C"
+  },
+  "phys.momentum": {
+   "args": [
+    "mass_kg",
+    "velocity_m_s"
+   ],
+   "fixture": [
+    2.0,
+    3.0
+   ],
+   "evidence": "src/physics.rs:run two(args) -> m*v"
+  },
+  "phys.orbital_period": {
+   "args": [
+    "mass_kg",
+    "radius_m"
+   ],
+   "fixture": [
+    2.0,
+    3.0
+   ],
+   "evidence": "src/physics.rs:run two(args) -> TAU*sqrt(r^3/(G*m))",
+   "note": "mass of central body"
+  },
+  "phys.orbital_velocity": {
+   "args": [
+    "mass_kg",
+    "radius_m"
+   ],
+   "fixture": [
+    2.0,
+    3.0
+   ],
+   "evidence": "src/physics.rs:run two(args) -> sqrt(G*m/r)",
+   "note": "mass of central body"
+  },
+  "phys.period_from_frequency": {
+   "args": [
+    "frequency_hz"
+   ],
+   "fixture": [
+    2.0
+   ],
+   "evidence": "src/physics.rs:run need(args,1) -> 1/f"
+  },
+  "phys.photon_energy": {
+   "args": [
+    "frequency_hz"
+   ],
+   "fixture": [
+    100000000000000.0
+   ],
+   "evidence": "src/physics.rs:run need(args,1) -> H*f"
+  },
+  "phys.potential_energy": {
+   "args": [
+    "mass_kg",
+    "gravity_m_s2",
+    "height_m"
+   ],
+   "fixture": [
+    2,
+    9.8,
+    5
+   ],
+   "evidence": "src/physics.rs:run need(args,3) -> m*g*h"
+  },
+  "phys.power": {
+   "args": [
+    "work_j",
+    "time_s"
+   ],
+   "fixture": [
+    2.0,
+    3.0
+   ],
+   "evidence": "src/physics.rs:run two(args) -> w/t"
+  },
+  "phys.pressure": {
+   "args": [
+    "force_n",
+    "area_m2"
+   ],
+   "fixture": [
+    2.0,
+    3.0
+   ],
+   "evidence": "src/physics.rs:run two(args) -> f/a"
+  },
+  "phys.projectile_max_height": {
+   "args": [
+    "velocity_m_s",
+    "angle_rad"
+   ],
+   "fixture": [
+    2.0,
+    3.0
+   ],
+   "evidence": "src/physics.rs:projectile height -> v*v*sin(th)^2/(2g)",
+   "note": "accepts 2 or 3 args; optional 3rd gravity_m_s2 defaults to 9.80665"
+  },
+  "phys.projectile_range": {
+   "args": [
+    "velocity_m_s",
+    "angle_rad",
+    "gravity_m_s2"
+   ],
+   "fixture": [
+    10,
+    0.7853981633974483,
+    10
+   ],
+   "evidence": "src/physics.rs:projectile range -> v*v*sin(2th)/g",
+   "note": "accepts 2 or 3 args; 3rd is optional gravity_m_s2 defaults to 9.80665"
+  },
+  "phys.projectile_time": {
+   "args": [
+    "velocity_m_s",
+    "angle_rad"
+   ],
+   "fixture": [
+    2.0,
+    3.0
+   ],
+   "evidence": "src/physics.rs:projectile time -> 2*v*sin(th)/g",
+   "note": "accepts 2 or 3 args; optional 3rd gravity_m_s2 defaults to 9.80665"
+  },
+  "phys.speed": {
+   "args": [
+    "distance_m",
+    "time_s"
+   ],
+   "fixture": [
+    2.0,
+    3.0
+   ],
+   "evidence": "src/physics.rs:run two(args) -> d/t"
+  },
+  "phys.spring_energy": {
+   "args": [
+    "spring_k_n_m",
+    "displacement_m"
+   ],
+   "fixture": [
+    2.0,
+    3.0
+   ],
+   "evidence": "src/physics.rs:run two(args) -> 0.5*k*x*x"
+  },
+  "phys.torque": {
+   "args": [
+    "radius_m",
+    "force_n",
+    "angle_rad"
+   ],
+   "fixture": [
+    1.0,
+    2.0,
+    3.0
+   ],
+   "evidence": "src/physics.rs:run need(args,3) -> r*f*angle.sin()"
+  },
+  "phys.wave_speed": {
+   "args": [
+    "frequency_hz",
+    "wavelength_m"
+   ],
+   "fixture": [
+    2.0,
+    3.0
+   ],
+   "evidence": "src/physics.rs:run two(args) -> f*l"
+  },
+  "phys.weight": {
+   "args": [
+    "mass_kg",
+    "gravity_m_s2"
+   ],
+   "fixture": [
+    2.0,
+    3.0
+   ],
+   "evidence": "src/physics.rs:run two(args) -> m*g"
+  },
+  "phys.work": {
+   "args": [
+    "force_n",
+    "distance_m",
+    "angle_rad"
+   ],
+   "fixture": [
+    1.0,
+    2.0,
+    3.0
+   ],
+   "evidence": "src/physics.rs:run need(args,3) -> f*d*angle.cos()"
+  },
+  "prob.bayes_negative": {
+   "args": [
+    "prior",
+    "sensitivity",
+    "specificity"
+   ],
+   "fixture": [
+    0,
+    0,
+    1
+   ],
+   "evidence": "src/advanced_probability.rs:bayes(args,false) (1-sens)*prior/((1-sens)*prior+spec*(1-prior))",
+   "note": "all three probabilities in [0,1]; returns P(condition | negative test)"
+  },
+  "prob.bayes_positive": {
+   "args": [
+    "prior",
+    "sensitivity",
+    "specificity"
+   ],
+   "fixture": [
+    0.1,
+    0.9,
+    0.8
+   ],
+   "evidence": "src/advanced_probability.rs:bayes(args,true) sens*prior/(sens*prior+(1-spec)*(1-prior))",
+   "note": "all three probabilities in [0,1]; returns P(condition | positive test)"
+  },
+  "prob.bernoulli_mean": {
+   "args": [
+    "p"
+   ],
+   "fixture": [
+    0.5
+   ],
+   "evidence": "src/advanced_probability.rs:run prob(&args[0]) -> p",
+   "note": "p in [0,1]"
+  },
+  "prob.bernoulli_pmf": {
+   "args": [
+    "x_0_or_1",
+    "p"
+   ],
+   "fixture": [
+    1,
+    0.5
+   ],
+   "evidence": "src/advanced_probability.rs:run x=args[0].as_u64, x>1 -> DOMAIN; x==1?p:1-p",
+   "note": "x must be integer 0 or 1; p in [0,1]"
+  },
+  "prob.bernoulli_variance": {
+   "args": [
+    "p"
+   ],
+   "fixture": [
+    0.5
+   ],
+   "evidence": "src/advanced_probability.rs:run p*(1-p)",
+   "note": "p in [0,1]"
+  },
+  "prob.binary_cross_entropy": {
+   "args": [
+    "y_true",
+    "p_pred"
+   ],
+   "fixture": [
+    1,
+    0.8
+   ],
+   "evidence": "src/advanced_probability.rs:cross_entropy -(y*ln p+(1-y)*ln(1-p))",
+   "note": "y_true in [0,1]; p_pred strictly in (0,1)"
+  },
+  "prob.binomial_mean": {
+   "args": [
+    "n_trials",
+    "p"
+   ],
+   "fixture": [
+    3,
+    0.5
+   ],
+   "evidence": "src/advanced_probability.rs:run args[0].as_u64*prob(args[1])",
+   "note": "n_trials non-negative integer; p in [0,1]"
+  },
+  "prob.binomial_variance": {
+   "args": [
+    "n_trials",
+    "p"
+   ],
+   "fixture": [
+    3,
+    0.5
+   ],
+   "evidence": "src/advanced_probability.rs:run n*p*(1-p)",
+   "note": "n_trials non-negative integer; p in [0,1]"
+  },
+  "prob.complement": {
+   "args": [
+    "p"
+   ],
+   "fixture": [
+    0.5
+   ],
+   "evidence": "src/advanced_probability.rs:run 1-prob(args[0])",
+   "note": "p in [0,1]"
+  },
+  "prob.conditional": {
+   "args": [
+    "p_a_and_b",
+    "p_b"
+   ],
+   "fixture": [
+    0.2,
+    0.5
+   ],
+   "evidence": "src/advanced_probability.rs:run joint/cond, cond==0 -> DIV0",
+   "note": "returns P(A|B)=P(A and B)/P(B); both in [0,1]"
+  },
+  "prob.discrete_variance": {
+   "args": [
+    "values",
+    "probs"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ],
+    [
+     0.2,
+     0.3,
+     0.5
+    ]
+   ],
+   "evidence": "src/advanced_probability.rs:expected(args,true) sum p*(x-m)^2",
+   "note": "same length; probs >=0 and must sum to 1 (tol 1e-9)"
+  },
+  "prob.expected_value": {
+   "args": [
+    "values",
+    "probs"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ],
+    [
+     0.2,
+     0.3,
+     0.5
+    ]
+   ],
+   "evidence": "src/advanced_probability.rs:expected(args,false) sum x*p",
+   "note": "same length; probs >=0 and must sum to 1 (tol 1e-9)"
+  },
+  "prob.exponential_mean": {
+   "args": [
+    "rate"
+   ],
+   "fixture": [
+    0.5
+   ],
+   "evidence": "src/advanced_probability.rs:run positive(args[0]) -> 1/l",
+   "note": "rate (lambda) > 0, not the scale"
+  },
+  "prob.exponential_variance": {
+   "args": [
+    "rate"
+   ],
+   "fixture": [
+    0.5
+   ],
+   "evidence": "src/advanced_probability.rs:run 1/(l*l)",
+   "note": "rate (lambda) > 0, not the scale"
+  },
+  "prob.geometric_cdf": {
+   "args": [
+    "k_trials",
+    "p"
+   ],
+   "fixture": [
+    3,
+    0.5
+   ],
+   "evidence": "src/advanced_probability.rs:geometric(args,true) 1-(1-p)^k",
+   "note": "k_trials integer >= 1 (trial of first success); p strictly in (0,1)"
+  },
+  "prob.geometric_mean": {
+   "args": [
+    "p"
+   ],
+   "fixture": [
+    0.5
+   ],
+   "evidence": "src/advanced_probability.rs:run prob_open -> 1/p",
+   "note": "p strictly in (0,1); trials-until-first-success convention"
+  },
+  "prob.geometric_pmf": {
+   "args": [
+    "k_trials",
+    "p"
+   ],
+   "fixture": [
+    3,
+    0.5
+   ],
+   "evidence": "src/advanced_probability.rs:geometric(args,false) (1-p)^(k-1)*p",
+   "note": "k_trials integer >= 1 (trial of first success); p strictly in (0,1)"
+  },
+  "prob.geometric_variance": {
+   "args": [
+    "p"
+   ],
+   "fixture": [
+    0.5
+   ],
+   "evidence": "src/advanced_probability.rs:run (1-p)/(p*p)",
+   "note": "p strictly in (0,1)"
+  },
+  "prob.hypergeometric_pmf": {
+   "args": [
+    "population",
+    "pop_successes",
+    "draws",
+    "k_successes"
+   ],
+   "fixture": [
+    10,
+    5,
+    4,
+    2
+   ],
+   "evidence": "src/advanced_probability.rs:hypergeometric C(K,x)*C(N-K,n-x)/C(N,n)",
+   "note": "all non-negative integers; impossible combinations return 0.0"
+  },
+  "prob.intersection_independent": {
+   "args": [
+    "p_a",
+    "p_b"
+   ],
+   "fixture": [
+    1,
+    0.5
+   ],
+   "evidence": "src/advanced_probability.rs:run prob(a)*prob(b)"
+  },
+  "prob.inv_logit": {
+   "args": [
+    "log_odds"
+   ],
+   "fixture": [
+    0.5
+   ],
+   "evidence": "src/advanced_probability.rs:run 1/(1+exp(-x))",
+   "note": "any real x; returns probability"
+  },
+  "prob.js_bernoulli": {
+   "args": [
+    "p",
+    "q"
+   ],
+   "fixture": [
+    1,
+    0.5
+   ],
+   "evidence": "src/advanced_probability.rs:js_bernoulli 0.5*(KL(p||m)+KL(q||m)), m=(p+q)/2",
+   "note": "both in [0,1]; natural log"
+  },
+  "prob.kl_bernoulli": {
+   "args": [
+    "p",
+    "q"
+   ],
+   "fixture": [
+    1,
+    0.5
+   ],
+   "evidence": "src/advanced_probability.rs:kl_bernoulli kl_term(p,q)+kl_term(1-p,1-q)",
+   "note": "KL(Bern(p)||Bern(q)); p in [0,1], q strictly in (0,1); natural log"
+  },
+  "prob.logit": {
+   "args": [
+    "p"
+   ],
+   "fixture": [
+    0.5
+   ],
+   "evidence": "src/advanced_probability.rs:run ln(p/(1-p))",
+   "note": "p strictly in (0,1)"
+  },
+  "prob.negative_binomial_pmf": {
+   "args": [
+    "k_trials",
+    "r_successes",
+    "p"
+   ],
+   "fixture": [
+    4,
+    2,
+    0.5
+   ],
+   "evidence": "src/advanced_probability.rs:negative_binomial C(k-1,r-1)*p^r*(1-p)^(k-r)",
+   "note": "P(r-th success occurs on trial k); integers, r>=1, k>=r; p strictly in (0,1)"
+  },
+  "prob.normal_interval": {
+   "args": [
+    "lower",
+    "upper",
+    "mean",
+    "sd"
+   ],
+   "fixture": [
+    0,
+    1,
+    -1,
+    1
+   ],
+   "evidence": "src/advanced_probability.rs:normal_interval cdf(b,mu,s)-cdf(a,mu,s)",
+   "note": "lower<=upper; sd>0. Bounds come first, then mean and sd"
+  },
+  "prob.normal_mean": {
+   "args": [
+    "mean",
+    "sd"
+   ],
+   "fixture": [
+    5,
+    2
+   ],
+   "evidence": "src/advanced_probability.rs:run returns mu after positive(args[1])",
+   "note": "returns mean unchanged; sd only validated (>0)"
+  },
+  "prob.normal_variance": {
+   "args": [
+    "mean",
+    "sd"
+   ],
+   "fixture": [
+    5,
+    2
+   ],
+   "evidence": "src/advanced_probability.rs:run s*s; args[0] only type-checked",
+   "note": "returns sd^2; mean is ignored apart from type check"
+  },
+  "prob.normal_z": {
+   "args": [
+    "x",
+    "mean",
+    "sd"
+   ],
+   "fixture": [
+    7,
+    5,
+    2
+   ],
+   "evidence": "src/advanced_probability.rs:normal_z (x-mu)/s",
+   "note": "sd>0"
+  },
+  "prob.normalize_weights": {
+   "args": [
+    "weights"
+   ],
+   "fixture": [
+    [
+     1.0,
+     2.0,
+     3.0
+    ]
+   ],
+   "evidence": "src/advanced_probability.rs:normalize_weights v/sum",
+   "note": "non-negative, sum must be >0"
+  },
+  "prob.odds_ratio": {
+   "args": [
+    "p1",
+    "p2"
+   ],
+   "fixture": [
+    0.2,
+    0.5
+   ],
+   "evidence": "src/advanced_probability.rs:odds_ratio (p1/(1-p1))/(p2/(1-p2))",
+   "note": "both strictly in (0,1)"
+  },
+  "prob.poisson_mean": {
+   "args": [
+    "lambda"
+   ],
+   "fixture": [
+    0.5
+   ],
+   "evidence": "src/advanced_probability.rs:run positive(args[0]) -> l",
+   "note": "lambda > 0"
+  },
+  "prob.poisson_variance": {
+   "args": [
+    "lambda"
+   ],
+   "fixture": [
+    0.5
+   ],
+   "evidence": "src/advanced_probability.rs:run positive(args[0]) -> l",
+   "note": "lambda > 0"
+  },
+  "prob.total_probability": {
+   "args": [
+    "p_a_given_b",
+    "p_b"
+   ],
+   "fixture": [
+    [
+     1,
+     0,
+     0
+    ],
+    [
+     0,
+     1,
+     0
+    ]
+   ],
+   "evidence": "src/advanced_probability.rs:total_probability sum c_i*w_i",
+   "note": "arrays of equal length: P(A|B_i) each in [0,1], and partition probs P(B_i) >=0 summing to 1"
+  },
+  "prob.uniform_mean": {
+   "args": [
+    "lower",
+    "upper"
+   ],
+   "fixture": [
+    0.2,
+    0.5
+   ],
+   "evidence": "src/advanced_probability.rs:uniform_moment (a+b)/2",
+   "note": "lower < upper"
+  },
+  "prob.uniform_variance": {
+   "args": [
+    "lower",
+    "upper"
+   ],
+   "fixture": [
+    0.2,
+    0.5
+   ],
+   "evidence": "src/advanced_probability.rs:uniform_moment (b-a)^2/12",
+   "note": "lower < upper"
+  },
+  "prob.union_independent": {
+   "args": [
+    "p_a",
+    "p_b"
+   ],
+   "fixture": [
+    1,
+    0.5
+   ],
+   "evidence": "src/advanced_probability.rs:run a+b-a*b"
+  },
+  "reg.correlation": {
+   "args": [
+    "x",
+    "y"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ],
+    [
+     2,
+     4,
+     6
+    ]
+   ],
+   "evidence": "src/advanced_stats.rs:pair_corr via xy()/pair() args[0]=x,args[1]=y; Pearson a/sqrt(b*c)"
+  },
+  "reg.linear": {
+   "args": [
+    "x",
+    "y"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ],
+    [
+     2,
+     4,
+     6
+    ]
+   ],
+   "evidence": "src/advanced_stats.rs:linear_full via xy()/pair() args[0]=x,args[1]=y; least squares y on x -> {slope,intercept,r2}"
+  },
+  "reg.linear_intercept": {
+   "args": [
+    "x",
+    "y"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ],
+    [
+     2,
+     4,
+     6
+    ]
+   ],
+   "evidence": "src/advanced_stats.rs:linear_component via xy()/pair() args[0]=x,args[1]=y; intercept=my-slope*mx"
+  },
+  "reg.linear_r2": {
+   "args": [
+    "x",
+    "y"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ],
+    [
+     2,
+     4,
+     6
+    ]
+   ],
+   "evidence": "src/advanced_stats.rs:linear_component via xy()/pair() args[0]=x,args[1]=y; r2=sxy^2/(sxx*syy)"
+  },
+  "reg.linear_slope": {
+   "args": [
+    "x",
+    "y"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ],
+    [
+     2,
+     4,
+     6
+    ]
+   ],
+   "evidence": "src/advanced_stats.rs:linear_component via xy()/pair() args[0]=x,args[1]=y; slope=sxy/sxx"
+  },
+  "reg.mae": {
+   "args": [
+    "x",
+    "y"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ],
+    [
+     2,
+     4,
+     6
+    ]
+   ],
+   "evidence": "src/advanced_stats.rs:reg_metric via xy()/pair() args[0]=x,args[1]=y; mean|y-(s*x+i)| of fitted line"
+  },
+  "reg.mse": {
+   "args": [
+    "x",
+    "y"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ],
+    [
+     2,
+     4,
+     6
+    ]
+   ],
+   "evidence": "src/advanced_stats.rs:reg_metric via xy()/pair() args[0]=x,args[1]=y; sse/n of fitted line"
+  },
+  "reg.origin_slope": {
+   "args": [
+    "x",
+    "y"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ],
+    [
+     2,
+     4,
+     6
+    ]
+   ],
+   "evidence": "src/advanced_stats.rs:origin_slope via xy()/pair() args[0]=x,args[1]=y; sum(x*y)/sum(x*x)"
+  },
+  "reg.predict": {
+   "args": [
+    "slope",
+    "intercept",
+    "x"
+   ],
+   "fixture": [
+    2,
+    1,
+    [
+     0,
+     1,
+     2
+    ]
+   ],
+   "evidence": "src/advanced_stats.rs:predict args.len()==3; slope=args[0],intercept=args[1]; slope*x+intercept",
+   "note": "x may be a single number (returns number) or an array (returns array)."
+  },
+  "reg.residuals": {
+   "args": [
+    "x",
+    "y"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ],
+    [
+     2,
+     4,
+     6
+    ]
+   ],
+   "evidence": "src/advanced_stats.rs:reg_residuals via xy()/pair() args[0]=x,args[1]=y; y-(s*x+i)"
+  },
+  "reg.rmse": {
+   "args": [
+    "x",
+    "y"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ],
+    [
+     2,
+     4,
+     6
+    ]
+   ],
+   "evidence": "src/advanced_stats.rs:reg_metric via xy()/pair() args[0]=x,args[1]=y; sqrt(sse/n)"
+  },
+  "reg.sse": {
+   "args": [
+    "x",
+    "y"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ],
+    [
+     2,
+     4,
+     6
+    ]
+   ],
+   "evidence": "src/advanced_stats.rs:reg_metric via xy()/pair() args[0]=x,args[1]=y; sum (y-(s*x+i))^2"
+  },
+  "reg.standard_error": {
+   "args": [
+    "x",
+    "y"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ],
+    [
+     2,
+     4,
+     6
+    ]
+   ],
+   "evidence": "src/advanced_stats.rs:reg_standard_error via xy()/pair() args[0]=x,args[1]=y; sqrt(sse/(n-2)), n>=3"
+  },
+  "reg.weighted_linear": {
+   "args": [
+    "x",
+    "y",
+    "weights"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ],
+    [
+     2,
+     4,
+     6
+    ],
+    [
+     1,
+     1,
+     1
+    ]
+   ],
+   "evidence": "src/advanced_stats.rs:weighted_linear args.len()==3; w=vec(args[2]) all >=0, sum>0 -> {slope,intercept}"
+  },
+  "signal.apply_bartlett": {
+   "args": [
+    "samples"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ]
+   ],
+   "evidence": "src/advanced_signal.rs:apply_window one_real/need(args,1) real_vec(args[0]); v*window_value('bartlett',i,len)"
+  },
+  "signal.apply_blackman": {
+   "args": [
+    "samples"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ]
+   ],
+   "evidence": "src/advanced_signal.rs:apply_window one_real/need(args,1) real_vec(args[0]); v*window_value('blackman',i,len)"
+  },
+  "signal.apply_hamming": {
+   "args": [
+    "samples"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ]
+   ],
+   "evidence": "src/advanced_signal.rs:apply_window one_real/need(args,1) real_vec(args[0]); v*window_value('hamming',i,len)"
+  },
+  "signal.apply_hann": {
+   "args": [
+    "samples"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ]
+   ],
+   "evidence": "src/advanced_signal.rs:apply_window one_real/need(args,1) real_vec(args[0]); v*window_value('hann',i,len)"
+  },
+  "signal.clip": {
+   "args": [
+    "samples",
+    "min_value",
+    "max_value"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3,
+     4
+    ],
+    0,
+    1
+   ],
+   "evidence": "src/advanced_signal.rs:clip need(args,3); lo=args[1],hi=args[2], lo<=hi; v.clamp(lo,hi)"
+  },
+  "signal.crest_factor": {
+   "args": [
+    "samples"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ]
+   ],
+   "evidence": "src/advanced_signal.rs:crest one_real/need(args,1) real_vec(args[0]); max|v|/rms"
+  },
+  "signal.db10": {
+   "args": [
+    "power_ratio"
+   ],
+   "fixture": [
+    5
+   ],
+   "evidence": "src/advanced_signal.rs:run need(args,1); x>0; 10*log10(x)"
+  },
+  "signal.db20": {
+   "args": [
+    "amplitude_ratio"
+   ],
+   "fixture": [
+    10
+   ],
+   "evidence": "src/advanced_signal.rs:run need(args,1); x>0; 20*log10(x)"
+  },
+  "signal.dc_remove": {
+   "args": [
+    "samples"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ]
+   ],
+   "evidence": "src/advanced_signal.rs:dc_remove one_real/need(args,1) real_vec(args[0]); v-mean"
+  },
+  "signal.dft": {
+   "args": [
+    "samples"
+   ],
+   "fixture": [
+    [
+     1,
+     0,
+     0,
+     0
+    ]
+   ],
+   "evidence": "src/advanced_signal.rs:dft_op(inverse=false) one_real/need(args,1) real_vec(args[0]); real input, len 1..=2048; naive DFT -> [[re,im]]"
+  },
+  "signal.fft": {
+   "args": [
+    "samples_pow2"
+   ],
+   "fixture": [
+    [
+     1,
+     0,
+     0,
+     0
+    ]
+   ],
+   "evidence": "src/advanced_signal.rs:fft_op(inverse=false) one_real/need(args,1) real_vec(args[0]); real input, len must be power of two"
+  },
+  "signal.from_db10": {
+   "args": [
+    "decibels"
+   ],
+   "fixture": [
+    5
+   ],
+   "evidence": "src/advanced_signal.rs:run need(args,1); 10^(db/10) -> power ratio"
+  },
+  "signal.from_db20": {
+   "args": [
+    "decibels"
+   ],
+   "fixture": [
+    5
+   ],
+   "evidence": "src/advanced_signal.rs:run need(args,1); 10^(db/20) -> amplitude ratio"
+  },
+  "signal.idft": {
+   "args": [
+    "spectrum_re_im"
+   ],
+   "fixture": [
+    [
+     [
+      1.0,
+      0.0
+     ],
+     [
+      1.0,
+      0.0
+     ],
+     [
+      1.0,
+      0.0
+     ],
+     [
+      1.0,
+      0.0
+     ]
+    ]
+   ],
+   "evidence": "src/advanced_signal.rs:idft_op need(args,1); complex_vec(args[0]) [[re,im],...], len<=2048; scaled 1/n"
+  },
+  "signal.ifft": {
+   "args": [
+    "spectrum_re_im_pow2"
+   ],
+   "fixture": [
+    [
+     [
+      1.0,
+      0.0
+     ],
+     [
+      1.0,
+      0.0
+     ],
+     [
+      1.0,
+      0.0
+     ],
+     [
+      1.0,
+      0.0
+     ]
+    ]
+   ],
+   "evidence": "src/advanced_signal.rs:fft_op(inverse=true) complex_vec(args[0]) [[re,im],...]; len power of two; scaled 1/n"
+  },
+  "signal.magnitude_spectrum": {
+   "args": [
+    "spectrum_re_im"
+   ],
+   "fixture": [
+    [
+     [
+      1.0,
+      0.0
+     ],
+     [
+      1.0,
+      0.0
+     ],
+     [
+      1.0,
+      0.0
+     ],
+     [
+      1.0,
+      0.0
+     ]
+    ]
+   ],
+   "evidence": "src/advanced_signal.rs:spectrum(mag) complex_vec(args[0]); hypot(re,im)"
+  },
+  "signal.mean": {
+   "args": [
+    "samples"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ]
+   ],
+   "evidence": "src/advanced_signal.rs:run one_real/need(args,1) real_vec(args[0]); sum/len"
+  },
+  "signal.pad_zero": {
+   "args": [
+    "samples",
+    "target_length"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3,
+     4
+    ],
+    8
+   ],
+   "evidence": "src/advanced_signal.rs:pad_zero need(args,2); n=args[1].as_u64(), len<=n<=100000; resize(n,0)"
+  },
+  "signal.peak_to_peak": {
+   "args": [
+    "samples"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ]
+   ],
+   "evidence": "src/advanced_signal.rs:run one_real/need(args,1) real_vec(args[0]); max-min"
+  },
+  "signal.phase_spectrum": {
+   "args": [
+    "spectrum_re_im"
+   ],
+   "fixture": [
+    [
+     [
+      1.0,
+      0.0
+     ],
+     [
+      1.0,
+      0.0
+     ],
+     [
+      1.0,
+      0.0
+     ],
+     [
+      1.0,
+      0.0
+     ]
+    ]
+   ],
+   "evidence": "src/advanced_signal.rs:spectrum(phase) complex_vec(args[0]); atan2(im,re) radians"
+  },
+  "signal.power_spectrum": {
+   "args": [
+    "spectrum_re_im"
+   ],
+   "fixture": [
+    [
+     [
+      1.0,
+      0.0
+     ],
+     [
+      1.0,
+      0.0
+     ],
+     [
+      1.0,
+      0.0
+     ],
+     [
+      1.0,
+      0.0
+     ]
+    ]
+   ],
+   "evidence": "src/advanced_signal.rs:spectrum(power) complex_vec(args[0]); re^2+im^2"
+  },
+  "signal.rectify": {
+   "args": [
+    "samples"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ]
+   ],
+   "evidence": "src/advanced_signal.rs:run one_real/need(args,1) real_vec(args[0]); abs(v)"
+  },
+  "signal.resample_linear": {
+   "args": [
+    "samples",
+    "n_output_points"
+   ],
+   "fixture": [
+    [
+     0,
+     10
+    ],
+    3
+   ],
+   "evidence": "src/advanced_signal.rs:resample need(args,2); n=args[1].as_u64(), 1..=100000; linear interp to n points"
+  },
+  "signal.reverse": {
+   "args": [
+    "samples"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ]
+   ],
+   "evidence": "src/advanced_signal.rs:run one_real/need(args,1) real_vec(args[0]); x.reverse()"
+  },
+  "signal.rfft": {
+   "args": [
+    "samples_pow2"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3,
+     4
+    ]
+   ],
+   "evidence": "src/advanced_signal.rs:rfft one_real/need(args,1) real_vec(args[0]); real input, len power of two; keeps n/2+1 bins"
+  },
+  "signal.snr": {
+   "args": [
+    "signal_samples",
+    "noise_samples"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ],
+    [
+     1,
+     1,
+     1
+    ]
+   ],
+   "evidence": "src/advanced_signal.rs:snr need(args,2); equal len; 10*log10(P(args[0])/P(args[1])) dB"
+  },
+  "signal.std": {
+   "args": [
+    "samples"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ]
+   ],
+   "evidence": "src/advanced_signal.rs:sig_variance(std=true) one_real/need(args,1) real_vec(args[0]); population sd (/n)"
+  },
+  "signal.variance": {
+   "args": [
+    "samples"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ]
+   ],
+   "evidence": "src/advanced_signal.rs:sig_variance(std=false) one_real/need(args,1) real_vec(args[0]); population variance (/n)"
+  },
+  "signal.window_bartlett": {
+   "args": [
+    "n_points"
+   ],
+   "fixture": [
+    5
+   ],
+   "evidence": "src/advanced_signal.rs:window need(args,1); n=args[0].as_u64(), 1..=100000; symmetric bartlett of length n"
+  },
+  "signal.window_blackman": {
+   "args": [
+    "n_points"
+   ],
+   "fixture": [
+    5
+   ],
+   "evidence": "src/advanced_signal.rs:window need(args,1); n=args[0].as_u64(), 1..=100000; symmetric blackman of length n"
+  },
+  "signal.window_hamming": {
+   "args": [
+    "n_points"
+   ],
+   "fixture": [
+    5
+   ],
+   "evidence": "src/advanced_signal.rs:window need(args,1); n=args[0].as_u64(), 1..=100000; symmetric hamming of length n"
+  },
+  "signal.window_hann": {
+   "args": [
+    "n_points"
+   ],
+   "fixture": [
+    5
+   ],
+   "evidence": "src/advanced_signal.rs:window need(args,1); n=args[0].as_u64(), 1..=100000; symmetric hann of length n"
+  },
+  "signal.zcr_rate": {
+   "args": [
+    "samples"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ]
+   ],
+   "evidence": "src/advanced_signal.rs:zcr_rate one_real/need(args,1) real_vec(args[0]); sign changes/(len-1)"
+  },
+  "stat.autocorr": {
+   "args": [
+    "values",
+    "lag"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3,
+     4
+    ],
+    1
+   ],
+   "evidence": "src/advanced_stats.rs:autocorr lag=args[1].as_u64(); 1<=lag<len; pearson(x[..n-lag],x[lag..])"
+  },
+  "stat.center": {
+   "args": [
+    "values"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ]
+   ],
+   "evidence": "src/advanced_stats.rs:center one(args) arity 1; v-mean"
+  },
+  "stat.ecdf": {
+   "args": [
+    "values",
+    "at_value"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ],
+    0.5
+   ],
+   "evidence": "src/advanced_stats.rs:ecdf q=num(args[1]); count(v<=q)/len"
+  },
+  "stat.entropy": {
+   "args": [
+    "labels"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ]
+   ],
+   "evidence": "src/advanced_stats.rs:entropy one(args) arity 1; Shannon entropy (log2) of distinct-value frequencies",
+   "note": "Each distinct numeric value is a category; result in bits."
+  },
+  "stat.five_number": {
+   "args": [
+    "values"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ]
+   ],
+   "evidence": "src/advanced_stats.rs:five_number one(args) arity 1; [min,p25,p50,p75,max]"
+  },
+  "stat.frequency": {
+   "args": [
+    "values"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ]
+   ],
+   "evidence": "src/advanced_stats.rs:frequency one(args) arity 1; [[value,count],...] sorted by bit pattern"
+  },
+  "stat.gini_coefficient": {
+   "args": [
+    "nonneg_values"
+   ],
+   "fixture": [
+    [
+     0,
+     0,
+     1,
+     1
+    ]
+   ],
+   "evidence": "src/advanced_stats.rs:gini_coefficient one(args) arity 1; any v<0 -> DOMAIN; 2*sum(i*v)/(n*sum)-(n+1)/n"
+  },
+  "stat.gini_impurity": {
+   "args": [
+    "labels"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ]
+   ],
+   "evidence": "src/advanced_stats.rs:gini_impurity one(args) arity 1; 1-sum(p^2) over distinct values",
+   "note": "Each distinct numeric value is a class label."
+  },
+  "stat.lag": {
+   "args": [
+    "values",
+    "lag_steps"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3,
+     4
+    ],
+    1
+   ],
+   "evidence": "src/advanced_stats.rs:lag k=args[1].as_u64(); x.skip(k)",
+   "note": "Returns values with the first lag_steps elements dropped (k<=len)."
+  },
+  "stat.mae": {
+   "args": [
+    "actual",
+    "predicted"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ],
+    [
+     1,
+     1,
+     1
+    ]
+   ],
+   "evidence": "src/advanced_stats.rs:metric_two pair() (a,p); mean|a-p|"
+  },
+  "stat.mape": {
+   "args": [
+    "actual",
+    "predicted"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ],
+    [
+     1,
+     1,
+     1
+    ]
+   ],
+   "evidence": "src/advanced_stats.rs:metric_two pair() (a,p); mean|(a-p)/a|*100; a==0 -> DIV0",
+   "note": "Divides by actual; result is in percent."
+  },
+  "stat.median_abs_deviation": {
+   "args": [
+    "values"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ]
+   ],
+   "evidence": "src/advanced_stats.rs:median_abs_dev one(args) arity 1; median|v-median|"
+  },
+  "stat.mse": {
+   "args": [
+    "actual",
+    "predicted"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ],
+    [
+     1,
+     1,
+     1
+    ]
+   ],
+   "evidence": "src/advanced_stats.rs:metric_two pair() (a,p); mean (a-p)^2"
+  },
+  "stat.outlier_iqr": {
+   "args": [
+    "values"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3,
+     4,
+     100
+    ]
+   ],
+   "evidence": "src/advanced_stats.rs:outlier_iqr one(args) arity 1; v<q1-1.5*iqr || v>q3+1.5*iqr"
+  },
+  "stat.outlier_z": {
+   "args": [
+    "values"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ]
+   ],
+   "evidence": "src/advanced_stats.rs:outlier_z one(args) arity 1; |v-mean|/pop_sd > threshold",
+   "note": "Accepts 1 or 2 args: optional args[1]=z_threshold (>0, default 3.0); uses population sd."
+  },
+  "stat.pooled_mean": {
+   "args": [
+    "sample_a",
+    "sample_b"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ],
+    [
+     1,
+     1,
+     1
+    ]
+   ],
+   "evidence": "src/advanced_stats.rs:pooled_mean args.len()==2; (sum a+sum b)/(len a+len b)"
+  },
+  "stat.pooled_variance": {
+   "args": [
+    "sample_a",
+    "sample_b"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ],
+    [
+     1,
+     1,
+     1
+    ]
+   ],
+   "evidence": "src/advanced_stats.rs:pooled_variance pair_two_samples() len>=2 each; ((na-1)va+(nb-1)vb)/(na+nb-2)"
+  },
+  "stat.quantile": {
+   "args": [
+    "values",
+    "q_fraction"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ],
+    0.5
+   ],
+   "evidence": "src/advanced_stats.rs:quantile q=num(args[1]) in [0,1]; percentile(x,q*100)",
+   "note": "q is a fraction 0..1, not a percent; linear interpolation."
+  },
+  "stat.quartiles": {
+   "args": [
+    "values"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ]
+   ],
+   "evidence": "src/advanced_stats.rs:quartiles one(args) arity 1; [p25,p50,p75]"
+  },
+  "stat.ranks": {
+   "args": [
+    "values"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ]
+   ],
+   "evidence": "src/advanced_stats.rs:ranks_op one(args) arity 1; 1-based ranks, ties averaged"
+  },
+  "stat.residuals": {
+   "args": [
+    "actual",
+    "predicted"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ],
+    [
+     1,
+     1,
+     1
+    ]
+   ],
+   "evidence": "src/advanced_stats.rs:residuals pair() (a,p); a-p"
+  },
+  "stat.rmse": {
+   "args": [
+    "actual",
+    "predicted"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ],
+    [
+     1,
+     1,
+     1
+    ]
+   ],
+   "evidence": "src/advanced_stats.rs:metric_two pair() (a,p); sqrt(mean (a-p)^2)"
+  },
+  "stat.sample_covariance": {
+   "args": [
+    "x",
+    "y"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ],
+    [
+     1,
+     1,
+     1
+    ]
+   ],
+   "evidence": "src/advanced_stats.rs:sample_cov via xy()/pair() args[0]=x,args[1]=y; sum(dx*dy)/(n-1)"
+  },
+  "stat.spearman": {
+   "args": [
+    "x",
+    "y"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ],
+    [
+     3,
+     2,
+     1
+    ]
+   ],
+   "evidence": "src/advanced_stats.rs:spearman via xy()/pair() args[0]=x,args[1]=y; pearson(ranks(x),ranks(y))"
+  },
+  "stat.sse": {
+   "args": [
+    "actual",
+    "predicted"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ],
+    [
+     1,
+     1,
+     1
+    ]
+   ],
+   "evidence": "src/advanced_stats.rs:metric_two pair() (a,p); sum (a-p)^2"
+  },
+  "stat.standardize_sample": {
+   "args": [
+    "values"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ]
+   ],
+   "evidence": "src/advanced_stats.rs:standardize_sample one(args) arity 1; (v-mean)/sample_sd"
+  },
+  "stat.trimmed_mean": {
+   "args": [
+    "values",
+    "trim_pct_per_tail"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3,
+     100
+    ],
+    25
+   ],
+   "evidence": "src/advanced_stats.rs:trimmed_mean p=num(args[1]) in [0,50); k=floor(p/100*n) cut each end",
+   "note": "Percent (0-50), not a fraction: 25 trims 25% from each tail."
+  },
+  "stat.unique_count": {
+   "args": [
+    "values"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ]
+   ],
+   "evidence": "src/advanced_stats.rs:unique_count one(args) arity 1; count distinct bit patterns"
+  },
+  "stat.winsorized_mean": {
+   "args": [
+    "values",
+    "winsor_pct_per_tail"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ],
+    0.5
+   ],
+   "evidence": "src/advanced_stats.rs:winsorized_mean p=num(args[1]) in [0,50); k=floor(p/100*n) clamp each end",
+   "note": "Percent (0-50), not a fraction; the audit's 0.5 means 0.5% (no-op on 3 values)."
+  },
+  "test.chi_square_gof": {
+   "args": [
+    "observed",
+    "expected"
+   ],
+   "fixture": [
+    [
+     10,
+     20
+    ],
+    [
+     15,
+     15
+    ]
+   ],
+   "evidence": "src/advanced_stats.rs:chi_square_gof pair() (o,e); e>0; sum (o-e)^2/e"
+  },
+  "test.chi_square_independence": {
+   "args": [
+    "contingency_table"
+   ],
+   "fixture": [
+    [
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      1
+     ]
+    ]
+   ],
+   "evidence": "src/advanced_stats.rs:chi_square_independence args.len()==1; rows>=2, each >=2 equal cols, counts>=0",
+   "note": "Array of rows (array of arrays) of counts."
+  },
+  "test.cohen_d": {
+   "args": [
+    "sample_a",
+    "sample_b"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ],
+    [
+     2,
+     3,
+     4
+    ]
+   ],
+   "evidence": "src/advanced_stats.rs:cohen_d pair_two_samples() len>=2 each; (mean a-mean b)/pooled_sd"
+  },
+  "test.f_variance_ratio": {
+   "args": [
+    "numerator_sample",
+    "denominator_sample"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ],
+    [
+     2,
+     4,
+     6
+    ]
+   ],
+   "evidence": "src/advanced_stats.rs:f_variance_ratio pair_two_samples(); sample_var(a)/sample_var(b)"
+  },
+  "test.mean_diff": {
+   "args": [
+    "sample_a",
+    "sample_b"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ],
+    [
+     2,
+     4,
+     6
+    ]
+   ],
+   "evidence": "src/advanced_stats.rs:mean_diff pair_two_samples() len>=2 each; mean a - mean b"
+  },
+  "test.proportion_z": {
+   "args": [
+    "sample_proportion",
+    "null_proportion",
+    "n"
+   ],
+   "fixture": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "evidence": "src/advanced_stats.rs:proportion_z args.len()==3; ph,p0 in [0,1], n>0; (ph-p0)/sqrt(p0(1-p0)/n)",
+   "note": "Proportions are fractions in [0,1], not percents."
+  },
+  "test.t_one_sample": {
+   "args": [
+    "values",
+    "hypothesized_mean"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ],
+    2
+   ],
+   "evidence": "src/advanced_stats.rs:t_one_sample args.len()==2; mu=num(args[1]); (mean-mu)/(s/sqrt n)"
+  },
+  "test.t_two_equal": {
+   "args": [
+    "sample_a",
+    "sample_b"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ],
+    [
+     2,
+     4,
+     6
+    ]
+   ],
+   "evidence": "src/advanced_stats.rs:t_two_equal pair_two_samples() len>=2 each; pooled-variance t of a minus b"
+  },
+  "test.t_welch": {
+   "args": [
+    "sample_a",
+    "sample_b"
+   ],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ],
+    [
+     2,
+     3,
+     4
+    ]
+   ],
+   "evidence": "src/advanced_stats.rs:t_welch pair_two_samples() len>=2 each; (mean a-mean b)/sqrt(va/na+vb/nb)"
+  },
+  "test.z_one_sample": {
+   "args": [
+    "sample_mean",
+    "hypothesized_mean",
+    "pop_sigma",
+    "n"
+   ],
+   "fixture": [
+    10,
+    5,
+    12,
+    6
+   ],
+   "evidence": "src/advanced_stats.rs:z_one_sample args.len()==4; m,mu,sigma,n; (m-mu)/(sigma/sqrt n)",
+   "note": "Summary-statistic inputs, not raw data; sigma>0, n>0."
+  }
+ }
+}
