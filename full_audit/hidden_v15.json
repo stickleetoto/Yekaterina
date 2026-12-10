@@ -1,0 +1,913 @@
+{
+ "version": "1.5",
+ "count": 99,
+ "note": "Operations hidden from yk.find in v1.5 because a canonical operation gives the same result. They still execute and yk.spec still answers. canonical(fixture + extra_args) equals hidden(fixture). Evidence: docs/V15_DUPLICATE_AUDIT.md.",
+ "hidden": {
+  "eng.power_vi": {
+   "canonical": "elec.power_vi",
+   "extra_args": [],
+   "fixture": [
+    2.0,
+    3.0
+   ]
+  },
+  "eng.impedance_rc": {
+   "canonical": "elec.impedance_rc",
+   "extra_args": [],
+   "fixture": [
+    2.0,
+    3.0
+   ]
+  },
+  "eng.impedance_rl": {
+   "canonical": "elec.impedance_rl",
+   "extra_args": [],
+   "fixture": [
+    2.0,
+    3.0
+   ]
+  },
+  "eng.conductance": {
+   "canonical": "elec.conductance",
+   "extra_args": [],
+   "fixture": [
+    2.0
+   ]
+  },
+  "eng.reactance_capacitive": {
+   "canonical": "elec.xc",
+   "extra_args": [],
+   "fixture": [
+    50,
+    0.0001
+   ]
+  },
+  "eng.power_ir": {
+   "canonical": "elec.power_i2r",
+   "extra_args": [],
+   "fixture": [
+    2.0,
+    3.0
+   ]
+  },
+  "eng.ohm_current": {
+   "canonical": "elec.current",
+   "extra_args": [],
+   "fixture": [
+    2.0,
+    3.0
+   ]
+  },
+  "eng.ohm_resistance": {
+   "canonical": "elec.resistance",
+   "extra_args": [],
+   "fixture": [
+    2.0,
+    3.0
+   ]
+  },
+  "eng.ohm_voltage": {
+   "canonical": "elec.voltage",
+   "extra_args": [],
+   "fixture": [
+    2,
+    5
+   ]
+  },
+  "elec.db_power_ratio": {
+   "canonical": "signal.db10",
+   "extra_args": [],
+   "fixture": [
+    10
+   ]
+  },
+  "info.snr_linear_to_db": {
+   "canonical": "signal.db10",
+   "extra_args": [],
+   "fixture": [
+    2.0
+   ]
+  },
+  "elec.db_voltage_ratio": {
+   "canonical": "signal.db20",
+   "extra_args": [],
+   "fixture": [
+    2.0
+   ]
+  },
+  "info.snr_db_to_linear": {
+   "canonical": "signal.from_db10",
+   "extra_args": [],
+   "fixture": [
+    2.0
+   ]
+  },
+  "phys.force": {
+   "canonical": "mech.force",
+   "extra_args": [],
+   "fixture": [
+    2.0,
+    3.0
+   ]
+  },
+  "phys.impulse": {
+   "canonical": "mech.impulse",
+   "extra_args": [],
+   "fixture": [
+    2.0,
+    3.0
+   ]
+  },
+  "phys.momentum": {
+   "canonical": "mech.momentum",
+   "extra_args": [],
+   "fixture": [
+    2.0,
+    3.0
+   ]
+  },
+  "phys.acceleration": {
+   "canonical": "mech.acceleration",
+   "extra_args": [],
+   "fixture": [
+    2.0,
+    3.0
+   ]
+  },
+  "phys.power": {
+   "canonical": "mech.power",
+   "extra_args": [],
+   "fixture": [
+    2.0,
+    3.0
+   ]
+  },
+  "phys.pressure": {
+   "canonical": "mech.pressure",
+   "extra_args": [],
+   "fixture": [
+    2.0,
+    3.0
+   ]
+  },
+  "phys.kinetic_energy": {
+   "canonical": "mech.kinetic_energy",
+   "extra_args": [],
+   "fixture": [
+    2,
+    3
+   ]
+  },
+  "phys.spring_energy": {
+   "canonical": "mech.spring_energy",
+   "extra_args": [],
+   "fixture": [
+    2.0,
+    3.0
+   ]
+  },
+  "phys.centripetal_accel": {
+   "canonical": "mech.centripetal_accel",
+   "extra_args": [],
+   "fixture": [
+    10,
+    5
+   ]
+  },
+  "phys.centripetal_force": {
+   "canonical": "mech.centripetal_force",
+   "extra_args": [],
+   "fixture": [
+    1.0,
+    2.0,
+    3.0
+   ]
+  },
+  "eng.gear_ratio": {
+   "canonical": "mech.gear_ratio",
+   "extra_args": [],
+   "fixture": [
+    2.0,
+    3.0
+   ]
+  },
+  "eng.mechanical_advantage": {
+   "canonical": "mech.mechanical_advantage",
+   "extra_args": [],
+   "fixture": [
+    2.0,
+    3.0
+   ]
+  },
+  "eng.strain": {
+   "canonical": "mech.strain",
+   "extra_args": [],
+   "fixture": [
+    2.0,
+    3.0
+   ]
+  },
+  "eng.stress": {
+   "canonical": "mech.stress",
+   "extra_args": [],
+   "fixture": [
+    1000,
+    0.01
+   ]
+  },
+  "eng.young_modulus": {
+   "canonical": "mech.young_modulus",
+   "extra_args": [],
+   "fixture": [
+    2.0,
+    3.0
+   ]
+  },
+  "eng.efficiency": {
+   "canonical": "mech.efficiency",
+   "extra_args": [],
+   "fixture": [
+    2.0,
+    3.0
+   ]
+  },
+  "phys.efficiency": {
+   "canonical": "mech.efficiency",
+   "extra_args": [],
+   "fixture": [
+    2.0,
+    3.0
+   ]
+  },
+  "phys.density": {
+   "canonical": "fluid.density",
+   "extra_args": [],
+   "fixture": [
+    2.0,
+    3.0
+   ]
+  },
+  "wave.mach": {
+   "canonical": "fluid.mach",
+   "extra_args": [],
+   "fixture": [
+    340,
+    340
+   ]
+  },
+  "phys.escape_velocity": {
+   "canonical": "astro.escape_velocity",
+   "extra_args": [],
+   "fixture": [
+    2.0,
+    3.0
+   ]
+  },
+  "phys.orbital_period": {
+   "canonical": "astro.orbital_period",
+   "extra_args": [],
+   "fixture": [
+    2.0,
+    3.0
+   ]
+  },
+  "phys.orbital_velocity": {
+   "canonical": "astro.orbital_velocity",
+   "extra_args": [],
+   "fixture": [
+    2.0,
+    3.0
+   ]
+  },
+  "phys.grav_force": {
+   "canonical": "astro.gravitational_force",
+   "extra_args": [],
+   "fixture": [
+    1.0,
+    2.0,
+    3.0
+   ]
+  },
+  "phys.wave_speed": {
+   "canonical": "wave.speed",
+   "extra_args": [],
+   "fixture": [
+    2.0,
+    3.0
+   ]
+  },
+  "phys.frequency_from_period": {
+   "canonical": "wave.frequency_from_period",
+   "extra_args": [],
+   "fixture": [
+    2.0
+   ]
+  },
+  "phys.period_from_frequency": {
+   "canonical": "wave.period",
+   "extra_args": [],
+   "fixture": [
+    2.0
+   ]
+  },
+  "time.hz_to_period": {
+   "canonical": "wave.period",
+   "extra_args": [],
+   "fixture": [
+    2
+   ]
+  },
+  "time.period_to_hz": {
+   "canonical": "wave.frequency_from_period",
+   "extra_args": [],
+   "fixture": [
+    2.0
+   ]
+  },
+  "astro.wien_peak": {
+   "canonical": "thermo.wien_peak",
+   "extra_args": [],
+   "fixture": [
+    5800
+   ]
+  },
+  "eng.ideal_gas_pressure": {
+   "canonical": "thermo.ideal_gas_pressure",
+   "extra_args": [],
+   "fixture": [
+    1,
+    300,
+    0.024
+   ]
+  },
+  "chem.ideal_gas_pressure": {
+   "canonical": "thermo.ideal_gas_pressure",
+   "extra_args": [],
+   "fixture": [
+    1,
+    300,
+    0.024
+   ]
+  },
+  "eng.ideal_gas_volume": {
+   "canonical": "thermo.ideal_gas_volume",
+   "extra_args": [],
+   "fixture": [
+    1.0,
+    2.0,
+    3.0
+   ]
+  },
+  "chem.ideal_gas_volume": {
+   "canonical": "thermo.ideal_gas_volume",
+   "extra_args": [],
+   "fixture": [
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "chem.ideal_gas_moles": {
+   "canonical": "thermo.ideal_gas_moles",
+   "extra_args": [],
+   "fixture": [
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "chem.ideal_gas_temperature": {
+   "canonical": "thermo.ideal_gas_temp",
+   "extra_args": [],
+   "fixture": [
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "signal.variance": {
+   "canonical": "stat.variance",
+   "extra_args": [],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ]
+   ]
+  },
+  "signal.std": {
+   "canonical": "stat.std",
+   "extra_args": [],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ]
+   ]
+  },
+  "signal.rms": {
+   "canonical": "stat.rms",
+   "extra_args": [],
+   "fixture": [
+    [
+     3,
+     4
+    ]
+   ]
+  },
+  "signal.peak_to_peak": {
+   "canonical": "stat.range",
+   "extra_args": [],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ]
+   ]
+  },
+  "signal.cumulative": {
+   "canonical": "stat.cumsum",
+   "extra_args": [],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ]
+   ]
+  },
+  "signal.dc_remove": {
+   "canonical": "stat.center",
+   "extra_args": [],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ]
+   ]
+  },
+  "reg.correlation": {
+   "canonical": "stat.correlation",
+   "extra_args": [],
+   "fixture": [
+    [
+     1,
+     2,
+     3
+    ],
+    [
+     2,
+     4,
+     6
+    ]
+   ]
+  },
+  "num.root_mean_square_error": {
+   "canonical": "stat.rmse",
+   "extra_args": [],
+   "fixture": [
+    [
+     0,
+     1,
+     2
+    ],
+    [
+     0,
+     1,
+     4
+    ]
+   ]
+  },
+  "alg.lucas": {
+   "canonical": "disc.lucas",
+   "extra_args": [],
+   "fixture": [
+    10
+   ]
+  },
+  "disc.npr": {
+   "canonical": "alg.permutation_exact",
+   "extra_args": [],
+   "fixture": [
+    10,
+    3
+   ]
+  },
+  "disc.sum_n": {
+   "canonical": "disc.triangular",
+   "extra_args": [],
+   "fixture": [
+    6
+   ]
+  },
+  "info.parity_even": {
+   "canonical": "data.parity_even",
+   "extra_args": [],
+   "fixture": [
+    8
+   ]
+  },
+  "info.parity_odd": {
+   "canonical": "data.parity_odd",
+   "extra_args": [],
+   "fixture": [
+    8
+   ]
+  },
+  "data.hamming_weight": {
+   "canonical": "bit.popcount",
+   "extra_args": [],
+   "fixture": [
+    15
+   ]
+  },
+  "num.lerp": {
+   "canonical": "math.lerp",
+   "extra_args": [],
+   "fixture": [
+    10,
+    20,
+    0.25
+   ]
+  },
+  "prob.inv_logit": {
+   "canonical": "prob.sigmoid",
+   "extra_args": [],
+   "fixture": [
+    0.5
+   ]
+  },
+  "predicate.polygon_bbox": {
+   "canonical": "curve.bbox",
+   "extra_args": [],
+   "fixture": [
+    [
+     [
+      0,
+      0
+     ],
+     [
+      10,
+      0
+     ],
+     [
+      10,
+      10
+     ],
+     [
+      0,
+      10
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   ]
+  },
+  "data.bits_to_bytes": {
+   "canonical": "unit.data",
+   "extra_args": [
+    "bit",
+    "B"
+   ],
+   "fixture": [
+    2.0
+   ]
+  },
+  "data.bytes_to_bits": {
+   "canonical": "unit.data",
+   "extra_args": [
+    "B",
+    "bit"
+   ],
+   "fixture": [
+    2
+   ]
+  },
+  "data.bytes_to_gb": {
+   "canonical": "unit.data",
+   "extra_args": [
+    "B",
+    "GB"
+   ],
+   "fixture": [
+    2.0
+   ]
+  },
+  "data.bytes_to_gib": {
+   "canonical": "unit.data",
+   "extra_args": [
+    "B",
+    "GiB"
+   ],
+   "fixture": [
+    2.0
+   ]
+  },
+  "data.bytes_to_kb": {
+   "canonical": "unit.data",
+   "extra_args": [
+    "B",
+    "KB"
+   ],
+   "fixture": [
+    2.0
+   ]
+  },
+  "data.bytes_to_kib": {
+   "canonical": "unit.data",
+   "extra_args": [
+    "B",
+    "KiB"
+   ],
+   "fixture": [
+    2.0
+   ]
+  },
+  "data.bytes_to_mb": {
+   "canonical": "unit.data",
+   "extra_args": [
+    "B",
+    "MB"
+   ],
+   "fixture": [
+    2.0
+   ]
+  },
+  "data.bytes_to_mib": {
+   "canonical": "unit.data",
+   "extra_args": [
+    "B",
+    "MiB"
+   ],
+   "fixture": [
+    2.0
+   ]
+  },
+  "data.bytes_to_tb": {
+   "canonical": "unit.data",
+   "extra_args": [
+    "B",
+    "TB"
+   ],
+   "fixture": [
+    2.0
+   ]
+  },
+  "data.bytes_to_tib": {
+   "canonical": "unit.data",
+   "extra_args": [
+    "B",
+    "TiB"
+   ],
+   "fixture": [
+    2.0
+   ]
+  },
+  "data.gb_to_bytes": {
+   "canonical": "unit.data",
+   "extra_args": [
+    "GB",
+    "B"
+   ],
+   "fixture": [
+    2.0
+   ]
+  },
+  "data.gib_to_bytes": {
+   "canonical": "unit.data",
+   "extra_args": [
+    "GiB",
+    "B"
+   ],
+   "fixture": [
+    2.0
+   ]
+  },
+  "data.kb_to_bytes": {
+   "canonical": "unit.data",
+   "extra_args": [
+    "KB",
+    "B"
+   ],
+   "fixture": [
+    2.0
+   ]
+  },
+  "data.kib_to_bytes": {
+   "canonical": "unit.data",
+   "extra_args": [
+    "KiB",
+    "B"
+   ],
+   "fixture": [
+    2.0
+   ]
+  },
+  "data.mb_to_bytes": {
+   "canonical": "unit.data",
+   "extra_args": [
+    "MB",
+    "B"
+   ],
+   "fixture": [
+    2.0
+   ]
+  },
+  "data.mib_to_bytes": {
+   "canonical": "unit.data",
+   "extra_args": [
+    "MiB",
+    "B"
+   ],
+   "fixture": [
+    2.0
+   ]
+  },
+  "data.tb_to_bytes": {
+   "canonical": "unit.data",
+   "extra_args": [
+    "TB",
+    "B"
+   ],
+   "fixture": [
+    2.0
+   ]
+  },
+  "data.tib_to_bytes": {
+   "canonical": "unit.data",
+   "extra_args": [
+    "TiB",
+    "B"
+   ],
+   "fixture": [
+    2.0
+   ]
+  },
+  "time.days_to_hours": {
+   "canonical": "unit.time",
+   "extra_args": [
+    "day",
+    "h"
+   ],
+   "fixture": [
+    2.0
+   ]
+  },
+  "time.days_to_seconds": {
+   "canonical": "unit.time",
+   "extra_args": [
+    "day",
+    "s"
+   ],
+   "fixture": [
+    2.0
+   ]
+  },
+  "time.days_to_weeks": {
+   "canonical": "unit.time",
+   "extra_args": [
+    "day",
+    "week"
+   ],
+   "fixture": [
+    2.0
+   ]
+  },
+  "time.hours_to_days": {
+   "canonical": "unit.time",
+   "extra_args": [
+    "h",
+    "day"
+   ],
+   "fixture": [
+    2.0
+   ]
+  },
+  "time.hours_to_minutes": {
+   "canonical": "unit.time",
+   "extra_args": [
+    "h",
+    "min"
+   ],
+   "fixture": [
+    2.0
+   ]
+  },
+  "time.hours_to_seconds": {
+   "canonical": "unit.time",
+   "extra_args": [
+    "h",
+    "s"
+   ],
+   "fixture": [
+    2.0
+   ]
+  },
+  "time.minutes_to_hours": {
+   "canonical": "unit.time",
+   "extra_args": [
+    "min",
+    "h"
+   ],
+   "fixture": [
+    2.0
+   ]
+  },
+  "time.minutes_to_seconds": {
+   "canonical": "unit.time",
+   "extra_args": [
+    "min",
+    "s"
+   ],
+   "fixture": [
+    2
+   ]
+  },
+  "time.ms_to_seconds": {
+   "canonical": "unit.time",
+   "extra_args": [
+    "ms",
+    "s"
+   ],
+   "fixture": [
+    2.0
+   ]
+  },
+  "time.seconds_to_days": {
+   "canonical": "unit.time",
+   "extra_args": [
+    "s",
+    "day"
+   ],
+   "fixture": [
+    2.0
+   ]
+  },
+  "time.seconds_to_hours": {
+   "canonical": "unit.time",
+   "extra_args": [
+    "s",
+    "h"
+   ],
+   "fixture": [
+    2.0
+   ]
+  },
+  "time.seconds_to_minutes": {
+   "canonical": "unit.time",
+   "extra_args": [
+    "s",
+    "min"
+   ],
+   "fixture": [
+    2.0
+   ]
+  },
+  "time.seconds_to_ms": {
+   "canonical": "unit.time",
+   "extra_args": [
+    "s",
+    "ms"
+   ],
+   "fixture": [
+    2.0
+   ]
+  },
+  "time.seconds_to_us": {
+   "canonical": "unit.time",
+   "extra_args": [
+    "s",
+    "us"
+   ],
+   "fixture": [
+    2.0
+   ]
+  },
+  "time.us_to_seconds": {
+   "canonical": "unit.time",
+   "extra_args": [
+    "us",
+    "s"
+   ],
+   "fixture": [
+    2.0
+   ]
+  },
+  "time.weeks_to_days": {
+   "canonical": "unit.time",
+   "extra_args": [
+    "week",
+    "day"
+   ],
+   "fixture": [
+    2.0
+   ]
+  }
+ }
+}

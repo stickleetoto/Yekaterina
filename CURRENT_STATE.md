@@ -48,6 +48,7 @@ Strengthen what exists before adding more. In order:
 
 - **Argument names: done.** `src/registry_v15.rs` lays real names over the 320 `args...` operations; `src/registry.rs` stays frozen. `yk.spec` reports them, `scripts/verify_v15_signatures.py` checks all 320 against the running binary.
 - Next: an independent reference generator and Golden growth for high-frequency families, then a `yk.find` discovery-success measurement set.
+- **Duplicate audit: done.** 99 operations that equal a canonical operation are hidden from `yk.find` (still executable); 26 pairs that share a formula but validate input differently are listed in `docs/V15_DUPLICATE_AUDIT.md` for a separate correctness change.
 - Optional trailing arguments (`phys.projectile_*` gravity, `mat.is_*` tolerance, `num.secant`/`num.false_position` tolerance and iteration limit, `num.logspace` base, `alg.poly_integral` constant, `stat.outlier_z` threshold, `num.second_derivative_expr` step) are not yet visible in `yk.spec`; the overlay names the commonly used arity.
 - `scripts/static_audit_v12.py` already fails on the v1.4.0 source (integrity drift in `Cargo.toml`, `Cargo.lock`, `src/lib.rs`, `src/safety.rs` and four docs) and is not part of CI; CI uses `scripts/static_audit_v15.py`.
 

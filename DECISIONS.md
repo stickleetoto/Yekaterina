@@ -324,3 +324,17 @@ points and radians. Tolerance tables, fits and sheet-metal rules stay pack
 candidates per `ROADMAP.md` ("Rare functions become extensions"). —
 `src/cad_v15.rs` module doc, `CURRENT_STATE.md`
 **Reconsider only if:** degree-based variants prove necessary in practice.
+
+## Duplicates are hidden from `yk.find`, not removed, in v1.x
+
+**Decision:** the 99 operations that give the same result as a canonical
+operation for the same concept stay registered and executable but are replaced
+by their canonical operation in `yk.find` results (2026-12-10). A query that is
+the hidden operation's full opcode still finds it. Removal waits for v2.0.
+**Reason:** the compatibility contract keeps existing canonical IDs stable, and
+duplicate hits cost the model tokens and choice. Hiding changes only discovery.
+Pairs that share a formula but validate input differently are not hidden,
+because choosing one is a correctness decision. — `docs/V15_DUPLICATE_AUDIT.md`,
+`docs/V14_FREE_COMPATIBILITY_CONTRACT.md`
+**Reconsider only if:** a hidden operation turns out to differ from its
+canonical on real inputs (`scripts/verify_v15_hidden.py` would fail).

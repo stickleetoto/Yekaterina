@@ -12,6 +12,7 @@ V14_COUNT = 4
 TOTAL_COUNT = V12_COUNT + V13_COUNT + V14_COUNT
 V15_SIGNATURE_COUNT = 320
 V15_CAD_COUNT = 17
+V15_HIDDEN_COUNT = 99
 V15_TOTAL_COUNT = TOTAL_COUNT + V15_CAD_COUNT
 NAME_RE = re.compile(r"^[a-z][a-z0-9_]{0,23}$")
 EXPECTED_DEV_PACKAGE_VERSION = "1.4.0"
@@ -107,6 +108,36 @@ def check_v15_signatures(legacy_registry: str) -> None:
         fail("registry_v15 does not layer over registry_v14")
     else:
         ok("registry_v15 layers over registry_v14")
+
+
+def check_v15_hidden(v14_ops: list[str]) -> None:
+    """Hidden duplicates are registered v1.4 operations with registered,
+    unhidden canonicals and a fixture, and the Rust table matches the JSON."""
+    doc = json.loads((ROOT / "full_audit" / "hidden_v15.json").read_text(encoding="utf-8"))
+    hidden = doc.get("hidden", {})
+    registered = set(v14_ops)
+    bad = []
+    for opcode, entry in hidden.items():
+        canonical = entry.get("canonical")
+        if opcode not in registered:
+            bad.append(f"{opcode}: not a v1.4 operation")
+        elif canonical not in registered or canonical in hidden:
+            bad.append(f"{opcode}: canonical {canonical} missing or hidden")
+        elif not isinstance(entry.get("fixture"), list) or not isinstance(entry.get("extra_args"), list):
+            bad.append(f"{opcode}: fixture or extra_args missing")
+    if doc.get("count") != V15_HIDDEN_COUNT or len(hidden) != V15_HIDDEN_COUNT or bad:
+        fail(f"v1.5 hidden list invalid ({len(hidden)} entries): {bad[:10]}")
+    else:
+        ok("v1.5 hidden list: 99 registered duplicates with unhidden canonicals")
+
+    rust = (ROOT / "src" / "registry_v15.rs").read_text(encoding="utf-8")
+    rows = re.findall(r'^\s*\("([^"]+)", "([^"]+)", &\[([^\]]*)\]\),$', rust, re.M)
+    table = {op: (canonical, re.findall(r'"([^"]+)"', extra)) for op, canonical, extra in rows}
+    expected = {op: (e["canonical"], e["extra_args"]) for op, e in hidden.items()}
+    if list(table) != list(expected) or table != expected:
+        fail("src/registry_v15.rs V15_HIDDEN differs from full_audit/hidden_v15.json")
+    else:
+        ok("src/registry_v15.rs hidden table matches full_audit/hidden_v15.json")
 
 
 def check_v15_cad(v14_ops: list[str]) -> None:
@@ -320,6 +351,7 @@ def main() -> int:
 
     check_v15_signatures(legacy_registry)
     check_v15_cad(all_ops)
+    check_v15_hidden(all_ops)
 
     server =(ROOT / "src" / "server.rs").read_text(encoding="utf-8")
     tools = re.findall(r'name\s*=\s*"(yk\.[^"]+)"', server)

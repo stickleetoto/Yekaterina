@@ -496,6 +496,122 @@ pub const V15_SIGNATURES: &[(&str, &[&str])] = &[
 ];
 // END GENERATED V15_SIGNATURES
 
+pub const V15_HIDDEN_COUNT: usize = 99;
+
+/// Operations hidden from `yk.find` because a canonical operation gives the
+/// same result: `(hidden, canonical, extra_args)`, where
+/// `canonical(hidden_args ++ extra_args) == hidden(hidden_args)`. They still
+/// resolve, execute and answer `yk.spec`; removal is a v2.0 decision. Generated
+/// from `full_audit/hidden_v15.json`; evidence in `docs/V15_DUPLICATE_AUDIT.md`.
+// BEGIN GENERATED V15_HIDDEN
+pub const V15_HIDDEN: &[(&str, &str, &[&str])] = &[
+    ("eng.power_vi", "elec.power_vi", &[]),
+    ("eng.impedance_rc", "elec.impedance_rc", &[]),
+    ("eng.impedance_rl", "elec.impedance_rl", &[]),
+    ("eng.conductance", "elec.conductance", &[]),
+    ("eng.reactance_capacitive", "elec.xc", &[]),
+    ("eng.power_ir", "elec.power_i2r", &[]),
+    ("eng.ohm_current", "elec.current", &[]),
+    ("eng.ohm_resistance", "elec.resistance", &[]),
+    ("eng.ohm_voltage", "elec.voltage", &[]),
+    ("elec.db_power_ratio", "signal.db10", &[]),
+    ("info.snr_linear_to_db", "signal.db10", &[]),
+    ("elec.db_voltage_ratio", "signal.db20", &[]),
+    ("info.snr_db_to_linear", "signal.from_db10", &[]),
+    ("phys.force", "mech.force", &[]),
+    ("phys.impulse", "mech.impulse", &[]),
+    ("phys.momentum", "mech.momentum", &[]),
+    ("phys.acceleration", "mech.acceleration", &[]),
+    ("phys.power", "mech.power", &[]),
+    ("phys.pressure", "mech.pressure", &[]),
+    ("phys.kinetic_energy", "mech.kinetic_energy", &[]),
+    ("phys.spring_energy", "mech.spring_energy", &[]),
+    ("phys.centripetal_accel", "mech.centripetal_accel", &[]),
+    ("phys.centripetal_force", "mech.centripetal_force", &[]),
+    ("eng.gear_ratio", "mech.gear_ratio", &[]),
+    ("eng.mechanical_advantage", "mech.mechanical_advantage", &[]),
+    ("eng.strain", "mech.strain", &[]),
+    ("eng.stress", "mech.stress", &[]),
+    ("eng.young_modulus", "mech.young_modulus", &[]),
+    ("eng.efficiency", "mech.efficiency", &[]),
+    ("phys.efficiency", "mech.efficiency", &[]),
+    ("phys.density", "fluid.density", &[]),
+    ("wave.mach", "fluid.mach", &[]),
+    ("phys.escape_velocity", "astro.escape_velocity", &[]),
+    ("phys.orbital_period", "astro.orbital_period", &[]),
+    ("phys.orbital_velocity", "astro.orbital_velocity", &[]),
+    ("phys.grav_force", "astro.gravitational_force", &[]),
+    ("phys.wave_speed", "wave.speed", &[]),
+    ("phys.frequency_from_period", "wave.frequency_from_period", &[]),
+    ("phys.period_from_frequency", "wave.period", &[]),
+    ("time.hz_to_period", "wave.period", &[]),
+    ("time.period_to_hz", "wave.frequency_from_period", &[]),
+    ("astro.wien_peak", "thermo.wien_peak", &[]),
+    ("eng.ideal_gas_pressure", "thermo.ideal_gas_pressure", &[]),
+    ("chem.ideal_gas_pressure", "thermo.ideal_gas_pressure", &[]),
+    ("eng.ideal_gas_volume", "thermo.ideal_gas_volume", &[]),
+    ("chem.ideal_gas_volume", "thermo.ideal_gas_volume", &[]),
+    ("chem.ideal_gas_moles", "thermo.ideal_gas_moles", &[]),
+    ("chem.ideal_gas_temperature", "thermo.ideal_gas_temp", &[]),
+    ("signal.variance", "stat.variance", &[]),
+    ("signal.std", "stat.std", &[]),
+    ("signal.rms", "stat.rms", &[]),
+    ("signal.peak_to_peak", "stat.range", &[]),
+    ("signal.cumulative", "stat.cumsum", &[]),
+    ("signal.dc_remove", "stat.center", &[]),
+    ("reg.correlation", "stat.correlation", &[]),
+    ("num.root_mean_square_error", "stat.rmse", &[]),
+    ("alg.lucas", "disc.lucas", &[]),
+    ("disc.npr", "alg.permutation_exact", &[]),
+    ("disc.sum_n", "disc.triangular", &[]),
+    ("info.parity_even", "data.parity_even", &[]),
+    ("info.parity_odd", "data.parity_odd", &[]),
+    ("data.hamming_weight", "bit.popcount", &[]),
+    ("num.lerp", "math.lerp", &[]),
+    ("prob.inv_logit", "prob.sigmoid", &[]),
+    ("predicate.polygon_bbox", "curve.bbox", &[]),
+    ("data.bits_to_bytes", "unit.data", &["bit", "B"]),
+    ("data.bytes_to_bits", "unit.data", &["B", "bit"]),
+    ("data.bytes_to_gb", "unit.data", &["B", "GB"]),
+    ("data.bytes_to_gib", "unit.data", &["B", "GiB"]),
+    ("data.bytes_to_kb", "unit.data", &["B", "KB"]),
+    ("data.bytes_to_kib", "unit.data", &["B", "KiB"]),
+    ("data.bytes_to_mb", "unit.data", &["B", "MB"]),
+    ("data.bytes_to_mib", "unit.data", &["B", "MiB"]),
+    ("data.bytes_to_tb", "unit.data", &["B", "TB"]),
+    ("data.bytes_to_tib", "unit.data", &["B", "TiB"]),
+    ("data.gb_to_bytes", "unit.data", &["GB", "B"]),
+    ("data.gib_to_bytes", "unit.data", &["GiB", "B"]),
+    ("data.kb_to_bytes", "unit.data", &["KB", "B"]),
+    ("data.kib_to_bytes", "unit.data", &["KiB", "B"]),
+    ("data.mb_to_bytes", "unit.data", &["MB", "B"]),
+    ("data.mib_to_bytes", "unit.data", &["MiB", "B"]),
+    ("data.tb_to_bytes", "unit.data", &["TB", "B"]),
+    ("data.tib_to_bytes", "unit.data", &["TiB", "B"]),
+    ("time.days_to_hours", "unit.time", &["day", "h"]),
+    ("time.days_to_seconds", "unit.time", &["day", "s"]),
+    ("time.days_to_weeks", "unit.time", &["day", "week"]),
+    ("time.hours_to_days", "unit.time", &["h", "day"]),
+    ("time.hours_to_minutes", "unit.time", &["h", "min"]),
+    ("time.hours_to_seconds", "unit.time", &["h", "s"]),
+    ("time.minutes_to_hours", "unit.time", &["min", "h"]),
+    ("time.minutes_to_seconds", "unit.time", &["min", "s"]),
+    ("time.ms_to_seconds", "unit.time", &["ms", "s"]),
+    ("time.seconds_to_days", "unit.time", &["s", "day"]),
+    ("time.seconds_to_hours", "unit.time", &["s", "h"]),
+    ("time.seconds_to_minutes", "unit.time", &["s", "min"]),
+    ("time.seconds_to_ms", "unit.time", &["s", "ms"]),
+    ("time.seconds_to_us", "unit.time", &["s", "us"]),
+    ("time.us_to_seconds", "unit.time", &["us", "s"]),
+    ("time.weeks_to_days", "unit.time", &["week", "day"]),
+];
+// END GENERATED V15_HIDDEN
+
+/// The canonical opcode that replaces `opcode` in `yk.find` results, if hidden.
+pub fn hidden_canonical(opcode: &str) -> Option<&'static str> {
+    V15_HIDDEN.iter().find(|(hidden, _, _)| *hidden == opcode).map(|(_, canonical, _)| *canonical)
+}
+
 fn overlaid() -> &'static HashMap<&'static str, OperationSpec> {
     static TABLE: OnceLock<HashMap<&'static str, OperationSpec>> = OnceLock::new();
     TABLE.get_or_init(|| {
@@ -562,10 +678,32 @@ fn push_unique(out: &mut Vec<&'static OperationSpec>, spec: &'static OperationSp
     }
 }
 
-/// Exact names first, then curated CAD phrases, then the v1.4 results in their
-/// original order (argument names laid over them; ranking never sees the new
-/// names), then CAD operations whose opcode, alias or summary contains the query.
+/// `yk.find` ranking: exact names first, then curated CAD phrases, then the
+/// v1.4 results in their original order (argument names laid over them;
+/// ranking never sees the new names), then CAD operations whose opcode, alias
+/// or summary contains the query.
+///
+/// A hidden duplicate is replaced by its canonical operation in place, unless
+/// the query is the hidden operation's full opcode. A generic alias owned by a
+/// hidden operation (`conductance`) shows the canonical one instead.
 pub fn search(query: &str, limit: usize) -> Vec<&'static OperationSpec> {
+    let mut out = Vec::new();
+    if limit == 0 { return out; }
+    let q = query.trim();
+    for spec in ranked(query, limit.saturating_mul(3).saturating_add(8)) {
+        let shown = match hidden_canonical(spec.opcode) {
+            Some(canonical) if !spec.opcode.eq_ignore_ascii_case(q) => match resolve(canonical) {
+                Some(canonical_spec) => canonical_spec,
+                None => continue,
+            },
+            _ => spec,
+        };
+        push_unique(&mut out, shown, limit);
+    }
+    out
+}
+
+fn ranked(query: &str, limit: usize) -> Vec<&'static OperationSpec> {
     let mut out = Vec::new();
     let q = query.trim();
     if limit == 0 || q.is_empty() { return out; }
@@ -661,11 +799,46 @@ mod tests {
             assert_eq!(resolve(op).unwrap().args, *args, "{op}");
         }
         for query in ["add", "standard deviation", "matrix inverse", "complex", "probability", "circle area"] {
-            let before: Vec<&str> = legacy::search(query, 10).iter().map(|s| s.opcode).collect();
+            // v1.4 order, with hidden duplicates replaced by their canonical
+            // operation and repeats dropped.
+            let mut expected: Vec<&str> = Vec::new();
+            for spec in legacy::search(query, 10) {
+                let shown = hidden_canonical(spec.opcode).unwrap_or(spec.opcode);
+                if !expected.contains(&shown) { expected.push(shown); }
+            }
             let after: Vec<&str> = search(query, 10).iter().map(|s| s.opcode).collect();
-            assert_eq!(&after[..before.len()], &before[..], "search order changed for {query:?}");
+            assert_eq!(&after[..expected.len()], &expected[..], "search order changed for {query:?}");
         }
         assert!(search("arithmetic_sum", 5).iter().all(|spec| spec.args != UNNAMED_ARGS));
+    }
+
+    #[test]
+    fn hidden_table_is_well_formed() {
+        assert_eq!(V15_HIDDEN.len(), V15_HIDDEN_COUNT);
+        let hidden: HashSet<&str> = V15_HIDDEN.iter().map(|(op, _, _)| *op).collect();
+        assert_eq!(hidden.len(), V15_HIDDEN_COUNT, "duplicate hidden opcode");
+        for (op, canonical, _) in V15_HIDDEN {
+            assert_eq!(resolve(op).unwrap().opcode, *op, "{op} must stay resolvable");
+            assert_eq!(resolve(canonical).unwrap().opcode, *canonical, "{canonical} must exist");
+            assert!(!hidden.contains(canonical), "{canonical} is itself hidden");
+            assert!(V15_CAD_OPERATIONS.iter().all(|spec| spec.opcode != *op), "{op} is new in v1.5");
+        }
+    }
+
+    #[test]
+    fn hidden_operations_leave_search_results() {
+        for (op, canonical, _) in V15_HIDDEN {
+            let words = op.split('.').nth(1).unwrap().replace('_', " ");
+            let hits: Vec<&str> = search(&words, 20).iter().map(|s| s.opcode).collect();
+            assert!(!hits.contains(op), "{op} still listed for {words:?}: {hits:?}");
+            // The exact name still finds the hidden operation itself.
+            assert_eq!(search(op, 5)[0].opcode, *op);
+            let _ = canonical;
+        }
+        let hits: Vec<&str> = search("variance", 20).iter().map(|s| s.opcode).collect();
+        assert!(hits.contains(&"stat.variance") && !hits.contains(&"signal.variance"), "{hits:?}");
+        let hits: Vec<&str> = search("ohm", 20).iter().map(|s| s.opcode).collect();
+        assert!(!hits.iter().any(|op| op.starts_with("eng.ohm_")), "{hits:?}");
     }
 
     #[test]

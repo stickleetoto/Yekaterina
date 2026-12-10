@@ -1,4 +1,4 @@
-"""Regenerate the V15_SIGNATURES table in src/registry_v15.rs.
+"""Regenerate the V15_SIGNATURES and V15_HIDDEN tables in src/registry_v15.rs.
 
 The source of truth is full_audit/signatures_v15.json: for each of the 320
 operations that the frozen v1.2 table declares as `args...`, it records the
@@ -9,7 +9,10 @@ Run after editing the JSON:
 
     python scripts/gen_signatures_v15.py
 
-`scripts/static_audit_v15.py` fails if the Rust table and the JSON disagree.
+full_audit/hidden_v15.json is the source of V15_HIDDEN: operations hidden from
+`yk.find` because a canonical operation gives the same result.
+
+`scripts/static_audit_v15.py` fails if a Rust table and its JSON disagree.
 """
 from __future__ import annotations
 
@@ -20,8 +23,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 JSON_PATH = ROOT / "full_audit" / "signatures_v15.json"
 RUST_PATH = ROOT / "src" / "registry_v15.rs"
+HIDDEN_PATH = ROOT / "full_audit" / "hidden_v15.json"
 BEGIN = "// BEGIN GENERATED V15_SIGNATURES"
 END = "// END GENERATED V15_SIGNATURES"
+HIDDEN_BEGIN = "// BEGIN GENERATED V15_HIDDEN"
+HIDDEN_END = "// END GENERATED V15_HIDDEN"
 
 
 def render(signatures: dict[str, dict]) -> str:
@@ -34,16 +40,32 @@ def render(signatures: dict[str, dict]) -> str:
     return "\n".join(lines)
 
 
+def render_hidden(hidden: dict[str, dict]) -> str:
+    lines = [HIDDEN_BEGIN, "pub const V15_HIDDEN: &[(&str, &str, &[&str])] = &["]
+    for opcode, entry in hidden.items():
+        extra = ", ".join(f'"{arg}"' for arg in entry["extra_args"])
+        lines.append(f'    ("{opcode}", "{entry["canonical"]}", &[{extra}]),')
+    lines.append("];")
+    lines.append(HIDDEN_END)
+    return "\n".join(lines)
+
+
+def replace_block(rust: str, begin: str, end: str, block: str) -> str:
+    pattern = re.compile(re.escape(begin) + r".*?" + re.escape(end), re.S)
+    if not pattern.search(rust):
+        raise SystemExit(f"generated block markers {begin!r} not found in {RUST_PATH}")
+    return pattern.sub(lambda _: block, rust, count=1)
+
+
 def main() -> int:
     doc = json.loads(JSON_PATH.read_text(encoding="utf-8"))
     signatures = doc["signatures"]
+    hidden = json.loads(HIDDEN_PATH.read_text(encoding="utf-8"))["hidden"]
     rust = RUST_PATH.read_text(encoding="utf-8")
-    pattern = re.compile(re.escape(BEGIN) + r".*?" + re.escape(END), re.S)
-    if not pattern.search(rust):
-        raise SystemExit(f"generated block markers not found in {RUST_PATH}")
-    updated = pattern.sub(lambda _: render(signatures), rust, count=1)
-    RUST_PATH.write_text(updated, encoding="utf-8", newline="\n")
-    print(f"wrote {len(signatures)} signatures to {RUST_PATH.relative_to(ROOT)}")
+    rust = replace_block(rust, BEGIN, END, render(signatures))
+    rust = replace_block(rust, HIDDEN_BEGIN, HIDDEN_END, render_hidden(hidden))
+    RUST_PATH.write_text(rust, encoding="utf-8", newline="\n")
+    print(f"wrote {len(signatures)} signatures and {len(hidden)} hidden operations to {RUST_PATH.relative_to(ROOT)}")
     return 0
 
 
