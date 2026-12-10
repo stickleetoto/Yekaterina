@@ -43,7 +43,7 @@ MCP handler and request orchestration. Owns mutable server state.
 ### `registry_v15` — `src/registry_v15.rs`
 The live registry for v1.5. Re-exports the v1.4 aggregate and replaces only `args` for the 320 operations the frozen v1.2 table declares as `args...`.
 - Names come from `full_audit/signatures_v15.json` through `scripts/gen_signatures_v15.py`.
-- `resolve`, `search` and `OPERATIONS` return the same operations in the same order as v1.4.
+- `resolve` and `OPERATIONS` return the same operations as v1.4. `search` replaces the 99 hidden duplicates in `V15_HIDDEN` (from `full_audit/hidden_v15.json`) with their canonical operation; see `docs/V15_DUPLICATE_AUDIT.md`.
 - Gated by `scripts/static_audit_v15.py` and `scripts/verify_v15_signatures.py`.
 
 ### `registry_v13` — `src/registry_v13.rs`

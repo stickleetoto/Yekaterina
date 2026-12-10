@@ -3,6 +3,7 @@
 Open development on `dev/v1.5` under the Apache License 2.0. **1,429 -> 1,446** operations: 17 2D CAD geometry operations.
 
 **Changed**
+- `yk.find` no longer lists 99 duplicate operations; it shows their canonical operation instead (for example `signal.variance` -> `stat.variance`, `eng.ohm_voltage` -> `elec.voltage`, `time.hours_to_minutes` -> `unit.time`). They still execute and answer `yk.spec`, and a query that is their full opcode still finds them. Audit and list: `docs/V15_DUPLICATE_AUDIT.md`, `full_audit/hidden_v15.json`; checked by `scripts/verify_v15_hidden.py`.
 - `yk.spec` now reports real argument names for the 320 operations the frozen v1.2 table declared only as `args...` (for example `alg.arithmetic_sum` -> `first_term, common_diff, n_terms`). Opcodes, aliases, results and `yk.find` ranking are unchanged.
 
 **Added: 2D CAD geometry** (`geo.*`, points `[x, y]`, angles radians counter-clockwise)
