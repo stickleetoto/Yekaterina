@@ -19,12 +19,157 @@ use std::sync::OnceLock;
 
 use crate::registry_v14 as legacy;
 
-pub use legacy::{BUILTIN_COUNT, OperationSource, OperationSpec, capability_code, cost_code};
+pub use legacy::{OperationSource, OperationSpec};
 
 /// The placeholder the frozen v1.2 table uses when it names no arguments.
 pub const UNNAMED_ARGS: &[&str] = &["args..."];
 
 pub const V15_SIGNATURE_COUNT: usize = 320;
+
+pub const V14_BUILTIN_COUNT: usize = 1429;
+pub const V15_CAD_COUNT: usize = 17;
+pub const BUILTIN_COUNT: usize = V14_BUILTIN_COUNT + V15_CAD_COUNT;
+
+/// v1.5 2D CAD geometry, implemented in `src/cad_v15.rs`. Points are `[x, y]`,
+/// angles radians counter-clockwise.
+pub const V15_CAD_OPERATIONS: &[OperationSpec] = &[
+    op("geo.line_intersection", &["line_intersection", "intersect_lines"],
+        &["line_a_p1", "line_a_p2", "line_b_p1", "line_b_p2"], "number[]",
+        "intersection point of two infinite lines through point pairs"),
+    op("geo.segment_intersection", &["segment_intersection", "intersect_segments"],
+        &["seg_a_start", "seg_a_end", "seg_b_start", "seg_b_end"], "number[][]",
+        "points shared by two closed segments: none, one, or the ends of a collinear overlap"),
+    op("geo.line_circle_intersection", &["line_circle_intersection"],
+        &["line_p1", "line_p2", "center", "radius"], "number[][]",
+        "intersection points of an infinite line and a circle, ordered along the line"),
+    op("geo.circle_circle_intersection", &["circle_intersection", "intersect_circles"],
+        &["center1", "radius1", "center2", "radius2"], "number[][]",
+        "intersection points of two circles, left of center1->center2 first"),
+    op("geo.circle_from_3_points", &["circle_3p", "circumcircle", "circle_through_points"],
+        &["p1", "p2", "p3"], "number[]",
+        "circle through three points as [cx, cy, radius]"),
+    op("geo.tangent_points", &["tangent_points", "circle_tangent_points"],
+        &["from_point", "center", "radius"], "number[][]",
+        "tangent points on a circle seen from an external point"),
+    op("geo.fillet", &["fillet", "corner_fillet"],
+        &["corner", "toward_a", "toward_b", "radius"], "number[][]",
+        "fillet arc between two lines meeting at a corner as [tangent_a, tangent_b, center]"),
+    op("geo.closest_point_on_segment", &["closest_point_segment", "project_point_segment"],
+        &["point", "seg_start", "seg_end"], "number[]",
+        "nearest point on a closed segment"),
+    op("geo.bulge_to_arc", &["bulge_to_arc", "dxf_bulge"],
+        &["start", "end", "bulge"], "number[]",
+        "DXF polyline bulge arc as [cx, cy, radius, start_angle_rad, sweep_rad, arc_length]"),
+    op("geo.rotate_points", &["rotate_points"],
+        &["points", "angle_rad", "origin"], "number[][]",
+        "rotate 2D points counter-clockwise about an origin"),
+    op("geo.scale_points", &["scale_points"],
+        &["points", "factor", "origin"], "number[][]",
+        "scale 2D points uniformly about an origin"),
+    op("geo.mirror_points", &["mirror_points", "reflect_points"],
+        &["points", "axis_p1", "axis_p2"], "number[][]",
+        "mirror 2D points across the line through two points"),
+    op("geo.translate_points", &["translate_points", "move_points"],
+        &["points", "offset"], "number[][]",
+        "move 2D points by an [dx, dy] offset"),
+    op("geo.bolt_circle", &["bolt_circle", "pcd_holes", "pitch_circle_holes"],
+        &["center", "radius", "count", "start_angle_rad"], "number[][]",
+        "hole positions evenly spaced on a bolt or pitch circle"),
+    op("geo.grid_points", &["grid_points", "rect_pattern"],
+        &["origin", "nx", "ny", "spacing"], "number[][]",
+        "rectangular grid pattern of points, x varies fastest"),
+    op("geo.convex_hull", &["convex_hull"],
+        &["points"], "number[][]",
+        "convex hull counter-clockwise without collinear boundary points"),
+    op("geo.vertex_angle", &["vertex_angle", "angle_at_vertex"],
+        &["a", "vertex", "b"], "number",
+        "angle a-vertex-b in radians from 0 to pi"),
+];
+
+const fn op(
+    opcode: &'static str,
+    aliases: &'static [&'static str],
+    args: &'static [&'static str],
+    returns: &'static str,
+    summary: &'static str,
+) -> OperationSpec {
+    OperationSpec { opcode, aliases, args, returns, summary, source: OperationSource::BuiltIn }
+}
+
+/// Curated phrases for common CAD requests. Every word of a phrase must appear
+/// in the query.
+const CAD_HINTS: &[(&str, &str)] = &[
+    ("line intersection", "geo.line_intersection"),
+    ("intersection of lines", "geo.line_intersection"),
+    ("intersection point", "geo.line_intersection"),
+    ("segment intersection point", "geo.segment_intersection"),
+    ("line circle intersection", "geo.line_circle_intersection"),
+    ("circle circle intersection", "geo.circle_circle_intersection"),
+    ("two circles intersect points", "geo.circle_circle_intersection"),
+    ("circle through three points", "geo.circle_from_3_points"),
+    ("circle from 3 points", "geo.circle_from_3_points"),
+    ("tangent points", "geo.tangent_points"),
+    ("tangent line circle", "geo.tangent_points"),
+    ("fillet", "geo.fillet"),
+    ("closest point segment", "geo.closest_point_on_segment"),
+    ("nearest point segment", "geo.closest_point_on_segment"),
+    ("bulge", "geo.bulge_to_arc"),
+    ("dxf arc", "geo.bulge_to_arc"),
+    ("rotate points", "geo.rotate_points"),
+    ("scale points", "geo.scale_points"),
+    ("mirror points", "geo.mirror_points"),
+    ("reflect points", "geo.mirror_points"),
+    ("translate points", "geo.translate_points"),
+    ("move points", "geo.translate_points"),
+    ("bolt circle", "geo.bolt_circle"),
+    ("pitch circle", "geo.bolt_circle"),
+    ("hole pattern circle", "geo.bolt_circle"),
+    ("grid pattern", "geo.grid_points"),
+    ("rectangular pattern", "geo.grid_points"),
+    ("hole grid", "geo.grid_points"),
+    ("convex hull", "geo.convex_hull"),
+    ("angle at vertex", "geo.vertex_angle"),
+    ("angle between three points", "geo.vertex_angle"),
+];
+
+fn tokens(text: &str) -> Vec<String> {
+    text.to_ascii_lowercase()
+        .split(|c: char| !c.is_ascii_alphanumeric())
+        .filter(|t| !t.is_empty())
+        .map(str::to_owned)
+        .collect()
+}
+
+fn cad_spec(opcode: &str) -> Option<&'static OperationSpec> {
+    V15_CAD_OPERATIONS.iter().find(|spec| spec.opcode == opcode)
+}
+
+fn cad_resolve(name: &str) -> Option<&'static OperationSpec> {
+    let raw = name.trim();
+    V15_CAD_OPERATIONS
+        .iter()
+        .find(|spec| spec.opcode == raw || spec.aliases.contains(&raw))
+        .or_else(|| {
+            V15_CAD_OPERATIONS.iter().find(|spec| {
+                spec.opcode.eq_ignore_ascii_case(raw)
+                    || spec.aliases.iter().any(|alias| alias.eq_ignore_ascii_case(raw))
+            })
+        })
+}
+
+pub fn capability_code(opcode: &str) -> &'static str {
+    if cad_spec(opcode).is_some() { "d" } else { legacy::capability_code(opcode) }
+}
+
+/// Fixed-size constructions are `1`; operations over a point list are linear.
+pub fn cost_code(opcode: &str) -> &'static str {
+    match opcode {
+        "geo.rotate_points" | "geo.scale_points" | "geo.mirror_points" | "geo.translate_points"
+        | "geo.convex_hull" | "geo.bolt_circle" | "geo.grid_points" => "n",
+        _ if cad_spec(opcode).is_some() => "1",
+        _ => legacy::cost_code(opcode),
+    }
+}
 
 // BEGIN GENERATED V15_SIGNATURES
 pub const V15_SIGNATURES: &[(&str, &[&str])] = &[
@@ -376,17 +521,25 @@ pub struct OperationsView;
 
 pub const OPERATIONS: OperationsView = OperationsView;
 
-type OperationsIter = std::iter::Map<
-    <legacy::OperationsView as IntoIterator>::IntoIter,
-    fn(&'static OperationSpec) -> &'static OperationSpec,
+type OperationsIter = std::iter::Chain<
+    std::iter::Map<
+        <legacy::OperationsView as IntoIterator>::IntoIter,
+        fn(&'static OperationSpec) -> &'static OperationSpec,
+    >,
+    std::slice::Iter<'static, OperationSpec>,
 >;
 
 impl OperationsView {
     pub const fn len(&self) -> usize { BUILTIN_COUNT }
     pub const fn is_empty(&self) -> bool { false }
 
+    /// The v1.4 aggregate in its original order with argument names laid over
+    /// it, then the v1.5 CAD operations.
     pub fn iter(&self) -> OperationsIter {
-        legacy::OPERATIONS.into_iter().map(overlay as fn(_) -> _)
+        legacy::OPERATIONS
+            .into_iter()
+            .map(overlay as fn(_) -> _)
+            .chain(V15_CAD_OPERATIONS.iter())
     }
 }
 
@@ -397,15 +550,47 @@ impl IntoIterator for OperationsView {
     fn into_iter(self) -> Self::IntoIter { self.iter() }
 }
 
-/// Same resolution as v1.4, with the argument names laid over the result.
+/// v1.4 resolution with the argument names laid over the result. New CAD
+/// aliases only take effect when v1.4 has no owner for the supplied name.
 pub fn resolve(name: &str) -> Option<&'static OperationSpec> {
-    legacy::resolve(name).map(overlay)
+    legacy::resolve(name).map(overlay).or_else(|| cad_resolve(name))
 }
 
-/// Same results in the same order as v1.4, with the argument names laid over
-/// each hit. Ranking never sees the new names, so discovery is unchanged.
+fn push_unique(out: &mut Vec<&'static OperationSpec>, spec: &'static OperationSpec, limit: usize) {
+    if out.len() < limit && !out.iter().any(|seen| seen.opcode == spec.opcode) {
+        out.push(spec);
+    }
+}
+
+/// Exact names first, then curated CAD phrases, then the v1.4 results in their
+/// original order (argument names laid over them; ranking never sees the new
+/// names), then CAD operations whose opcode, alias or summary contains the query.
 pub fn search(query: &str, limit: usize) -> Vec<&'static OperationSpec> {
-    legacy::search(query, limit).into_iter().map(overlay).collect()
+    let mut out = Vec::new();
+    let q = query.trim();
+    if limit == 0 || q.is_empty() { return out; }
+
+    if let Some(spec) = resolve(q) { push_unique(&mut out, spec, limit); }
+
+    let q_tokens = tokens(q);
+    for (phrase, opcode) in CAD_HINTS {
+        if tokens(phrase).iter().all(|word| q_tokens.contains(word)) {
+            if let Some(spec) = cad_spec(opcode) { push_unique(&mut out, spec, limit); }
+        }
+    }
+
+    for spec in legacy::search(q, limit) { push_unique(&mut out, overlay(spec), limit); }
+
+    let lower = q.to_ascii_lowercase();
+    for spec in V15_CAD_OPERATIONS {
+        if spec.opcode.contains(&lower)
+            || spec.summary.contains(&lower)
+            || spec.aliases.iter().any(|alias| alias.contains(&lower))
+        {
+            push_unique(&mut out, spec, limit);
+        }
+    }
+    out
 }
 
 #[cfg(test)]
@@ -435,8 +620,10 @@ mod tests {
 
     #[test]
     fn no_operation_is_left_unnamed() {
-        assert_eq!(OPERATIONS.len(), 1429);
-        assert_eq!(OPERATIONS.iter().count(), 1429);
+        assert_eq!(legacy::OPERATIONS.len(), V14_BUILTIN_COUNT);
+        assert_eq!(V15_CAD_OPERATIONS.len(), V15_CAD_COUNT);
+        assert_eq!(OPERATIONS.len(), 1446);
+        assert_eq!(OPERATIONS.iter().count(), 1446);
         let left: Vec<&str> = OPERATIONS
             .iter()
             .filter(|spec| spec.args == UNNAMED_ARGS)
@@ -473,11 +660,46 @@ mod tests {
         for (op, args) in V15_SIGNATURES {
             assert_eq!(resolve(op).unwrap().args, *args, "{op}");
         }
-        for query in ["add", "standard deviation", "matrix inverse", "complex", "probability"] {
+        for query in ["add", "standard deviation", "matrix inverse", "complex", "probability", "circle area"] {
             let before: Vec<&str> = legacy::search(query, 10).iter().map(|s| s.opcode).collect();
             let after: Vec<&str> = search(query, 10).iter().map(|s| s.opcode).collect();
-            assert_eq!(before, after, "search order changed for {query:?}");
+            assert_eq!(&after[..before.len()], &before[..], "search order changed for {query:?}");
         }
         assert!(search("arithmetic_sum", 5).iter().all(|spec| spec.args != UNNAMED_ARGS));
+    }
+
+    #[test]
+    fn cad_operations_are_new_and_owned() {
+        let names: HashSet<&str> = legacy::OPERATIONS.iter().map(|spec| spec.opcode).collect();
+        let mut seen = HashSet::new();
+        for spec in V15_CAD_OPERATIONS {
+            assert!(!names.contains(spec.opcode), "{} already exists in v1.4", spec.opcode);
+            assert!(seen.insert(spec.opcode), "duplicate {}", spec.opcode);
+            assert!(spec.args.iter().all(|name| is_name(name)), "{}", spec.opcode);
+            for alias in spec.aliases {
+                assert!(legacy::resolve(alias).is_none(), "{alias} is already owned in v1.4");
+                assert_eq!(resolve(alias).unwrap().opcode, spec.opcode);
+            }
+            assert_eq!(resolve(spec.opcode).unwrap().opcode, spec.opcode);
+            assert_eq!(capability_code(spec.opcode), "d");
+        }
+    }
+
+    #[test]
+    fn cad_requests_find_cad_operations() {
+        for (query, expected) in [
+            ("line intersection", "geo.line_intersection"),
+            ("intersection point of two lines", "geo.line_intersection"),
+            ("circle through three points", "geo.circle_from_3_points"),
+            ("dxf bulge to arc", "geo.bulge_to_arc"),
+            ("bolt circle hole positions", "geo.bolt_circle"),
+            ("pitch circle", "geo.bolt_circle"),
+            ("fillet radius corner", "geo.fillet"),
+            ("convex hull", "geo.convex_hull"),
+            ("mirror points", "geo.mirror_points"),
+            ("rectangular pattern", "geo.grid_points"),
+        ] {
+            assert_eq!(search(query, 5)[0].opcode, expected, "{query:?}");
+        }
     }
 }

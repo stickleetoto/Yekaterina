@@ -11,6 +11,8 @@ V13_COUNT = 15
 V14_COUNT = 4
 TOTAL_COUNT = V12_COUNT + V13_COUNT + V14_COUNT
 V15_SIGNATURE_COUNT = 320
+V15_CAD_COUNT = 17
+V15_TOTAL_COUNT = TOTAL_COUNT + V15_CAD_COUNT
 NAME_RE = re.compile(r"^[a-z][a-z0-9_]{0,23}$")
 EXPECTED_DEV_PACKAGE_VERSION = "1.4.0"
 EXPECTED_TOOLS = ["yk.compute", "yk.find", "yk.spec"]
@@ -105,6 +107,52 @@ def check_v15_signatures(legacy_registry: str) -> None:
         fail("registry_v15 does not layer over registry_v14")
     else:
         ok("registry_v15 layers over registry_v14")
+
+
+def check_v15_cad(v14_ops: list[str]) -> None:
+    """The 17 v1.5 CAD operations are registered in manifest order, new,
+    dispatched by cad_v15.rs, wired through engine_v15.rs and fixtured."""
+    manifest = json.loads((ROOT / "full_audit" / "opcodes_v15_cad.json").read_text(encoding="utf-8"))
+    cad_ops = manifest.get("opcodes", [])
+    rust = (ROOT / "src" / "registry_v15.rs").read_text(encoding="utf-8")
+    registered = re.findall(r'^\s*op\("([^"]+)"', rust, re.M)
+    if manifest.get("count") != V15_CAD_COUNT or manifest.get("registry_status") != "registered":
+        fail("v1.5 CAD manifest is not exactly 17 registered operations")
+    elif registered != cad_ops:
+        fail(f"v1.5 CAD registry specs do not match manifest order: {registered}")
+    else:
+        ok("v1.5 CAD layer is exactly 17 registered operations in manifest order")
+
+    all_ops = v14_ops + cad_ops
+    if len(all_ops) != V15_TOTAL_COUNT or len(set(all_ops)) != V15_TOTAL_COUNT:
+        fail("v1.5 aggregate registry names are not 1446 unique operations")
+    else:
+        ok("v1.5 aggregate registry is 1446 unique operations")
+
+    if "pub const BUILTIN_COUNT: usize = V14_BUILTIN_COUNT + V15_CAD_COUNT;" not in rust:
+        fail("registry_v15 aggregate count expression missing")
+    else:
+        ok("registry_v15 count expression is additive")
+
+    cad_impl = (ROOT / "src" / "cad_v15.rs").read_text(encoding="utf-8")
+    missing = [op for op in cad_ops if f'"{op}" =>' not in cad_impl]
+    if missing:
+        fail(f"v1.5 CAD dispatch is missing operations: {missing}")
+    else:
+        ok("every v1.5 CAD operation has a cad_v15 dispatch arm")
+
+    engine = (ROOT / "src" / "engine_v15.rs").read_text(encoding="utf-8")
+    if "cad_v15::execute(spec.opcode, args)" not in engine or "engine_v14::execute(spec.opcode, args)" not in engine:
+        fail("engine_v15 does not dispatch CAD first and delegate to engine_v14")
+    else:
+        ok("engine_v15 dispatches CAD first and delegates to the frozen v1.4 engine")
+
+    fixture_doc = json.loads((ROOT / "full_audit" / "fixtures_v15_cad.json").read_text(encoding="utf-8"))
+    fixtures = fixture_doc.get("fixtures", {})
+    if fixture_doc.get("count") != V15_CAD_COUNT or list(fixtures) != cad_ops:
+        fail("v1.5 CAD fixtures do not cover exactly the 17 CAD operations in order")
+    else:
+        ok("v1.5 CAD fixtures cover all 17 CAD operations")
 
 
 def main() -> int:
@@ -230,14 +278,16 @@ def main() -> int:
         '#[path = "registry_v15.rs"]\npub mod registry;',
         '#[path = "engine.rs"]\npub mod engine_v12;',
         '#[path = "engine_v13.rs"]\npub mod engine_v13;',
-        '#[path = "engine_v14.rs"]\npub mod engine;',
+        '#[path = "engine_v14.rs"]\npub mod engine_v14;',
+        '#[path = "engine_v15.rs"]\npub mod engine;',
         "pub mod math_v14;",
+        "pub mod cad_v15;",
     ]
     missing_wiring = [needle for needle in required_wiring if needle not in lib]
     if missing_wiring:
         fail(f"v1.5 additive module wiring incomplete: {missing_wiring}")
     else:
-        ok("v1.5 registry overlay and v1.4 engine/math wiring present")
+        ok("v1.5 registry/engine/CAD wiring present over the frozen v1.4 layer")
 
     dispatch = (ROOT / "src" / "engine_v14.rs").read_text(encoding="utf-8")
     math_impl = (ROOT / "src" / "math_v14.rs").read_text(encoding="utf-8")
@@ -269,8 +319,9 @@ def main() -> int:
             ok(f"agent discovery hint present: {phrase}")
 
     check_v15_signatures(legacy_registry)
+    check_v15_cad(all_ops)
 
-    server = (ROOT / "src" / "server.rs").read_text(encoding="utf-8")
+    server =(ROOT / "src" / "server.rs").read_text(encoding="utf-8")
     tools = re.findall(r'name\s*=\s*"(yk\.[^"]+)"', server)
     if tools != EXPECTED_TOOLS:
         fail(f"MCP tool surface drifted: {tools}")

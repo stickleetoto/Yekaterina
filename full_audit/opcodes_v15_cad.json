@@ -1,0 +1,25 @@
+{
+  "version": "1.5",
+  "count": 17,
+  "registry_status": "registered",
+  "note": "v1.5 2D CAD geometry operations, implemented in src/cad_v15.rs and registered in src/registry_v15.rs.",
+  "opcodes": [
+    "geo.line_intersection",
+    "geo.segment_intersection",
+    "geo.line_circle_intersection",
+    "geo.circle_circle_intersection",
+    "geo.circle_from_3_points",
+    "geo.tangent_points",
+    "geo.fillet",
+    "geo.closest_point_on_segment",
+    "geo.bulge_to_arc",
+    "geo.rotate_points",
+    "geo.scale_points",
+    "geo.mirror_points",
+    "geo.translate_points",
+    "geo.bolt_circle",
+    "geo.grid_points",
+    "geo.convex_hull",
+    "geo.vertex_angle"
+  ]
+}

@@ -11,7 +11,8 @@
 //! of them. v1.4 follows the same pattern: the complete v1.3 surface remains an
 //! explicit layer while a small math/discovery layer is placed in front of it.
 //! v1.5 adds `registry_v15`, which only lays real argument names over the
-//! 320 operations the frozen v1.2 table declares as `args...`.
+//! 320 operations the frozen v1.2 table declares as `args...`, and registers
+//! 17 2D CAD geometry operations (`cad_v15`) dispatched by `engine_v15`.
 
 pub mod advanced_matrix;
 pub mod advanced_numerical;
@@ -20,6 +21,7 @@ pub mod advanced_signal;
 pub mod advanced_stats;
 pub mod algebra;
 pub mod astronomy;
+pub mod cad_v15;
 pub mod chemistry;
 pub mod color;
 pub mod complex_math;
@@ -33,6 +35,8 @@ pub mod engine_v12;
 #[path = "engine_v13.rs"]
 pub mod engine_v13;
 #[path = "engine_v14.rs"]
+pub mod engine_v14;
+#[path = "engine_v15.rs"]
 pub mod engine;
 pub mod engineering;
 pub mod extra_math;

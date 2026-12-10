@@ -311,3 +311,16 @@ type, so unnamed arguments left models guessing order and units. An overlay
 fixes what models see without touching audited code or `yk.find` ranking. —
 `src/registry_v15.rs` module doc, `scripts/static_audit_v15.py`
 **Reconsider only if:** the v1.2 layer is deliberately unfrozen.
+
+## CAD geometry joins Core as `geo.*`, in radians
+
+**Decision:** the 17 v1.5 CAD operations (intersections, construction, DXF
+bulge arcs, point transforms, hole patterns) are Core operations named `geo.*`,
+take points as `[x, y]` and angles in radians counter-clockwise, and return
+point lists where zero, one or two points are possible (2026-12-10).
+**Reason:** they are general 2D geometry rather than one industry's rules, and
+the existing `geo.*`, `frame.*` and `geo.circle_sector_area` already use `[x, y]`
+points and radians. Tolerance tables, fits and sheet-metal rules stay pack
+candidates per `ROADMAP.md` ("Rare functions become extensions"). —
+`src/cad_v15.rs` module doc, `CURRENT_STATE.md`
+**Reconsider only if:** degree-based variants prove necessary in practice.
