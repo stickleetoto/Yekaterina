@@ -299,3 +299,15 @@ while `main` still described a proprietary freeware binary license; the owner
 chose to resolve the conflict by going fully open source. — `CURRENT_STATE.md`,
 `docs/V14_FREE_COMPATIBILITY_CONTRACT.md` ("Boundary to v1.5+"), `README.md` ("License")
 **Reconsider only if:** the owner decides to change the license again.
+
+## Argument names are an overlay, not an edit of the frozen table
+
+**Decision:** the 320 `args...` signatures in `src/registry.rs` are named in
+`src/registry_v15.rs`, which lays `args` over the v1.4 aggregate and changes
+nothing else. `src/registry.rs` stays byte-identical (2026-12-10).
+**Reason:** `src/registry.rs` is pinned by `SOURCE_INTEGRITY_V12.txt` and the
+frozen-layer audits; `yk.spec` reports only opcode, argument names and return
+type, so unnamed arguments left models guessing order and units. An overlay
+fixes what models see without touching audited code or `yk.find` ranking. —
+`src/registry_v15.rs` module doc, `scripts/static_audit_v15.py`
+**Reconsider only if:** the v1.2 layer is deliberately unfrozen.

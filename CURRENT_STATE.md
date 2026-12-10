@@ -4,7 +4,7 @@
 
 ## Current milestone
 
-**M0 — foundation for open v1.5 development.**
+**M1 — accuracy and discovery** (M0 foundation done).
 
 v1.4.0 Free is the published stable release. v1.5 is developed openly on public `dev/*` branches of this repository under the Apache License 2.0. The earlier plan to move post-v1.4 development to a private commercial line was dropped on 2026-12-10.
 
@@ -19,6 +19,7 @@ v1.4.0 Free is the published stable release. v1.5 is developed openly on public 
 | Golden gate | **527/527** |
 | Frozen v1.2 full audit | **1,410/1,410** |
 | Benchmark baseline | `bench_results/v1.4.0-frozen/` |
+| Live registry | `src/registry_v15.rs` (argument-name overlay over v1.4) |
 | Rust toolchain | 2024 / pinned 1.98.0 |
 | License | Apache-2.0 |
 
@@ -39,9 +40,12 @@ Strengthen what exists before adding more. In order:
 4. **M3 — first new operations (v1.5.0).** Calendar dates; hashes and encodings.
 5. **M4 — second new operations (v1.6.0).** Strings, semantic versions, table aggregation; macOS and Linux builds.
 
-## Known constraint for M1
+## M1 progress
 
-`src/registry.rs` is pinned by `SOURCE_INTEGRITY_V12.txt` and checked by `scripts/static_audit_v14.py`. The 320 `args...` signatures therefore cannot be filled in place without unfreezing the v1.2 layer. M1 must choose between a v1.5 signature overlay consulted by `yk.spec` and a deliberate, recorded unfreeze.
+- **Argument names: done.** `src/registry_v15.rs` lays real names over the 320 `args...` operations; `src/registry.rs` stays frozen. `yk.spec` reports them, `scripts/verify_v15_signatures.py` checks all 320 against the running binary.
+- Next: an independent reference generator and Golden growth for high-frequency families, then a `yk.find` discovery-success measurement set.
+- Optional trailing arguments (`phys.projectile_*` gravity, `mat.is_*` tolerance, `num.secant`/`num.false_position` tolerance and iteration limit, `num.logspace` base, `alg.poly_integral` constant, `stat.outlier_z` threshold, `num.second_derivative_expr` step) are not yet visible in `yk.spec`; the overlay names the commonly used arity.
+- `scripts/static_audit_v12.py` already fails on the v1.4.0 source (integrity drift in `Cargo.toml`, `Cargo.lock`, `src/lib.rs`, `src/safety.rs` and four docs) and is not part of CI; CI uses `scripts/static_audit_v15.py`.
 
 ## Release gate
 

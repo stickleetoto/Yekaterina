@@ -1,3 +1,18 @@
+# Yekaterina v1.5.0 (unreleased)
+
+Open development on `dev/v1.5` under the Apache License 2.0. Operation count stays at **1,429**.
+
+**Changed**
+- `yk.spec` now reports real argument names for the 320 operations the frozen v1.2 table declared only as `args...` (for example `alg.arithmetic_sum` -> `first_term, common_diff, n_terms`). Opcodes, aliases, results and `yk.find` ranking are unchanged.
+
+**Added**
+- `src/registry_v15.rs` overlay layer, `full_audit/signatures_v15.json` (names, a working fixture and code evidence per operation) and `scripts/gen_signatures_v15.py`.
+- `scripts/static_audit_v15.py` (replaces the v1.4 audit in CI and pins the v1.4 layer files) and `scripts/verify_v15_signatures.py` (real-process check of all 320 names and fixtures).
+- `bench_results/v1.4.0-frozen/` as the v1.5 benchmark baseline.
+
+**Audit**
+- `full_audit/run_full_audit.py` reads the v1.5 fixtures as primary inputs. Named signatures take the 320 operations off the legacy `args...` synthesis path, and without this `test.proportion_z` found no working input.
+
 # Yekaterina v1.3.0
 
 Transformer-native expansion and release finalization. **1,410 -> 1,425** built-in/control operations while preserving the complete v1.2 registry/engine baseline and the three-tool MCP surface.
