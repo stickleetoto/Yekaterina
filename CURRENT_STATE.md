@@ -14,12 +14,12 @@ v1.4.0 Free is the published stable release. v1.5 is developed openly on public 
 | Development branch | **`dev/v1.5`** (branched from `dev/v1.4` at `d227177`) |
 | Package metadata | `1.4.0` (unchanged until the first v1.5 operation lands) |
 | MCP initialize identity | `1.0.0` (hash-pinned, see `CLAUDE.md`) |
-| Operations | **1,458** (1,429 + 29 CAD geometry) |
+| Operations | **1,467** (1,429 + 38 CAD) |
 | MCP tools | **3** — `yk.compute`, `yk.find`, `yk.spec` |
 | Golden gate | **527/527** |
 | Frozen v1.2 full audit | **1,410/1,410** |
 | Benchmark baseline | `bench_results/v1.4.0-frozen/` |
-| Live registry | `src/registry_v15.rs` (argument-name overlay over v1.4, plus 29 CAD operations) |
+| Live registry | `src/registry_v15.rs` (argument-name overlay over v1.4, plus 38 CAD operations) |
 | Live engine | `src/engine_v15.rs` (input guards, CAD, then the frozen v1.4 engine) |
 | Rust toolchain | 2024 / pinned 1.98.0 |
 | License | Apache-2.0 |
@@ -30,8 +30,9 @@ v1.4.0 Free is the published stable release. v1.5 is developed openly on public 
 - `src/registry_v13.rs` / `src/engine_v13.rs` — frozen v1.3 aggregate layer, 1,425 operations.
 - `src/registry_v14.rs` / `src/engine_v14.rs` — v1.4 aggregate layer, 1,429 operations.
 - `src/math_v14.rs` — v1.4-only math implementation.
-- `src/registry_v15.rs` / `src/engine_v15.rs` — v1.5 layer: argument-name overlay and 29 CAD operations, 1,458 operations.
+- `src/registry_v15.rs` / `src/engine_v15.rs` — v1.5 layer: argument-name overlay and 38 CAD operations, 1,467 operations.
 - `src/cad_v15.rs` — v1.5 2D CAD geometry implementation.
+- `src/cad_std_v15.rs` — v1.5 CAD standards (ISO 286) and drafting arithmetic.
 
 ## v1.5 plan
 
@@ -42,7 +43,7 @@ Strengthen what exists before adding more. In order:
 3. **CAD month (2026-12-11 to mid-January 2027; general-purpose work is the long-term goal).** Pure geometry is `geo.*`; standards-table calculations will be `cad.*` in the same binary, separable into a pack later.
    - First slice (done): 17 operations, intersections, construction, DXF bulge arcs, point transforms, hole patterns.
    - Week 1 (done): 12 operations, arc-span intersections, arc from three points, arc endpoints and distance, chamfer, polygon and polyline offsets, bulge polyline length and area, segment distances.
-   - Week 2: dimensions and tolerances (ISO 286 fits, tolerance stack-up, inch fractions, degrees-minutes-seconds).
+   - Week 2 (done): 9 operations, ISO 286 IT grades, shaft and hole limits and fits, tolerance stack-up, inch fractions, degrees-minutes-seconds (`docs/V15_CAD_STANDARDS.md`).
    - Week 3: mechanical design aids (sheet-metal bends, ISO metric threads, section properties).
    - Week 4: 3D basics, CAD discovery measurement, v1.5.0 release.
 4. **M2 — installation.** `--version`, `selftest` and per-host `install` commands, a one-line installer, and version-free install docs.

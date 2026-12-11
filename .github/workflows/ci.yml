@@ -44,6 +44,7 @@ jobs:
       - run: python scripts/verify_v14_math_agent_runtime.py ./target/release/yekaterina
       - run: python scripts/verify_v15_signatures.py ./target/release/yekaterina
       - run: python scripts/verify_v15_cad_runtime.py ./target/release/yekaterina
+      - run: python scripts/verify_v15_cad_std.py ./target/release/yekaterina
       - run: python scripts/verify_v15_hidden.py ./target/release/yekaterina
       - run: python scripts/verify_v15_guards.py ./target/release/yekaterina
 

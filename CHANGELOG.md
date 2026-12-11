@@ -1,6 +1,6 @@
 # Yekaterina v1.5.0 (unreleased)
 
-Open development on `dev/v1.5` under the Apache License 2.0. **1,429 -> 1,458** operations: 29 2D CAD geometry operations.
+Open development on `dev/v1.5` under the Apache License 2.0. **1,429 -> 1,467** operations: 38 CAD operations (29 2D geometry, 9 standards and drafting).
 
 **Changed (behaviour)**
 - 18 operations now return `DOMAIN` for a negative value of a quantity that cannot be negative, matching the operation of the same concept that already did (for example `fluid.flow_rate` with a negative area, `elec.rc_tau` with a negative resistance, `phys.density` and `fluid.density` with a negative mass). Previously they returned a number. Enforced before dispatch by `src/guards_v15.rs` (`full_audit/guards_v15.json`, `scripts/verify_v15_guards.py`).
@@ -18,6 +18,12 @@ Open development on `dev/v1.5` under the Apache License 2.0. **1,429 -> 1,458** 
 - Chamfer and offsets: `geo.chamfer`; `geo.offset_polygon` (mitred, positive grows outward whatever the winding, `DOMAIN` when it collapses) and `geo.offset_polyline` (positive to the left of travel).
 - DXF LWPOLYLINE: `geo.bulge_polyline_length` and `geo.bulge_polyline_area` for vertices `[x, y, bulge]`.
 - Distances: `geo.point_segment_distance`, `geo.segment_distance`.
+
+**Added: CAD standards and drafting** (CAD month, week 2; `src/cad_std_v15.rs`, `docs/V15_CAD_STANDARDS.md`)
+- ISO 286 limits and fits in micrometres: `cad.it_tolerance` (IT1..IT18 to 3,150 mm), `cad.shaft_limits` (a..h, js, k, m, n, p, r, s), `cad.hole_limits` (D..H, JS, K, M, N, P, R, S), `cad.fit` (limits, max/min clearance, clearance/transition/interference).
+- `cad.tolerance_stack`: worst-case and root-sum-square stack-up with add/subtract directions.
+- `unit.mm_to_inch_fraction`, `unit.inch_fraction_to_mm`, `unit.deg_to_dms`, `unit.dms_to_deg`.
+- `scripts/verify_v15_cad_std.py`: 1,680 checks against an independent transcription of the ISO 286-2 tables (`full_audit/iso286_2_reference.json`), plus formula, fit, stack, fraction and DMS checks.
 - `src/cad_v15.rs`, dispatched first by the new `src/engine_v15.rs`, which delegates everything else to the frozen v1.4 engine. Aliases and `yk.find` phrases for common CAD requests ("bolt circle", "dxf bulge", "fillet", "line intersection").
 - `scripts/verify_v15_cad_runtime.py`: real-process checks of all 17 operations by geometric properties that do not reuse the engine formulas (intersections lie on both inputs, tangent radius is perpendicular, transforms preserve distances), plus discovery.
 

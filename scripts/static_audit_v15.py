@@ -11,7 +11,7 @@ V13_COUNT = 15
 V14_COUNT = 4
 TOTAL_COUNT = V12_COUNT + V13_COUNT + V14_COUNT
 V15_SIGNATURE_COUNT = 320
-V15_CAD_COUNT = 29
+V15_CAD_COUNT = 38
 V15_HIDDEN_COUNT = 113
 V15_GUARD_COUNT = 18
 V15_TOTAL_COUNT = TOTAL_COUNT + V15_CAD_COUNT
@@ -198,7 +198,7 @@ def check_v15_cad(v14_ops: list[str]) -> None:
     else:
         ok("registry_v15 count expression is additive")
 
-    cad_impl = (ROOT / "src" / "cad_v15.rs").read_text(encoding="utf-8")
+    cad_impl = (ROOT / "src" / "cad_v15.rs").read_text(encoding="utf-8") + (ROOT / "src" / "cad_std_v15.rs").read_text(encoding="utf-8")
     missing = [op for op in cad_ops if f'"{op}" =>' not in cad_impl]
     if missing:
         fail(f"v1.5 CAD dispatch is missing operations: {missing}")
@@ -206,7 +206,8 @@ def check_v15_cad(v14_ops: list[str]) -> None:
         ok("every v1.5 CAD operation has a cad_v15 dispatch arm")
 
     engine = (ROOT / "src" / "engine_v15.rs").read_text(encoding="utf-8")
-    if "cad_v15::execute(spec.opcode, args)" not in engine or "engine_v14::execute(spec.opcode, args)" not in engine:
+    if ("cad_v15::execute(spec.opcode, args)" not in engine or "cad_std_v15::execute(spec.opcode, args)" not in engine
+            or "engine_v14::execute(spec.opcode, args)" not in engine):
         fail("engine_v15 does not dispatch CAD first and delegate to engine_v14")
     else:
         ok("engine_v15 dispatches CAD first and delegates to the frozen v1.4 engine")
@@ -346,6 +347,7 @@ def main() -> int:
         '#[path = "engine_v15.rs"]\npub mod engine;',
         "pub mod math_v14;",
         "pub mod cad_v15;",
+        "pub mod cad_std_v15;",
     ]
     missing_wiring = [needle for needle in required_wiring if needle not in lib]
     if missing_wiring:
