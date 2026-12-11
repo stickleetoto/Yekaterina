@@ -1,8 +1,8 @@
 {
   "version": "1.5",
-  "count": 17,
+  "count": 29,
   "registry_status": "registered",
-  "note": "v1.5 2D CAD geometry operations, implemented in src/cad_v15.rs and registered in src/registry_v15.rs.",
+  "note": "v1.5 2D CAD geometry operations (first slice and CAD-month week 1), implemented in src/cad_v15.rs and registered in src/registry_v15.rs.",
   "opcodes": [
     "geo.line_intersection",
     "geo.segment_intersection",
@@ -20,6 +20,18 @@
     "geo.bolt_circle",
     "geo.grid_points",
     "geo.convex_hull",
-    "geo.vertex_angle"
+    "geo.vertex_angle",
+    "geo.segment_arc_intersection",
+    "geo.arc_arc_intersection",
+    "geo.arc_from_3_points",
+    "geo.arc_endpoints",
+    "geo.point_arc_distance",
+    "geo.chamfer",
+    "geo.offset_polygon",
+    "geo.offset_polyline",
+    "geo.bulge_polyline_length",
+    "geo.bulge_polyline_area",
+    "geo.point_segment_distance",
+    "geo.segment_distance"
   ]
 }

@@ -27,7 +27,7 @@ pub const UNNAMED_ARGS: &[&str] = &["args..."];
 pub const V15_SIGNATURE_COUNT: usize = 320;
 
 pub const V14_BUILTIN_COUNT: usize = 1429;
-pub const V15_CAD_COUNT: usize = 17;
+pub const V15_CAD_COUNT: usize = 29;
 pub const BUILTIN_COUNT: usize = V14_BUILTIN_COUNT + V15_CAD_COUNT;
 
 /// v1.5 2D CAD geometry, implemented in `src/cad_v15.rs`. Points are `[x, y]`,
@@ -84,6 +84,43 @@ pub const V15_CAD_OPERATIONS: &[OperationSpec] = &[
     op("geo.vertex_angle", &["vertex_angle", "angle_at_vertex"],
         &["a", "vertex", "b"], "number",
         "angle a-vertex-b in radians from 0 to pi"),
+    // CAD month, week 1. An arc is [cx, cy, radius, start_angle_rad, sweep_rad].
+    op("geo.segment_arc_intersection", &["segment_arc_intersection", "intersect_segment_arc"],
+        &["seg_start", "seg_end", "arc"], "number[][]",
+        "points shared by a closed segment and an arc span"),
+    op("geo.arc_arc_intersection", &["arc_arc_intersection", "intersect_arcs"],
+        &["arc1", "arc2"], "number[][]",
+        "points shared by two arc spans"),
+    op("geo.arc_from_3_points", &["arc_3p", "arc_through_points"],
+        &["start", "mid", "end"], "number[]",
+        "arc from start through mid to end as [cx, cy, radius, start_angle_rad, sweep_rad]"),
+    op("geo.arc_endpoints", &["arc_endpoints", "arc_points"],
+        &["arc"], "number[][]",
+        "start, end and middle points of an arc"),
+    op("geo.point_arc_distance", &["point_arc_distance", "distance_point_arc"],
+        &["point", "arc"], "number",
+        "shortest distance from a point to an arc span"),
+    op("geo.chamfer", &["chamfer", "corner_chamfer"],
+        &["corner", "toward_a", "toward_b", "distance_a", "distance_b"], "number[][]",
+        "chamfer points at given distances along the two lines of a corner"),
+    op("geo.offset_polygon", &["offset_polygon", "polygon_offset"],
+        &["points", "distance"], "number[][]",
+        "closed polygon offset with mitred corners, positive grows outward"),
+    op("geo.offset_polyline", &["offset_polyline", "polyline_offset", "parallel_polyline"],
+        &["points", "distance"], "number[][]",
+        "open polyline offset with mitred joins, positive to the left of travel"),
+    op("geo.bulge_polyline_length", &["bulge_polyline_length", "lwpolyline_length"],
+        &["vertices_xyb", "closed"], "number",
+        "length of a DXF polyline whose vertices carry bulge arcs"),
+    op("geo.bulge_polyline_area", &["bulge_polyline_area", "lwpolyline_area"],
+        &["vertices_xyb"], "number",
+        "enclosed area of a closed DXF polyline whose vertices carry bulge arcs"),
+    op("geo.point_segment_distance", &["point_segment_distance", "distance_point_segment"],
+        &["point", "seg_start", "seg_end"], "number",
+        "shortest distance from a point to a closed segment"),
+    op("geo.segment_distance", &["segment_distance", "distance_between_segments"],
+        &["seg_a_start", "seg_a_end", "seg_b_start", "seg_b_end"], "number",
+        "shortest distance between two closed segments, 0 when they touch"),
 ];
 
 const fn op(
@@ -130,6 +167,27 @@ const CAD_HINTS: &[(&str, &str)] = &[
     ("convex hull", "geo.convex_hull"),
     ("angle at vertex", "geo.vertex_angle"),
     ("angle between three points", "geo.vertex_angle"),
+    ("segment arc intersection", "geo.segment_arc_intersection"),
+    ("line arc intersection", "geo.segment_arc_intersection"),
+    ("arc arc intersection", "geo.arc_arc_intersection"),
+    ("two arcs intersect", "geo.arc_arc_intersection"),
+    ("arc through three points", "geo.arc_from_3_points"),
+    ("arc from 3 points", "geo.arc_from_3_points"),
+    ("arc endpoints", "geo.arc_endpoints"),
+    ("arc start end point", "geo.arc_endpoints"),
+    ("distance point arc", "geo.point_arc_distance"),
+    ("chamfer", "geo.chamfer"),
+    ("offset polygon", "geo.offset_polygon"),
+    ("polygon offset", "geo.offset_polygon"),
+    ("offset polyline", "geo.offset_polyline"),
+    ("parallel line offset", "geo.offset_polyline"),
+    ("polyline length bulge", "geo.bulge_polyline_length"),
+    ("lwpolyline length", "geo.bulge_polyline_length"),
+    ("polyline area bulge", "geo.bulge_polyline_area"),
+    ("lwpolyline area", "geo.bulge_polyline_area"),
+    ("distance point segment", "geo.point_segment_distance"),
+    ("distance between segments", "geo.segment_distance"),
+    ("clearance between segments", "geo.segment_distance"),
 ];
 
 fn tokens(text: &str) -> Vec<String> {
@@ -165,7 +223,8 @@ pub fn capability_code(opcode: &str) -> &'static str {
 pub fn cost_code(opcode: &str) -> &'static str {
     match opcode {
         "geo.rotate_points" | "geo.scale_points" | "geo.mirror_points" | "geo.translate_points"
-        | "geo.convex_hull" | "geo.bolt_circle" | "geo.grid_points" => "n",
+        | "geo.convex_hull" | "geo.bolt_circle" | "geo.grid_points" | "geo.offset_polygon"
+        | "geo.offset_polyline" | "geo.bulge_polyline_length" | "geo.bulge_polyline_area" => "n",
         _ if cad_spec(opcode).is_some() => "1",
         _ => legacy::cost_code(opcode),
     }
@@ -724,11 +783,19 @@ fn ranked(query: &str, limit: usize) -> Vec<&'static OperationSpec> {
 
     if let Some(spec) = resolve(q) { push_unique(&mut out, spec, limit); }
 
+    // Every matching phrase counts; the most specific (most words) comes first,
+    // so "line arc intersection" prefers the arc phrase over "line intersection".
     let q_tokens = tokens(q);
-    for (phrase, opcode) in CAD_HINTS {
-        if tokens(phrase).iter().all(|word| q_tokens.contains(word)) {
-            if let Some(spec) = cad_spec(opcode) { push_unique(&mut out, spec, limit); }
-        }
+    let mut hits: Vec<(usize, &str)> = CAD_HINTS
+        .iter()
+        .filter_map(|(phrase, opcode)| {
+            let words = tokens(phrase);
+            words.iter().all(|word| q_tokens.contains(word)).then_some((words.len(), *opcode))
+        })
+        .collect();
+    hits.sort_by(|a, b| b.0.cmp(&a.0));
+    for (_, opcode) in hits {
+        if let Some(spec) = cad_spec(opcode) { push_unique(&mut out, spec, limit); }
     }
 
     for spec in legacy::search(q, limit) { push_unique(&mut out, overlay(spec), limit); }
@@ -774,8 +841,8 @@ mod tests {
     fn no_operation_is_left_unnamed() {
         assert_eq!(legacy::OPERATIONS.len(), V14_BUILTIN_COUNT);
         assert_eq!(V15_CAD_OPERATIONS.len(), V15_CAD_COUNT);
-        assert_eq!(OPERATIONS.len(), 1446);
-        assert_eq!(OPERATIONS.iter().count(), 1446);
+        assert_eq!(OPERATIONS.len(), 1458);
+        assert_eq!(OPERATIONS.iter().count(), 1458);
         let left: Vec<&str> = OPERATIONS
             .iter()
             .filter(|spec| spec.args == UNNAMED_ARGS)
@@ -885,6 +952,12 @@ mod tests {
             ("convex hull", "geo.convex_hull"),
             ("mirror points", "geo.mirror_points"),
             ("rectangular pattern", "geo.grid_points"),
+            ("line arc intersection", "geo.segment_arc_intersection"),
+            ("arc through three points", "geo.arc_from_3_points"),
+            ("chamfer corner", "geo.chamfer"),
+            ("offset polygon", "geo.offset_polygon"),
+            ("lwpolyline area", "geo.bulge_polyline_area"),
+            ("distance between segments", "geo.segment_distance"),
         ] {
             assert_eq!(search(query, 5)[0].opcode, expected, "{query:?}");
         }
