@@ -43,7 +43,7 @@ MCP handler and request orchestration. Owns mutable server state.
 ### `registry_v15` — `src/registry_v15.rs`
 The live registry for v1.5. Re-exports the v1.4 aggregate and replaces only `args` for the 320 operations the frozen v1.2 table declares as `args...`.
 - Names come from `full_audit/signatures_v15.json` through `scripts/gen_signatures_v15.py`.
-- `resolve` and `OPERATIONS` return the same operations as v1.4. `search` replaces the 99 hidden duplicates in `V15_HIDDEN` (from `full_audit/hidden_v15.json`) with their canonical operation; see `docs/V15_DUPLICATE_AUDIT.md`.
+- `resolve` and `OPERATIONS` return the same operations as v1.4. `search` replaces the 113 hidden duplicates in `V15_HIDDEN` (from `full_audit/hidden_v15.json`) with their canonical operation; see `docs/V15_DUPLICATE_AUDIT.md`.
 - Gated by `scripts/static_audit_v15.py` and `scripts/verify_v15_signatures.py`.
 
 ### `registry_v13` — `src/registry_v13.rs`
@@ -61,7 +61,10 @@ Frozen v1.2 static opcode table and name-resolution implementation.
 17 2D CAD geometry operations under `geo.*`: intersections, construction, DXF bulge arcs, point transforms and hole patterns. Gated by `scripts/static_audit_v15.py` and `scripts/verify_v15_cad_runtime.py`; manifest `full_audit/opcodes_v15_cad.json`, fixtures `full_audit/fixtures_v15_cad.json`.
 
 ### `engine_v15` — `src/engine_v15.rs`
-Live dispatcher: `cad_v15` first, then the frozen `engine_v14`.
+Live dispatcher: `guards_v15` input check, then `cad_v15`, then the frozen `engine_v14`.
+
+### `guards_v15` — `src/guards_v15.rs`
+Non-negative input guards for 18 operations whose frozen implementations accepted physically impossible negative input. Table generated from `full_audit/guards_v15.json`.
 
 ### `engine_v13` — `src/engine_v13.rs`
 Live aggregate dispatcher.

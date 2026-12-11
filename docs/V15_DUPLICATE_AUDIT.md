@@ -1,7 +1,8 @@
 # v1.5 duplicate-operation audit
 
 > 2026-12-10, on the v1.5 source with the CAD layer (1,446 operations).
-> Result: 99 operations are hidden from `yk.find`; nothing is removed.
+> Result: 113 operations are hidden from `yk.find` and 18 get a non-negative
+> input guard; nothing is removed.
 
 ## Decision
 
@@ -61,30 +62,52 @@ searches for and are not duplicates. Weak inputs also made `math.floor` match
 Not covered and kept: `time.hz_to_rpm`, `time.rpm_to_hz` and the six
 `time.per_*_to_per_*` rate conversions.
 
-## Not hidden: same formula, different input validation (26 pairs)
+## Same formula, different input validation (26 pairs): resolved 2026-12-11
 
-Equal on every positive input; one side rejects input the other accepts.
-Hiding the stricter or the looser one is a correctness decision per pair, so
-these are left for a separate change.
+Equal on every positive input; one side rejected input the other accepted.
+Rule: an argument for a quantity that cannot be negative (area, mass,
+density, resistance, capacitance, inductance, frequency, length, spring
+constant, elapsed time, file size) gives `DOMAIN` when negative. Signed
+quantities (velocity, voltage, displacement) stay accepted. Zero keeps its
+existing behaviour.
 
-`eng.flow_rate` / `fluid.flow_rate`, `eng.rc_tau` / `elec.rc_tau`,
-`eng.rl_tau` / `elec.rl_tau`, `phys.density` / `chem.density`,
-`chem.density` / `fluid.density`, `chem.specific_gravity` / `fluid.specific_gravity`,
-`mech.velocity` / `fluid.velocity`, `alg.ceil_div` / `data.ceil_div`,
-`alg.stirling2` / `disc.stirling2`, `eng.dynamic_pressure` / `fluid.dynamic_pressure`,
-`chem.beer_lambert` / `optics.beer_lambert`, `eng.voltage_divider` / `elec.voltage_divider`,
-`phys.projectile_range` / `mech.projectile_range`, `info.xor_checksum` / `data.xor_checksum`,
-`eng.reynolds` / `fluid.reynolds`, `eng.reactance_inductive` / `elec.xl`,
-`eng.power_vr` / `elec.power_v2r`, `eng.energy_capacitor` / `elec.capacitor_energy`,
-`eng.energy_inductor` / `elec.inductor_energy`, `eng.resistance_series` / `vec.sum`,
-`eng.capacitance_parallel` / `vec.sum`, `phys.hooke_force` / `mech.spring_force`,
-`prob.chi2_sf` / `test.p_chi2`, `prob.f_sf` / `test.p_f`,
-`info.savings_percent` / `data.compression_savings`.
+The looser implementations sit in frozen v1.2 modules, so `src/guards_v15.rs`
+applies the rule before dispatch (`full_audit/guards_v15.json`, checked by
+`scripts/verify_v15_guards.py`).
 
-Examples: `fluid.flow_rate` returns a negative flow for a negative area where
-`eng.flow_rate` returns `DOMAIN`; `phys.density` returns a negative density for
-a negative mass where `chem.density` returns `DOMAIN`. Some looser answers are
-mathematically valid (`prob.chi2_sf` of a negative value is 1).
+| Looser operation, now guarded | Guarded arguments | Strict partner | Also hidden |
+|---|---|---|---|
+| `fluid.flow_rate` | area | `eng.flow_rate` | `eng.flow_rate` → `fluid.flow_rate` |
+| `elec.rc_tau` | resistance, capacitance | `eng.rc_tau` | `eng.rc_tau` → `elec.rc_tau` |
+| `elec.rl_tau` | inductance | `eng.rl_tau` | `eng.rl_tau` → `elec.rl_tau` |
+| `phys.density`, `fluid.density` | mass | `chem.density` | `chem.density` → `fluid.density` |
+| `fluid.specific_gravity` | density | `chem.specific_gravity` | `chem.specific_gravity` → `fluid.specific_gravity` |
+| `fluid.dynamic_pressure` | density | `eng.dynamic_pressure` | `eng.dynamic_pressure` → `fluid.dynamic_pressure` |
+| `elec.voltage_divider` | r1, r2 | `eng.voltage_divider` | `eng.voltage_divider` → `elec.voltage_divider` |
+| `mech.projectile_range` | launch speed | `phys.projectile_range` | `phys.projectile_range` → `mech.projectile_range` |
+| `fluid.reynolds` | density, length | `eng.reynolds` | `eng.reynolds` → `fluid.reynolds` |
+| `elec.xl` | frequency, inductance | `eng.reactance_inductive` | `eng.reactance_inductive` → `elec.xl` |
+| `elec.capacitor_energy` | capacitance | `eng.energy_capacitor` | `eng.energy_capacitor` → `elec.capacitor_energy` |
+| `elec.inductor_energy` | inductance | `eng.energy_inductor` | `eng.energy_inductor` → `elec.inductor_energy` |
+| `mech.spring_force` | spring constant | `phys.hooke_force` | `phys.hooke_force` → `mech.spring_force` |
+| `data.compression_savings` | compressed size | `info.savings_percent` | `info.savings_percent` → `data.compression_savings` |
+| `optics.beer_lambert` | absorptivity, concentration, length | `chem.beer_lambert` | no: the argument order differs |
+| `eng.power_vr` | resistance | `elec.power_v2r` | no: zero resistance is `DIV0` here, `DOMAIN` there |
+| `mech.velocity` | elapsed time | (`fluid.velocity` is a different concept) | no |
+
+That is 18 guarded operations and 14 more hidden duplicates (113 in total).
+`scripts/verify_v15_hidden.py` now also negates each fixture argument in turn,
+so a hidden operation and its canonical must agree on negative input too.
+
+Kept as they are, both sides correct for their own domain:
+
+| Pair | Why both stay |
+|---|---|
+| `alg.ceil_div` / `data.ceil_div` | signed integer division versus unsigned byte counts |
+| `alg.stirling2` / `disc.stirling2` | same values; only the size limit differs |
+| `info.xor_checksum` / `data.xor_checksum` | same values; only the error code for out-of-range bytes differs |
+| `eng.resistance_series`, `eng.capacitance_parallel` / `vec.sum` | component sums reject negative parts; a plain sum does not |
+| `prob.chi2_sf` / `test.p_chi2`, `prob.f_sf` / `test.p_f` | a survival function at a negative point is 1; a negative test statistic is invalid |
 
 ## Not duplicates (kept)
 

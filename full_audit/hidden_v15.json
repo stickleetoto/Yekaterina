@@ -1,6 +1,6 @@
 {
  "version": "1.5",
- "count": 99,
+ "count": 113,
  "note": "Operations hidden from yk.find in v1.5 because a canonical operation gives the same result. They still execute and yk.spec still answers. canonical(fixture + extra_args) equals hidden(fixture). Evidence: docs/V15_DUPLICATE_AUDIT.md.",
  "hidden": {
   "eng.power_vi": {
@@ -906,6 +906,122 @@
     "day"
    ],
    "fixture": [
+    2.0
+   ]
+  },
+  "eng.flow_rate": {
+   "canonical": "fluid.flow_rate",
+   "extra_args": [],
+   "fixture": [
+    2.0,
+    3.0
+   ]
+  },
+  "eng.rc_tau": {
+   "canonical": "elec.rc_tau",
+   "extra_args": [],
+   "fixture": [
+    2.0,
+    3.0
+   ]
+  },
+  "eng.rl_tau": {
+   "canonical": "elec.rl_tau",
+   "extra_args": [],
+   "fixture": [
+    2.0,
+    3.0
+   ]
+  },
+  "chem.density": {
+   "canonical": "fluid.density",
+   "extra_args": [],
+   "fixture": [
+    2.0,
+    2.0
+   ]
+  },
+  "chem.specific_gravity": {
+   "canonical": "fluid.specific_gravity",
+   "extra_args": [],
+   "fixture": [
+    1000,
+    1000
+   ]
+  },
+  "eng.dynamic_pressure": {
+   "canonical": "fluid.dynamic_pressure",
+   "extra_args": [],
+   "fixture": [
+    2.0,
+    3.0
+   ]
+  },
+  "eng.voltage_divider": {
+   "canonical": "elec.voltage_divider",
+   "extra_args": [],
+   "fixture": [
+    12,
+    1000,
+    1000
+   ]
+  },
+  "phys.projectile_range": {
+   "canonical": "mech.projectile_range",
+   "extra_args": [],
+   "fixture": [
+    10,
+    0.7853981633974483,
+    10
+   ]
+  },
+  "eng.reynolds": {
+   "canonical": "fluid.reynolds",
+   "extra_args": [],
+   "fixture": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "eng.reactance_inductive": {
+   "canonical": "elec.xl",
+   "extra_args": [],
+   "fixture": [
+    2.0,
+    3.0
+   ]
+  },
+  "eng.energy_capacitor": {
+   "canonical": "elec.capacitor_energy",
+   "extra_args": [],
+   "fixture": [
+    2.0,
+    3.0
+   ]
+  },
+  "eng.energy_inductor": {
+   "canonical": "elec.inductor_energy",
+   "extra_args": [],
+   "fixture": [
+    2.0,
+    3.0
+   ]
+  },
+  "phys.hooke_force": {
+   "canonical": "mech.spring_force",
+   "extra_args": [],
+   "fixture": [
+    2.0,
+    3.0
+   ]
+  },
+  "info.savings_percent": {
+   "canonical": "data.compression_savings",
+   "extra_args": [],
+   "fixture": [
+    2.0,
     2.0
    ]
   }

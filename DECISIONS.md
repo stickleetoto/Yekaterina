@@ -338,3 +338,19 @@ because choosing one is a correctness decision. — `docs/V15_DUPLICATE_AUDIT.md
 `docs/V14_FREE_COMPATIBILITY_CONTRACT.md`
 **Reconsider only if:** a hidden operation turns out to differ from its
 canonical on real inputs (`scripts/verify_v15_hidden.py` would fail).
+
+## Physically non-negative inputs are guarded, not patched in frozen modules
+
+**Decision:** an argument for a quantity that cannot be negative (area, mass,
+density, resistance, capacitance, inductance, frequency, length, spring
+constant, elapsed time, size) gives `DOMAIN` when negative, for the 18
+operations that previously returned a number (2026-12-11). Signed quantities
+stay accepted; zero keeps its existing behaviour. The check runs in
+`src/guards_v15.rs` before dispatch.
+**Reason:** for each of these an operation of the same concept already
+returned `DOMAIN`, so the two disagreed and one gave a physically meaningless
+answer. The looser code lives in frozen v1.2 modules, so the rule is layered
+in front of them, like the argument-name overlay. A correctness fix is allowed
+by the compatibility contract. — `docs/V15_DUPLICATE_AUDIT.md`
+**Reconsider only if:** a guarded operation is meant to accept signed input in
+some documented use.

@@ -9,6 +9,8 @@ Run after editing the JSON:
 
     python scripts/gen_signatures_v15.py
 
+full_audit/guards_v15.json is the source of V15_NONNEGATIVE in src/guards_v15.rs.
+
 full_audit/hidden_v15.json is the source of V15_HIDDEN: operations hidden from
 `yk.find` because a canonical operation gives the same result.
 
@@ -28,6 +30,10 @@ BEGIN = "// BEGIN GENERATED V15_SIGNATURES"
 END = "// END GENERATED V15_SIGNATURES"
 HIDDEN_BEGIN = "// BEGIN GENERATED V15_HIDDEN"
 HIDDEN_END = "// END GENERATED V15_HIDDEN"
+GUARDS_PATH = ROOT / "full_audit" / "guards_v15.json"
+GUARDS_RUST = ROOT / "src" / "guards_v15.rs"
+GUARDS_BEGIN = "// BEGIN GENERATED V15_NONNEGATIVE"
+GUARDS_END = "// END GENERATED V15_NONNEGATIVE"
 
 
 def render(signatures: dict[str, dict]) -> str:
@@ -50,6 +56,16 @@ def render_hidden(hidden: dict[str, dict]) -> str:
     return "\n".join(lines)
 
 
+def render_guards(guards: dict[str, dict]) -> str:
+    lines = [GUARDS_BEGIN, "pub const V15_NONNEGATIVE: &[(&str, &[usize])] = &["]
+    for opcode, entry in guards.items():
+        idx = ", ".join(str(i) for i in entry["nonnegative_args"])
+        lines.append(f'    ("{opcode}", &[{idx}]),')
+    lines.append("];")
+    lines.append(GUARDS_END)
+    return "\n".join(lines)
+
+
 def replace_block(rust: str, begin: str, end: str, block: str) -> str:
     pattern = re.compile(re.escape(begin) + r".*?" + re.escape(end), re.S)
     if not pattern.search(rust):
@@ -65,6 +81,10 @@ def main() -> int:
     rust = replace_block(rust, BEGIN, END, render(signatures))
     rust = replace_block(rust, HIDDEN_BEGIN, HIDDEN_END, render_hidden(hidden))
     RUST_PATH.write_text(rust, encoding="utf-8", newline="\n")
+    guards = json.loads(GUARDS_PATH.read_text(encoding="utf-8"))["guards"]
+    guard_rust = replace_block(GUARDS_RUST.read_text(encoding="utf-8"), GUARDS_BEGIN, GUARDS_END, render_guards(guards))
+    GUARDS_RUST.write_text(guard_rust, encoding="utf-8", newline="\n")
+    print(f"wrote {len(guards)} guarded operations to {GUARDS_RUST.relative_to(ROOT)}")
     print(f"wrote {len(signatures)} signatures and {len(hidden)} hidden operations to {RUST_PATH.relative_to(ROOT)}")
     return 0
 

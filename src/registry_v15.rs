@@ -496,7 +496,7 @@ pub const V15_SIGNATURES: &[(&str, &[&str])] = &[
 ];
 // END GENERATED V15_SIGNATURES
 
-pub const V15_HIDDEN_COUNT: usize = 99;
+pub const V15_HIDDEN_COUNT: usize = 113;
 
 /// Operations hidden from `yk.find` because a canonical operation gives the
 /// same result: `(hidden, canonical, extra_args)`, where
@@ -604,6 +604,20 @@ pub const V15_HIDDEN: &[(&str, &str, &[&str])] = &[
     ("time.seconds_to_us", "unit.time", &["s", "us"]),
     ("time.us_to_seconds", "unit.time", &["us", "s"]),
     ("time.weeks_to_days", "unit.time", &["week", "day"]),
+    ("eng.flow_rate", "fluid.flow_rate", &[]),
+    ("eng.rc_tau", "elec.rc_tau", &[]),
+    ("eng.rl_tau", "elec.rl_tau", &[]),
+    ("chem.density", "fluid.density", &[]),
+    ("chem.specific_gravity", "fluid.specific_gravity", &[]),
+    ("eng.dynamic_pressure", "fluid.dynamic_pressure", &[]),
+    ("eng.voltage_divider", "elec.voltage_divider", &[]),
+    ("phys.projectile_range", "mech.projectile_range", &[]),
+    ("eng.reynolds", "fluid.reynolds", &[]),
+    ("eng.reactance_inductive", "elec.xl", &[]),
+    ("eng.energy_capacitor", "elec.capacitor_energy", &[]),
+    ("eng.energy_inductor", "elec.inductor_energy", &[]),
+    ("phys.hooke_force", "mech.spring_force", &[]),
+    ("info.savings_percent", "data.compression_savings", &[]),
 ];
 // END GENERATED V15_HIDDEN
 
