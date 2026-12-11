@@ -1,6 +1,6 @@
 # Yekaterina v1.5.0 (unreleased)
 
-Open development on `dev/v1.5` under the Apache License 2.0. **1,429 -> 1,467** operations: 38 CAD operations (29 2D geometry, 9 standards and drafting).
+Open development on `dev/v1.5` under the Apache License 2.0. **1,429 -> 1,478** operations: 49 CAD operations (29 2D geometry, 9 standards and drafting, 11 mechanical design aids).
 
 **Changed (behaviour)**
 - 18 operations now return `DOMAIN` for a negative value of a quantity that cannot be negative, matching the operation of the same concept that already did (for example `fluid.flow_rate` with a negative area, `elec.rc_tau` with a negative resistance, `phys.density` and `fluid.density` with a negative mass). Previously they returned a number. Enforced before dispatch by `src/guards_v15.rs` (`full_audit/guards_v15.json`, `scripts/verify_v15_guards.py`).
@@ -24,6 +24,12 @@ Open development on `dev/v1.5` under the Apache License 2.0. **1,429 -> 1,467** 
 - `cad.tolerance_stack`: worst-case and root-sum-square stack-up with add/subtract directions.
 - `unit.mm_to_inch_fraction`, `unit.inch_fraction_to_mm`, `unit.deg_to_dms`, `unit.dms_to_deg`.
 - `scripts/verify_v15_cad_std.py`: 1,680 checks against an independent transcription of the ISO 286-2 tables (`full_audit/iso286_2_reference.json`), plus formula, fit, stack, fraction and DMS checks.
+
+**Added: CAD mechanical design aids** (CAD month, week 3; `src/cad_mech_v15.rs`, `docs/V15_CAD_MECHANICAL.md`)
+- Sheet metal: `cad.bend_allowance`, `cad.bend_deduction`, `cad.sheet_flat_length` (flat blank from outside flange dimensions), `cad.k_factor` (from a measured test bend).
+- ISO metric threads: `cad.metric_thread` (`M10`, `M10x1.25`; every ISO 261 diameter/pitch combination, ISO 724 pitch and minor diameters, root diameter, tap drill, ISO 898-1 tensile stress area), `cad.clearance_hole` (ISO 273 fine/medium/coarse, M1 to M150), `cad.bolt_torque` (T = K F d).
+- Section properties: `geo.polygon_section` (polygon with holes: area, centroid, centroidal and principal second moments, section moduli, radii of gyration), `geo.rect_section`, `geo.circle_section` (solid or tube), `geo.i_section`.
+- `scripts/verify_v15_cad_mech.py`: tables against a separate transcription of ISO 261, 273, 724 and 898-1 (`full_audit/iso_thread_reference.json`), 2,650 thread designations, 69 ISO 724 rows, 36 stress areas, 153 clearance holes, and closed-form section checks.
 - `src/cad_v15.rs`, dispatched first by the new `src/engine_v15.rs`, which delegates everything else to the frozen v1.4 engine. Aliases and `yk.find` phrases for common CAD requests ("bolt circle", "dxf bulge", "fillet", "line intersection").
 - `scripts/verify_v15_cad_runtime.py`: real-process checks of all 17 operations by geometric properties that do not reuse the engine formulas (intersections lie on both inputs, tangent radius is perpendicular, transforms preserve distances), plus discovery.
 

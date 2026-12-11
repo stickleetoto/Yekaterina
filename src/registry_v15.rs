@@ -27,7 +27,7 @@ pub const UNNAMED_ARGS: &[&str] = &["args..."];
 pub const V15_SIGNATURE_COUNT: usize = 320;
 
 pub const V14_BUILTIN_COUNT: usize = 1429;
-pub const V15_CAD_COUNT: usize = 38;
+pub const V15_CAD_COUNT: usize = 49;
 pub const BUILTIN_COUNT: usize = V14_BUILTIN_COUNT + V15_CAD_COUNT;
 
 /// v1.5 2D CAD geometry, implemented in `src/cad_v15.rs`. Points are `[x, y]`,
@@ -149,6 +149,40 @@ pub const V15_CAD_OPERATIONS: &[OperationSpec] = &[
     op("unit.dms_to_deg", &["dms_to_deg", "dms_to_degrees"],
         &["degrees", "minutes", "seconds"], "number",
         "degrees, minutes and seconds to decimal degrees"),
+    // CAD month, week 3: sheet metal, ISO metric threads, section properties.
+    op("cad.bend_allowance", &["bend_allowance", "sheet_bend_allowance"],
+        &["thickness", "inside_radius", "bend_angle_rad", "k_factor"], "number",
+        "sheet-metal bend allowance: neutral-axis arc length of one bend"),
+    op("cad.bend_deduction", &["bend_deduction", "sheet_bend_deduction"],
+        &["thickness", "inside_radius", "bend_angle_rad", "k_factor"], "number",
+        "sheet-metal bend deduction: twice the outside setback minus the bend allowance"),
+    op("cad.sheet_flat_length", &["flat_length", "flat_pattern_length", "blank_length"],
+        &["outside_flanges", "bend_angles_rad", "thickness", "inside_radius", "k_factor"], "number",
+        "sheet-metal flat blank length from outside flange dimensions and bend angles"),
+    op("cad.k_factor", &["k_factor", "sheet_k_factor"],
+        &["thickness", "inside_radius", "bend_angle_rad", "bend_allowance"], "number",
+        "sheet-metal K-factor back-calculated from a measured bend allowance"),
+    op("cad.metric_thread", &["metric_thread", "iso_thread", "thread_dimensions"],
+        &["designation"], "object",
+        "ISO metric thread M10 or M10x1.25: pitch, pitch and minor diameters, tap drill, stress area"),
+    op("cad.clearance_hole", &["clearance_hole", "bolt_clearance_hole"],
+        &["thread_diameter", "series"], "number",
+        "ISO 273 bolt clearance hole diameter for the fine, medium or coarse series"),
+    op("cad.bolt_torque", &["bolt_torque", "tightening_torque"],
+        &["preload_n", "nominal_mm", "nut_factor"], "number",
+        "bolt tightening torque in N m from preload, diameter and nut factor (T = K F d)"),
+    op("geo.polygon_section", &["polygon_section", "section_properties"],
+        &["outer", "holes"], "object",
+        "section properties of a polygon with holes: area, centroid, second moments, moduli"),
+    op("geo.rect_section", &["rect_section", "rectangle_section"],
+        &["width", "height"], "object",
+        "rectangular section: area, second moments, section moduli, radii of gyration"),
+    op("geo.circle_section", &["circle_section", "tube_section", "round_section"],
+        &["outer_diameter", "inner_diameter"], "object",
+        "solid or hollow round section: area, second moments, section moduli, radii of gyration"),
+    op("geo.i_section", &["i_section", "i_beam_section", "h_section"],
+        &["width", "depth", "flange_thickness", "web_thickness"], "object",
+        "symmetric I section: area, second moments, section moduli, radii of gyration"),
 ];
 
 const fn op(
@@ -232,6 +266,29 @@ const CAD_HINTS: &[(&str, &str)] = &[
     ("inch fraction to mm", "unit.inch_fraction_to_mm"),
     ("degrees minutes seconds", "unit.deg_to_dms"),
     ("dms to degrees", "unit.dms_to_deg"),
+    ("bend allowance", "cad.bend_allowance"),
+    ("bend deduction", "cad.bend_deduction"),
+    ("flat length", "cad.sheet_flat_length"),
+    ("flat pattern", "cad.sheet_flat_length"),
+    ("sheet metal blank", "cad.sheet_flat_length"),
+    ("k factor", "cad.k_factor"),
+    ("metric thread", "cad.metric_thread"),
+    ("thread pitch", "cad.metric_thread"),
+    ("tap drill", "cad.metric_thread"),
+    ("tensile stress area", "cad.metric_thread"),
+    ("clearance hole", "cad.clearance_hole"),
+    ("bolt torque", "cad.bolt_torque"),
+    ("tightening torque", "cad.bolt_torque"),
+    ("section properties", "geo.polygon_section"),
+    ("moment of inertia polygon", "geo.polygon_section"),
+    ("second moment of area", "geo.polygon_section"),
+    ("rectangle section", "geo.rect_section"),
+    ("rectangular section", "geo.rect_section"),
+    ("tube section", "geo.circle_section"),
+    ("round section", "geo.circle_section"),
+    ("circular section", "geo.circle_section"),
+    ("i beam section", "geo.i_section"),
+    ("i section", "geo.i_section"),
 ];
 
 fn tokens(text: &str) -> Vec<String> {
@@ -269,7 +326,7 @@ pub fn cost_code(opcode: &str) -> &'static str {
         "geo.rotate_points" | "geo.scale_points" | "geo.mirror_points" | "geo.translate_points"
         | "geo.convex_hull" | "geo.bolt_circle" | "geo.grid_points" | "geo.offset_polygon"
         | "geo.offset_polyline" | "geo.bulge_polyline_length" | "geo.bulge_polyline_area"
-        | "cad.tolerance_stack" => "n",
+        | "cad.tolerance_stack" | "cad.sheet_flat_length" | "geo.polygon_section" => "n",
         _ if cad_spec(opcode).is_some() => "1",
         _ => legacy::cost_code(opcode),
     }
@@ -892,8 +949,8 @@ mod tests {
     fn no_operation_is_left_unnamed() {
         assert_eq!(legacy::OPERATIONS.len(), V14_BUILTIN_COUNT);
         assert_eq!(V15_CAD_OPERATIONS.len(), V15_CAD_COUNT);
-        assert_eq!(OPERATIONS.len(), 1467);
-        assert_eq!(OPERATIONS.iter().count(), 1467);
+        assert_eq!(OPERATIONS.len(), 1478);
+        assert_eq!(OPERATIONS.iter().count(), 1478);
         let left: Vec<&str> = OPERATIONS
             .iter()
             .filter(|spec| spec.args == UNNAMED_ARGS)
@@ -1014,6 +1071,14 @@ mod tests {
             ("tolerance stack up", "cad.tolerance_stack"),
             ("inch fraction to mm", "unit.inch_fraction_to_mm"),
             ("degrees minutes seconds", "unit.deg_to_dms"),
+            ("sheet metal bend allowance", "cad.bend_allowance"),
+            ("flat pattern length of a bracket", "cad.sheet_flat_length"),
+            ("M10 metric thread tap drill", "cad.metric_thread"),
+            ("clearance hole for M8 bolt", "cad.clearance_hole"),
+            ("bolt tightening torque", "cad.bolt_torque"),
+            ("second moment of area of a polygon", "geo.polygon_section"),
+            ("i beam section modulus", "geo.i_section"),
+            ("tube section moduli", "geo.circle_section"),
         ] {
             assert_eq!(search(query, 5)[0].opcode, expected, "{query:?}");
         }

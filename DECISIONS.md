@@ -370,3 +370,28 @@ the standard catch transcription and rule errors (the check found the M6
 250-315 mm special case and the js rounding choice). — `docs/V15_CAD_STANDARDS.md`
 **Reconsider only if:** an official ISO 286-2:2010 table shows a value that
 differs from both.
+
+## Thread and clearance-hole tables come from the standards, checked across standards
+
+**Decision:** `src/cad_mech_v15.rs` holds ISO 261:1998 table 2 (every
+diameter/pitch combination, 1 to 300 mm) and ISO 273:1979 (1 to 150 mm) as
+printed, and computes ISO 724 dimensions and the ISO 898-1 stress area from
+their formulas (2026-12-11). `cad.metric_thread` refuses a pitch that ISO 261
+does not list for the diameter. A separate transcription
+(`full_audit/iso_thread_reference.json`) gates the tables, and the ISO 261
+pairs for M11..M40 must equal the pairs the ISO 724 table prints.
+**Reason:** as with ISO 286, a wrong thread or hole value is worse than none,
+and refusing an unlisted pitch catches typos such as M10x2 before they reach a
+drawing. Checking ISO 261 against ISO 724 compares two standards, not two
+readings of one.
+**Reconsider only if:** a user needs special (non-ISO 261) pitches; that would
+be a separate operation, not a relaxation of this one.
+
+## Bend angles are radians, measured as the angle bent through
+
+**Decision:** sheet-metal operations take `bend_angle_rad`, 0 flat and pi/2 a
+right angle, not the included angle and not degrees (2026-12-11).
+**Reason:** every Yekaterina angle is radians, and the argument name says so;
+the bent-through angle is what the bend-allowance formula uses, so no caller
+has to convert between included and bent angles. — `docs/V15_CAD_MECHANICAL.md`
+**Reconsider only if:** discovery measurement shows callers passing degrees.
