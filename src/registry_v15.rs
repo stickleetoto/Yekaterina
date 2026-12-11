@@ -27,7 +27,7 @@ pub const UNNAMED_ARGS: &[&str] = &["args..."];
 pub const V15_SIGNATURE_COUNT: usize = 320;
 
 pub const V14_BUILTIN_COUNT: usize = 1429;
-pub const V15_CAD_COUNT: usize = 29;
+pub const V15_CAD_COUNT: usize = 38;
 pub const BUILTIN_COUNT: usize = V14_BUILTIN_COUNT + V15_CAD_COUNT;
 
 /// v1.5 2D CAD geometry, implemented in `src/cad_v15.rs`. Points are `[x, y]`,
@@ -121,6 +121,34 @@ pub const V15_CAD_OPERATIONS: &[OperationSpec] = &[
     op("geo.segment_distance", &["segment_distance", "distance_between_segments"],
         &["seg_a_start", "seg_a_end", "seg_b_start", "seg_b_end"], "number",
         "shortest distance between two closed segments, 0 when they touch"),
+    // CAD month, week 2: ISO 286 limits and fits (micrometres), stacks, drafting units.
+    op("cad.it_tolerance", &["it_tolerance", "iso286_it", "it_grade"],
+        &["nominal_mm", "it_grade"], "number",
+        "ISO 286 standard tolerance ITn in micrometres for a nominal size up to 3150 mm"),
+    op("cad.shaft_limits", &["shaft_limits", "shaft_tolerance", "iso286_shaft"],
+        &["nominal_mm", "shaft_class"], "number[]",
+        "ISO 286 shaft limit deviations [es, ei] in micrometres for a class such as g6"),
+    op("cad.hole_limits", &["hole_limits", "hole_tolerance", "iso286_hole"],
+        &["nominal_mm", "hole_class"], "number[]",
+        "ISO 286 hole limit deviations [ES, EI] in micrometres for a class such as H7"),
+    op("cad.fit", &["iso_fit", "limits_and_fits", "fit_clearance"],
+        &["nominal_mm", "hole_class", "shaft_class"], "object",
+        "ISO 286 fit: hole and shaft deviations, max and min clearance in micrometres, fit type"),
+    op("cad.tolerance_stack", &["tolerance_stack", "tolerance_stackup", "stack_up"],
+        &["dims_nom_up_lo_dir"], "object",
+        "linear tolerance stack-up: nominal, worst-case and root-sum-square limits"),
+    op("unit.mm_to_inch_fraction", &["mm_to_inch_fraction", "inch_fraction"],
+        &["mm", "max_denominator"], "object",
+        "millimetres to the nearest inch fraction such as 1-3/16 with rounding error"),
+    op("unit.inch_fraction_to_mm", &["inch_fraction_to_mm", "fraction_inch_to_mm"],
+        &["inch_text"], "number",
+        "inch fraction text such as 1-3/16 to millimetres"),
+    op("unit.deg_to_dms", &["deg_to_dms", "degrees_to_dms"],
+        &["degrees"], "object",
+        "decimal degrees to degrees, minutes and seconds"),
+    op("unit.dms_to_deg", &["dms_to_deg", "dms_to_degrees"],
+        &["degrees", "minutes", "seconds"], "number",
+        "degrees, minutes and seconds to decimal degrees"),
 ];
 
 const fn op(
@@ -188,6 +216,22 @@ const CAD_HINTS: &[(&str, &str)] = &[
     ("distance point segment", "geo.point_segment_distance"),
     ("distance between segments", "geo.segment_distance"),
     ("clearance between segments", "geo.segment_distance"),
+    ("it tolerance", "cad.it_tolerance"),
+    ("standard tolerance grade", "cad.it_tolerance"),
+    ("shaft tolerance", "cad.shaft_limits"),
+    ("shaft limit deviations", "cad.shaft_limits"),
+    ("hole tolerance", "cad.hole_limits"),
+    ("hole limit deviations", "cad.hole_limits"),
+    ("limits and fits", "cad.fit"),
+    ("iso fit", "cad.fit"),
+    ("fit clearance interference", "cad.fit"),
+    ("tolerance stack", "cad.tolerance_stack"),
+    ("stack up", "cad.tolerance_stack"),
+    ("mm to inch fraction", "unit.mm_to_inch_fraction"),
+    ("inch fraction", "unit.mm_to_inch_fraction"),
+    ("inch fraction to mm", "unit.inch_fraction_to_mm"),
+    ("degrees minutes seconds", "unit.deg_to_dms"),
+    ("dms to degrees", "unit.dms_to_deg"),
 ];
 
 fn tokens(text: &str) -> Vec<String> {
@@ -224,7 +268,8 @@ pub fn cost_code(opcode: &str) -> &'static str {
     match opcode {
         "geo.rotate_points" | "geo.scale_points" | "geo.mirror_points" | "geo.translate_points"
         | "geo.convex_hull" | "geo.bolt_circle" | "geo.grid_points" | "geo.offset_polygon"
-        | "geo.offset_polyline" | "geo.bulge_polyline_length" | "geo.bulge_polyline_area" => "n",
+        | "geo.offset_polyline" | "geo.bulge_polyline_length" | "geo.bulge_polyline_area"
+        | "cad.tolerance_stack" => "n",
         _ if cad_spec(opcode).is_some() => "1",
         _ => legacy::cost_code(opcode),
     }
@@ -783,14 +828,20 @@ fn ranked(query: &str, limit: usize) -> Vec<&'static OperationSpec> {
 
     if let Some(spec) = resolve(q) { push_unique(&mut out, spec, limit); }
 
-    // Every matching phrase counts; the most specific (most words) comes first,
-    // so "line arc intersection" prefers the arc phrase over "line intersection".
+    // A phrase matches when its words appear in the query in the same order
+    // (so "inch fraction to mm" and "mm to inch fraction" stay apart). Every
+    // matching phrase counts; the most specific (most words) comes first, so
+    // "line arc intersection" prefers the arc phrase over "line intersection".
     let q_tokens = tokens(q);
+    let in_order = |words: &[String]| {
+        let mut rest = q_tokens.iter();
+        words.iter().all(|word| rest.any(|t| t == word))
+    };
     let mut hits: Vec<(usize, &str)> = CAD_HINTS
         .iter()
         .filter_map(|(phrase, opcode)| {
             let words = tokens(phrase);
-            words.iter().all(|word| q_tokens.contains(word)).then_some((words.len(), *opcode))
+            in_order(&words).then_some((words.len(), *opcode))
         })
         .collect();
     hits.sort_by(|a, b| b.0.cmp(&a.0));
@@ -841,8 +892,8 @@ mod tests {
     fn no_operation_is_left_unnamed() {
         assert_eq!(legacy::OPERATIONS.len(), V14_BUILTIN_COUNT);
         assert_eq!(V15_CAD_OPERATIONS.len(), V15_CAD_COUNT);
-        assert_eq!(OPERATIONS.len(), 1458);
-        assert_eq!(OPERATIONS.iter().count(), 1458);
+        assert_eq!(OPERATIONS.len(), 1467);
+        assert_eq!(OPERATIONS.iter().count(), 1467);
         let left: Vec<&str> = OPERATIONS
             .iter()
             .filter(|spec| spec.args == UNNAMED_ARGS)
@@ -958,6 +1009,11 @@ mod tests {
             ("offset polygon", "geo.offset_polygon"),
             ("lwpolyline area", "geo.bulge_polyline_area"),
             ("distance between segments", "geo.segment_distance"),
+            ("iso fit H7 g6", "cad.fit"),
+            ("shaft tolerance g6", "cad.shaft_limits"),
+            ("tolerance stack up", "cad.tolerance_stack"),
+            ("inch fraction to mm", "unit.inch_fraction_to_mm"),
+            ("degrees minutes seconds", "unit.deg_to_dms"),
         ] {
             assert_eq!(search(query, 5)[0].opcode, expected, "{query:?}");
         }

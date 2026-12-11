@@ -1,8 +1,8 @@
 {
   "version": "1.5",
-  "count": 29,
+  "count": 38,
   "registry_status": "registered",
-  "note": "v1.5 2D CAD geometry operations (first slice and CAD-month week 1), implemented in src/cad_v15.rs and registered in src/registry_v15.rs.",
+  "note": "v1.5 CAD operations (first slice, CAD-month weeks 1-2): geo.* in src/cad_v15.rs, cad.* and drafting unit.* in src/cad_std_v15.rs, registered in src/registry_v15.rs.",
   "opcodes": [
     "geo.line_intersection",
     "geo.segment_intersection",
@@ -32,6 +32,15 @@
     "geo.bulge_polyline_length",
     "geo.bulge_polyline_area",
     "geo.point_segment_distance",
-    "geo.segment_distance"
+    "geo.segment_distance",
+    "cad.it_tolerance",
+    "cad.shaft_limits",
+    "cad.hole_limits",
+    "cad.fit",
+    "cad.tolerance_stack",
+    "unit.mm_to_inch_fraction",
+    "unit.inch_fraction_to_mm",
+    "unit.deg_to_dms",
+    "unit.dms_to_deg"
   ]
 }

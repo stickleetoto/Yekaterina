@@ -60,8 +60,11 @@ Frozen v1.2 static opcode table and name-resolution implementation.
 ### `cad_v15` — `src/cad_v15.rs`
 29 2D CAD geometry operations under `geo.*`: intersections, construction, arcs, chamfer and offsets, DXF bulge arcs and polylines, point transforms, hole patterns and distances. Gated by `scripts/static_audit_v15.py` and `scripts/verify_v15_cad_runtime.py`; manifest `full_audit/opcodes_v15_cad.json`, fixtures `full_audit/fixtures_v15_cad.json`.
 
+### `cad_std_v15` — `src/cad_std_v15.rs`
+ISO 286 limits and fits (tables transcribed from ISO 286-1), tolerance stack-up, inch fractions and degrees-minutes-seconds. Sources, rules and known differences: `docs/V15_CAD_STANDARDS.md`; reference data `full_audit/iso286_2_reference.json`; gate `scripts/verify_v15_cad_std.py`.
+
 ### `engine_v15` — `src/engine_v15.rs`
-Live dispatcher: `guards_v15` input check, then `cad_v15`, then the frozen `engine_v14`.
+Live dispatcher: `guards_v15` input check, then `cad_v15`, then `cad_std_v15`, then the frozen `engine_v14`.
 
 ### `guards_v15` — `src/guards_v15.rs`
 Non-negative input guards for 18 operations whose frozen implementations accepted physically impossible negative input. Table generated from `full_audit/guards_v15.json`.

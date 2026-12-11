@@ -354,3 +354,19 @@ in front of them, like the argument-name overlay. A correctness fix is allowed
 by the compatibility contract. — `docs/V15_DUPLICATE_AUDIT.md`
 **Reconsider only if:** a guarded operation is meant to accept signed input in
 some documented use.
+
+## ISO 286 data comes from the standard, verified by a second transcription
+
+**Decision:** `src/cad_std_v15.rs` holds ISO 286-1 tables 1 and 2 as printed
+and derives hole deviations by the clause 9 rules (2026-12-11). A separate
+transcription of the ISO 286-2 limit-deviation tables
+(`full_audit/iso286_2_reference.json`) gates the result in CI. js/JS use exact
+halves as ISO 286-2 prints them. Where the scanned copy disagrees with the
+rule and its own neighbouring values (E8, 80-120 mm), the rule wins and the
+difference is recorded.
+**Reason:** LLMs misremember fit tables, which is why the operation exists; a
+wrong value here is worse than none. Two independent readings of two parts of
+the standard catch transcription and rule errors (the check found the M6
+250-315 mm special case and the js rounding choice). — `docs/V15_CAD_STANDARDS.md`
+**Reconsider only if:** an official ISO 286-2:2010 table shows a value that
+differs from both.
