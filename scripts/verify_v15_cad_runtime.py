@@ -20,7 +20,7 @@ from mcp_client import StdioMcpClient, mcp_text
 MANIFEST = ROOT / "full_audit" / "opcodes_v15_cad.json"
 FIXTURES = ROOT / "full_audit" / "fixtures_v15_cad.json"
 TOL = 1e-9
-EXPECTED_COUNT = 49
+EXPECTED_COUNT = 57
 
 
 def decode(sample) -> dict:

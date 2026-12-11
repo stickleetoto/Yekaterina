@@ -23,6 +23,7 @@ pub mod algebra;
 pub mod astronomy;
 pub mod cad_std_v15;
 pub mod cad_mech_v15;
+pub mod cad_3d_v15;
 pub mod cad_v15;
 pub mod chemistry;
 pub mod color;

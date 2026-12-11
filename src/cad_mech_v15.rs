@@ -417,6 +417,9 @@ fn bolt_torque(args: &[Value]) -> Result<Value, &'static str> {
 
 fn ring(v: &Value) -> Result<Vec<(f64, f64)>, &'static str> {
     let items = v.as_array().ok_or("TYPE")?;
+    if items.len() > crate::cad_v15::MAX_POINTS {
+        return Err("LIMIT");
+    }
     let mut pts = Vec::with_capacity(items.len());
     for item in items {
         let pair = item.as_array().ok_or("TYPE")?;
@@ -461,6 +464,9 @@ fn polygon_section(args: &[Value]) -> Result<Value, &'static str> {
     need(args, 2)?;
     let outer = ring(&args[0])?;
     let holes = args[1].as_array().ok_or("TYPE")?;
+    if holes.len() > crate::cad_v15::MAX_POINTS {
+        return Err("LIMIT");
+    }
     let mut rings = vec![outer.clone()];
     for h in holes {
         rings.push(ring(h)?);
