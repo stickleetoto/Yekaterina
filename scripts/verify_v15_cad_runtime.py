@@ -20,6 +20,7 @@ from mcp_client import StdioMcpClient, mcp_text
 MANIFEST = ROOT / "full_audit" / "opcodes_v15_cad.json"
 FIXTURES = ROOT / "full_audit" / "fixtures_v15_cad.json"
 TOL = 1e-9
+EXPECTED_COUNT = 29
 
 
 def decode(sample) -> dict:
@@ -54,6 +55,51 @@ def on_segment(p, a, b, what: str) -> None:
     close(dist(a, p) + dist(p, b), dist(a, b), f"{what}: outside segment")
 
 
+def seg_point_dist(p, a, b) -> float:
+    abx, aby = b[0] - a[0], b[1] - a[1]
+    l2 = abx * abx + aby * aby
+    t = 0.0 if l2 == 0 else max(0.0, min(1.0, ((p[0] - a[0]) * abx + (p[1] - a[1]) * aby) / l2))
+    return dist(p, [a[0] + t * abx, a[1] + t * aby])
+
+
+def arc_samples(arc, n=20000):
+    cx, cy, r, a0, sw = arc
+    return [[cx + r * math.cos(a0 + sw * k / n), cy + r * math.sin(a0 + sw * k / n)] for k in range(n + 1)]
+
+
+def in_span(arc, p) -> bool:
+    """Independent span test: walk from the start angle in the sweep direction."""
+    cx, cy, r, a0, sw = arc
+    ang = math.atan2(p[1] - cy, p[0] - cx)
+    delta = (ang - a0) % (2 * math.pi) if sw > 0 else (a0 - ang) % (2 * math.pi)
+    return delta <= abs(sw) + 1e-9 or delta >= 2 * math.pi - 1e-9
+
+
+def bulge_discretize(vertices, closed, n=4000):
+    """Polyline approximation of a bulge polyline, from the DXF definition."""
+    pts = []
+    m = len(vertices)
+    segs = m if closed else m - 1
+    for i in range(segs):
+        x0, y0 = vertices[i][0], vertices[i][1]
+        b = vertices[i][2] if len(vertices[i]) > 2 else 0.0
+        x1, y1 = vertices[(i + 1) % m][0], vertices[(i + 1) % m][1]
+        if b == 0:
+            pts.append([x0, y0])
+            continue
+        theta = 4 * math.atan(b)
+        chord = math.hypot(x1 - x0, y1 - y0)
+        r = chord / (2 * math.sin(abs(theta) / 2))
+        mx, my = (x0 + x1) / 2, (y0 + y1) / 2
+        h = (1 - b * b) / (4 * b)
+        cx, cy = mx - (y1 - y0) * h, my + (x1 - x0) * h
+        a0 = math.atan2(y0 - cy, x0 - cx)
+        pts.extend([[cx + r * math.cos(a0 + theta * k / n), cy + r * math.sin(a0 + theta * k / n)] for k in range(n)])
+    if not closed:
+        pts.append([vertices[-1][0], vertices[-1][1]])
+    return pts
+
+
 def main() -> int:
     if len(sys.argv) != 2:
         print("usage: verify_v15_cad_runtime.py <yekaterina-executable>", file=sys.stderr)
@@ -62,7 +108,7 @@ def main() -> int:
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     fixtures = json.loads(FIXTURES.read_text(encoding="utf-8"))["fixtures"]
     ops = manifest["opcodes"]
-    assert manifest.get("count") == 17 == len(ops) and list(fixtures) == ops
+    assert manifest.get("count") == EXPECTED_COUNT == len(ops) and list(fixtures) == ops
 
     with StdioMcpClient(sys.argv[1], timeout=20.0) as client:
         def compute(op, args):
@@ -201,6 +247,87 @@ def main() -> int:
             la, lb, lc = dist(a, v), dist(b, v), dist(a, b)
             close(angle, math.acos((la * la + lb * lb - lc * lc) / (2 * la * lb)), "vertex angle law of cosines")
 
+        # Week 1: arc spans, chamfer, offsets, bulge polylines, distances.
+        arc = [0, 0, 5, 0.3, 2.0]
+        for s1, s2 in ([[-8, 1], [8, 1]], [[-8, 4.9], [8, 4.9]], [[0, 0], [9, 9]], [[-8, -2], [8, -2]]):
+            for q in compute("geo.segment_arc_intersection", [s1, s2, arc]):
+                close(dist(q, arc[:2]), 5, "segment_arc on circle"); on_segment(q, s1, s2, "segment_arc on segment")
+                if not in_span(arc, q):
+                    raise AssertionError(f"segment_arc point {q} outside the arc span")
+            brute = [p for p in arc_samples(arc, 200000) if seg_point_dist(p, s1, s2) < 2e-4]
+            got = compute("geo.segment_arc_intersection", [s1, s2, arc])
+            if bool(brute) != bool(got):
+                raise AssertionError(f"segment_arc {s1,s2}: engine {got!r}, sampling found {len(brute)} near points")
+
+        a1, a2 = [0, 0, 5, 0, math.pi], [6, 0, 4, math.pi / 2, math.pi]
+        pts = compute("geo.arc_arc_intersection", [a1, a2])
+        for q in pts:
+            close(dist(q, a1[:2]), 5, "arc_arc on arc1"); close(dist(q, a2[:2]), 4, "arc_arc on arc2")
+            if not (in_span(a1, q) and in_span(a2, q)):
+                raise AssertionError(f"arc_arc point {q} outside a span")
+
+        for s, m, e in ([[10, 0], [0, 10], [-10, 0]], [[3, 1], [5, 4], [9, 2]], [[2, 2], [0, 5], [-3, 1]]):
+            cx, cy, r, a0, sw = compute("geo.arc_from_3_points", [s, m, e])
+            for q in (s, m, e):
+                close(dist(q, [cx, cy]), r, "arc_from_3_points on circle")
+            close(cx + r * math.cos(a0), s[0], "arc3 start x"); close(cy + r * math.sin(a0), s[1], "arc3 start y")
+            close(cx + r * math.cos(a0 + sw), e[0], "arc3 end x"); close(cy + r * math.sin(a0 + sw), e[1], "arc3 end y")
+            if not in_span([cx, cy, r, a0, sw], m):
+                raise AssertionError(f"arc_from_3_points does not pass through mid {m}")
+
+        ends = compute("geo.arc_endpoints", [[2, 3, 4, 0.5, -1.2]])
+        close(ends[0][0], 2 + 4 * math.cos(0.5), "arc start"); close(ends[1][1], 3 + 4 * math.sin(-0.7), "arc end")
+        close(dist(ends[2], [2, 3]), 4, "arc mid on circle")
+
+        for p, a in (([0, 30], [0, 0, 10, 0, math.pi]), ([0, -30], [0, 0, 10, 0, math.pi]), ([3, 1], [1, 1, 4, 2, 2.5])):
+            got = compute("geo.point_arc_distance", [p, a])
+            sampled = min(dist(p, q) for q in arc_samples(a))
+            if not (got <= sampled + 1e-9 and got >= sampled - 1e-3):
+                raise AssertionError(f"point_arc_distance {p}: {got} vs sampled {sampled}")
+
+        ca, cb = compute("geo.chamfer", [[0, 0], [100, 0], [30, 40], 5, 7])
+        on_line(ca, [0, 0], [100, 0], "chamfer a"); on_line(cb, [0, 0], [30, 40], "chamfer b")
+        close(dist(ca, [0, 0]), 5, "chamfer distance a"); close(dist(cb, [0, 0]), 7, "chamfer distance b")
+
+        rect = [[0, 0], [40, 0], [40, 20], [0, 20]]
+        for d in (2, -3):
+            off = compute("geo.offset_polygon", [rect, d])
+            area = abs(sum(off[i][0] * off[(i + 1) % 4][1] - off[(i + 1) % 4][0] * off[i][1] for i in range(4))) / 2
+            close(area, (40 + 2 * d) * (20 + 2 * d), "offset_polygon rectangle area")
+        tri = [[0, 0], [10, 0], [3, 8]]
+        off = compute("geo.offset_polygon", [tri, 1.5])
+        for i in range(3):
+            a, b, oa = tri[i], tri[(i + 1) % 3], off[i]
+            close(abs(cross(a, b, off[i])) / dist(a, b), 1.5, "offset edge distance start")
+            close(abs(cross(a, b, off[(i + 1) % 3])) / dist(a, b), 1.5, "offset edge distance end")
+        if error("geo.offset_polygon", [rect, -10]) != "DOMAIN":
+            raise AssertionError("collapsing offset must be DOMAIN")
+        path = [[0, 0], [20, 0], [25, 15], [10, 20]]
+        off = compute("geo.offset_polyline", [path, 3])
+        for i in range(3):
+            a, b = path[i], path[i + 1]
+            close(cross(a, b, off[i]) / dist(a, b), 3, "offset polyline left distance start")
+            close(cross(a, b, off[i + 1]) / dist(a, b), 3, "offset polyline left distance end")
+
+        for verts, closed in (([[0, 0, 1], [20, 0], [20, 20], [0, 20]], True), ([[0, 0, 0.4], [10, 5, -0.7], [20, 0]], False),
+                              ([[0, 0, 1], [10, 0, 1]], True)):
+            approx = bulge_discretize(verts, closed)
+            ring = approx + ([approx[0]] if closed else [])
+            length = sum(dist(ring[k], ring[k + 1]) for k in range(len(ring) - 1))
+            close(compute("geo.bulge_polyline_length", [verts, closed]), length, "bulge length vs discretized", 1e-6)
+            if closed:
+                area = abs(sum(ring[k][0] * ring[k + 1][1] - ring[k + 1][0] * ring[k][1] for k in range(len(ring) - 1))) / 2
+                close(compute("geo.bulge_polyline_area", [verts]), area, "bulge area vs discretized", 1e-6)
+
+        for p, a, b in (([5, 8], [0, 0], [10, 0]), ([-3, 4], [0, 0], [10, 0]), ([2, 2], [1, 1], [4, 5])):
+            close(compute("geo.point_segment_distance", [p, a, b]), seg_point_dist(p, a, b), "point_segment_distance")
+        for a1s, a1e, b1s, b1e in (([0, 0], [10, 0], [0, 4], [10, 6]), ([0, 0], [4, 4], [0, 4], [4, 0]), ([0, 0], [2, 0], [5, 3], [7, 9])):
+            sampled = min(seg_point_dist([a1s[0] + (a1e[0] - a1s[0]) * k / 4000, a1s[1] + (a1e[1] - a1s[1]) * k / 4000], b1s, b1e)
+                          for k in range(4001))
+            got = compute("geo.segment_distance", [a1s, a1e, b1s, b1e])
+            if not (got <= sampled + 1e-9 and got >= sampled - 1e-2):
+                raise AssertionError(f"segment_distance: {got} vs sampled {sampled}")
+
         # Natural-language discovery reaches the CAD operations.
         for query, expected in {
             "line intersection": "geo.line_intersection",
@@ -210,13 +337,19 @@ def main() -> int:
             "fillet radius corner": "geo.fillet",
             "convex hull": "geo.convex_hull",
             "rectangular pattern": "geo.grid_points",
+            "line arc intersection": "geo.segment_arc_intersection",
+            "arc through three points": "geo.arc_from_3_points",
+            "chamfer corner": "geo.chamfer",
+            "offset polygon": "geo.offset_polygon",
+            "lwpolyline area": "geo.bulge_polyline_area",
+            "distance between segments": "geo.segment_distance",
         }.items():
             hits = decode(client.tool_call("yk.find", {"q": query, "l": 5})).get("r", [])
             if not hits or hits[0] != expected:
                 raise AssertionError(f"yk.find({query!r}) -> {hits!r}, expected {expected!r} first")
 
     print("V1.5 CAD RUNTIME PASS")
-    print("CAD operations: 17/17 spec + fixture")
+    print(f"CAD operations: {len(ops)}/{len(ops)} spec + fixture")
     print("geometric property checks: PASS")
     print("natural-language yk.find CAD intents: PASS")
     return 0

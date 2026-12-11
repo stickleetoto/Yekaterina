@@ -58,7 +58,7 @@ Frozen v1.2 static opcode table and name-resolution implementation.
 - Historical operation count: **1,410**.
 
 ### `cad_v15` — `src/cad_v15.rs`
-17 2D CAD geometry operations under `geo.*`: intersections, construction, DXF bulge arcs, point transforms and hole patterns. Gated by `scripts/static_audit_v15.py` and `scripts/verify_v15_cad_runtime.py`; manifest `full_audit/opcodes_v15_cad.json`, fixtures `full_audit/fixtures_v15_cad.json`.
+29 2D CAD geometry operations under `geo.*`: intersections, construction, arcs, chamfer and offsets, DXF bulge arcs and polylines, point transforms, hole patterns and distances. Gated by `scripts/static_audit_v15.py` and `scripts/verify_v15_cad_runtime.py`; manifest `full_audit/opcodes_v15_cad.json`, fixtures `full_audit/fixtures_v15_cad.json`.
 
 ### `engine_v15` — `src/engine_v15.rs`
 Live dispatcher: `guards_v15` input check, then `cad_v15`, then the frozen `engine_v14`.

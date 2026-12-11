@@ -1,6 +1,6 @@
 # Yekaterina v1.5.0 (unreleased)
 
-Open development on `dev/v1.5` under the Apache License 2.0. **1,429 -> 1,446** operations: 17 2D CAD geometry operations.
+Open development on `dev/v1.5` under the Apache License 2.0. **1,429 -> 1,458** operations: 29 2D CAD geometry operations.
 
 **Changed (behaviour)**
 - 18 operations now return `DOMAIN` for a negative value of a quantity that cannot be negative, matching the operation of the same concept that already did (for example `fluid.flow_rate` with a negative area, `elec.rc_tau` with a negative resistance, `phys.density` and `fluid.density` with a negative mass). Previously they returned a number. Enforced before dispatch by `src/guards_v15.rs` (`full_audit/guards_v15.json`, `scripts/verify_v15_guards.py`).
@@ -14,6 +14,10 @@ Open development on `dev/v1.5` under the Apache License 2.0. **1,429 -> 1,446** 
 - DXF: `geo.bulge_to_arc` turns a polyline bulge into centre, radius, start angle, sweep and arc length.
 - 2D transforms: `geo.rotate_points`, `geo.scale_points`, `geo.mirror_points`, `geo.translate_points`.
 - Patterns: `geo.bolt_circle`, `geo.grid_points`, `geo.convex_hull`.
+- Arcs (CAD month, week 1; an arc is `[cx, cy, radius, start_angle_rad, sweep_rad]` as returned by `geo.bulge_to_arc`): `geo.segment_arc_intersection` and `geo.arc_arc_intersection` keep only points inside the arc spans; `geo.arc_from_3_points`, `geo.arc_endpoints`, `geo.point_arc_distance`.
+- Chamfer and offsets: `geo.chamfer`; `geo.offset_polygon` (mitred, positive grows outward whatever the winding, `DOMAIN` when it collapses) and `geo.offset_polyline` (positive to the left of travel).
+- DXF LWPOLYLINE: `geo.bulge_polyline_length` and `geo.bulge_polyline_area` for vertices `[x, y, bulge]`.
+- Distances: `geo.point_segment_distance`, `geo.segment_distance`.
 - `src/cad_v15.rs`, dispatched first by the new `src/engine_v15.rs`, which delegates everything else to the frozen v1.4 engine. Aliases and `yk.find` phrases for common CAD requests ("bolt circle", "dxf bulge", "fillet", "line intersection").
 - `scripts/verify_v15_cad_runtime.py`: real-process checks of all 17 operations by geometric properties that do not reuse the engine formulas (intersections lie on both inputs, tangent radius is perpendicular, transforms preserve distances), plus discovery.
 

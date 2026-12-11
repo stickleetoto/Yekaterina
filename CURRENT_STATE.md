@@ -14,12 +14,12 @@ v1.4.0 Free is the published stable release. v1.5 is developed openly on public 
 | Development branch | **`dev/v1.5`** (branched from `dev/v1.4` at `d227177`) |
 | Package metadata | `1.4.0` (unchanged until the first v1.5 operation lands) |
 | MCP initialize identity | `1.0.0` (hash-pinned, see `CLAUDE.md`) |
-| Operations | **1,446** (1,429 + 17 CAD geometry) |
+| Operations | **1,458** (1,429 + 29 CAD geometry) |
 | MCP tools | **3** — `yk.compute`, `yk.find`, `yk.spec` |
 | Golden gate | **527/527** |
 | Frozen v1.2 full audit | **1,410/1,410** |
 | Benchmark baseline | `bench_results/v1.4.0-frozen/` |
-| Live registry | `src/registry_v15.rs` (argument-name overlay over v1.4, plus 17 CAD operations) |
+| Live registry | `src/registry_v15.rs` (argument-name overlay over v1.4, plus 29 CAD operations) |
 | Live engine | `src/engine_v15.rs` (input guards, CAD, then the frozen v1.4 engine) |
 | Rust toolchain | 2024 / pinned 1.98.0 |
 | License | Apache-2.0 |
@@ -30,7 +30,7 @@ v1.4.0 Free is the published stable release. v1.5 is developed openly on public 
 - `src/registry_v13.rs` / `src/engine_v13.rs` — frozen v1.3 aggregate layer, 1,425 operations.
 - `src/registry_v14.rs` / `src/engine_v14.rs` — v1.4 aggregate layer, 1,429 operations.
 - `src/math_v14.rs` — v1.4-only math implementation.
-- `src/registry_v15.rs` / `src/engine_v15.rs` — v1.5 layer: argument-name overlay and 17 CAD operations, 1,446 operations.
+- `src/registry_v15.rs` / `src/engine_v15.rs` — v1.5 layer: argument-name overlay and 29 CAD operations, 1,458 operations.
 - `src/cad_v15.rs` — v1.5 2D CAD geometry implementation.
 
 ## v1.5 plan
@@ -39,7 +39,12 @@ Strengthen what exists before adding more. In order:
 
 1. **M0 — foundation.** Open-source license alignment, this state document, `dev/v1.5`, v1.4 benchmark baseline.
 2. **M1 — accuracy and discovery.** Only 489 of 1,429 operations have value-checked Golden cases; the full audit checks execution and return shape, not values. 320 operations in `src/registry.rs` declare their arguments only as `args...`. Add an independent reference generator, grow Golden coverage starting with high-frequency families, and measure `yk.find` discovery success.
-3. **CAD update (in progress, chosen 2026-12-10).** First slice done: 17 2D geometry operations (intersections, construction, DXF bulge arcs, point transforms, hole patterns). Candidates for a later slice or an engineering pack: tolerance stack-up, ISO 286 fits, sheet-metal bend allowance, polygon offset.
+3. **CAD month (2026-12-11 to mid-January 2027; general-purpose work is the long-term goal).** Pure geometry is `geo.*`; standards-table calculations will be `cad.*` in the same binary, separable into a pack later.
+   - First slice (done): 17 operations, intersections, construction, DXF bulge arcs, point transforms, hole patterns.
+   - Week 1 (done): 12 operations, arc-span intersections, arc from three points, arc endpoints and distance, chamfer, polygon and polyline offsets, bulge polyline length and area, segment distances.
+   - Week 2: dimensions and tolerances (ISO 286 fits, tolerance stack-up, inch fractions, degrees-minutes-seconds).
+   - Week 3: mechanical design aids (sheet-metal bends, ISO metric threads, section properties).
+   - Week 4: 3D basics, CAD discovery measurement, v1.5.0 release.
 4. **M2 — installation.** `--version`, `selftest` and per-host `install` commands, a one-line installer, and version-free install docs.
 5. **M3 — first new operations (v1.5.0).** Calendar dates; hashes and encodings.
 6. **M4 — second new operations (v1.6.0).** Strings, semantic versions, table aggregation; macOS and Linux builds.
