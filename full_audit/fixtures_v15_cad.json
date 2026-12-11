@@ -1,6 +1,6 @@
 {
  "version": "1.5",
- "count": 38,
+ "count": 49,
  "note": "One accepted argument list per v1.5 CAD operation.",
  "fixtures": {
   "geo.line_intersection": [
@@ -513,6 +513,104 @@
    12,
    30,
    15.12
+  ],
+  "cad.bend_allowance": [
+   2,
+   2,
+   1.5707963267948966,
+   0.33
+  ],
+  "cad.bend_deduction": [
+   2,
+   2,
+   1.5707963267948966,
+   0.33
+  ],
+  "cad.sheet_flat_length": [
+   [
+    50,
+    30,
+    40
+   ],
+   [
+    1.5707963267948966,
+    1.5707963267948966
+   ],
+   2,
+   2,
+   0.33
+  ],
+  "cad.k_factor": [
+   2,
+   2,
+   1.5707963267948966,
+   4.178318229
+  ],
+  "cad.metric_thread": [
+   "M10x1.25"
+  ],
+  "cad.clearance_hole": [
+   10,
+   "medium"
+  ],
+  "cad.bolt_torque": [
+   20000,
+   10,
+   0.2
+  ],
+  "geo.polygon_section": [
+   [
+    [
+     0,
+     0
+    ],
+    [
+     10,
+     0
+    ],
+    [
+     10,
+     10
+    ],
+    [
+     0,
+     10
+    ]
+   ],
+   [
+    [
+     [
+      3,
+      3
+     ],
+     [
+      7,
+      3
+     ],
+     [
+      7,
+      7
+     ],
+     [
+      3,
+      7
+     ]
+    ]
+   ]
+  ],
+  "geo.rect_section": [
+   40,
+   60
+  ],
+  "geo.circle_section": [
+   20,
+   16
+  ],
+  "geo.i_section": [
+   100,
+   200,
+   10,
+   6
   ]
  }
 }
