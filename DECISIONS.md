@@ -395,3 +395,21 @@ right angle, not the included angle and not degrees (2026-12-11).
 the bent-through angle is what the bend-allowance formula uses, so no caller
 has to convert between included and bent angles. — `docs/V15_CAD_MECHANICAL.md`
 **Reconsider only if:** discovery measurement shows callers passing degrees.
+
+## CAD discovery is measured on a held-out set, and the matcher is general
+
+**Decision:** CAD operations in `yk.find` are ranked after the curated
+phrases by weighted word overlap with each operation's opcode, aliases,
+argument names, summary and phrases (2026-12-11), not by adding a phrase per
+failing request. Discovery is measured on 114 requests used for tuning and 57
+held-out requests written before tuning and never used for it; both are CI
+floors. The matcher touches only CAD operations and runs after the general
+search, so it never displaces a general result.
+**Reason:** a phrase per failure scores 100 % on the set it was written for
+and says nothing about the next request. The held-out number (84.2 % top-1
+against 100 % on the tuning set) is the one to quote. Keeping the matcher to
+CAD operations, after the general search, leaves every general result in its
+place; a first version ranked CAD matches first and pushed general answers
+down.
+**Reconsider only if:** the same matcher is wanted for all operations; that
+needs its own measurement set across the whole registry first.

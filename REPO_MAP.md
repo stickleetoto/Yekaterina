@@ -44,6 +44,7 @@ MCP handler and request orchestration. Owns mutable server state.
 The live registry for v1.5. Re-exports the v1.4 aggregate and replaces only `args` for the 320 operations the frozen v1.2 table declares as `args...`.
 - Names come from `full_audit/signatures_v15.json` through `scripts/gen_signatures_v15.py`.
 - `resolve` and `OPERATIONS` return the same operations as v1.4. `search` replaces the 113 hidden duplicates in `V15_HIDDEN` (from `full_audit/hidden_v15.json`) with their canonical operation; see `docs/V15_DUPLICATE_AUDIT.md`.
+- Holds the 57 CAD operation specs. `search` finds them by curated phrases (`CAD_HINTS`, word order kept) and then by weighted word overlap (`cad_word_matches`); measured by `scripts/measure_cad_discovery.py`, see `docs/V15_CAD_3D.md`.
 - Gated by `scripts/static_audit_v15.py` and `scripts/verify_v15_signatures.py`.
 
 ### `registry_v13` — `src/registry_v13.rs`
@@ -66,8 +67,11 @@ ISO 286 limits and fits (tables transcribed from ISO 286-1), tolerance stack-up,
 ### `cad_mech_v15` — `src/cad_mech_v15.rs`
 Sheet-metal bends, ISO metric threads (ISO 261 combinations, ISO 724 dimensions, ISO 898-1 stress area), ISO 273 clearance holes, bolt torque, and section properties of polygons with holes and standard shapes. Sources and conventions: `docs/V15_CAD_MECHANICAL.md`; reference data `full_audit/iso_thread_reference.json`; gate `scripts/verify_v15_cad_mech.py`.
 
+### `cad_3d_v15` — `src/cad_3d_v15.rs`
+3D planes (`[nx, ny, nz, d]`), 3D segment distance, rotation about an arbitrary axis, and triangle-mesh area, watertight check, volume, centroid and inertia tensor. Docs `docs/V15_CAD_3D.md`; gate `scripts/verify_v15_cad_3d.py`.
+
 ### `engine_v15` — `src/engine_v15.rs`
-Live dispatcher: `guards_v15` input check, then `cad_v15`, then `cad_std_v15`, then `cad_mech_v15`, then the frozen `engine_v14`.
+Live dispatcher: `guards_v15` input check, then `cad_v15`, then `cad_std_v15`, then `cad_mech_v15`, then `cad_3d_v15`, then the frozen `engine_v14`.
 
 ### `guards_v15` — `src/guards_v15.rs`
 Non-negative input guards for 18 operations whose frozen implementations accepted physically impossible negative input. Table generated from `full_audit/guards_v15.json`.

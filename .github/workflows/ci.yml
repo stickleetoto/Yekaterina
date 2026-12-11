@@ -46,6 +46,9 @@ jobs:
       - run: python scripts/verify_v15_cad_runtime.py ./target/release/yekaterina
       - run: python scripts/verify_v15_cad_std.py ./target/release/yekaterina
       - run: python scripts/verify_v15_cad_mech.py ./target/release/yekaterina
+      - run: python scripts/verify_v15_cad_3d.py ./target/release/yekaterina
+      - run: python scripts/measure_cad_discovery.py ./target/release/yekaterina --gate
+      - run: python scripts/measure_cad_discovery.py ./target/release/yekaterina --gate --queries full_audit/cad_discovery_v15_holdout.json
       - run: python scripts/verify_v15_hidden.py ./target/release/yekaterina
       - run: python scripts/verify_v15_guards.py ./target/release/yekaterina
 

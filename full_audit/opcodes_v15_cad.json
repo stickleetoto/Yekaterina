@@ -1,8 +1,8 @@
 {
   "version": "1.5",
-  "count": 49,
+  "count": 57,
   "registry_status": "registered",
-  "note": "v1.5 CAD operations (CAD-month weeks 1-3): geo.* in src/cad_v15.rs, cad.* and drafting unit.* in src/cad_std_v15.rs, sheet metal, ISO metric threads and section properties in src/cad_mech_v15.rs, registered in src/registry_v15.rs.",
+  "note": "v1.5 CAD operations (CAD-month weeks 1-4): geo.* in src/cad_v15.rs, cad.* and drafting unit.* in src/cad_std_v15.rs, sheet metal, ISO metric threads and section properties in src/cad_mech_v15.rs, 3D planes, segments, rotation and meshes in src/cad_3d_v15.rs, registered in src/registry_v15.rs.",
   "opcodes": [
     "geo.line_intersection",
     "geo.segment_intersection",
@@ -52,6 +52,14 @@
     "geo.polygon_section",
     "geo.rect_section",
     "geo.circle_section",
-    "geo.i_section"
+    "geo.i_section",
+    "geo.plane_from_3_points",
+    "geo.point_plane_distance",
+    "geo.project_point_plane",
+    "geo.line_plane_intersection",
+    "geo.plane_plane_intersection",
+    "geo.segment_distance3d",
+    "geo.rotate_points3d",
+    "geo.mesh_properties"
   ]
 }

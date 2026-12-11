@@ -1,11 +1,12 @@
 # Yekaterina v1.5.0 (unreleased)
 
-Open development on `dev/v1.5` under the Apache License 2.0. **1,429 -> 1,478** operations: 49 CAD operations (29 2D geometry, 9 standards and drafting, 11 mechanical design aids).
+Open development on `dev/v1.5` under the Apache License 2.0. **1,429 -> 1,486** operations: 57 CAD operations (29 2D geometry, 9 standards and drafting, 11 mechanical design aids, 8 3D basics).
 
 **Changed (behaviour)**
 - 18 operations now return `DOMAIN` for a negative value of a quantity that cannot be negative, matching the operation of the same concept that already did (for example `fluid.flow_rate` with a negative area, `elec.rc_tau` with a negative resistance, `phys.density` and `fluid.density` with a negative mass). Previously they returned a number. Enforced before dispatch by `src/guards_v15.rs` (`full_audit/guards_v15.json`, `scripts/verify_v15_guards.py`).
 
 **Changed**
+- `yk.find` now also ranks CAD operations by weighted word overlap, so requests phrased differently from the curated phrases are found ("where do these two lines cross", "moment of inertia of a hollow pipe"). On 114 measured CAD requests top-1 rose from 51.8 % to 100 % (top-5 52.6 % -> 100 %); on 57 held-out requests written before tuning it is 84.2 % (top-5 98.2 %). General results keep their order and come first; CAD word matches are only appended after them. Five CAD summaries gained common wording. Measured by `scripts/measure_cad_discovery.py`, gated in CI; `docs/V15_CAD_3D.md`.
 - `yk.find` no longer lists 113 duplicate operations (99, plus 14 that became identical after the input guards); it shows their canonical operation instead (for example `signal.variance` -> `stat.variance`, `eng.ohm_voltage` -> `elec.voltage`, `time.hours_to_minutes` -> `unit.time`). They still execute and answer `yk.spec`, and a query that is their full opcode still finds them. Audit and list: `docs/V15_DUPLICATE_AUDIT.md`, `full_audit/hidden_v15.json`; checked by `scripts/verify_v15_hidden.py`.
 - `yk.spec` now reports real argument names for the 320 operations the frozen v1.2 table declared only as `args...` (for example `alg.arithmetic_sum` -> `first_term, common_diff, n_terms`). Opcodes, aliases, results and `yk.find` ranking are unchanged.
 
@@ -30,6 +31,12 @@ Open development on `dev/v1.5` under the Apache License 2.0. **1,429 -> 1,478** 
 - ISO metric threads: `cad.metric_thread` (`M10`, `M10x1.25`; every ISO 261 diameter/pitch combination, ISO 724 pitch and minor diameters, root diameter, tap drill, ISO 898-1 tensile stress area), `cad.clearance_hole` (ISO 273 fine/medium/coarse, M1 to M150), `cad.bolt_torque` (T = K F d).
 - Section properties: `geo.polygon_section` (polygon with holes: area, centroid, centroidal and principal second moments, section moduli, radii of gyration), `geo.rect_section`, `geo.circle_section` (solid or tube), `geo.i_section`.
 - `scripts/verify_v15_cad_mech.py`: tables against a separate transcription of ISO 261, 273, 724 and 898-1 (`full_audit/iso_thread_reference.json`), 2,650 thread designations, 69 ISO 724 rows, 36 stress areas, 153 clearance holes, and closed-form section checks.
+
+**Added: CAD 3D basics** (CAD month, week 4; `src/cad_3d_v15.rs`, `docs/V15_CAD_3D.md`; points `[x, y, z]`, planes `[nx, ny, nz, d]`)
+- Planes: `geo.plane_from_3_points`, `geo.point_plane_distance`, `geo.project_point_plane`, `geo.line_plane_intersection`, `geo.plane_plane_intersection`.
+- `geo.segment_distance3d` (distance and closest points), `geo.rotate_points3d` (about any axis).
+- `geo.mesh_properties`: triangle-mesh area, bounding box and watertight check, and for closed meshes volume, centroid and inertia tensor.
+- `scripts/verify_v15_cad_3d.py`: planes, segments against brute force, rotations against quaternions, meshes against closed forms.
 - `src/cad_v15.rs`, dispatched first by the new `src/engine_v15.rs`, which delegates everything else to the frozen v1.4 engine. Aliases and `yk.find` phrases for common CAD requests ("bolt circle", "dxf bulge", "fillet", "line intersection").
 - `scripts/verify_v15_cad_runtime.py`: real-process checks of all 17 operations by geometric properties that do not reuse the engine formulas (intersections lie on both inputs, tangent radius is perpendicular, transforms preserve distances), plus discovery.
 

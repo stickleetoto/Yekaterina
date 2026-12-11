@@ -27,7 +27,7 @@ pub const UNNAMED_ARGS: &[&str] = &["args..."];
 pub const V15_SIGNATURE_COUNT: usize = 320;
 
 pub const V14_BUILTIN_COUNT: usize = 1429;
-pub const V15_CAD_COUNT: usize = 49;
+pub const V15_CAD_COUNT: usize = 57;
 pub const BUILTIN_COUNT: usize = V14_BUILTIN_COUNT + V15_CAD_COUNT;
 
 /// v1.5 2D CAD geometry, implemented in `src/cad_v15.rs`. Points are `[x, y]`,
@@ -47,7 +47,7 @@ pub const V15_CAD_OPERATIONS: &[OperationSpec] = &[
         "intersection points of two circles, left of center1->center2 first"),
     op("geo.circle_from_3_points", &["circle_3p", "circumcircle", "circle_through_points"],
         &["p1", "p2", "p3"], "number[]",
-        "circle through three points as [cx, cy, radius]"),
+        "circle through three points (circumcircle of a triangle) as [cx, cy, radius]"),
     op("geo.tangent_points", &["tangent_points", "circle_tangent_points"],
         &["from_point", "center", "radius"], "number[][]",
         "tangent points on a circle seen from an external point"),
@@ -77,13 +77,13 @@ pub const V15_CAD_OPERATIONS: &[OperationSpec] = &[
         "hole positions evenly spaced on a bolt or pitch circle"),
     op("geo.grid_points", &["grid_points", "rect_pattern"],
         &["origin", "nx", "ny", "spacing"], "number[][]",
-        "rectangular grid pattern of points, x varies fastest"),
+        "rectangular grid pattern (array of points in rows and columns), x varies fastest"),
     op("geo.convex_hull", &["convex_hull"],
         &["points"], "number[][]",
-        "convex hull counter-clockwise without collinear boundary points"),
+        "convex hull (smallest convex polygon around the points) counter-clockwise without collinear boundary points"),
     op("geo.vertex_angle", &["vertex_angle", "angle_at_vertex"],
         &["a", "vertex", "b"], "number",
-        "angle a-vertex-b in radians from 0 to pi"),
+        "angle a-vertex-b (interior angle at a corner) in radians from 0 to pi"),
     // CAD month, week 1. An arc is [cx, cy, radius, start_angle_rad, sweep_rad].
     op("geo.segment_arc_intersection", &["segment_arc_intersection", "intersect_segment_arc"],
         &["seg_start", "seg_end", "arc"], "number[][]",
@@ -96,7 +96,7 @@ pub const V15_CAD_OPERATIONS: &[OperationSpec] = &[
         "arc from start through mid to end as [cx, cy, radius, start_angle_rad, sweep_rad]"),
     op("geo.arc_endpoints", &["arc_endpoints", "arc_points"],
         &["arc"], "number[][]",
-        "start, end and middle points of an arc"),
+        "start, end and middle points of an arc given by centre, radius, start angle and sweep"),
     op("geo.point_arc_distance", &["point_arc_distance", "distance_point_arc"],
         &["point", "arc"], "number",
         "shortest distance from a point to an arc span"),
@@ -183,6 +183,31 @@ pub const V15_CAD_OPERATIONS: &[OperationSpec] = &[
     op("geo.i_section", &["i_section", "i_beam_section", "h_section"],
         &["width", "depth", "flange_thickness", "web_thickness"], "object",
         "symmetric I section: area, second moments, section moduli, radii of gyration"),
+    // CAD month, week 4: 3D basics. Points [x, y, z]; a plane is [nx, ny, nz, d] with n . p = d.
+    op("geo.plane_from_3_points", &["plane_3p", "plane_through_points"],
+        &["p1", "p2", "p3"], "number[]",
+        "plane through three 3D points as [nx, ny, nz, d] with a unit normal by the right-hand rule"),
+    op("geo.point_plane_distance", &["point_plane_distance", "distance_point_plane"],
+        &["point", "plane"], "number",
+        "signed distance from a 3D point to a plane, positive on the normal side"),
+    op("geo.project_point_plane", &["project_point_plane", "point_onto_plane"],
+        &["point", "plane"], "number[]",
+        "orthogonal projection of a 3D point onto a plane"),
+    op("geo.line_plane_intersection", &["line_plane_intersection", "intersect_line_plane"],
+        &["line_p1", "line_p2", "plane"], "number[]",
+        "intersection point of the infinite 3D line through two points with a plane"),
+    op("geo.plane_plane_intersection", &["plane_plane_intersection", "intersect_planes"],
+        &["plane1", "plane2"], "number[][]",
+        "line where two planes meet as [point nearest the origin, unit direction]"),
+    op("geo.segment_distance3d", &["segment_distance3d", "distance_segments_3d"],
+        &["seg_a_start", "seg_a_end", "seg_b_start", "seg_b_end"], "object",
+        "shortest distance between two 3D segments with the closest point on each"),
+    op("geo.rotate_points3d", &["rotate_points3d", "rotate_about_axis"],
+        &["points", "axis_point", "axis_dir", "angle_rad"], "number[][]",
+        "rotate 3D points about an arbitrary axis by the right-hand rule"),
+    op("geo.mesh_properties", &["mesh_properties", "mesh_volume", "stl_properties"],
+        &["vertices", "faces"], "object",
+        "triangle mesh area, bounding box, closed check, volume, centroid and inertia tensor"),
 ];
 
 const fn op(
@@ -236,7 +261,7 @@ const CAD_HINTS: &[(&str, &str)] = &[
     ("arc through three points", "geo.arc_from_3_points"),
     ("arc from 3 points", "geo.arc_from_3_points"),
     ("arc endpoints", "geo.arc_endpoints"),
-    ("arc start end point", "geo.arc_endpoints"),
+    ("start end point of arc", "geo.arc_endpoints"),
     ("distance point arc", "geo.point_arc_distance"),
     ("chamfer", "geo.chamfer"),
     ("offset polygon", "geo.offset_polygon"),
@@ -266,6 +291,7 @@ const CAD_HINTS: &[(&str, &str)] = &[
     ("inch fraction to mm", "unit.inch_fraction_to_mm"),
     ("degrees minutes seconds", "unit.deg_to_dms"),
     ("dms to degrees", "unit.dms_to_deg"),
+    ("minutes seconds to decimal", "unit.dms_to_deg"),
     ("bend allowance", "cad.bend_allowance"),
     ("bend deduction", "cad.bend_deduction"),
     ("flat length", "cad.sheet_flat_length"),
@@ -279,7 +305,6 @@ const CAD_HINTS: &[(&str, &str)] = &[
     ("clearance hole", "cad.clearance_hole"),
     ("bolt torque", "cad.bolt_torque"),
     ("tightening torque", "cad.bolt_torque"),
-    ("section properties", "geo.polygon_section"),
     ("moment of inertia polygon", "geo.polygon_section"),
     ("second moment of area", "geo.polygon_section"),
     ("rectangle section", "geo.rect_section"),
@@ -289,6 +314,28 @@ const CAD_HINTS: &[(&str, &str)] = &[
     ("circular section", "geo.circle_section"),
     ("i beam section", "geo.i_section"),
     ("i section", "geo.i_section"),
+    ("section properties", "geo.polygon_section"),
+    ("plane through three points", "geo.plane_from_3_points"),
+    ("plane from 3 points", "geo.plane_from_3_points"),
+    ("distance point plane", "geo.point_plane_distance"),
+    ("distance from point to plane", "geo.point_plane_distance"),
+    ("project point onto plane", "geo.project_point_plane"),
+    ("line plane intersection", "geo.line_plane_intersection"),
+    ("line intersects plane", "geo.line_plane_intersection"),
+    ("intersection of line and plane", "geo.line_plane_intersection"),
+    ("plane plane intersection", "geo.plane_plane_intersection"),
+    ("intersection of two planes", "geo.plane_plane_intersection"),
+    ("3d segment distance", "geo.segment_distance3d"),
+    ("distance between 3d segments", "geo.segment_distance3d"),
+    ("skew lines distance", "geo.segment_distance3d"),
+    ("rotate about axis", "geo.rotate_points3d"),
+    ("rotate points 3d", "geo.rotate_points3d"),
+    ("mesh volume", "geo.mesh_properties"),
+    ("stl volume", "geo.mesh_properties"),
+    ("mesh properties", "geo.mesh_properties"),
+    ("mass properties", "geo.mesh_properties"),
+    ("volume of mesh", "geo.mesh_properties"),
+    ("volume of stl", "geo.mesh_properties"),
 ];
 
 fn tokens(text: &str) -> Vec<String> {
@@ -297,6 +344,120 @@ fn tokens(text: &str) -> Vec<String> {
         .filter(|t| !t.is_empty())
         .map(str::to_owned)
         .collect()
+}
+
+/// Words that carry no meaning for choosing a CAD operation.
+const CAD_STOP: &[&str] = &[
+    "a", "an", "the", "of", "to", "for", "from", "on", "in", "at", "by", "with", "and", "or", "is",
+    "are", "do", "does", "these", "this", "that", "where", "what", "how", "which", "whether", "find",
+    "calculate", "compute", "get", "given", "value", "each", "other", "it", "its", "into", "onto",
+    "as", "be", "check", "convert", "some", "all", "my", "i", "me", "we", "need", "needed",
+    "defined", "express", "formed", "using", "via", "about", "around", "shape",
+];
+
+/// CAD synonyms folded onto the word the summaries and phrases use.
+const CAD_SYNONYMS: &[(&str, &str)] = &[
+    ("cross", "intersection"), ("crossing", "intersection"), ("intersect", "intersection"),
+    ("intersecting", "intersection"), ("hit", "intersection"), ("cut", "intersection"),
+    ("meet", "intersection"), ("overlap", "intersection"), ("millimetre", "mm"),
+    ("millimeter", "mm"), ("fractional", "fraction"), ("rotation", "rotate"),
+    ("reflection", "mirror"), ("reflect", "mirror"), ("enlarge", "scale"), ("inset", "offset"),
+    ("bevel", "chamfer"), ("circumscribed", "circle"), ("circumcircle", "circle"),
+    ("projection", "project"), ("perpendicular", "project"), ("stackup", "stack"),
+    ("endpoint", "end"), ("vertice", "point"), ("vertex", "vertex"), ("developed", "flat"),
+    ("tangency", "tangent"), ("microns", "micrometre"), ("micron", "micrometre"),
+    ("ibeam", "i"), ("beam", "i"), ("pipe", "tube"), ("hollow", "tube"), ("bar", "round"),
+    ("stl", "mesh"), ("perimeter", "length"), ("gap", "distance"), ("shift", "translate"),
+    ("move", "translate"), ("hull", "convex"), ("clockwise", "rotate"), ("counterclockwise", "rotate"),
+    ("far", "distance"), ("size", "diameter"), ("middle", "mid"), ("centre", "center"),
+];
+
+/// Lower-case word with a plural ending removed and a synonym folded in.
+fn cad_word(raw: &str) -> Option<String> {
+    let w = raw.to_ascii_lowercase();
+    if w.is_empty() || CAD_STOP.contains(&w.as_str()) {
+        return None;
+    }
+    if w.chars().any(|c| c.is_ascii_digit()) && w != "2d" && w != "3d" {
+        return None;
+    }
+    let stem = if w.len() > 4 && w.ends_with("ies") {
+        format!("{}y", &w[..w.len() - 3])
+    } else if w.len() > 4 && (w.ends_with("ches") || w.ends_with("shes") || w.ends_with("xes")) {
+        w[..w.len() - 2].to_owned()
+    } else if w.len() > 3 && w.ends_with('s') && !w.ends_with("ss") && !w.ends_with("us") {
+        w[..w.len() - 1].to_owned()
+    } else {
+        w
+    };
+    let folded = CAD_SYNONYMS.iter().find(|(from, _)| *from == stem).map_or(stem.as_str(), |(_, to)| *to);
+    Some(folded.to_owned())
+}
+
+fn cad_words(text: &str) -> Vec<String> {
+    let mut out: Vec<String> = text.split(|c: char| !c.is_ascii_alphanumeric()).filter_map(cad_word).collect();
+    out.sort();
+    out.dedup();
+    out
+}
+
+/// The words that describe one CAD operation: its opcode, aliases, argument
+/// names, summary and curated phrases.
+fn cad_document(spec: &OperationSpec) -> Vec<String> {
+    let mut text = format!("{} {} {} {}", spec.opcode, spec.aliases.join(" "), spec.args.join(" "), spec.summary);
+    for (phrase, opcode) in CAD_HINTS {
+        if *opcode == spec.opcode {
+            text.push(' ');
+            text.push_str(phrase);
+        }
+    }
+    cad_words(&text)
+}
+
+/// CAD operations ranked by the share of the query's words they contain,
+/// each word weighted by how few operations use it. At least half the
+/// weighted query must be covered.
+fn cad_word_matches(query: &str) -> Vec<&'static OperationSpec> {
+    let q = cad_words(query);
+    if q.is_empty() {
+        return Vec::new();
+    }
+    let docs: Vec<Vec<String>> = V15_CAD_OPERATIONS.iter().map(cad_document).collect();
+    let n = docs.len() as f64;
+    let weight = |w: &String| {
+        let df = docs.iter().filter(|d| d.binary_search(w).is_ok()).count() as f64;
+        (n / (1.0 + df)).ln() + 1.0
+    };
+    let weights: Vec<f64> = q.iter().map(weight).collect();
+    let total: f64 = weights.iter().sum();
+    // "x to y": a converter named x_to_y is preferred over y_to_x.
+    let lower = query.to_ascii_lowercase();
+    let split = lower.find(" to ").map(|at| (cad_words(&lower[..at]), cad_words(&lower[at + 4..])));
+    let direction = |opcode: &str| -> f64 {
+        let (Some((before, after)), Some(at)) = (&split, opcode.find("_to_")) else { return 0.0 };
+        let (ob, oa) = (cad_words(&opcode[..at]), cad_words(&opcode[at + 4..]));
+        let meets = |a: &[String], b: &[String]| a.iter().any(|w| b.contains(w));
+        if meets(before, &ob) && meets(after, &oa) { 0.25 } else { 0.0 }
+    };
+    // Ties go to the operation whose own name repeats more query words.
+    let name_hits = |opcode: &str| -> usize {
+        opcode
+            .split(|c: char| !c.is_ascii_alphanumeric())
+            .filter_map(cad_word)
+            .filter(|w| q.contains(w))
+            .count()
+    };
+    let mut scored: Vec<(f64, usize, usize)> = docs
+        .iter()
+        .enumerate()
+        .filter_map(|(i, doc)| {
+            let hit: f64 = q.iter().zip(&weights).filter(|(w, _)| doc.binary_search(w).is_ok()).map(|(_, x)| x).sum();
+            let op = V15_CAD_OPERATIONS[i].opcode;
+            (hit / total >= 0.5).then(|| (hit / total + direction(op), name_hits(op), i))
+        })
+        .collect();
+    scored.sort_by(|a, b| b.0.total_cmp(&a.0).then(b.1.cmp(&a.1)).then(a.2.cmp(&b.2)));
+    scored.into_iter().map(|(_, _, i)| &V15_CAD_OPERATIONS[i]).collect()
 }
 
 fn cad_spec(opcode: &str) -> Option<&'static OperationSpec> {
@@ -326,7 +487,8 @@ pub fn cost_code(opcode: &str) -> &'static str {
         "geo.rotate_points" | "geo.scale_points" | "geo.mirror_points" | "geo.translate_points"
         | "geo.convex_hull" | "geo.bolt_circle" | "geo.grid_points" | "geo.offset_polygon"
         | "geo.offset_polyline" | "geo.bulge_polyline_length" | "geo.bulge_polyline_area"
-        | "cad.tolerance_stack" | "cad.sheet_flat_length" | "geo.polygon_section" => "n",
+        | "cad.tolerance_stack" | "cad.sheet_flat_length" | "geo.polygon_section"
+        | "geo.rotate_points3d" | "geo.mesh_properties" => "n",
         _ if cad_spec(opcode).is_some() => "1",
         _ => legacy::cost_code(opcode),
     }
@@ -906,7 +1068,12 @@ fn ranked(query: &str, limit: usize) -> Vec<&'static OperationSpec> {
         if let Some(spec) = cad_spec(opcode) { push_unique(&mut out, spec, limit); }
     }
 
+
     for spec in legacy::search(q, limit) { push_unique(&mut out, overlay(spec), limit); }
+
+    // Then CAD operations by weighted word overlap, for phrasings no phrase
+    // covers. After the general search, so it never displaces a general match.
+    for spec in cad_word_matches(q) { push_unique(&mut out, spec, limit); }
 
     let lower = q.to_ascii_lowercase();
     for spec in V15_CAD_OPERATIONS {
@@ -949,8 +1116,8 @@ mod tests {
     fn no_operation_is_left_unnamed() {
         assert_eq!(legacy::OPERATIONS.len(), V14_BUILTIN_COUNT);
         assert_eq!(V15_CAD_OPERATIONS.len(), V15_CAD_COUNT);
-        assert_eq!(OPERATIONS.len(), 1478);
-        assert_eq!(OPERATIONS.iter().count(), 1478);
+        assert_eq!(OPERATIONS.len(), 1486);
+        assert_eq!(OPERATIONS.iter().count(), 1486);
         let left: Vec<&str> = OPERATIONS
             .iter()
             .filter(|spec| spec.args == UNNAMED_ARGS)
@@ -1079,6 +1246,21 @@ mod tests {
             ("second moment of area of a polygon", "geo.polygon_section"),
             ("i beam section modulus", "geo.i_section"),
             ("tube section moduli", "geo.circle_section"),
+            ("plane through three points", "geo.plane_from_3_points"),
+            ("intersection of a line and a plane", "geo.line_plane_intersection"),
+            ("intersection of two planes", "geo.plane_plane_intersection"),
+            ("volume of an stl mesh", "geo.mesh_properties"),
+            ("rotate points about an axis", "geo.rotate_points3d"),
+            // Phrasings no curated phrase covers go through the word matcher.
+            ("where do two circles intersect", "geo.circle_circle_intersection"),
+            ("convert 1-3/16 inch to mm", "unit.inch_fraction_to_mm"),
+            ("how far is a point from a plane", "geo.point_plane_distance"),
+            ("moment of inertia of a hollow pipe", "geo.circle_section"),
+            // CAD word matches never displace a general result.
+            ("distance from point to line", "geo.point_line_distance"),
+            ("standard deviation", "stat.std"),
+            ("angle between vectors", "vec.angle"),
+            ("point in polygon", "predicate.point_in_polygon"),
         ] {
             assert_eq!(search(query, 5)[0].opcode, expected, "{query:?}");
         }

@@ -6,7 +6,7 @@
 
 use serde_json::Value;
 
-use crate::{cad_mech_v15, cad_std_v15, cad_v15, engine_v14, guards_v15, registry};
+use crate::{cad_3d_v15, cad_mech_v15, cad_std_v15, cad_v15, engine_v14, guards_v15, registry};
 
 pub fn execute(opcode: &str, args: &[Value]) -> Result<Value, &'static str> {
     let spec = registry::resolve(opcode).ok_or("OP")?;
@@ -18,6 +18,9 @@ pub fn execute(opcode: &str, args: &[Value]) -> Result<Value, &'static str> {
         return result;
     }
     if let Some(result) = cad_mech_v15::execute(spec.opcode, args) {
+        return result;
+    }
+    if let Some(result) = cad_3d_v15::execute(spec.opcode, args) {
         return result;
     }
     engine_v14::execute(spec.opcode, args)
