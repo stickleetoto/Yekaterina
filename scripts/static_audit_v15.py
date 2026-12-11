@@ -12,7 +12,8 @@ V14_COUNT = 4
 TOTAL_COUNT = V12_COUNT + V13_COUNT + V14_COUNT
 V15_SIGNATURE_COUNT = 320
 V15_CAD_COUNT = 17
-V15_HIDDEN_COUNT = 99
+V15_HIDDEN_COUNT = 113
+V15_GUARD_COUNT = 18
 V15_TOTAL_COUNT = TOTAL_COUNT + V15_CAD_COUNT
 NAME_RE = re.compile(r"^[a-z][a-z0-9_]{0,23}$")
 EXPECTED_DEV_PACKAGE_VERSION = "1.4.0"
@@ -110,6 +111,38 @@ def check_v15_signatures(legacy_registry: str) -> None:
         ok("registry_v15 layers over registry_v14")
 
 
+def check_v15_guards(v14_ops: list[str]) -> None:
+    """Non-negative guards name registered operations, are wired before
+    dispatch, and the Rust table matches full_audit/guards_v15.json."""
+    doc = json.loads((ROOT / "full_audit" / "guards_v15.json").read_text(encoding="utf-8"))
+    guards = doc.get("guards", {})
+    registered = set(v14_ops)
+    bad = [op for op, e in guards.items()
+           if op not in registered or e.get("strict_partner") not in registered
+           or not e.get("nonnegative_args") or not isinstance(e.get("fixture"), list)
+           or any(i >= len(e["fixture"]) for i in e["nonnegative_args"])]
+    if doc.get("count") != V15_GUARD_COUNT or len(guards) != V15_GUARD_COUNT or bad:
+        fail(f"v1.5 guard list invalid ({len(guards)} entries): {bad[:10]}")
+    else:
+        ok(f"v1.5 guard list: {V15_GUARD_COUNT} registered operations with fixtures")
+
+    rust = (ROOT / "src" / "guards_v15.rs").read_text(encoding="utf-8")
+    rows = re.findall(r'^\s*\("([^"]+)", &\[([0-9, ]*)\]\),$', rust, re.M)
+    table = {op: [int(i) for i in idx.replace(" ", "").split(",") if i] for op, idx in rows}
+    expected = {op: e["nonnegative_args"] for op, e in guards.items()}
+    if list(table) != list(expected) or table != expected:
+        fail("src/guards_v15.rs V15_NONNEGATIVE differs from full_audit/guards_v15.json")
+    else:
+        ok("src/guards_v15.rs table matches full_audit/guards_v15.json")
+
+    engine = (ROOT / "src" / "engine_v15.rs").read_text(encoding="utf-8")
+    lib = (ROOT / "src" / "lib.rs").read_text(encoding="utf-8")
+    if "guards_v15::check(spec.opcode, args)?;" not in engine or "pub mod guards_v15;" not in lib:
+        fail("guards_v15 is not wired before dispatch in engine_v15")
+    else:
+        ok("guards_v15 runs before dispatch in engine_v15")
+
+
 def check_v15_hidden(v14_ops: list[str]) -> None:
     """Hidden duplicates are registered v1.4 operations with registered,
     unhidden canonicals and a fixture, and the Rust table matches the JSON."""
@@ -128,7 +161,7 @@ def check_v15_hidden(v14_ops: list[str]) -> None:
     if doc.get("count") != V15_HIDDEN_COUNT or len(hidden) != V15_HIDDEN_COUNT or bad:
         fail(f"v1.5 hidden list invalid ({len(hidden)} entries): {bad[:10]}")
     else:
-        ok("v1.5 hidden list: 99 registered duplicates with unhidden canonicals")
+        ok(f"v1.5 hidden list: {V15_HIDDEN_COUNT} registered duplicates with unhidden canonicals")
 
     rust = (ROOT / "src" / "registry_v15.rs").read_text(encoding="utf-8")
     rows = re.findall(r'^\s*\("([^"]+)", "([^"]+)", &\[([^\]]*)\]\),$', rust, re.M)
@@ -352,6 +385,7 @@ def main() -> int:
     check_v15_signatures(legacy_registry)
     check_v15_cad(all_ops)
     check_v15_hidden(all_ops)
+    check_v15_guards(all_ops)
 
     server =(ROOT / "src" / "server.rs").read_text(encoding="utf-8")
     tools = re.findall(r'name\s*=\s*"(yk\.[^"]+)"', server)

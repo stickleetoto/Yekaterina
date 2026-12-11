@@ -1,0 +1,216 @@
+{
+ "version": "1.5",
+ "count": 18,
+ "note": "Arguments that must not be negative, enforced by src/guards_v15.rs before dispatch (negative -> DOMAIN). Each entry names the operation of the same concept that already rejected negatives (strict_partner). Evidence: docs/V15_DUPLICATE_AUDIT.md.",
+ "guards": {
+  "fluid.flow_rate": {
+   "nonnegative_args": [
+    0
+   ],
+   "strict_partner": "eng.flow_rate",
+   "reason": "area cannot be negative",
+   "fixture": [
+    2,
+    3
+   ]
+  },
+  "elec.rc_tau": {
+   "nonnegative_args": [
+    0,
+    1
+   ],
+   "strict_partner": "eng.rc_tau",
+   "reason": "resistance and capacitance cannot be negative",
+   "fixture": [
+    2.0,
+    2.0
+   ]
+  },
+  "elec.rl_tau": {
+   "nonnegative_args": [
+    0
+   ],
+   "strict_partner": "eng.rl_tau",
+   "reason": "inductance cannot be negative",
+   "fixture": [
+    2.0,
+    2.0
+   ]
+  },
+  "phys.density": {
+   "nonnegative_args": [
+    0
+   ],
+   "strict_partner": "chem.density",
+   "reason": "mass cannot be negative",
+   "fixture": [
+    2.0,
+    3.0
+   ]
+  },
+  "fluid.density": {
+   "nonnegative_args": [
+    0
+   ],
+   "strict_partner": "chem.density",
+   "reason": "mass cannot be negative",
+   "fixture": [
+    10,
+    2
+   ]
+  },
+  "fluid.specific_gravity": {
+   "nonnegative_args": [
+    0
+   ],
+   "strict_partner": "chem.specific_gravity",
+   "reason": "density cannot be negative",
+   "fixture": [
+    1000,
+    1000
+   ]
+  },
+  "mech.velocity": {
+   "nonnegative_args": [
+    1
+   ],
+   "strict_partner": "fluid.velocity",
+   "reason": "elapsed time cannot be negative",
+   "fixture": [
+    2.0,
+    2.0
+   ]
+  },
+  "fluid.dynamic_pressure": {
+   "nonnegative_args": [
+    0
+   ],
+   "strict_partner": "eng.dynamic_pressure",
+   "reason": "density cannot be negative",
+   "fixture": [
+    2.0,
+    2.0
+   ]
+  },
+  "optics.beer_lambert": {
+   "nonnegative_args": [
+    0,
+    1,
+    2
+   ],
+   "strict_partner": "chem.beer_lambert",
+   "reason": "absorptivity, concentration and path length cannot be negative",
+   "fixture": [
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "elec.voltage_divider": {
+   "nonnegative_args": [
+    1,
+    2
+   ],
+   "strict_partner": "eng.voltage_divider",
+   "reason": "resistances cannot be negative",
+   "fixture": [
+    12,
+    1000,
+    1000
+   ]
+  },
+  "mech.projectile_range": {
+   "nonnegative_args": [
+    0
+   ],
+   "strict_partner": "phys.projectile_range",
+   "reason": "launch speed cannot be negative",
+   "fixture": [
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "fluid.reynolds": {
+   "nonnegative_args": [
+    0,
+    2
+   ],
+   "strict_partner": "eng.reynolds",
+   "reason": "density and characteristic length cannot be negative",
+   "fixture": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "elec.xl": {
+   "nonnegative_args": [
+    0,
+    1
+   ],
+   "strict_partner": "eng.reactance_inductive",
+   "reason": "frequency and inductance cannot be negative",
+   "fixture": [
+    2.0,
+    2.0
+   ]
+  },
+  "eng.power_vr": {
+   "nonnegative_args": [
+    1
+   ],
+   "strict_partner": "elec.power_v2r",
+   "reason": "resistance cannot be negative",
+   "fixture": [
+    2.0,
+    3.0
+   ]
+  },
+  "elec.capacitor_energy": {
+   "nonnegative_args": [
+    0
+   ],
+   "strict_partner": "eng.energy_capacitor",
+   "reason": "capacitance cannot be negative",
+   "fixture": [
+    2.0,
+    2.0
+   ]
+  },
+  "elec.inductor_energy": {
+   "nonnegative_args": [
+    0
+   ],
+   "strict_partner": "eng.energy_inductor",
+   "reason": "inductance cannot be negative",
+   "fixture": [
+    2.0,
+    2.0
+   ]
+  },
+  "mech.spring_force": {
+   "nonnegative_args": [
+    0
+   ],
+   "strict_partner": "phys.hooke_force",
+   "reason": "spring constant cannot be negative",
+   "fixture": [
+    2.0,
+    2.0
+   ]
+  },
+  "data.compression_savings": {
+   "nonnegative_args": [
+    1
+   ],
+   "strict_partner": "info.savings_percent",
+   "reason": "compressed size cannot be negative",
+   "fixture": [
+    2.0,
+    2.0
+   ]
+  }
+ }
+}

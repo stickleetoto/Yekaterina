@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT / "golden"))
 from mcp_client import StdioMcpClient, mcp_text
 
 HIDDEN = ROOT / "full_audit" / "hidden_v15.json"
-EXPECTED_COUNT = 99
+EXPECTED_COUNT = 113
 VARIANTS = 12
 
 
@@ -52,6 +52,19 @@ def variant(v, rng):
     return v
 
 
+def sign_flips(fixture):
+    """The fixture with one numeric argument negated at a time, so a hidden
+    operation and its canonical must also agree on rejecting or accepting
+    negative input."""
+    out = []
+    for i, v in enumerate(fixture):
+        if isinstance(v, (int, float)) and not isinstance(v, bool) and v:
+            x = list(fixture)
+            x[i] = -v
+            out.append(x)
+    return out
+
+
 def main() -> int:
     if len(sys.argv) != 2:
         print("usage: verify_v15_hidden.py <yekaterina-executable>", file=sys.stderr)
@@ -69,7 +82,7 @@ def main() -> int:
 
         for op, entry in hidden.items():
             canonical, extra, fixture = entry["canonical"], entry["extra_args"], entry["fixture"]
-            inputs = [fixture] + [variant(fixture, rng) for _ in range(VARIANTS)]
+            inputs = [fixture] + [variant(fixture, rng) for _ in range(VARIANTS)] + sign_flips(fixture)
             for args in inputs:
                 a, b = run(op, args), run(canonical, list(args) + list(extra))
                 if a[0] != b[0] or not same(a[1], b[1]):
@@ -96,7 +109,7 @@ def main() -> int:
         print(f"V1.5 HIDDEN FAIL: {len(failures)} problems")
         return 1
     print("V1.5 HIDDEN PASS")
-    print(f"hidden duplicates equal to canonical: {len(hidden)}/{len(hidden)} ({VARIANTS + 1} inputs each)")
+    print(f"hidden duplicates equal to canonical: {len(hidden)}/{len(hidden)} (fixture, {VARIANTS} variants, sign flips)")
     print("hidden from yk.find, still executable and specified: PASS")
     return 0
 

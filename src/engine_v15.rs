@@ -1,14 +1,16 @@
 //! v1.5 execution shim.
 //!
-//! v1.5 CAD geometry operations dispatch here first. Every other operation
-//! continues through the frozen v1.4 engine shim unchanged.
+//! v1.5 input guards run first (`guards_v15`: physically impossible negative
+//! inputs give `DOMAIN`). Then v1.5 CAD geometry operations dispatch here.
+//! Every other operation continues through the frozen v1.4 engine shim.
 
 use serde_json::Value;
 
-use crate::{cad_v15, engine_v14, registry};
+use crate::{cad_v15, engine_v14, guards_v15, registry};
 
 pub fn execute(opcode: &str, args: &[Value]) -> Result<Value, &'static str> {
     let spec = registry::resolve(opcode).ok_or("OP")?;
+    guards_v15::check(spec.opcode, args)?;
     if let Some(result) = cad_v15::execute(spec.opcode, args) {
         return result;
     }
@@ -26,6 +28,14 @@ mod tests {
         assert_eq!(execute("rule_of_three", &[json!(2), json!(5), json!(8)]).unwrap(), json!(20.0));
         assert!(execute("xfmr.skin_depth", &[json!(60.0), json!(1.724e-8), json!(1.0)]).is_ok());
         assert_eq!(execute("geo.circle_area", &[json!(1.0)]).unwrap(), json!(std::f64::consts::PI));
+    }
+
+    #[test]
+    fn guards_apply_to_canonical_names_and_aliases() {
+        assert_eq!(execute("fluid.flow_rate", &[json!(-2.0), json!(3.0)]), Err("DOMAIN"));
+        assert_eq!(execute("eng.flow_rate", &[json!(-2.0), json!(3.0)]), Err("DOMAIN"));
+        assert_eq!(execute("fluid.flow_rate", &[json!(2.0), json!(3.0)]).unwrap(), json!(6.0));
+        assert_eq!(execute("phys.density", &[json!(-4.0), json!(2.0)]), Err("DOMAIN"));
     }
 
     #[test]
