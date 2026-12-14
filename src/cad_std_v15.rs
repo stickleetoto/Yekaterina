@@ -246,7 +246,7 @@ fn shaft_limits(args: &[Value]) -> Result<Value, &'static str> {
     let size = size_arg(&args[0])?;
     let (l, g) = shaft_class(&args[1])?;
     let (es, ei) = shaft(size, &l, g)?;
-    Ok(json!([es, ei]))
+    Ok(json!([unsigned_zero(es), unsigned_zero(ei)]))
 }
 
 fn hole_limits(args: &[Value]) -> Result<Value, &'static str> {
@@ -254,7 +254,12 @@ fn hole_limits(args: &[Value]) -> Result<Value, &'static str> {
     let size = size_arg(&args[0])?;
     let (l, g) = hole_class(&args[1])?;
     let (es, ei) = hole(size, &l, g)?;
-    Ok(json!([es, ei]))
+    Ok(json!([unsigned_zero(es), unsigned_zero(ei)]))
+}
+
+/// `-0.0` (from EI = -es with es = 0) printed as `0`.
+fn unsigned_zero(x: f64) -> f64 {
+    x + 0.0
 }
 
 /// Hole/shaft pair: limit deviations, maximum and minimum clearance (negative
@@ -266,8 +271,9 @@ fn fit(args: &[Value]) -> Result<Value, &'static str> {
     let (sl, sg) = shaft_class(&args[2])?;
     let (hes, hei) = hole(size, &hl, hg)?;
     let (ses, sei) = shaft(size, &sl, sg)?;
-    let max_clearance = hes - sei;
-    let min_clearance = hei - ses;
+    let (hes, hei, ses, sei) = (unsigned_zero(hes), unsigned_zero(hei), unsigned_zero(ses), unsigned_zero(sei));
+    let max_clearance = unsigned_zero(hes - sei);
+    let min_clearance = unsigned_zero(hei - ses);
     let kind = if min_clearance >= 0.0 {
         "clearance"
     } else if max_clearance <= 0.0 {
@@ -480,6 +486,9 @@ mod tests {
         assert_eq!(f["max_clearance_um"], json!(41.0));
         assert_eq!(f["min_clearance_um"], json!(7.0));
         assert_eq!(run("cad.fit", json!([25, "H7", "k6"])).unwrap()["fit"], "transition");
+        // H holes have EI = 0, never printed as -0.
+        assert_eq!(run("cad.hole_limits", json!([25, "H7"])).unwrap().to_string(), "[21.0,0.0]");
+        assert!(!run("cad.fit", json!([25, "H7", "h6"])).unwrap().to_string().contains("-0.0"));
         assert_eq!(run("cad.fit", json!([25, "H7", "s6"])).unwrap()["fit"], "interference");
         assert_eq!(run("cad.fit", json!([25, "h7", "g6"])), Err("DOMAIN"));
         assert_eq!(run("cad.shaft_limits", json!([25, "x6"])), Err("DOMAIN"));

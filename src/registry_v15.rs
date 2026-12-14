@@ -1005,8 +1005,35 @@ impl IntoIterator for OperationsView {
 
 /// v1.4 resolution with the argument names laid over the result. New CAD
 /// aliases only take effect when v1.4 has no owner for the supplied name.
+/// Every operation is resolved through here, by each engine layer in turn, so
+/// opcodes and aliases are answered from a table built once from
+/// `slow_resolve` itself; other spellings (case variants, unknown names) take
+/// the slow path. The table only caches: answers are identical by
+/// construction, which `fast_resolve_matches_slow_resolve` checks.
 pub fn resolve(name: &str) -> Option<&'static OperationSpec> {
+    match name_table().get(name) {
+        Some(spec) => Some(*spec),
+        None => slow_resolve(name),
+    }
+}
+
+fn slow_resolve(name: &str) -> Option<&'static OperationSpec> {
     legacy::resolve(name).map(overlay).or_else(|| cad_resolve(name))
+}
+
+fn name_table() -> &'static HashMap<&'static str, &'static OperationSpec> {
+    static TABLE: OnceLock<HashMap<&'static str, &'static OperationSpec>> = OnceLock::new();
+    TABLE.get_or_init(|| {
+        let mut table = HashMap::new();
+        for spec in OPERATIONS.iter() {
+            for name in std::iter::once(spec.opcode).chain(spec.aliases.iter().copied()) {
+                if let Some(found) = slow_resolve(name) {
+                    table.entry(name).or_insert(found);
+                }
+            }
+        }
+        table
+    })
 }
 
 fn push_unique(out: &mut Vec<&'static OperationSpec>, spec: &'static OperationSpec, limit: usize) {
@@ -1097,6 +1124,25 @@ mod tests {
             && s.len() <= 24
             && s.starts_with(|c: char| c.is_ascii_lowercase())
             && s.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_')
+    }
+
+    #[test]
+    fn fast_resolve_matches_slow_resolve() {
+        let mut names: Vec<String> = Vec::new();
+        for spec in OPERATIONS.iter() {
+            names.push(spec.opcode.to_owned());
+            names.push(spec.opcode.to_ascii_uppercase());
+            names.push(format!(" {} ", spec.opcode));
+            for alias in spec.aliases {
+                names.push((*alias).to_owned());
+                names.push(alias.to_ascii_uppercase());
+            }
+        }
+        names.extend(["", "nope.nothing", "MATH.ADD", "Fillet"].map(str::to_owned));
+        for name in &names {
+            let (fast, slow) = (resolve(name), slow_resolve(name));
+            assert_eq!(fast.map(|s| (s.opcode, s.args)), slow.map(|s| (s.opcode, s.args)), "{name:?}");
+        }
     }
 
     #[test]

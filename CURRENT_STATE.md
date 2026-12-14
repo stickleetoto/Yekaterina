@@ -1,24 +1,24 @@
 # CURRENT_STATE.md
 
-> Development snapshot for Yekaterina v1.5, as of 2026-12-10.
+> Snapshot for Yekaterina v1.5, as of 2026-12-14.
 
 ## Current milestone
 
-**M1 — accuracy and discovery** (M0 foundation done).
+**v1.5.0 released** (the CAD release). Next: M1 accuracy work, then M2 installation and M3 dates and hashes for the next version.
 
-v1.4.0 Free is the published stable release. v1.5 is developed openly on public `dev/*` branches of this repository under the Apache License 2.0. The earlier plan to move post-v1.4 development to a private commercial line was dropped on 2026-12-10.
+v1.5.0 is the published stable release (2026-12-14), the first under the Apache License 2.0. v1.5 is developed openly on public `dev/*` branches of this repository under the Apache License 2.0. The earlier plan to move post-v1.4 development to a private commercial line was dropped on 2026-12-10.
 
 | Item | State |
 |---|---|
-| Published stable | **v1.4.0 Free** (2026-09-15) |
+| Published stable | **v1.5.0** (2026-12-14); previous v1.4.0 Free (2026-09-15) |
 | Development branch | **`dev/v1.5`** (branched from `dev/v1.4` at `d227177`) |
-| Package metadata | `1.4.0` (unchanged until the first v1.5 operation lands) |
+| Package metadata | `1.5.0` |
 | MCP initialize identity | `1.0.0` (hash-pinned, see `CLAUDE.md`) |
 | Operations | **1,486** (1,429 + 57 CAD) |
 | MCP tools | **3** — `yk.compute`, `yk.find`, `yk.spec` |
 | Golden gate | **527/527** |
 | Frozen v1.2 full audit | **1,410/1,410** |
-| Benchmark baseline | `bench_results/v1.4.0-frozen/` |
+| Benchmark baseline | `bench_results/v1.5.0-frozen/` (previous `bench_results/v1.4.0-frozen/`) |
 | Live registry | `src/registry_v15.rs` (argument-name overlay over v1.4, plus 57 CAD operations) |
 | Live engine | `src/engine_v15.rs` (input guards, CAD, then the frozen v1.4 engine) |
 | Rust toolchain | 2024 / pinned 1.98.0 |
@@ -47,10 +47,10 @@ Strengthen what exists before adding more. In order:
    - Week 1 (done): 12 operations, arc-span intersections, arc from three points, arc endpoints and distance, chamfer, polygon and polyline offsets, bulge polyline length and area, segment distances.
    - Week 2 (done): 9 operations, ISO 286 IT grades, shaft and hole limits and fits, tolerance stack-up, inch fractions, degrees-minutes-seconds (`docs/V15_CAD_STANDARDS.md`).
    - Week 3 (done): 11 operations, sheet-metal bend allowance, deduction, flat length and K-factor, ISO metric threads, clearance holes, bolt torque, section properties of polygons and standard shapes (`docs/V15_CAD_MECHANICAL.md`).
-   - Week 4: 3D basics (done: 8 operations, planes, 3D segment distance, axis rotation, mesh mass properties) and CAD discovery measurement (done: `yk.find` word matcher, 114 tuning and 57 held-out requests, `docs/V15_CAD_3D.md`); v1.5.0 release pending.
-4. **M2 — installation.** `--version`, `selftest` and per-host `install` commands, a one-line installer, and version-free install docs.
-5. **M3 — first new operations (v1.5.0).** Calendar dates; hashes and encodings.
-6. **M4 — second new operations (v1.6.0).** Strings, semantic versions, table aggregation; macOS and Linux builds.
+   - Week 4: 3D basics (done: 8 operations, planes, 3D segment distance, axis rotation, mesh mass properties) and CAD discovery measurement (done: `yk.find` word matcher, 114 tuning and 57 held-out requests, `docs/V15_CAD_3D.md`); v1.5.0 released 2026-12-14 with the CAD work only (`RELEASE_CHECKLIST_V15.md`).
+4. **M2 — installation (next version; moved out of v1.5.0 on 2026-12-14).** `--version`, `selftest` and per-host `install` commands, a one-line installer, and version-free install docs.
+5. **M3 — first new operations (next version; moved out of v1.5.0 on 2026-12-14).** Calendar dates; hashes and encodings.
+6. **M4 — second new operations.** Strings, semantic versions, table aggregation; macOS and Linux builds.
 
 ## M1 progress
 

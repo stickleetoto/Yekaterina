@@ -493,7 +493,8 @@ fn polygon_section(args: &[Value]) -> Result<Value, &'static str> {
     let (cx, cy) = (cxl + ox, cyl + oy);
     let mid = (ix + iy) / 2.0;
     let radius = (((ix - iy) / 2.0).powi(2) + ixy * ixy).sqrt();
-    let angle = 0.5 * (-2.0 * ixy).atan2(ix - iy);
+    // `+ 0.0` turns the -0.0 of a symmetric section into 0.
+    let angle = 0.5 * (-2.0 * ixy).atan2(ix - iy) + 0.0;
     let (mut xmin, mut xmax, mut ymin, mut ymax) = (f64::MAX, f64::MIN, f64::MAX, f64::MIN);
     for &(x, y) in &outer {
         xmin = xmin.min(x);
@@ -686,6 +687,7 @@ mod tests {
         .unwrap();
         assert!(close(num(&holed["area"]), 84.0, 1e-9));
         assert!(close(num(&holed["ix"]), (10000.0 - 256.0) / 12.0, 1e-9));
+        assert_eq!(holed["principal_angle_rad"].to_string(), "0.0");
         // A right triangle has a known product of inertia: -b^2 h^2 / 72.
         let tri = run("geo.polygon_section", json!([[[0, 0], [6, 0], [0, 3]], []])).unwrap();
         assert!(close(num(&tri["ixy"]), -36.0 * 9.0 / 72.0, 1e-9));
