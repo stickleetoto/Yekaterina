@@ -71,6 +71,7 @@ snapshot-*.json
 !/bench_results/v1.1.0-frozen/
 !/bench_results/v1.2.0-frozen/
 !/bench_results/v1.4.0-frozen/
+!/bench_results/v1.5.0-frozen/
 
 /golden_results
 /full_audit_results
