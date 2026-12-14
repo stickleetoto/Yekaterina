@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.5.0 — CAD release (2026-12-14)
+
+- First release under the Apache License 2.0, built from `dev/v1.5` of this repository.
+- Expanded the operation set from **1,429 to 1,486** with **57 CAD operations**: 2D geometry, ISO 286 limits and fits, sheet metal, ISO metric threads and clearance holes, section properties, and 3D planes, segments, rotation and triangle meshes.
+- `yk.find` finds CAD operations from ordinary phrasing: 84.2 % top-1 and 98.2 % top-5 on 57 held-out requests; general results keep their order.
+- `yk.spec` reports real argument names for 320 operations that showed `args...`; `yk.find` no longer lists 113 duplicate operations.
+- 18 operations return `DOMAIN` for a negative value of a quantity that cannot be negative.
+- Preserved exactly **3** MCP tools, the **412 tokens / 1,725 bytes** schema and the MCP `initialize` version **1.0.0**.
+- Golden **527/527**, frozen v1.2 Full Capability Audit **1,410/1,410** `--strict`; per-call speed matches v1.4.0 in a paired A/B benchmark.
+
 ## v1.3.0 — Transformer-native stable expansion
 
 - Promoted the verified v1.3.0 source line from `stickleetoto/Yekaterina-Dev` at `6955d707c63efccdcf721e8369462cea9ee8d965`.
