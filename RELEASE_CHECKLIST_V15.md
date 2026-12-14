@@ -34,15 +34,20 @@ All `.github/workflows/ci.yml` steps on the release commit, locally and in CI:
 
 ## R4 — Windows distribution (on `main`)
 
-- [ ] `releases/v1.5.0/RELEASE_NOTES.md` and `SOURCE_PROVENANCE.txt` on `main`,
-      provenance naming the exact `dev/v1.5` source commit and its CI run.
-- [ ] `.github/workflows/promote-v1.5.0.yml` pinned to that commit.
-- [ ] Local dry run: `tools/MAKE_WINDOWS_RELEASE.ps1 -Version 1.5.0` and
-      `SMOKE_TEST_WINDOWS.bat` against the release binary.
+- [x] `releases/v1.5.0/RELEASE_NOTES.md` and `SOURCE_PROVENANCE.txt` on `main`,
+      provenance naming the exact source commit `369e1c7` (PR #20) and its CI
+      run 49188973573 (success).
+- [x] `.github/workflows/promote-v1.5.0.yml` pinned to that commit.
+- [x] Local dry run: `tools/MAKE_WINDOWS_RELEASE.ps1 -Version 1.5.0` and
+      `SMOKE_TEST_WINDOWS.bat` against the release binary; the extracted
+      package passes its own smoke test.
 
 ## R5 — Publication
 
-- [ ] Merge to `main`; the workflow builds, runs the demo and smoke test,
-      packages the ZIP, checks its SHA-256 and creates the `v1.5.0` release.
-- [ ] Verify the published asset names, sizes and checksum remotely.
-- [ ] v1.4.0 release left unchanged.
+- [x] Merged to `main` (PR #21, `6246864`); workflow run 49189494417 built,
+      ran the demo and smoke test, packaged the ZIP, checked its SHA-256 and
+      created the `v1.5.0` release on 2026-12-14.
+- [x] Published assets verified remotely: `Yekaterina_v1.5.0_windows-x64.zip`
+      (2,348,632 bytes, SHA-256 `2a390afa...c56f000c6`, matching the published
+      `.sha256.txt`) and the checksum file; tag `v1.5.0` at `6246864`.
+- [x] v1.4.0 release left unchanged (published 2026-09-15, 2 assets).
