@@ -1,0 +1,1679 @@
+{
+  "benchmark": "yekaterina-bench",
+  "label": "v1.5.0",
+  "workers": null,
+  "runs": 3,
+  "environment": {
+    "harness_version": "1.0",
+    "workload_set_version": 1,
+    "platform": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "python": "3.13.4",
+    "rustc": "rustc 1.98.0 (88d9e12ae 2026-08-18)",
+    "cargo": "cargo 1.98.0 (797e8a9bc 2026-08-05)",
+    "logical_cpus": 16,
+    "exe": "D:\\Users\\leejy\\Downloads\\project\\dev\\Yekaterina-public\\target\\release\\yekaterina.exe",
+    "exe_sha256": "d243fb6ca8ca526a28dfd1f0ee25ca494a3510f1a44c11cf59a3507369ba6c74",
+    "exe_bytes": 5184512,
+    "physical_cpus": 10,
+    "total_ram_bytes": 16868884480,
+    "src_sha256": "d505a59e9a43d74c81bacb00a0ec44818976648c182603bfc3f3c26dfea02060",
+    "files": "77"
+  },
+  "schema": {
+    "tools": 3,
+    "names": [
+      "yk.compute",
+      "yk.find",
+      "yk.spec"
+    ],
+    "schema_bytes": 1725,
+    "serialization": "json.dumps({'tools':...}, separators=(',',':'), sort_keys=True)",
+    "schema_tokens": 412,
+    "tokenizer": "tiktoken:o200k_base",
+    "frozen_surface_ok": true,
+    "drift": []
+  },
+  "cold_start": {
+    "n": 15,
+    "p50_ms": 13.0044,
+    "p95_ms": 14.48158,
+    "min_ms": 12.2611,
+    "mean_ms": 13.15626,
+    "run_p50_ms": [
+      13.0044
+    ],
+    "p50_stable_ms": 13.0044,
+    "run_spread_pct": 0.0,
+    "ops_per_sec": 76.89705022915321
+  },
+  "workloads": {
+    "protocol.floor_arg_error": {
+      "n": 600,
+      "p50_ms": 0.15155000000000002,
+      "p95_ms": 0.22856999999999994,
+      "min_ms": 0.0925,
+      "mean_ms": 0.15476466666666666,
+      "run_p50_ms": [
+        0.16595,
+        0.1595,
+        0.1194
+      ],
+      "p99_ms": 0.2988769999999997,
+      "p50_stable_ms": 0.1595,
+      "run_spread_pct": 29.184952978056412,
+      "ops_per_sec": 6598.4823490597155,
+      "category": "protocol",
+      "description": "Empty compute request; round trip with zero compute.",
+      "ops_per_iter": 1,
+      "tags": [
+        "floor"
+      ],
+      "response_sha256": [
+        "5a77bf66c5fc21f92e128a6d2c4c7fc7252fda2eac007ad7742eea2a601b9edc"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 11,
+      "response_head": "{\"e\":\"ARG\"}",
+      "error_envelope": true
+    },
+    "protocol.tools_list": {
+      "n": 300,
+      "p50_ms": 0.19574999999999998,
+      "p95_ms": 0.31431000000000003,
+      "min_ms": 0.1223,
+      "mean_ms": 0.22024900000000003,
+      "run_p50_ms": [
+        0.217,
+        0.19995000000000002,
+        0.15510000000000002
+      ],
+      "p99_ms": 0.5743909999999994,
+      "p50_stable_ms": 0.19995000000000002,
+      "run_spread_pct": 30.957739434858706,
+      "ops_per_sec": 5108.556832694764,
+      "category": "protocol",
+      "description": "tools/list round trip.",
+      "ops_per_iter": 1,
+      "tags": [
+        "floor"
+      ],
+      "response_sha256": [
+        "76e2021fd3ea2f57d1202952bce59a9613d43b153d0fae4a2a63a5730f8b828d"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 1725,
+      "response_head": "{\"tools\":[{\"description\":\"Run one opcode, compact batch, pip",
+      "error_envelope": false
+    },
+    "protocol.find": {
+      "n": 300,
+      "p50_ms": 0.7499,
+      "p95_ms": 1.172255,
+      "min_ms": 0.5971,
+      "mean_ms": 0.9262653333333333,
+      "run_p50_ms": [
+        0.668,
+        1.0473,
+        0.6693
+      ],
+      "p99_ms": 2.5643609999999897,
+      "p50_stable_ms": 0.6693,
+      "run_spread_pct": 56.671148961601645,
+      "ops_per_sec": 1333.5111348179757,
+      "category": "protocol",
+      "description": "yk.find lazy discovery.",
+      "ops_per_iter": 1,
+      "tags": [],
+      "response_sha256": [
+        "713f22b5807cc5340684e1bdb7dc117897ea269b6d8c8c427215d54c2865eac4"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 72,
+      "response_head": "{\"r\":[\"stat.mean\",\"mat.mean\",\"signal.mean\",\"stat.mad\",\"test.",
+      "error_envelope": false
+    },
+    "protocol.spec": {
+      "n": 300,
+      "p50_ms": 0.1629,
+      "p95_ms": 0.24252500000000002,
+      "min_ms": 0.0633,
+      "mean_ms": 0.27987833333333334,
+      "run_p50_ms": [
+        0.1559,
+        0.16685,
+        0.1629
+      ],
+      "p99_ms": 1.5905499999999662,
+      "p50_stable_ms": 0.1629,
+      "run_spread_pct": 6.72191528545119,
+      "ops_per_sec": 6138.735420503376,
+      "category": "protocol",
+      "description": "yk.spec contract lookup.",
+      "ops_per_iter": 1,
+      "tags": [],
+      "response_sha256": [
+        "98412682dc2e714dfd90802b26e151052495a4d7597e76204c4fafa245a7cf82"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 73,
+      "response_head": "{\"a\":[\"number[]\"],\"c\":\"dv\",\"k\":\"n\",\"op\":\"stat.mean\",\"r\":\"num",
+      "error_envelope": false
+    },
+    "single.math_add": {
+      "n": 75,
+      "p50_ms": 0.1679,
+      "p95_ms": 0.22104999999999997,
+      "min_ms": 0.1033,
+      "mean_ms": 0.17548933333333333,
+      "run_p50_ms": [
+        0.1519,
+        0.1765,
+        0.1944
+      ],
+      "p50_stable_ms": 0.1765,
+      "run_spread_pct": 24.079320113314438,
+      "ops_per_sec": 5955.926146515783,
+      "category": "single",
+      "description": "Cheapest possible op.",
+      "ops_per_iter": 1,
+      "tags": [],
+      "response_sha256": [
+        "7032162eec548cb4cd108f3292226b188e1dabd31575b14c5ab913e373d90e53"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 9,
+      "response_head": "{\"r\":3.0}",
+      "error_envelope": false
+    },
+    "single.stat_mean_100": {
+      "n": 75,
+      "p50_ms": 0.2007,
+      "p95_ms": 0.3016299999999999,
+      "min_ms": 0.1375,
+      "mean_ms": 0.2943266666666667,
+      "run_p50_ms": [
+        0.1728,
+        0.2115,
+        0.2223
+      ],
+      "p50_stable_ms": 0.2115,
+      "run_spread_pct": 23.40425531914893,
+      "ops_per_sec": 4982.5610363726955,
+      "category": "single",
+      "description": "Small array reduction.",
+      "ops_per_iter": 1,
+      "tags": [],
+      "response_sha256": [
+        "3d949c90a76f9f0a841516f7291ac385762cf27266be855d50fcb5017edfa100"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 10,
+      "response_head": "{\"r\":49.5}",
+      "error_envelope": false
+    },
+    "single.mat_mul_100": {
+      "n": 75,
+      "p50_ms": 8.6101,
+      "p95_ms": 18.337149999999994,
+      "min_ms": 5.0624,
+      "mean_ms": 10.094457333333333,
+      "run_p50_ms": [
+        8.7512,
+        9.1333,
+        6.663
+      ],
+      "p50_stable_ms": 8.7512,
+      "run_spread_pct": 28.228128713776396,
+      "ops_per_sec": 116.14266965540472,
+      "category": "single",
+      "description": "1,000,000 MAC; below the 2M product cap.",
+      "ops_per_iter": 1,
+      "tags": [],
+      "response_sha256": [
+        "ac7f9abd7bdee781b576802f75b32f3d3df5667f4f3e399c200416541fe29253"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 67432,
+      "response_head": "{\"r\":[[100.0,395.0,396.0,397.0,398.0,399.0,400.0,100.0,395.0",
+      "error_envelope": false
+    },
+    "single.mat_shape_100": {
+      "n": 75,
+      "p50_ms": 3.3261,
+      "p95_ms": 4.2048499999999995,
+      "min_ms": 2.6596,
+      "mean_ms": 3.35746,
+      "run_p50_ms": [
+        3.3333,
+        3.5449,
+        2.742
+      ],
+      "p50_stable_ms": 3.3333,
+      "run_spread_pct": 24.08724087240873,
+      "ops_per_sec": 300.6524157421605,
+      "category": "single",
+      "description": "Same input shape as mat_mul_100 with O(1) compute; isolates the input path.",
+      "ops_per_iter": 1,
+      "tags": [],
+      "response_sha256": [
+        "ac93eae9c8990119c376208fc02cd65b0ec3653d44e5bc4a5e751a3adb1bdcad"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 15,
+      "response_head": "{\"r\":[100,100]}",
+      "error_envelope": false
+    },
+    "single.signal_fft_2048": {
+      "n": 75,
+      "p50_ms": 2.1071,
+      "p95_ms": 3.709939999999998,
+      "min_ms": 1.4102,
+      "mean_ms": 2.296064,
+      "run_p50_ms": [
+        2.1568,
+        2.1207,
+        1.6583
+      ],
+      "p50_stable_ms": 2.1207,
+      "run_spread_pct": 23.506389399726505,
+      "ops_per_sec": 474.5859237815007,
+      "category": "single",
+      "description": "O(n log n) transform with a large result payload.",
+      "ops_per_iter": 1,
+      "tags": [],
+      "response_sha256": [
+        "3ac33298f6084dd35b395170a8b599dba4691a1499b53a33eb729342864e3da1"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 81623,
+      "response_head": "{\"r\":[[12267.0,0.0],[-21.00065889332692,-0.04295301184738235",
+      "error_envelope": false
+    },
+    "single.num_integrate_10k": {
+      "n": 75,
+      "p50_ms": 1.1098,
+      "p95_ms": 1.3551399999999998,
+      "min_ms": 0.5824,
+      "mean_ms": 1.0475693333333334,
+      "run_p50_ms": [
+        1.1639,
+        1.1314,
+        0.6449
+      ],
+      "p50_stable_ms": 1.1314,
+      "run_spread_pct": 45.872370514406924,
+      "ops_per_sec": 901.0632546404757,
+      "category": "single",
+      "description": "10,001 expression evaluations.",
+      "ops_per_iter": 1,
+      "tags": [],
+      "response_sha256": [
+        "00170a44cebf7366d854c13ed849cf926ebb686ec7ac0b30af5b411e920532c0"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 25,
+      "response_head": "{\"r\":0.33333333499999834}",
+      "error_envelope": false
+    },
+    "single.ode_rk4_10k": {
+      "n": 75,
+      "p50_ms": 3.6102,
+      "p95_ms": 6.1382299999999965,
+      "min_ms": 1.6861,
+      "mean_ms": 3.6807000000000003,
+      "run_p50_ms": [
+        3.6942,
+        3.7115,
+        1.874
+      ],
+      "p50_stable_ms": 3.6942,
+      "run_spread_pct": 49.740133181744355,
+      "ops_per_sec": 276.99296437870476,
+      "category": "single",
+      "description": "40,000 expression evaluations.",
+      "ops_per_iter": 1,
+      "tags": [],
+      "response_sha256": [
+        "0245162fc30a5da37884a58dd97e0ca53b84986e194f7465979ea2bce60829ce"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 67,
+      "response_head": "{\"r\":{\"steps\":10000,\"x\":0.9999999999999062,\"y\":2.71828182845",
+      "error_envelope": false
+    },
+    "single.int_pow_exact": {
+      "n": 75,
+      "p50_ms": 0.2183,
+      "p95_ms": 0.30724999999999986,
+      "min_ms": 0.1239,
+      "mean_ms": 0.5402026666666667,
+      "run_p50_ms": [
+        0.234,
+        0.2142,
+        0.1693
+      ],
+      "p50_stable_ms": 0.2142,
+      "run_spread_pct": 30.20541549953315,
+      "ops_per_sec": 4580.852038479157,
+      "category": "single",
+      "description": "BigInt exact path.",
+      "ops_per_iter": 1,
+      "tags": [],
+      "response_sha256": [
+        "348172631a51fca859d3f253276558e34754b2a275b844ae3e3aabaebdd8aba2"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 1699,
+      "response_head": "{\"r\":\"157065220561816210907702588940887213335174461096862604",
+      "error_envelope": false
+    },
+    "single.dec_mul_exact": {
+      "n": 75,
+      "p50_ms": 0.1727,
+      "p95_ms": 0.2572499999999999,
+      "min_ms": 0.1173,
+      "mean_ms": 0.481948,
+      "run_p50_ms": [
+        0.1695,
+        0.1827,
+        0.1467
+      ],
+      "p50_stable_ms": 0.1695,
+      "run_spread_pct": 21.238938053097346,
+      "ops_per_sec": 5790.387955993052,
+      "category": "single",
+      "description": "BigDecimal exact path.",
+      "ops_per_iter": 1,
+      "tags": [],
+      "response_sha256": [
+        "4600b5db5aca086891afcf8847697581ae1ffcc647bd242ed7490b7a3ee6a183"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 30,
+      "response_head": "{\"r\":\"3.50000000000000000035\"}",
+      "error_envelope": false
+    },
+    "single.expr_eval": {
+      "n": 75,
+      "p50_ms": 0.1616,
+      "p95_ms": 0.20988999999999997,
+      "min_ms": 0.0892,
+      "mean_ms": 0.15524133333333334,
+      "run_p50_ms": [
+        0.1669,
+        0.171,
+        0.1063
+      ],
+      "p50_stable_ms": 0.1669,
+      "run_spread_pct": 38.765727980826846,
+      "ops_per_sec": 6188.118811881188,
+      "category": "single",
+      "description": "Stateless expression evaluation.",
+      "ops_per_iter": 1,
+      "tags": [],
+      "response_sha256": [
+        "89e5adc97c0db967260163d85f75e576bfde4b17d611782cd596fdc97adf3a4e"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 10,
+      "response_head": "{\"r\":11.0}",
+      "error_envelope": false
+    },
+    "batch.scalar_10": {
+      "n": 45,
+      "p50_ms": 0.1791,
+      "p95_ms": 0.20186,
+      "min_ms": 0.0957,
+      "mean_ms": 0.16131333333333334,
+      "run_p50_ms": [
+        0.1891,
+        0.1864,
+        0.1012
+      ],
+      "p50_stable_ms": 0.1864,
+      "run_spread_pct": 47.15665236051502,
+      "ops_per_sec": 55834.729201563365,
+      "us_per_op": 17.910000000000004,
+      "category": "batch",
+      "description": "10 independent math.add items in one batch.",
+      "ops_per_iter": 10,
+      "tags": [
+        "independent"
+      ],
+      "response_sha256": [
+        "e809b45e1fb85ae47673a26a802fe7aa8e62af0c79d55d7f0c5db813a07edad5"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 47,
+      "response_head": "{\"r\":[3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0]}",
+      "error_envelope": false
+    },
+    "batch.scalar_100": {
+      "n": 45,
+      "p50_ms": 0.3607,
+      "p95_ms": 0.49522,
+      "min_ms": 0.2174,
+      "mean_ms": 0.3409466666666667,
+      "run_p50_ms": [
+        0.3807,
+        0.3672,
+        0.2419
+      ],
+      "p50_stable_ms": 0.3672,
+      "run_spread_pct": 37.799564270152494,
+      "ops_per_sec": 277238.7025228722,
+      "us_per_op": 3.6070000000000007,
+      "category": "batch",
+      "description": "100 independent math.add items in one batch.",
+      "ops_per_iter": 100,
+      "tags": [
+        "independent"
+      ],
+      "response_sha256": [
+        "393e1ae7c3cd6a9538b10a6fe717e1d53314d371b81d9968272e56ad12478473"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 407,
+      "response_head": "{\"r\":[3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.",
+      "error_envelope": false
+    },
+    "batch.scalar_1000": {
+      "n": 33,
+      "p50_ms": 2.3077,
+      "p95_ms": 2.57212,
+      "min_ms": 1.2617,
+      "mean_ms": 2.1664545454545454,
+      "run_p50_ms": [
+        2.345,
+        2.3437,
+        1.3283
+      ],
+      "p50_stable_ms": 2.3437,
+      "run_spread_pct": 43.38012544267612,
+      "ops_per_sec": 433331.88889370364,
+      "us_per_op": 2.3077,
+      "category": "batch",
+      "description": "1000 independent math.add items in one batch.",
+      "ops_per_iter": 1000,
+      "tags": [
+        "independent"
+      ],
+      "response_sha256": [
+        "7c84a77fcdd5a9e19d70f2d21cc3800224628b127df68d3278cd4abb9d496f0a"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 4007,
+      "response_head": "{\"r\":[3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.",
+      "error_envelope": false
+    },
+    "batch.scalar_10000_chunked": {
+      "n": 21,
+      "p50_ms": 23.2605,
+      "p95_ms": 34.4925,
+      "min_ms": 12.7662,
+      "mean_ms": 22.15367142857143,
+      "run_p50_ms": [
+        23.7526,
+        23.2958,
+        15.284
+      ],
+      "p50_stable_ms": 23.2958,
+      "run_spread_pct": 36.35247555353326,
+      "ops_per_sec": 429913.37245545024,
+      "us_per_op": 2.32605,
+      "category": "batch",
+      "description": "10,000 math.add items as 10 sequential batches of 1,000 (MAX_BATCH=1024).",
+      "ops_per_iter": 10000,
+      "tags": [
+        "independent"
+      ],
+      "response_sha256": [
+        "21a36fec5aff0d593ac0583cdd2503b8c768a295e3af10b54a360ce8d2365130"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 40079,
+      "response_head": "{\"r\":[3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.",
+      "error_envelope": false
+    },
+    "cheap.scalar_2": {
+      "n": 600,
+      "p50_ms": 0.16294999999999998,
+      "p95_ms": 0.30603999999999987,
+      "min_ms": 0.0984,
+      "mean_ms": 0.33935966666666667,
+      "run_p50_ms": [
+        0.16425,
+        0.1571,
+        0.1696
+      ],
+      "p99_ms": 5.733775999999999,
+      "p50_stable_ms": 0.16425,
+      "run_spread_pct": 7.610350076103507,
+      "ops_per_sec": 12273.703590058301,
+      "us_per_op": 81.475,
+      "category": "cheap",
+      "description": "2 trivial items; must never regress and should stay sequential.",
+      "ops_per_iter": 2,
+      "tags": [
+        "independent",
+        "regression-guard"
+      ],
+      "response_sha256": [
+        "eacd2602c2ad0236fe3013771a01227ff5a6bf8a4a19d0db9a89f565cdd8ac8b"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 15,
+      "response_head": "{\"r\":[3.0,3.0]}",
+      "error_envelope": false
+    },
+    "cheap.scalar_4": {
+      "n": 600,
+      "p50_ms": 0.16695,
+      "p95_ms": 0.22249499999999983,
+      "min_ms": 0.0855,
+      "mean_ms": 0.21921666666666667,
+      "run_p50_ms": [
+        0.1716,
+        0.17215,
+        0.11645
+      ],
+      "p99_ms": 1.780692999999998,
+      "p50_stable_ms": 0.1716,
+      "run_spread_pct": 32.459207459207455,
+      "ops_per_sec": 23959.269242288112,
+      "us_per_op": 41.7375,
+      "category": "cheap",
+      "description": "4 trivial items; must never regress and should stay sequential.",
+      "ops_per_iter": 4,
+      "tags": [
+        "independent",
+        "regression-guard"
+      ],
+      "response_sha256": [
+        "8e4e9b6991a1befe81d08f61ab9cbac99f905d2addf6771ad07f22d8114eaa85"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 23,
+      "response_head": "{\"r\":[3.0,3.0,3.0,3.0]}",
+      "error_envelope": false
+    },
+    "cheap.scalar_8": {
+      "n": 600,
+      "p50_ms": 0.1863,
+      "p95_ms": 0.2866049999999999,
+      "min_ms": 0.1078,
+      "mean_ms": 0.26272433333333334,
+      "run_p50_ms": [
+        0.1881,
+        0.1844,
+        0.1858
+      ],
+      "p99_ms": 0.7198719999999484,
+      "p50_stable_ms": 0.1858,
+      "run_spread_pct": 1.991388589881583,
+      "ops_per_sec": 42941.49221685454,
+      "us_per_op": 23.287499999999998,
+      "category": "cheap",
+      "description": "8 trivial items; must never regress and should stay sequential.",
+      "ops_per_iter": 8,
+      "tags": [
+        "independent",
+        "regression-guard"
+      ],
+      "response_sha256": [
+        "db83b9636ac681020e9e74333bf80d2384ffb2659e8ab0242549c23b8da6c03b"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 39,
+      "response_head": "{\"r\":[3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0]}",
+      "error_envelope": false
+    },
+    "cheap.scalar_16": {
+      "n": 600,
+      "p50_ms": 0.20105,
+      "p95_ms": 0.27142,
+      "min_ms": 0.131,
+      "mean_ms": 0.28831983333333333,
+      "run_p50_ms": [
+        0.1988,
+        0.20035,
+        0.20945000000000003
+      ],
+      "p99_ms": 4.456148999999985,
+      "p50_stable_ms": 0.20035,
+      "run_spread_pct": 5.315697529323693,
+      "ops_per_sec": 79582.1934842079,
+      "us_per_op": 12.565625,
+      "category": "cheap",
+      "description": "16 trivial items; must never regress and should stay sequential.",
+      "ops_per_iter": 16,
+      "tags": [
+        "independent",
+        "regression-guard"
+      ],
+      "response_sha256": [
+        "45646bbc372324606f485e22e7fdd7dab9846e3114092f6a0415af4803125dc6"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 71,
+      "response_head": "{\"r\":[3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.",
+      "error_envelope": false
+    },
+    "cheap.scalar_32": {
+      "n": 600,
+      "p50_ms": 0.2324,
+      "p95_ms": 0.4441249999999999,
+      "min_ms": 0.1451,
+      "mean_ms": 0.3460103333333333,
+      "run_p50_ms": [
+        0.22225,
+        0.27385000000000004,
+        0.21639999999999998
+      ],
+      "p99_ms": 6.494753999999997,
+      "p50_stable_ms": 0.22225,
+      "run_spread_pct": 25.849268841394853,
+      "ops_per_sec": 137693.6316695353,
+      "us_per_op": 7.2625,
+      "category": "cheap",
+      "description": "32 trivial items; must never regress and should stay sequential.",
+      "ops_per_iter": 32,
+      "tags": [
+        "independent",
+        "regression-guard"
+      ],
+      "response_sha256": [
+        "5edf5815b84afe90359666482cc5256861b67a17d7733b825143b1f792db0736"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 135,
+      "response_head": "{\"r\":[3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.",
+      "error_envelope": false
+    },
+    "rescan.cumsum100_x10": {
+      "n": 27,
+      "p50_ms": 0.5625,
+      "p95_ms": 0.90537,
+      "min_ms": 0.4147,
+      "mean_ms": 0.8747814814814815,
+      "run_p50_ms": [
+        0.5554,
+        0.6273,
+        0.5496
+      ],
+      "p50_stable_ms": 0.5554,
+      "run_spread_pct": 13.989917176809504,
+      "ops_per_sec": 17777.777777777777,
+      "us_per_op": 56.25,
+      "category": "rescan",
+      "description": "10 x stat.cumsum over 100 floats; exercises accumulated-result validation.",
+      "ops_per_iter": 10,
+      "tags": [
+        "independent",
+        "quadratic-probe"
+      ],
+      "response_sha256": [
+        "4bc9b535cf6341b671b418612b9a70ace72ae418b81a96e6404abba5fa567ed6"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 6397,
+      "response_head": "{\"r\":[[0.0,1.0,3.0,6.0,10.0,15.0,21.0,28.0,36.0,45.0,55.0,66",
+      "error_envelope": false
+    },
+    "rescan.cumsum100_x50": {
+      "n": 27,
+      "p50_ms": 2.4109,
+      "p95_ms": 2.70418,
+      "min_ms": 1.7142,
+      "mean_ms": 2.269603703703704,
+      "run_p50_ms": [
+        2.5581,
+        2.4682,
+        1.7893
+      ],
+      "p50_stable_ms": 2.4682,
+      "run_spread_pct": 31.148205169759347,
+      "ops_per_sec": 20739.14305860882,
+      "us_per_op": 48.21799999999999,
+      "category": "rescan",
+      "description": "50 x stat.cumsum over 100 floats; exercises accumulated-result validation.",
+      "ops_per_iter": 50,
+      "tags": [
+        "independent",
+        "quadratic-probe"
+      ],
+      "response_sha256": [
+        "6b473e51edf37a498e08e63a37085a6c24e73cd46da313f6994e839e31fbeac0"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 31957,
+      "response_head": "{\"r\":[[0.0,1.0,3.0,6.0,10.0,15.0,21.0,28.0,36.0,45.0,55.0,66",
+      "error_envelope": false
+    },
+    "rescan.cumsum100_x100": {
+      "n": 27,
+      "p50_ms": 4.9751,
+      "p95_ms": 6.3109,
+      "min_ms": 3.153,
+      "mean_ms": 4.86434074074074,
+      "run_p50_ms": [
+        5.2793,
+        5.0133,
+        3.8391
+      ],
+      "p50_stable_ms": 5.0133,
+      "run_spread_pct": 28.727584624897766,
+      "ops_per_sec": 20100.0984904826,
+      "us_per_op": 49.751000000000005,
+      "category": "rescan",
+      "description": "100 x stat.cumsum over 100 floats; exercises accumulated-result validation.",
+      "ops_per_iter": 100,
+      "tags": [
+        "independent",
+        "quadratic-probe"
+      ],
+      "response_sha256": [
+        "62f44f064b024c9e0571de1a29757d65a7015658f95647e3cb550f768bb127d3"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 63907,
+      "response_head": "{\"r\":[[0.0,1.0,3.0,6.0,10.0,15.0,21.0,28.0,36.0,45.0,55.0,66",
+      "error_envelope": false
+    },
+    "rescan.cumsum100_x200": {
+      "n": 21,
+      "p50_ms": 9.7883,
+      "p95_ms": 10.7374,
+      "min_ms": 5.8376,
+      "mean_ms": 9.101738095238094,
+      "run_p50_ms": [
+        9.7883,
+        10.1718,
+        6.1929
+      ],
+      "p50_stable_ms": 9.7883,
+      "run_spread_pct": 40.649550994554716,
+      "ops_per_sec": 20432.55723670096,
+      "us_per_op": 48.9415,
+      "category": "rescan",
+      "description": "200 x stat.cumsum over 100 floats; exercises accumulated-result validation.",
+      "ops_per_iter": 200,
+      "tags": [
+        "independent",
+        "quadratic-probe"
+      ],
+      "response_sha256": [
+        "de4721974887c42c34682b4dae2964da33a9af34789605d0fb3a8daa059506d6"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 127807,
+      "response_head": "{\"r\":[[0.0,1.0,3.0,6.0,10.0,15.0,21.0,28.0,36.0,45.0,55.0,66",
+      "error_envelope": false
+    },
+    "rescan.cumsum100_x400": {
+      "n": 21,
+      "p50_ms": 19.8733,
+      "p95_ms": 22.7237,
+      "min_ms": 14.2401,
+      "mean_ms": 18.457542857142858,
+      "run_p50_ms": [
+        20.452,
+        19.8896,
+        14.5172
+      ],
+      "p50_stable_ms": 19.8896,
+      "run_spread_pct": 29.838709677419356,
+      "ops_per_sec": 20127.507761670182,
+      "us_per_op": 49.68325,
+      "category": "rescan",
+      "description": "400 x stat.cumsum over 100 floats; exercises accumulated-result validation.",
+      "ops_per_iter": 400,
+      "tags": [
+        "independent",
+        "quadratic-probe"
+      ],
+      "response_sha256": [
+        "6f0e19c58c235d697377c8398e292c9b346b8bfd6a7efb59a400091c5e8c2fd0"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 255607,
+      "response_head": "{\"r\":[[0.0,1.0,3.0,6.0,10.0,15.0,21.0,28.0,36.0,45.0,55.0,66",
+      "error_envelope": false
+    },
+    "heavy.integrate1000_x4": {
+      "n": 27,
+      "p50_ms": 0.5747,
+      "p95_ms": 0.6254500000000001,
+      "min_ms": 0.3003,
+      "mean_ms": 0.5257703703703703,
+      "run_p50_ms": [
+        0.615,
+        0.5781,
+        0.3245
+      ],
+      "p50_stable_ms": 0.5781,
+      "run_spread_pct": 50.25082165715274,
+      "ops_per_sec": 6960.153123368714,
+      "us_per_op": 143.675,
+      "category": "heavy",
+      "description": "4 x num.integrate (1,000 steps); independent, compute-bound, small payload.",
+      "ops_per_iter": 4,
+      "tags": [
+        "independent",
+        "parallel-candidate"
+      ],
+      "response_sha256": [
+        "3b5b159881024a3c26ba6f926fe72976b1e65556a49d0427fc3c8879c049f2c0"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 87,
+      "response_head": "{\"r\":[0.33333349999999995,0.33333349999999995,0.333333499999",
+      "error_envelope": false
+    },
+    "heavy.integrate1000_x16": {
+      "n": 27,
+      "p50_ms": 1.7633,
+      "p95_ms": 2.05849,
+      "min_ms": 0.8459,
+      "mean_ms": 1.5448000000000002,
+      "run_p50_ms": [
+        1.8885,
+        1.7969,
+        0.9242
+      ],
+      "p50_stable_ms": 1.7969,
+      "run_spread_pct": 53.664644665813356,
+      "ops_per_sec": 9073.895536777633,
+      "us_per_op": 110.20625000000001,
+      "category": "heavy",
+      "description": "16 x num.integrate (1,000 steps); independent, compute-bound, small payload.",
+      "ops_per_iter": 16,
+      "tags": [
+        "independent",
+        "parallel-candidate"
+      ],
+      "response_sha256": [
+        "648462108b2d3080357bf64c822d3b29c851a75d779c48ea9add2c19daea428c"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 327,
+      "response_head": "{\"r\":[0.33333349999999995,0.33333349999999995,0.333333499999",
+      "error_envelope": false
+    },
+    "heavy.integrate1000_x64": {
+      "n": 27,
+      "p50_ms": 6.6201,
+      "p95_ms": 7.54917,
+      "min_ms": 2.9828,
+      "mean_ms": 5.8042592592592595,
+      "run_p50_ms": [
+        6.6977,
+        6.6384,
+        3.077
+      ],
+      "p50_stable_ms": 6.6384,
+      "run_spread_pct": 54.54175704989155,
+      "ops_per_sec": 9667.527680850742,
+      "us_per_op": 103.43906249999999,
+      "category": "heavy",
+      "description": "64 x num.integrate (1,000 steps); independent, compute-bound, small payload.",
+      "ops_per_iter": 64,
+      "tags": [
+        "independent",
+        "parallel-candidate"
+      ],
+      "response_sha256": [
+        "d017b1449bc27b4e51fc0a8b1c7b2a6415b8f10284faefa31a6149e750587939"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 1287,
+      "response_head": "{\"r\":[0.33333349999999995,0.33333349999999995,0.333333499999",
+      "error_envelope": false
+    },
+    "heavy.fft512_x8": {
+      "n": 27,
+      "p50_ms": 3.3895,
+      "p95_ms": 8.193059999999996,
+      "min_ms": 2.4448,
+      "mean_ms": 3.7209814814814814,
+      "run_p50_ms": [
+        3.5891,
+        3.6228,
+        2.5122
+      ],
+      "p50_stable_ms": 3.5891,
+      "run_spread_pct": 30.94369061881808,
+      "ops_per_sec": 2360.2301224369376,
+      "us_per_op": 423.6875,
+      "category": "heavy",
+      "description": "8 x signal.fft over 512 samples; independent, large result payload.",
+      "ops_per_iter": 8,
+      "tags": [
+        "independent",
+        "parallel-candidate"
+      ],
+      "response_sha256": [
+        "7938e76048024521bb0c23d6b56368ac19de1d5f569c2cf29f151dfab7985124"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 163655,
+      "response_head": "{\"r\":[[[3052.0,0.0],[-20.0105485734518,0.0000258932884819595",
+      "error_envelope": false
+    },
+    "heavy.fft512_x16": {
+      "n": 27,
+      "p50_ms": 7.3855,
+      "p95_ms": 7.98287,
+      "min_ms": 4.9148,
+      "mean_ms": 6.958485185185185,
+      "run_p50_ms": [
+        7.4366,
+        7.8296,
+        5.1844
+      ],
+      "p50_stable_ms": 7.4366,
+      "run_spread_pct": 35.57001855686738,
+      "ops_per_sec": 2166.407149143592,
+      "us_per_op": 461.59375,
+      "category": "heavy",
+      "description": "16 x signal.fft over 512 samples; independent, large result payload.",
+      "ops_per_iter": 16,
+      "tags": [
+        "independent",
+        "parallel-candidate"
+      ],
+      "response_sha256": [
+        "768eb534ce60651de41339bfc50890046af2a67873b74ad27923ddb3e3cd1553"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 327303,
+      "response_head": "{\"r\":[[[3052.0,0.0],[-20.0105485734518,0.0000258932884819595",
+      "error_envelope": false
+    },
+    "heavy.fft512_x32": {
+      "n": 27,
+      "p50_ms": 16.7354,
+      "p95_ms": 29.216699999999996,
+      "min_ms": 10.2678,
+      "mean_ms": 18.229248148148148,
+      "run_p50_ms": [
+        16.7354,
+        18.3851,
+        10.7099
+      ],
+      "p50_stable_ms": 16.7354,
+      "run_spread_pct": 45.86206484458096,
+      "ops_per_sec": 1912.1144400492371,
+      "us_per_op": 522.9812499999999,
+      "category": "heavy",
+      "description": "32 x signal.fft over 512 samples; independent, large result payload.",
+      "ops_per_iter": 32,
+      "tags": [
+        "independent",
+        "parallel-candidate"
+      ],
+      "response_sha256": [
+        "7754fe2e30d77b4a8a6cbc88f2d04870372afeacdb94edcafabe5c830b33bdb7"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 654599,
+      "response_head": "{\"r\":[[[3052.0,0.0],[-20.0105485734518,0.0000258932884819595",
+      "error_envelope": false
+    },
+    "heavy.mixed_skew_16": {
+      "n": 21,
+      "p50_ms": 15.7967,
+      "p95_ms": 31.4699,
+      "min_ms": 7.4381,
+      "mean_ms": 15.367214285714287,
+      "run_p50_ms": [
+        16.0468,
+        15.9703,
+        8.1114
+      ],
+      "p50_stable_ms": 15.9703,
+      "run_spread_pct": 49.68848424888701,
+      "ops_per_sec": 1012.8697765989099,
+      "us_per_op": 987.2937499999999,
+      "category": "heavy",
+      "description": "Skewed batch: alternating signal.dft(256) and math.add, so completion order necessarily differs from input order.",
+      "ops_per_iter": 16,
+      "tags": [
+        "independent",
+        "parallel-candidate",
+        "skew"
+      ],
+      "response_sha256": [
+        "80c6b4a7c933880406b549e67de8f391de2a5e7592bf35ccf6c1e0a4a070e170"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 81751,
+      "response_head": "{\"r\":[[[1518.0,0.0],[-18.027172342869694,-0.590456803783744]",
+      "error_envelope": false
+    },
+    "bigarg.sum1000_x16": {
+      "n": 27,
+      "p50_ms": 5.9978,
+      "p95_ms": 6.9415700000000005,
+      "min_ms": 4.4789,
+      "mean_ms": 5.816866666666666,
+      "run_p50_ms": [
+        6.0594,
+        6.0763,
+        4.604
+      ],
+      "p50_stable_ms": 6.0594,
+      "run_spread_pct": 24.29778525926659,
+      "ops_per_sec": 2667.644803094468,
+      "us_per_op": 374.8625,
+      "category": "bigarg",
+      "description": "16 x stat.sum over 1000 floats; large reference-free arguments.",
+      "ops_per_iter": 16,
+      "tags": [
+        "independent",
+        "argument-clone-probe"
+      ],
+      "response_sha256": [
+        "3dd9aa9045b1ffbe2ca97335e490e4266fee76332adfb7b1b50f13ec3fa2319b"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 151,
+      "response_head": "{\"r\":[499500.0,499500.0,499500.0,499500.0,499500.0,499500.0,",
+      "error_envelope": false
+    },
+    "bigarg.sum10000_x4": {
+      "n": 27,
+      "p50_ms": 15.4168,
+      "p95_ms": 21.705129999999997,
+      "min_ms": 11.5298,
+      "mean_ms": 15.582496296296297,
+      "run_p50_ms": [
+        16.8544,
+        15.6184,
+        11.8561
+      ],
+      "p50_stable_ms": 15.6184,
+      "run_spread_pct": 32.002637914254976,
+      "ops_per_sec": 259.4572155051632,
+      "us_per_op": 3854.2000000000003,
+      "category": "bigarg",
+      "description": "4 x stat.sum over 10000 floats; large reference-free arguments.",
+      "ops_per_iter": 4,
+      "tags": [
+        "independent",
+        "argument-clone-probe"
+      ],
+      "response_sha256": [
+        "a06aa2f9c687da7fc362790ab1f77b0dc8fdb69bf7f142229f800671681bf4c2"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 51,
+      "response_head": "{\"r\":[49995000.0,49995000.0,49995000.0,49995000.0]}",
+      "error_envelope": false
+    },
+    "bigarg.ref_sum1000_x16": {
+      "n": 27,
+      "p50_ms": 0.6121,
+      "p95_ms": 0.67911,
+      "min_ms": 0.4327,
+      "mean_ms": 0.6819444444444445,
+      "run_p50_ms": [
+        0.628,
+        0.6121,
+        0.5198
+      ],
+      "p50_stable_ms": 0.6121,
+      "run_spread_pct": 17.676850187877793,
+      "ops_per_sec": 26139.519686325766,
+      "us_per_op": 38.25625,
+      "category": "bigarg",
+      "description": "Same shape but every item references $input, forcing the substituting path; guards against the borrow optimization regressing that path.",
+      "ops_per_iter": 16,
+      "tags": [
+        "dependent",
+        "argument-clone-probe"
+      ],
+      "response_sha256": [
+        "3dd9aa9045b1ffbe2ca97335e490e4266fee76332adfb7b1b50f13ec3fa2319b"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 151,
+      "response_head": "{\"r\":[499500.0,499500.0,499500.0,499500.0,499500.0,499500.0,",
+      "error_envelope": false
+    },
+    "single.optimize_argmin_100k": {
+      "n": 27,
+      "p50_ms": 21.2384,
+      "p95_ms": 22.35439,
+      "min_ms": 8.4591,
+      "mean_ms": 17.976044444444444,
+      "run_p50_ms": [
+        21.5063,
+        21.3741,
+        8.5322
+      ],
+      "p50_stable_ms": 21.3741,
+      "run_spread_pct": 60.70009965331874,
+      "ops_per_sec": 47.08452614132892,
+      "category": "optimize",
+      "description": "optimize.argmin_grid over 100,000 grid points; 100,000 evaluations.",
+      "ops_per_iter": 1,
+      "tags": [
+        "expression-solver"
+      ],
+      "response_sha256": [
+        "cb6cf5d9615b112fe85d9bf4b0eab55c4b1895df3540460ef6a58ba7ad26c6d8"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 56,
+      "response_head": "{\"r\":{\"fx\":6.400128001871327e-9,\"x\":1.9999199991999923}}",
+      "error_envelope": false
+    },
+    "heavy.optimize_nelder_x32": {
+      "n": 27,
+      "p50_ms": 0.8951,
+      "p95_ms": 4.01327,
+      "min_ms": 0.5484,
+      "mean_ms": 1.6902814814814815,
+      "run_p50_ms": [
+        0.9211,
+        0.8906,
+        2.0015
+      ],
+      "p50_stable_ms": 0.9211,
+      "run_spread_pct": 120.60579741613289,
+      "ops_per_sec": 35750.19550888169,
+      "us_per_op": 27.971875,
+      "category": "optimize",
+      "description": "32 x optimize.nelder_mead2d; exercises the comparator that calls the evaluator twice inside one expression.",
+      "ops_per_iter": 32,
+      "tags": [
+        "independent",
+        "expression-solver"
+      ],
+      "response_sha256": [
+        "de3c92941481455adc90cef8f7b233fad9dc7745b90c58f3d34a2ea4a28ca701"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 1831,
+      "response_head": "{\"r\":[{\"converged\":true,\"fx\":0.5,\"iterations\":3,\"x\":[1.5,1.5",
+      "error_envelope": false
+    },
+    "heavy.optimize_gd2d_x32": {
+      "n": 27,
+      "p50_ms": 9.5049,
+      "p95_ms": 10.66984,
+      "min_ms": 4.6805,
+      "mean_ms": 8.2116,
+      "run_p50_ms": [
+        9.7279,
+        10.0035,
+        4.7661
+      ],
+      "p50_stable_ms": 9.7279,
+      "run_spread_pct": 53.838958048499684,
+      "ops_per_sec": 3366.6845521783507,
+      "us_per_op": 297.028125,
+      "category": "optimize",
+      "description": "32 x optimize.gradient_descent2d; two-variable evaluation loop.",
+      "ops_per_iter": 32,
+      "tags": [
+        "independent",
+        "expression-solver"
+      ],
+      "response_sha256": [
+        "c824af9d14e6892115c180f5ab899a5c28edd6c85ad839ae56d89422ff3f928f"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 4487,
+      "response_head": "{\"r\":[{\"converged\":true,\"fx\":2.0470271058293306e-17,\"grad_no",
+      "error_envelope": false
+    },
+    "dependent.chain_64": {
+      "n": 45,
+      "p50_ms": 0.3076,
+      "p95_ms": 0.39494,
+      "min_ms": 0.1804,
+      "mean_ms": 0.3128977777777778,
+      "run_p50_ms": [
+        0.2969,
+        0.3466,
+        0.2392
+      ],
+      "p50_stable_ms": 0.2969,
+      "run_spread_pct": 36.173795890872356,
+      "ops_per_sec": 208062.4187256177,
+      "us_per_op": 4.8062499999999995,
+      "category": "dependent",
+      "description": "64-item batch where each item references the previous via $N.",
+      "ops_per_iter": 64,
+      "tags": [
+        "dependent"
+      ],
+      "response_sha256": [
+        "934429b342043fc25ee99651ef18cf63f7937340b1f6248739dc8d0e258da577"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 320,
+      "response_head": "{\"r\":[3.0,4.0,5.0,6.0,7.0,8.0,9.0,10.0,11.0,12.0,13.0,14.0,1",
+      "error_envelope": false
+    },
+    "dependent.half_64": {
+      "n": 45,
+      "p50_ms": 0.3061,
+      "p95_ms": 1.1259999999999977,
+      "min_ms": 0.167,
+      "mean_ms": 0.5168222222222223,
+      "run_p50_ms": [
+        0.3008,
+        0.3374,
+        0.2108
+      ],
+      "p50_stable_ms": 0.3008,
+      "run_spread_pct": 42.087765957446805,
+      "ops_per_sec": 209081.99934661877,
+      "us_per_op": 4.7828124999999995,
+      "category": "dependent",
+      "description": "64-item batch: first 32 independent, last 32 chained; exercises wave planning.",
+      "ops_per_iter": 64,
+      "tags": [
+        "mixed"
+      ],
+      "response_sha256": [
+        "82269bd87ad798aaabdbf60317b95d48cef14c3a438c196e5ac606135803e3b6"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 289,
+      "response_head": "{\"r\":[3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.",
+      "error_envelope": false
+    },
+    "pipeline.chain_10": {
+      "n": 45,
+      "p50_ms": 0.197,
+      "p95_ms": 0.49873999999999974,
+      "min_ms": 0.136,
+      "mean_ms": 0.4197333333333333,
+      "run_p50_ms": [
+        0.1748,
+        0.2193,
+        0.1815
+      ],
+      "p50_stable_ms": 0.1815,
+      "run_spread_pct": 24.517906336088146,
+      "ops_per_sec": 50761.42131979695,
+      "us_per_op": 19.7,
+      "category": "pipeline",
+      "description": "10-step chained pipeline, last value only.",
+      "ops_per_iter": 10,
+      "tags": [],
+      "response_sha256": [
+        "6b8e4bb314f686c42076d8564e5c51a2c0c5f27ef609887825a4c48d18e197c5"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 10,
+      "response_head": "{\"r\":12.0}",
+      "error_envelope": false
+    },
+    "pipeline.chain_100": {
+      "n": 45,
+      "p50_ms": 0.3724,
+      "p95_ms": 1.606079999999998,
+      "min_ms": 0.2444,
+      "mean_ms": 0.6677977777777777,
+      "run_p50_ms": [
+        0.3773,
+        0.3833,
+        0.3247
+      ],
+      "p50_stable_ms": 0.3773,
+      "run_spread_pct": 15.531407368142059,
+      "ops_per_sec": 268528.46401718585,
+      "us_per_op": 3.724,
+      "category": "pipeline",
+      "description": "100-step chained pipeline, last value only.",
+      "ops_per_iter": 100,
+      "tags": [],
+      "response_sha256": [
+        "aff63921664b55128b6282f853899b4fef642048921d3b8f55f141823ade6df0"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 11,
+      "response_head": "{\"r\":102.0}",
+      "error_envelope": false
+    },
+    "pipeline.chain_256": {
+      "n": 45,
+      "p50_ms": 0.6435,
+      "p95_ms": 0.9074199999999999,
+      "min_ms": 0.4083,
+      "mean_ms": 0.7785222222222223,
+      "run_p50_ms": [
+        0.6407,
+        0.6686,
+        0.4621
+      ],
+      "p50_stable_ms": 0.6407,
+      "run_spread_pct": 32.23037302949898,
+      "ops_per_sec": 397824.39782439783,
+      "us_per_op": 2.513671875,
+      "category": "pipeline",
+      "description": "256-step chained pipeline, last value only.",
+      "ops_per_iter": 256,
+      "tags": [],
+      "response_sha256": [
+        "b2b6c80906cd1b730b51fda3598af0b5b2802e8cf5fde5e9a18491f5d99ee038"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 11,
+      "response_head": "{\"r\":258.0}",
+      "error_envelope": false
+    },
+    "pipeline.cumsum100_all_10": {
+      "n": 27,
+      "p50_ms": 0.5754,
+      "p95_ms": 1.03633,
+      "min_ms": 0.432,
+      "mean_ms": 0.7034148148148148,
+      "run_p50_ms": [
+        0.5688,
+        0.6165,
+        0.4983
+      ],
+      "p50_stable_ms": 0.5688,
+      "run_spread_pct": 20.780590717299585,
+      "ops_per_sec": 17379.21445950643,
+      "us_per_op": 57.54,
+      "category": "pipeline",
+      "description": "10 independent cumsum steps with all=true; exercises result accumulation.",
+      "ops_per_iter": 10,
+      "tags": [
+        "quadratic-probe"
+      ],
+      "response_sha256": [
+        "4bc9b535cf6341b671b418612b9a70ace72ae418b81a96e6404abba5fa567ed6"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 6397,
+      "response_head": "{\"r\":[[0.0,1.0,3.0,6.0,10.0,15.0,21.0,28.0,36.0,45.0,55.0,66",
+      "error_envelope": false
+    },
+    "pipeline.cumsum100_all_100": {
+      "n": 27,
+      "p50_ms": 4.3443,
+      "p95_ms": 4.88189,
+      "min_ms": 2.9029,
+      "mean_ms": 4.091485185185185,
+      "run_p50_ms": [
+        4.4053,
+        4.7206,
+        3.5144
+      ],
+      "p50_stable_ms": 4.4053,
+      "run_spread_pct": 27.38065511996912,
+      "ops_per_sec": 23018.668139861427,
+      "us_per_op": 43.44299999999999,
+      "category": "pipeline",
+      "description": "100 independent cumsum steps with all=true; exercises result accumulation.",
+      "ops_per_iter": 100,
+      "tags": [
+        "quadratic-probe"
+      ],
+      "response_sha256": [
+        "62f44f064b024c9e0571de1a29757d65a7015658f95647e3cb550f768bb127d3"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 63907,
+      "response_head": "{\"r\":[[0.0,1.0,3.0,6.0,10.0,15.0,21.0,28.0,36.0,45.0,55.0,66",
+      "error_envelope": false
+    },
+    "pipeline.cumsum100_all_256": {
+      "n": 27,
+      "p50_ms": 12.0792,
+      "p95_ms": 25.569259999999993,
+      "min_ms": 8.4079,
+      "mean_ms": 13.527437037037036,
+      "run_p50_ms": [
+        12.3402,
+        12.4009,
+        8.6999
+      ],
+      "p50_stable_ms": 12.3402,
+      "run_spread_pct": 29.99141018784137,
+      "ops_per_sec": 21193.456520299358,
+      "us_per_op": 47.184375,
+      "category": "pipeline",
+      "description": "256 independent cumsum steps with all=true; exercises result accumulation.",
+      "ops_per_iter": 256,
+      "tags": [
+        "quadratic-probe"
+      ],
+      "response_sha256": [
+        "ea19a5600fba9b76edcd816ed14dd6e42b97bf80e7e51bb0821714e922a5cd6e"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 163591,
+      "response_head": "{\"r\":[[0.0,1.0,3.0,6.0,10.0,15.0,21.0,28.0,36.0,45.0,55.0,66",
+      "error_envelope": false
+    },
+    "iopath.count_1000": {
+      "n": 27,
+      "p50_ms": 0.473,
+      "p95_ms": 0.76759,
+      "min_ms": 0.3996,
+      "mean_ms": 0.5048925925925926,
+      "run_p50_ms": [
+        0.4771,
+        0.5305,
+        0.4165
+      ],
+      "p50_stable_ms": 0.4771,
+      "run_spread_pct": 23.894361769021167,
+      "ops_per_sec": 2114.1649048625795,
+      "category": "iopath",
+      "description": "stat.count over 1000 floats: input path with O(1) compute and tiny output.",
+      "ops_per_iter": 1,
+      "tags": [
+        "input-path"
+      ],
+      "response_sha256": [
+        "261d4724c97ab326b25a21455966e54c87a682e5cadf1fb806c848d0b41a8be8"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 10,
+      "response_head": "{\"r\":1000}",
+      "error_envelope": false
+    },
+    "iopath.cumsum_1000": {
+      "n": 27,
+      "p50_ms": 0.5699,
+      "p95_ms": 1.0198799999999997,
+      "min_ms": 0.4443,
+      "mean_ms": 0.6442925925925926,
+      "run_p50_ms": [
+        0.5406,
+        0.7033,
+        0.4641
+      ],
+      "p50_stable_ms": 0.5406,
+      "run_spread_pct": 44.247132815390316,
+      "ops_per_sec": 1754.6938059308652,
+      "category": "iopath",
+      "description": "stat.cumsum over 1000 floats: same input, 1000-element output. Delta against iopath.count_1000 isolates the output path.",
+      "ops_per_iter": 1,
+      "tags": [
+        "output-path"
+      ],
+      "response_sha256": [
+        "c9044601b101ea27aede3d663b6e54d9e82c3ce847ff9bcfb3b2a693004fe866"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 8356,
+      "response_head": "{\"r\":[0.0,1.0,3.0,6.0,10.0,15.0,21.0,28.0,36.0,45.0,55.0,66.",
+      "error_envelope": false
+    },
+    "iopath.count_10000": {
+      "n": 27,
+      "p50_ms": 3.2826,
+      "p95_ms": 4.22253,
+      "min_ms": 2.5797,
+      "mean_ms": 3.378311111111111,
+      "run_p50_ms": [
+        3.6734,
+        3.4595,
+        2.9123
+      ],
+      "p50_stable_ms": 3.4595,
+      "run_spread_pct": 22.00028905911259,
+      "ops_per_sec": 304.6365685736916,
+      "category": "iopath",
+      "description": "stat.count over 10000 floats: input path with O(1) compute and tiny output.",
+      "ops_per_iter": 1,
+      "tags": [
+        "input-path"
+      ],
+      "response_sha256": [
+        "fa5aa074a54264aac0fff138063ad17d73226d9404900f0a583b3ee9a4e01926"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 11,
+      "response_head": "{\"r\":10000}",
+      "error_envelope": false
+    },
+    "iopath.cumsum_10000": {
+      "n": 27,
+      "p50_ms": 4.2882,
+      "p95_ms": 5.18826,
+      "min_ms": 3.2952,
+      "mean_ms": 4.3699259259259255,
+      "run_p50_ms": [
+        5.0219,
+        4.337,
+        3.6169
+      ],
+      "p50_stable_ms": 4.337,
+      "run_spread_pct": 32.395665206363844,
+      "ops_per_sec": 233.1980784478336,
+      "category": "iopath",
+      "description": "stat.cumsum over 10000 floats: same input, 10000-element output. Delta against iopath.count_10000 isolates the output path.",
+      "ops_per_iter": 1,
+      "tags": [
+        "output-path"
+      ],
+      "response_sha256": [
+        "b18a53089def5469ae3a622b48ab184a85646eff90df9c5454c001ecd8106b7a"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 103470,
+      "response_head": "{\"r\":[0.0,1.0,3.0,6.0,10.0,15.0,21.0,28.0,36.0,45.0,55.0,66.",
+      "error_envelope": false
+    },
+    "iopath.count_50000": {
+      "n": 27,
+      "p50_ms": 18.1132,
+      "p95_ms": 22.607439999999997,
+      "min_ms": 14.9172,
+      "mean_ms": 18.116892592592592,
+      "run_p50_ms": [
+        18.3344,
+        18.4077,
+        15.2347
+      ],
+      "p50_stable_ms": 18.3344,
+      "run_spread_pct": 17.306265817261533,
+      "ops_per_sec": 55.20835633681514,
+      "category": "iopath",
+      "description": "stat.count over 50000 floats: input path with O(1) compute and tiny output.",
+      "ops_per_iter": 1,
+      "tags": [
+        "input-path"
+      ],
+      "response_sha256": [
+        "a8105ff638143684e2ec3087d6e10b97211c679d7029911e512e7882018ed4e3"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 11,
+      "response_head": "{\"r\":50000}",
+      "error_envelope": false
+    },
+    "iopath.cumsum_50000": {
+      "n": 27,
+      "p50_ms": 24.2861,
+      "p95_ms": 57.19383,
+      "min_ms": 18.9168,
+      "mean_ms": 28.790996296296296,
+      "run_p50_ms": [
+        36.9041,
+        24.7902,
+        19.46
+      ],
+      "p50_stable_ms": 24.7902,
+      "run_spread_pct": 70.36691918580729,
+      "ops_per_sec": 41.1758166193831,
+      "category": "iopath",
+      "description": "stat.cumsum over 50000 floats: same input, 50000-element output. Delta against iopath.count_50000 isolates the output path.",
+      "ops_per_iter": 1,
+      "tags": [
+        "output-path"
+      ],
+      "response_sha256": [
+        "8ad39b797088fbf5203db5ac1c3bf59747bc4925159ff47e1de06bc2f2676099"
+      ],
+      "deterministic_across_runs": true,
+      "response_bytes": 584607,
+      "response_head": "{\"r\":[0.0,1.0,3.0,6.0,10.0,15.0,21.0,28.0,36.0,45.0,55.0,66.",
+      "error_envelope": false
+    },
+    "stateful.udo_formula_define": {
+      "n": 60,
+      "p50_ms": 3.1152499999999996,
+      "p95_ms": 4.784425,
+      "min_ms": 1.5894,
+      "mean_ms": 3.139865,
+      "run_p50_ms": [
+        3.3003,
+        3.4398,
+        1.9146
+      ],
+      "p50_stable_ms": 3.3003,
+      "run_spread_pct": 46.213980547222974,
+      "ops_per_sec": 321.00152475724263,
+      "category": "stateful",
+      "description": "udo.formula definition: registry write lock, full snapshot, fsync, rename.",
+      "ops_per_iter": 1,
+      "tags": [
+        "serialized",
+        "fsync"
+      ],
+      "response_sha256": [
+        "bfd82dbdf7835fe9405c82f17fc557ffdaeed59f544b197e21367ce692061a05"
+      ],
+      "deterministic_across_runs": true,
+      "note": "response text intentionally excluded from fingerprint (opcode name varies)"
+    }
+  },
+  "process_metrics": [
+    {
+      "rss_bytes": 12742656,
+      "cpu_user_s": 2.3125,
+      "cpu_system_s": 0.484375,
+      "num_threads": 24,
+      "peak_rss_bytes": 22732800
+    },
+    {
+      "rss_bytes": 12759040,
+      "cpu_user_s": 2.28125,
+      "cpu_system_s": 0.453125,
+      "num_threads": 23,
+      "peak_rss_bytes": 22253568
+    },
+    {
+      "rss_bytes": 13000704,
+      "cpu_user_s": 1.265625,
+      "cpu_system_s": 0.453125,
+      "num_threads": 24,
+      "peak_rss_bytes": 21508096
+    }
+  ]
+}
