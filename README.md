@@ -6,17 +6,18 @@ Yekaterina is a deterministic compute engine for LLM agents over MCP. It keeps t
 
 ## Stable release
 
-**Yekaterina v1.4.0 Free** is the final public feature-development baseline.
+**Yekaterina v1.5.0** is the CAD release and the first release under the Apache License 2.0.
 
-| Metric | v1.4.0 Free |
+| Metric | v1.5.0 |
 |---|---:|
-| Built-in/control operations | **1,429** |
+| Operations | **1,486** (1,429 + 57 CAD) |
 | MCP tools | **3** |
 | MCP schema footprint | **412 tokens / 1,725 bytes** |
 | Golden regression corpus | **527/527** |
 | Frozen v1.2 Full Capability Audit | **1,410/1,410** |
+| CAD discovery, held-out requests | **84.2 %** top-1, **98.2 %** top-5 |
 | Default workers | **1** |
-| Package version | **1.4.0** |
+| Package version | **1.5.0** |
 | MCP advertised version | **1.0.0** (compatibility-gated) |
 
 The three MCP tools remain:
@@ -29,78 +30,78 @@ The design rule remains:
 
 > Capability may grow without expanding the model-visible tool surface.
 
-## What changed in v1.4
+## What changed in v1.5
 
-v1.4 adds four focused Core Math operations while prioritizing agent discoverability over opcode-count growth:
+v1.5 adds **57 CAD operations** for engineering drawing and mechanical design:
 
-- `alg.linear_root(a, b)`
-- `linalg.solve(matrix, rhs)`
-- `alg.proportion(a, b, c)`
-- `num.round_sigfig(value, sigfigs)`
+- **2D geometry** — intersections of lines, segments, circles and arcs; circles and arcs through three points; fillets, chamfers, offsets; DXF bulge arcs and LWPOLYLINE length and area; transforms and hole patterns.
+- **Standards** — ISO 286 limits and fits, tolerance stack-up, inch fractions, degrees-minutes-seconds.
+- **Mechanical design** — sheet-metal bends and flat length, ISO metric threads and clearance holes, bolt torque, section properties.
+- **3D basics** — planes, 3D segment distance, rotation about any axis, triangle-mesh volume, centroid and inertia.
 
-`yk.find` also gains semantic bridges for common natural-language requests such as statistics, percentage calculations, finance, matrix operations, interpolation, and numerical methods. Canonical operation names and established aliases remain stronger than semantic hints.
+Standards tables are transcribed from the standards and checked in CI against a second, separate transcription. `yk.find` now finds CAD operations from ordinary phrasing ("where do these two lines cross"), measured on requests held out from tuning. `yk.spec` reports real argument names for 320 operations that previously showed `args...`, and `yk.find` no longer lists 113 duplicate operations.
 
-The final v1.4 registry contains **1,429 unique operations** while the MCP surface remains exactly three tools.
+See [v1.5.0 release notes](releases/v1.5.0/RELEASE_NOTES.md).
+
+## Development
+
+This is the source branch. Start with `REPO_MAP.md`, `CURRENT_STATE.md` and `CHANGELOG.md`; contributor rules are in `CLAUDE.md`.
 
 ## Verification
 
-The public v1.4 source line is release-gated by:
+The v1.5 source line is release-gated by:
 
 ```text
-static_audit_v14                         PASS
-aggregate operation manifest             1,429 unique operations
-cargo test --locked --all-targets         PASS
-cargo clippy --locked --all-targets       PASS
-cargo build --locked --release            PASS
-MCP showcase demo                         PASS
-v1.3 transformer runtime verifier         PASS
-v1.4 math + discovery verifier            PASS
-v1.2 independent reference verifiers      PASS
-Golden regression                         527/527
+static_audit_v15                          46/46 PASS
+cargo test --locked --all-targets          PASS
+cargo clippy --locked --all-targets        PASS
+cargo build --locked --release             PASS
+MCP showcase demo                          PASS
+v1.3 / v1.4 runtime verifiers              PASS
+v1.5 argument names                        320/320
+v1.5 CAD verifiers (runtime, ISO, 3D)      PASS
+CAD discovery gates                        PASS
+v1.2 independent reference verifiers       PASS
+Golden regression                          527/527
 frozen v1.2 Full Capability Audit          1,410/1,410 --strict
 benchmark invariants                       PASS
 ```
 
-The Windows release pipeline builds from the exact recorded source commit, runs the MCP demo and stable-package smoke test, produces a Windows x64 ZIP, verifies its SHA-256 checksum, and publishes the immutable GitHub Release.
-
-See [v1.4.0 release notes](releases/v1.4.0/RELEASE_NOTES.md).
+The Windows release pipeline builds from the exact recorded source commit, runs the MCP demo and stable-package smoke test, produces a Windows x64 ZIP, verifies its SHA-256 checksum, and publishes the GitHub Release.
 
 ## Open-source development
 
-Yekaterina is open source under the Apache License 2.0. Development continues in this public repository:
+Yekaterina is open source under the Apache License 2.0. Development happens in this public repository:
 
 ```text
 main       distribution, release notes, documentation
-dev/v1.4   v1.4.0 release source and v1.4.x maintenance
-dev/*      v1.5+ feature development
+dev/v1.5   v1.5.0 release source and v1.5.x maintenance
+dev/v1.4   v1.4.0 release source
+dev/*      next feature development
 ```
 
 There is no separate private implementation line.
 
 ## Download
 
-Official stable binaries are distributed through **GitHub Releases**.
-
-Download:
+Official binaries are distributed through **GitHub Releases**:
 
 ```text
-Yekaterina_v1.4.0_windows-x64.zip
-Yekaterina_v1.4.0_windows-x64.zip.sha256.txt
+Yekaterina_v1.5.0_windows-x64.zip
+Yekaterina_v1.5.0_windows-x64.zip.sha256.txt
 ```
 
 Verify the checksum, extract the archive, and point a stdio-capable MCP client at `yekaterina.exe`.
 
-See [Installation](docs/INSTALLATION.md) and [MCP Setup](docs/MCP_SETUP.md).
+See [Installation](https://github.com/stickleetoto/Yekaterina/blob/main/docs/INSTALLATION.md) and [MCP Setup](https://github.com/stickleetoto/Yekaterina/blob/main/docs/MCP_SETUP.md) on `main`.
 
 ## Compatibility
 
-v1.4 preserves the compact MCP contract established by earlier stable lines. Existing canonical IDs in the final v1.4 manifest remain stable across v1.4.x maintenance releases, and semantic-discovery improvements must not silently rewrite execution semantics.
-
-The MCP `initialize` version remains deliberately compatibility-gated at `1.0.0`; product/package versioning is not automatically exposed as an MCP protocol-surface change.
+v1.5 keeps every v1.4 canonical operation ID and its behaviour, except that 18 operations now return `DOMAIN` for a negative value of a quantity that cannot be negative. The MCP `initialize` version remains compatibility-gated at `1.0.0`; product versions are not exposed as an MCP protocol-surface change.
 
 ## License
 
-Yekaterina source and official binaries are licensed under the [Apache License 2.0](LICENSE.txt).
+Yekaterina source and official binaries are licensed under the [Apache License 2.0](LICENSE).
 
 The release notes for v1.0.0 through v1.4.0 refer to the Yekaterina Freeware License v1.0, under which those binaries were first distributed. They are kept unchanged as historical records.
 
@@ -110,4 +111,4 @@ Third-party components retain their respective licenses.
 
 Yekaterina compute operations do not expose arbitrary shell execution, arbitrary network access, or arbitrary filesystem access as compute operations. Formula evaluation and workload execution use bounded internal guards.
 
-For vulnerability reporting, see [SECURITY.md](SECURITY.md).
+For vulnerability reporting, see [SECURITY.md](https://github.com/stickleetoto/Yekaterina/blob/main/SECURITY.md) on `main`.
