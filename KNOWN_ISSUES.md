@@ -5,7 +5,14 @@
 
 ## Confirmed
 
-None outstanding.
+### `yk.find` rarely finds a general operation from a sentence
+
+Measured on a stratified sample of 197 operations outside the CAD layer
+(`docs/V15_DISCOVERY_MEASUREMENT.md`): a sentence request finds the intended
+operation first 8.6 % (tuning) and 13.0 % (held-out) of the time; a short
+keyword 63.3 % and 65.2 %. Causes: the general search matches the whole query
+as one substring, and 791 of 1,429 summaries are only the opcode words.
+Gated in CI at the current level so it cannot get worse.
 
 ## Resolved since the last snapshot
 

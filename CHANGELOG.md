@@ -1,3 +1,8 @@
+# Unreleased (dev/v1.5)
+
+**Added**
+- Discovery measurement for operations outside the CAD layer: `full_audit/discovery_v15_general.json` (tuning) and `full_audit/discovery_v15_general_holdout.json` (held out), a stratified sample of 197 operations with a sentence and a keyword request each. Baseline: sentences top-1 8.6 % / 13.0 %, keywords 63.3 % / 65.2 %. Both sets are CI gates at this level. `scripts/measure_cad_discovery.py` now takes lists of acceptable opcodes and reports per request style. `docs/V15_DISCOVERY_MEASUREMENT.md`.
+
 # Yekaterina v1.5.0 (2026-12-14)
 
 First release under the Apache License 2.0, developed in the open on `dev/v1.5`. **1,429 -> 1,486** operations: 57 CAD operations (29 2D geometry, 9 standards and drafting, 11 mechanical design aids, 8 3D basics).
