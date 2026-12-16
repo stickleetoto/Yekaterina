@@ -108,11 +108,37 @@ The word index and the CAD matcher's documents are built once; `yk.find` takes
 2.20 ms per MCP call against 2.58 ms for v1.5.0 (same machine, alternating
 runs), because the v1.5.0 CAD matcher rebuilt its documents on every query.
 
+## Step 2: summaries for the stub operations (2026-12-16)
+
+683 visible operations (the other 108 of the 791 stubs are hidden duplicates)
+got a summary written from their implementation: what is computed, from which
+inputs, in which units, the named law or method and spelled-out
+abbreviations ("Tsiolkovsky rocket equation: delta-v = exhaust velocity *
+ln(initial mass / final mass)"). Six writers worked in parallel by family and
+had no access to the measurement sets; each read the code for every operation.
+The summaries live in `full_audit/summaries_v15.json` and are laid over the
+frozen tables by `V15_SUMMARIES` in `src/registry_v15.rs` (generated, checked
+by the static audit). Only the word matcher reads them; the whole-query search
+keeps the frozen text, so every earlier result keeps its place (checked again
+on the 32 probe queries).
+
+| Set | Style | After step 1 | After step 2 |
+|---|---|---|---|
+| Tuning (128 ops) | sentence | 54.7 % / 62.5 % | 71.1 % / 82.8 % |
+| | keyword | 70.3 % / 82.0 % | 75.0 % / 90.6 % |
+| **Held-out (69 ops)** | **sentence** | **52.2 % / 63.8 %** | **63.8 % / 81.2 %** |
+| | **keyword** | **75.4 % / 88.4 %** | **78.3 % / 97.1 %** |
+| CAD tuning / held-out | — | 100 % / 84.2 % | unchanged |
+
+From v1.5.0 to here, held-out sentences went from 13.0 % to 63.8 % top-1 and
+keywords from 65.2 % to 78.3 %.
+
 ## Next
 
-1. Give the 791 stub operations real summaries with the words people use
-   (formula and law names, units, synonyms, abbreviations such as `prob` for
-   probability), as a v1.5 overlay like the argument names, leaving the frozen
-   tables untouched. Many remaining misses are words the operation's
-   description simply does not contain ("chinese remainder theorem").
-2. Then ranking within ambiguous families ("capacitance", "checksum").
+1. Terse summaries that are not stubs ("2D midpoint" for `geo.midpoint2d`)
+   were left as they are; the next pass can cover them the same way.
+2. Ranking: the CAD pass runs before the general one, so a CAD operation
+   matching half the words can outrank a general operation matching all of
+   them ("midpoint of two 2d points" lists `geo.mirror_points` first). A
+   single ranking must keep the CAD held-out rate (see `DECISIONS.md`).
+3. Ambiguous families ("capacitance", "checksum").

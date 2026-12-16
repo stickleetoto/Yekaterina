@@ -10,9 +10,10 @@
 Measured on a stratified sample of 197 operations outside the CAD layer
 (`docs/V15_DISCOVERY_MEASUREMENT.md`). On v1.5.0 a sentence request found the
 intended operation first 8.6 % (tuning) and 13.0 % (held-out) of the time.
-The word matcher for all operations raised the held-out rate to 52.2 %
-(sentences) and 75.4 % (keywords). Remaining cause: 791 of 1,429 summaries are
-only the opcode words. Gated in CI at the current level.
+The word matcher for all operations and new summaries for the 683 visible
+stub operations raised the held-out rate to 63.8 % (sentences) and 78.3 %
+(keywords). Remaining causes: terse non-stub summaries, and the CAD pass
+ranking ahead of better general matches. Gated in CI at the current level.
 
 ### `geod.deg_to_dms` loses the sign between -1 and 0 degrees
 
