@@ -143,6 +143,30 @@ def check_v15_guards(v14_ops: list[str]) -> None:
         ok("guards_v15 runs before dispatch in engine_v15")
 
 
+def check_v15_summaries(v14_ops: list[str]) -> None:
+    """Summary overlays cover registered, unhidden v1.4 operations with short
+    plain-ASCII text, and the Rust table is exactly what the generator makes."""
+    doc = json.loads((ROOT / "full_audit" / "summaries_v15.json").read_text(encoding="utf-8"))
+    summaries = doc.get("summaries", {})
+    hidden = json.loads((ROOT / "full_audit" / "hidden_v15.json").read_text(encoding="utf-8")).get("hidden", {})
+    registered = set(v14_ops)
+    bad = [op for op, text in summaries.items()
+           if op not in registered or op in hidden or not text or len(text) > 160
+           or not text.isascii() or '"' in text or "\\" in text]
+    order = [op for op in v14_ops if op in summaries]
+    if doc.get("count") != len(summaries) or bad or list(summaries) != order:
+        fail(f"v1.5 summaries invalid or out of registry order: {bad[:10]}")
+    else:
+        ok(f"v1.5 summaries: {len(summaries)} registered, unhidden operations with plain short text")
+    rust = (ROOT / "src" / "registry_v15.rs").read_text(encoding="utf-8")
+    block = rust.split("// BEGIN GENERATED V15_SUMMARIES", 1)[1].split("// END GENERATED V15_SUMMARIES", 1)[0]
+    table = dict(re.findall(r'^\s*\("([^"]+)", "([^"]*)"\),$', block, re.M))
+    if table != summaries:
+        fail("src/registry_v15.rs V15_SUMMARIES differs from full_audit/summaries_v15.json")
+    else:
+        ok("src/registry_v15.rs summary table matches full_audit/summaries_v15.json")
+
+
 def check_v15_hidden(v14_ops: list[str]) -> None:
     """Hidden duplicates are registered v1.4 operations with registered,
     unhidden canonicals and a fixture, and the Rust table matches the JSON."""
@@ -392,6 +416,7 @@ def main() -> int:
     check_v15_signatures(legacy_registry)
     check_v15_cad(all_ops)
     check_v15_hidden(all_ops)
+    check_v15_summaries(all_ops)
     check_v15_guards(all_ops)
 
     server =(ROOT / "src" / "server.rs").read_text(encoding="utf-8")
