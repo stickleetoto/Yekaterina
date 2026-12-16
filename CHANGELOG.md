@@ -5,6 +5,8 @@
 
 - `yk.find` reads new summaries for the 683 visible operations whose frozen summary was only the opcode words ("elec rc tau" -> "RC circuit time constant tau = R C ..."), written from each implementation and laid over the frozen tables (`full_audit/summaries_v15.json`, `V15_SUMMARIES`). Only the word matcher uses them. Held-out sample: sentences top-1 52.2 % -> 63.8 % (top-5 63.8 % -> 81.2 %), keywords 75.4 % -> 78.3 % (top-5 88.4 % -> 97.1 %). Earlier results keep their order; CAD discovery unchanged.
 
+- 300 more visible operations whose summary had at most three words ("2D midpoint", "floor") get v1.5 summaries that keep every frozen word; 983 in total. Held-out sample: sentences top-1 63.8 % -> 73.9 % (top-5 81.2 % -> 91.3 %), keywords top-5 97.1 % -> 98.6 %. CAD discovery unchanged.
+
 **Added**
 - Discovery measurement for operations outside the CAD layer: `full_audit/discovery_v15_general.json` (tuning) and `full_audit/discovery_v15_general_holdout.json` (held out), a stratified sample of 197 operations with a sentence and a keyword request each. Baseline: sentences top-1 8.6 % / 13.0 %, keywords 63.3 % / 65.2 %. Both sets are CI gates at this level. `scripts/measure_cad_discovery.py` now takes lists of acceptable opcodes and reports per request style. `docs/V15_DISCOVERY_MEASUREMENT.md`.
 

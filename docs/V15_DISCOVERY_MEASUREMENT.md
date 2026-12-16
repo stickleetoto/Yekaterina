@@ -133,12 +133,36 @@ on the 32 probe queries).
 From v1.5.0 to here, held-out sentences went from 13.0 % to 63.8 % top-1 and
 keywords from 65.2 % to 78.3 %.
 
+## Step 3: terse summaries, and a ranking change that was reverted (2026-12-16)
+
+The 300 visible operations whose summary has at most three words ("2D
+midpoint", "floor", "epsilon equality") got summaries written the same way,
+keeping every word of the frozen summary (checked by script: none lost).
+983 operations now have a v1.5 summary.
+
+| Set | Style | After step 2 | After step 3 |
+|---|---|---|---|
+| Tuning (128 ops) | sentence | 71.1 % / 82.8 % | 75.0 % / 90.6 % |
+| | keyword | 75.0 % / 90.6 % | 76.6 % / 92.2 % |
+| **Held-out (69 ops)** | **sentence** | **63.8 % / 81.2 %** | **73.9 % / 91.3 %** |
+| | **keyword** | **78.3 % / 97.1 %** | **78.3 % / 98.6 %** |
+| CAD tuning / held-out | — | 100 % / 84.2 % | unchanged |
+
+From v1.5.0 to here, held-out sentences went from 13.0 % to 73.9 % top-1
+(15.9 % to 91.3 % top-5) and keywords from 65.2 % to 78.3 % (73.9 % to 98.6 %).
+
+**Reverted.** The CAD pass runs before the general one, so a CAD operation
+matching part of a query can outrank a general one matching all of it
+("midpoint of two 2d points" lists `geo.mirror_points` before
+`geo.midpoint2d`). Letting a clearly better general match (by 0.2, then 0.3
+of the weighted query; 0.3 is the strictest margin that still fixes the
+midpoint query) go ahead of a CAD match fixed that query but dropped the CAD
+held-out rate from 84.2 % to 82.5 % (one request) with either margin. The
+floors are not lowered to pass, so the change was reverted; the limitation
+stays.
+
 ## Next
 
-1. Terse summaries that are not stubs ("2D midpoint" for `geo.midpoint2d`)
-   were left as they are; the next pass can cover them the same way.
-2. Ranking: the CAD pass runs before the general one, so a CAD operation
-   matching half the words can outrank a general operation matching all of
-   them ("midpoint of two 2d points" lists `geo.mirror_points` first). A
-   single ranking must keep the CAD held-out rate (see `DECISIONS.md`).
-3. Ambiguous families ("capacitance", "checksum").
+1. One ranking for CAD and general operations that keeps the CAD held-out
+   rate, measured on both held-out sets.
+2. Ambiguous families ("capacitance", "checksum").
