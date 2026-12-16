@@ -8,11 +8,19 @@
 ### `yk.find` rarely finds a general operation from a sentence
 
 Measured on a stratified sample of 197 operations outside the CAD layer
-(`docs/V15_DISCOVERY_MEASUREMENT.md`): a sentence request finds the intended
-operation first 8.6 % (tuning) and 13.0 % (held-out) of the time; a short
-keyword 63.3 % and 65.2 %. Causes: the general search matches the whole query
-as one substring, and 791 of 1,429 summaries are only the opcode words.
-Gated in CI at the current level so it cannot get worse.
+(`docs/V15_DISCOVERY_MEASUREMENT.md`). On v1.5.0 a sentence request found the
+intended operation first 8.6 % (tuning) and 13.0 % (held-out) of the time.
+The word matcher for all operations raised the held-out rate to 52.2 %
+(sentences) and 75.4 % (keywords). Remaining cause: 791 of 1,429 summaries are
+only the opcode words. Gated in CI at the current level.
+
+### `geod.deg_to_dms` loses the sign between -1 and 0 degrees
+
+`geod.deg_to_dms(-0.5)` returns `[-0.0, 30.0, 0.0]`, which reads as +0°30'0",
+and `geod.deg_to_dms(12.5042)` returns seconds `15.120000000003131`. The v1.5
+`unit.deg_to_dms` returns a sign flag and rounded seconds (`-0°30'0"`,
+`15.12`). Found while measuring discovery (2026-12-16); `yk.find` ranks the
+v1.5 operation first on ties. The frozen v1.2 implementation is unchanged.
 
 ## Resolved since the last snapshot
 
