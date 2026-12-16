@@ -10,10 +10,28 @@
 Measured on a stratified sample of 197 operations outside the CAD layer
 (`docs/V15_DISCOVERY_MEASUREMENT.md`). On v1.5.0 a sentence request found the
 intended operation first 8.6 % (tuning) and 13.0 % (held-out) of the time.
-The word matcher for all operations and new summaries for the 683 visible
-stub operations raised the held-out rate to 63.8 % (sentences) and 78.3 %
-(keywords). Remaining causes: terse non-stub summaries, and the CAD pass
-ranking ahead of better general matches. Gated in CI at the current level.
+The word matcher for all operations and v1.5 summaries for 983 operations
+raised the held-out rate to 73.9 % (sentences) and 78.3 % (keywords). Remaining
+cause: the CAD pass ranks a partial CAD match ahead of a complete general one
+("midpoint of two 2d points" lists `geo.mirror_points` first); a fix cost one
+CAD held-out request and was reverted. Gated in CI at the current level.
+
+### `prob.normal_cdf` is accurate to about 1e-7 and disagrees with `prob.normal_sf`
+
+`prob.normal_cdf` (and `prob.normal_interval`) use the Abramowitz-Stegun erf
+approximation: at x = 1.96 it returns 0.9750021738917761 against
+0.9750021048517796 (error 6.9e-8), while `1 - prob.normal_sf(1.96)` is exact to
+1e-16 (`libm::erfc`). Found while writing summaries (2026-12-16); the frozen
+v1.2 implementation is unchanged and the summary states the accuracy.
+
+### The alias `mae` runs `reg.mae`, not `stat.mae`
+
+Both declare the alias `mae`; `reg.mae` is registered first, so `mae` runs the
+mean absolute residual of the least-squares line fitted to y on x
+(`mae([1,2,3,4],[2,4,5,8])` = 0.35), not the mean absolute error between two
+lists (`stat.mae` = 2.25). `reg.mse`, `reg.rmse` and `reg.sse` are likewise
+residual statistics of the fitted line; their summaries say so. Changing the
+alias would change behaviour and is left for a deliberate decision.
 
 ### `geod.deg_to_dms` loses the sign between -1 and 0 degrees
 
