@@ -38,7 +38,7 @@ pub const V15_CAD_OPERATIONS: &[OperationSpec] = &[
         "intersection point of two infinite lines through point pairs"),
     op("geo.segment_intersection", &["segment_intersection", "intersect_segments"],
         &["seg_a_start", "seg_a_end", "seg_b_start", "seg_b_end"], "number[][]",
-        "points shared by two closed segments: none, one, or the ends of a collinear overlap"),
+        "points shared by two closed line segments: none, one, or the ends of a collinear overlap"),
     op("geo.line_circle_intersection", &["line_circle_intersection"],
         &["line_p1", "line_p2", "center", "radius"], "number[][]",
         "intersection points of an infinite line and a circle, ordered along the line"),
@@ -62,16 +62,16 @@ pub const V15_CAD_OPERATIONS: &[OperationSpec] = &[
         "DXF polyline bulge arc as [cx, cy, radius, start_angle_rad, sweep_rad, arc_length]"),
     op("geo.rotate_points", &["rotate_points"],
         &["points", "angle_rad", "origin"], "number[][]",
-        "rotate 2D points counter-clockwise about an origin"),
+        "rotate 2D points or a shape counter-clockwise about an origin"),
     op("geo.scale_points", &["scale_points"],
         &["points", "factor", "origin"], "number[][]",
-        "scale 2D points uniformly about an origin"),
+        "scale 2D points or a shape uniformly about an origin"),
     op("geo.mirror_points", &["mirror_points", "reflect_points"],
         &["points", "axis_p1", "axis_p2"], "number[][]",
-        "mirror 2D points across the line through two points"),
+        "mirror 2D points or a shape across the line through two points"),
     op("geo.translate_points", &["translate_points", "move_points"],
         &["points", "offset"], "number[][]",
-        "move 2D points by an [dx, dy] offset"),
+        "move 2D points or a shape by an [dx, dy] offset"),
     op("geo.bolt_circle", &["bolt_circle", "pcd_holes", "pitch_circle_holes"],
         &["center", "radius", "count", "start_angle_rad"], "number[][]",
         "hole positions evenly spaced on a bolt or pitch circle"),
@@ -176,13 +176,13 @@ pub const V15_CAD_OPERATIONS: &[OperationSpec] = &[
         "section properties of a polygon with holes: area, centroid, second moments, moduli"),
     op("geo.rect_section", &["rect_section", "rectangle_section"],
         &["width", "height"], "object",
-        "rectangular section: area, second moments, section moduli, radii of gyration"),
+        "rectangular section: area, second moments of area (moments of inertia), section moduli, radii of gyration"),
     op("geo.circle_section", &["circle_section", "tube_section", "round_section"],
         &["outer_diameter", "inner_diameter"], "object",
-        "solid or hollow round section: area, second moments, section moduli, radii of gyration"),
+        "solid or hollow round section: area, second moments of area (moments of inertia), section moduli, radii of gyration"),
     op("geo.i_section", &["i_section", "i_beam_section", "h_section"],
         &["width", "depth", "flange_thickness", "web_thickness"], "object",
-        "symmetric I section: area, second moments, section moduli, radii of gyration"),
+        "symmetric I section: area, second moments of area (moments of inertia), section moduli, radii of gyration"),
     // CAD month, week 4: 3D basics. Points [x, y, z]; a plane is [nx, ny, nz, d] with n . p = d.
     op("geo.plane_from_3_points", &["plane_3p", "plane_through_points"],
         &["p1", "p2", "p3"], "number[]",
@@ -352,7 +352,7 @@ const CAD_STOP: &[&str] = &[
     "are", "do", "does", "these", "this", "that", "where", "what", "how", "which", "whether", "find",
     "calculate", "compute", "get", "given", "value", "each", "other", "it", "its", "into", "onto",
     "as", "be", "check", "convert", "some", "all", "my", "i", "me", "we", "need", "needed",
-    "defined", "express", "formed", "using", "via", "about", "around", "shape",
+    "defined", "express", "formed", "using", "via", "about", "around",
 ];
 
 /// CAD synonyms folded onto the word the summaries and phrases use.
@@ -401,9 +401,13 @@ fn cad_words(text: &str) -> Vec<String> {
     out
 }
 
-/// The words that describe one CAD operation: its opcode, aliases, argument
-/// names, summary and curated phrases.
-fn cad_document(spec: &OperationSpec) -> Vec<String> {
+/// The words that describe one operation: its opcode, aliases, argument
+/// names, summary and, for CAD operations, the curated phrases.
+fn operation_words(spec: &OperationSpec) -> Vec<String> {
+    cad_words(&operation_text(spec))
+}
+
+fn operation_text(spec: &OperationSpec) -> String {
     let mut text = format!("{} {} {} {}", spec.opcode, spec.aliases.join(" "), spec.args.join(" "), spec.summary);
     for (phrase, opcode) in CAD_HINTS {
         if *opcode == spec.opcode {
@@ -411,18 +415,18 @@ fn cad_document(spec: &OperationSpec) -> Vec<String> {
             text.push_str(phrase);
         }
     }
-    cad_words(&text)
+    text
 }
 
-/// CAD operations ranked by the share of the query's words they contain,
-/// each word weighted by how few operations use it. At least half the
-/// weighted query must be covered.
+/// CAD operations alone, weighted over the CAD layer only: the week-4 matcher,
+/// kept so CAD discovery is exactly as measured in v1.5.0.
 fn cad_word_matches(query: &str) -> Vec<&'static OperationSpec> {
     let q = cad_words(query);
     if q.is_empty() {
         return Vec::new();
     }
-    let docs: Vec<Vec<String>> = V15_CAD_OPERATIONS.iter().map(cad_document).collect();
+    static DOCS: OnceLock<Vec<Vec<String>>> = OnceLock::new();
+    let docs = DOCS.get_or_init(|| V15_CAD_OPERATIONS.iter().map(operation_words).collect());
     let n = docs.len() as f64;
     let weight = |w: &String| {
         let df = docs.iter().filter(|d| d.binary_search(w).is_ok()).count() as f64;
@@ -430,7 +434,6 @@ fn cad_word_matches(query: &str) -> Vec<&'static OperationSpec> {
     };
     let weights: Vec<f64> = q.iter().map(weight).collect();
     let total: f64 = weights.iter().sum();
-    // "x to y": a converter named x_to_y is preferred over y_to_x.
     let lower = query.to_ascii_lowercase();
     let split = lower.find(" to ").map(|at| (cad_words(&lower[..at]), cad_words(&lower[at + 4..])));
     let direction = |opcode: &str| -> f64 {
@@ -439,13 +442,8 @@ fn cad_word_matches(query: &str) -> Vec<&'static OperationSpec> {
         let meets = |a: &[String], b: &[String]| a.iter().any(|w| b.contains(w));
         if meets(before, &ob) && meets(after, &oa) { 0.25 } else { 0.0 }
     };
-    // Ties go to the operation whose own name repeats more query words.
     let name_hits = |opcode: &str| -> usize {
-        opcode
-            .split(|c: char| !c.is_ascii_alphanumeric())
-            .filter_map(cad_word)
-            .filter(|w| q.contains(w))
-            .count()
+        opcode.split(|c: char| !c.is_ascii_alphanumeric()).filter_map(cad_word).filter(|w| q.contains(w)).count()
     };
     let mut scored: Vec<(f64, usize, usize)> = docs
         .iter()
@@ -458,6 +456,107 @@ fn cad_word_matches(query: &str) -> Vec<&'static OperationSpec> {
         .collect();
     scored.sort_by(|a, b| b.0.total_cmp(&a.0).then(b.1.cmp(&a.1)).then(a.2.cmp(&b.2)));
     scored.into_iter().map(|(_, _, i)| &V15_CAD_OPERATIONS[i]).collect()
+}
+
+/// Words for the general matcher: as `cad_words`, but a letter followed by a
+/// digit starts a new word, so `midpoint2d` gives `midpoint` and `2d`, and
+/// `checksum8` gives `checksum`.
+fn general_words(text: &str) -> Vec<String> {
+    let mut spaced = String::with_capacity(text.len() + 8);
+    let mut prev = ' ';
+    for c in text.chars() {
+        if prev.is_ascii_alphabetic() && c.is_ascii_digit() {
+            spaced.push(' ');
+        }
+        spaced.push(c);
+        prev = c;
+    }
+    cad_words(&spaced)
+}
+
+/// Word index over every operation `yk.find` may show (hidden duplicates
+/// excluded), with the number of operations using each word. Built once.
+/// The words before and after `_to_` in a converter's opcode.
+type ConverterWords = (Vec<String>, Vec<String>);
+
+struct WordIndex {
+    entries: Vec<(&'static OperationSpec, Vec<String>)>,
+    /// Per entry: the words of the opcode itself, and for an `x_to_y`
+    /// converter the words before and after `_to_`.
+    names: Vec<(Vec<String>, Option<ConverterWords>)>,
+    df: HashMap<String, usize>,
+}
+
+fn word_index() -> &'static WordIndex {
+    static INDEX: OnceLock<WordIndex> = OnceLock::new();
+    INDEX.get_or_init(|| {
+        let mut entries = Vec::new();
+        let mut names = Vec::new();
+        let mut df: HashMap<String, usize> = HashMap::new();
+        for spec in OPERATIONS.iter() {
+            if hidden_canonical(spec.opcode).is_some() {
+                continue;
+            }
+            let words = general_words(&operation_text(spec));
+            for w in &words {
+                *df.entry(w.clone()).or_default() += 1;
+            }
+            let converter = spec
+                .opcode
+                .find("_to_")
+                .map(|at| (general_words(&spec.opcode[..at]), general_words(&spec.opcode[at + 4..])));
+            names.push((general_words(spec.opcode), converter));
+            entries.push((spec, words));
+        }
+        WordIndex { entries, names, df }
+    })
+}
+
+/// Operations ranked by the share of the query's words they contain, each
+/// word weighted by how few operations use it. At least half the weighted
+/// query must be covered. Ties go to the operation whose own name repeats
+/// more query words, then to the CAD layer, then to registry order; "x to y"
+/// prefers a converter named `x_to_y` and demotes one named `y_to_x`.
+fn word_matches(query: &str) -> Vec<&'static OperationSpec> {
+    let q = general_words(query);
+    if q.is_empty() {
+        return Vec::new();
+    }
+    let index = word_index();
+    let n = index.entries.len() as f64;
+    let weights: Vec<f64> = q
+        .iter()
+        .map(|w| (n / (1.0 + *index.df.get(w).unwrap_or(&0) as f64)).ln() + 1.0)
+        .collect();
+    let total: f64 = weights.iter().sum();
+    let lower = query.to_ascii_lowercase();
+    let split = lower.find(" to ").map(|at| (general_words(&lower[..at]), general_words(&lower[at + 4..])));
+    let direction = |i: usize| -> f64 {
+        let (Some((before, after)), Some((ob, oa))) = (&split, &index.names[i].1) else { return 0.0 };
+        let meets = |a: &[String], b: &[String]| a.iter().any(|w| b.contains(w));
+        if meets(before, ob) && meets(after, oa) {
+            0.25
+        } else if meets(before, oa) && meets(after, ob) {
+            -0.25
+        } else {
+            0.0
+        }
+    };
+    let name_hits = |i: usize| -> usize { index.names[i].0.iter().filter(|w| q.contains(w)).count() };
+    let mut scored: Vec<(f64, usize, bool, usize)> = index
+        .entries
+        .iter()
+        .enumerate()
+        .filter_map(|(i, (spec, doc))| {
+            let hit: f64 = q.iter().zip(&weights).filter(|(w, _)| doc.binary_search(w).is_ok()).map(|(_, x)| x).sum();
+            let checked = cad_spec(spec.opcode).is_some();
+            (hit / total >= 0.5).then(|| (hit / total + direction(i), name_hits(i), checked, i))
+        })
+        .collect();
+    // Remaining ties go to the v1.5 CAD operations, whose results are checked
+    // against the standards, then to registry order.
+    scored.sort_by(|a, b| b.0.total_cmp(&a.0).then(b.1.cmp(&a.1)).then(b.2.cmp(&a.2)).then(a.3.cmp(&b.3)));
+    scored.into_iter().map(|(_, _, _, i)| index.entries[i].0).collect()
 }
 
 fn cad_spec(opcode: &str) -> Option<&'static OperationSpec> {
@@ -1098,9 +1197,12 @@ fn ranked(query: &str, limit: usize) -> Vec<&'static OperationSpec> {
 
     for spec in legacy::search(q, limit) { push_unique(&mut out, overlay(spec), limit); }
 
-    // Then CAD operations by weighted word overlap, for phrasings no phrase
-    // covers. After the general search, so it never displaces a general match.
+    // Then word overlap, for phrasings neither a phrase nor the whole-query
+    // search covers, after the general search so it never displaces a general
+    // match: first among CAD operations (weighted over the CAD layer, exactly
+    // as measured in v1.5.0), then among all operations.
     for spec in cad_word_matches(q) { push_unique(&mut out, spec, limit); }
+    for spec in word_matches(q) { push_unique(&mut out, spec, limit); }
 
     let lower = q.to_ascii_lowercase();
     for spec in V15_CAD_OPERATIONS {
@@ -1124,6 +1226,24 @@ mod tests {
             && s.len() <= 24
             && s.starts_with(|c: char| c.is_ascii_lowercase())
             && s.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_')
+    }
+
+    #[test]
+    fn general_sentences_find_operations() {
+        // Found only by the general word matcher: the whole-query search returns nothing.
+        for (query, expected) in [
+            ("volume of a cylinder", "geo.cylinder_volume"),
+            ("midpoint of two points", "geo.midpoint2d"),
+            ("unit conversion length", "unit.length"),
+            ("eigenvalues of a symmetric matrix", "linalg.eigenvalues_symmetric"),
+        ] {
+            assert_eq!(search(query, 5)[0].opcode, expected, "{query:?}");
+        }
+        // Hidden duplicates never come back through word matching.
+        let index = word_index();
+        assert!(index.entries.iter().all(|(spec, _)| hidden_canonical(spec.opcode).is_none()));
+        assert_eq!(index.entries.len(), OPERATIONS.iter().count() - V15_HIDDEN.len());
+        assert_eq!(general_words("geo.midpoint2d checksum8"), vec!["2d", "checksum", "geo", "midpoint"]);
     }
 
     #[test]

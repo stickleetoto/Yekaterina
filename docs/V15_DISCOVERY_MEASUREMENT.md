@@ -73,13 +73,46 @@ Underlying facts, for the whole registry:
   "bernoulli" all name several operations); those need better ordering, not
   better matching.
 
-## What this suggests
+## Step 1: word matching for all operations (2026-12-16)
 
-In order of expected effect, to be checked against the held-out set:
+`yk.find` now ends with a word matcher over every visible operation (hidden
+duplicates excluded): the CAD matcher's weighting (each query word weighted by
+how few operations use it, at least half the weighted query covered), word
+folding and "x to y" direction, plus:
 
-1. Extend the word matcher to all operations, after the general results as
-   for CAD, so nothing that is found today moves down.
-2. Give the 791 stub operations real summaries with the words people use
-   (formula and law names, units, synonyms), generated as a v1.5 overlay like
-   the argument names, leaving the frozen tables untouched.
-3. Then look at ranking within ambiguous families.
+- a letter followed by a digit starts a new word (`midpoint2d` -> `midpoint`,
+  `2d`), so names with digits are reachable;
+- a converter named `y_to_x` is demoted for an "x to y" request;
+- remaining ties go to v1.5 CAD operations, then registry order.
+
+Order of results: exact name, CAD phrases, the whole-query search (unchanged),
+CAD word matches weighted over the CAD layer (exactly as in v1.5.0), then the
+word matches over all operations. A first version ranked CAD and other
+operations together: CAD held-out top-1 fell from 84.2 % to 80.7 %, so CAD
+keeps its own pass. Every result the v1.5.0 build listed keeps its place on 32
+general probe queries; only CAD results after the general ones were reordered
+(section summaries now say "moments of inertia").
+
+| Set | Style | Baseline top-1 / top-5 | After step 1 |
+|---|---|---|---|
+| Tuning (128 ops) | sentence | 8.6 % / 8.6 % | 54.7 % / 62.5 % |
+| | keyword | 63.3 % / 74.2 % | 70.3 % / 82.0 % |
+| **Held-out (69 ops)** | **sentence** | **13.0 % / 15.9 %** | **52.2 % / 63.8 %** |
+| | **keyword** | **65.2 % / 73.9 %** | **75.4 % / 88.4 %** |
+| CAD tuning / held-out | — | 100 % / 84.2 % | unchanged |
+
+The held-out set was not inspected for failures. Floors were raised to the new
+levels.
+
+The word index and the CAD matcher's documents are built once; `yk.find` takes
+2.20 ms per MCP call against 2.58 ms for v1.5.0 (same machine, alternating
+runs), because the v1.5.0 CAD matcher rebuilt its documents on every query.
+
+## Next
+
+1. Give the 791 stub operations real summaries with the words people use
+   (formula and law names, units, synonyms, abbreviations such as `prob` for
+   probability), as a v1.5 overlay like the argument names, leaving the frozen
+   tables untouched. Many remaining misses are words the operation's
+   description simply does not contain ("chinese remainder theorem").
+2. Then ranking within ambiguous families ("capacitance", "checksum").

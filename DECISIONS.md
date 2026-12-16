@@ -413,3 +413,16 @@ place; a first version ranked CAD matches first and pushed general answers
 down.
 **Reconsider only if:** the same matcher is wanted for all operations; that
 needs its own measurement set across the whole registry first.
+
+## General word matching runs after the CAD pass, which keeps its own weights
+
+**Decision:** `yk.find` adds a word matcher over all visible operations at the
+end of the ranking, after the CAD word matcher, which keeps its CAD-only
+weighting (2026-12-16).
+**Reason:** ranking CAD and general operations in one pass changed the
+weights and dropped the CAD held-out rate from 84.2 % to 80.7 %; a separate
+pass keeps CAD results exactly as measured, and the general matcher only adds
+what was not found. The general tuning rate differs by 0.4 points top-5
+between the two orders. — `docs/V15_DISCOVERY_MEASUREMENT.md`
+**Reconsider only if:** a single weighting scores at least as well on both
+held-out sets.

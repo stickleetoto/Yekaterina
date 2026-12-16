@@ -56,7 +56,8 @@ Strengthen what exists before adding more. In order:
 
 - **Argument names: done.** `src/registry_v15.rs` lays real names over the 320 `args...` operations; `src/registry.rs` stays frozen. `yk.spec` reports them, `scripts/verify_v15_signatures.py` checks all 320 against the running binary.
 - **Discovery measurement: done** (2026-12-16). 197 sampled operations outside the CAD layer, a sentence and a keyword request each, split into tuning and held-out sets: sentences top-1 8.6 % / 13.0 %, keywords 63.3 % / 65.2 %. CI gates at this baseline. See `docs/V15_DISCOVERY_MEASUREMENT.md`.
-- Next: word matching for all operations and real summaries for the 791 stub operations (measured on the held-out set), then an independent reference generator and Golden growth.
+- **Word matching for all operations: done** (2026-12-16). Held-out sentences top-1 13.0 % -> 52.2 %, keywords 65.2 % -> 75.4 %; CAD unchanged.
+- Next: real summaries for the 791 stub operations (measured on the held-out set), then an independent reference generator and Golden growth.
 - **Duplicate audit: done.** 113 operations that equal a canonical operation are hidden from `yk.find` (still executable). The 26 pairs that validated input differently are resolved: 18 operations gained a non-negative input guard (`src/guards_v15.rs`), 7 pairs are correct as they are. See `docs/V15_DUPLICATE_AUDIT.md`.
 - Optional trailing arguments (`phys.projectile_*` gravity, `mat.is_*` tolerance, `num.secant`/`num.false_position` tolerance and iteration limit, `num.logspace` base, `alg.poly_integral` constant, `stat.outlier_z` threshold, `num.second_derivative_expr` step) are not yet visible in `yk.spec`; the overlay names the commonly used arity.
 - `scripts/static_audit_v12.py` already fails on the v1.4.0 source (integrity drift in `Cargo.toml`, `Cargo.lock`, `src/lib.rs`, `src/safety.rs` and four docs) and is not part of CI; CI uses `scripts/static_audit_v15.py`.

@@ -1,5 +1,8 @@
 # Unreleased (dev/v1.5)
 
+**Changed**
+- `yk.find` ends with a word matcher over all visible operations, after the whole-query search and the CAD word matches, so a request phrased in words finds general operations too ("volume of a cylinder", "midpoint of two points", "eigenvalues of a symmetric matrix" found nothing before). Held-out sample: sentences top-1 13.0 % -> 52.2 %, keywords 65.2 % -> 75.4 %. Every earlier result keeps its place; CAD discovery is unchanged (100 % / 84.2 %). Names with digits are split into words (`midpoint2d`), converters in the wrong direction are demoted, and ties go to the v1.5 CAD operations. The index is built once, so `yk.find` is faster than in v1.5.0 (2.20 ms against 2.58 ms per MCP call). Five CAD transform and section summaries gained common wording ("shape", "moments of inertia", "line segments").
+
 **Added**
 - Discovery measurement for operations outside the CAD layer: `full_audit/discovery_v15_general.json` (tuning) and `full_audit/discovery_v15_general_holdout.json` (held out), a stratified sample of 197 operations with a sentence and a keyword request each. Baseline: sentences top-1 8.6 % / 13.0 %, keywords 63.3 % / 65.2 %. Both sets are CI gates at this level. `scripts/measure_cad_discovery.py` now takes lists of acceptable opcodes and reports per request style. `docs/V15_DISCOVERY_MEASUREMENT.md`.
 
