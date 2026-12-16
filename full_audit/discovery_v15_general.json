@@ -1,0 +1,1300 @@
+{
+ "version": "1.5",
+ "note": "Natural-language requests for operations outside the CAD layer: a stratified random sample (seed 20261216, about 15 % of each family, hidden duplicates excluded) of the 1,316 visible v1.4 operations, two requests per operation: a sentence as a user would phrase it, and a short keyword query as an agent might type. Measured by scripts/measure_cad_discovery.py --queries. Tuning set. Operations that docs/V15_DUPLICATE_AUDIT.md records as giving the same values while both stay visible accept either opcode; no other alternative was added after measuring.",
+ "floor_top1": 0.359,
+ "floor_top5": 0.414,
+ "queries": [
+  [
+   "solve two congruences with the chinese remainder theorem",
+   "alg.crt_pair",
+   "sentence"
+  ],
+  [
+   "chinese remainder theorem",
+   "alg.crt_pair",
+   "keyword"
+  ],
+  [
+   "how many primes are below 1000",
+   "alg.prime_count",
+   "sentence"
+  ],
+  [
+   "prime counting",
+   "alg.prime_count",
+   "keyword"
+  ],
+  [
+   "greatest common divisor of a list of numbers",
+   "alg.gcd_many",
+   "sentence"
+  ],
+  [
+   "gcd list",
+   "alg.gcd_many",
+   "keyword"
+  ],
+  [
+   "stirling numbers of the second kind",
+   [
+    "alg.stirling2",
+    "disc.stirling2"
+   ],
+   "sentence"
+  ],
+  [
+   "stirling number",
+   [
+    "alg.stirling2",
+    "disc.stirling2"
+   ],
+   "keyword"
+  ],
+  [
+   "distance of a galaxy from its recession velocity using hubble's law",
+   "astro.hubble_distance_mpc",
+   "sentence"
+  ],
+  [
+   "hubble distance",
+   "astro.hubble_distance_mpc",
+   "keyword"
+  ],
+  [
+   "brightness ratio between two stars from their magnitudes",
+   "astro.magnitude_flux_ratio",
+   "sentence"
+  ],
+  [
+   "magnitude flux ratio",
+   "astro.magnitude_flux_ratio",
+   "keyword"
+  ],
+  [
+   "planet equilibrium temperature from star temperature and orbit distance",
+   "astro.equilibrium_temperature",
+   "sentence"
+  ],
+  [
+   "planet equilibrium temperature",
+   "astro.equilibrium_temperature",
+   "keyword"
+  ],
+  [
+   "convert a hexadecimal string to a decimal number",
+   "base.to10",
+   "sentence"
+  ],
+  [
+   "hex to decimal",
+   "base.to10",
+   "keyword"
+  ],
+  [
+   "set a bit in an integer",
+   "bit.set",
+   "sentence"
+  ],
+  [
+   "set bit",
+   "bit.set",
+   "keyword"
+  ],
+  [
+   "calculate pH from pOH",
+   "chem.ph_from_poh",
+   "sentence"
+  ],
+  [
+   "ph from poh",
+   "chem.ph_from_poh",
+   "keyword"
+  ],
+  [
+   "pOH from hydroxide concentration",
+   "chem.poh_from_oh",
+   "sentence"
+  ],
+  [
+   "poh",
+   "chem.poh_from_oh",
+   "keyword"
+  ],
+  [
+   "number of moles from molarity and volume",
+   "chem.moles_from_molarity",
+   "sentence"
+  ],
+  [
+   "moles from molarity",
+   "chem.moles_from_molarity",
+   "keyword"
+  ],
+  [
+   "premultiply rgb color by alpha",
+   "color.premultiply",
+   "sentence"
+  ],
+  [
+   "premultiplied alpha",
+   "color.premultiply",
+   "keyword"
+  ],
+  [
+   "adjust the contrast of a color",
+   "color.contrast_adjust",
+   "sentence"
+  ],
+  [
+   "contrast",
+   "color.contrast_adjust",
+   "keyword"
+  ],
+  [
+   "convert yiq color to rgb",
+   "color.yiq_to_rgb",
+   "sentence"
+  ],
+  [
+   "yiq to rgb",
+   "color.yiq_to_rgb",
+   "keyword"
+  ],
+  [
+   "reciprocal of a complex number",
+   "cplx.recip",
+   "sentence"
+  ],
+  [
+   "complex reciprocal",
+   "cplx.recip",
+   "keyword"
+  ],
+  [
+   "complex exponential e to the z",
+   "cplx.exp",
+   "sentence"
+  ],
+  [
+   "complex exp",
+   "cplx.exp",
+   "keyword"
+  ],
+  [
+   "make a complex number from an imaginary part",
+   "cplx.from_imag",
+   "sentence"
+  ],
+  [
+   "imaginary number",
+   "cplx.from_imag",
+   "keyword"
+  ],
+  [
+   "gap between the first and last point of a traverse",
+   "curve.closure_error",
+   "sentence"
+  ],
+  [
+   "closure error",
+   "curve.closure_error",
+   "keyword"
+  ],
+  [
+   "data throughput in bits per second from bytes and time",
+   "data.throughput_bps",
+   "sentence"
+  ],
+  [
+   "throughput",
+   "data.throughput_bps",
+   "keyword"
+  ],
+  [
+   "is the bit parity of a number odd",
+   "data.parity_odd",
+   "sentence"
+  ],
+  [
+   "odd parity",
+   "data.parity_odd",
+   "keyword"
+  ],
+  [
+   "compare two exact decimal numbers",
+   "dec.cmp",
+   "sentence"
+  ],
+  [
+   "decimal compare",
+   "dec.cmp",
+   "keyword"
+  ],
+  [
+   "truncate a decimal number toward zero",
+   "dec.trunc",
+   "sentence"
+  ],
+  [
+   "truncate decimal",
+   "dec.trunc",
+   "keyword"
+  ],
+  [
+   "digital root of a number",
+   "disc.digital_root",
+   "sentence"
+  ],
+  [
+   "digital root",
+   "disc.digital_root",
+   "keyword"
+  ],
+  [
+   "how many subsets does a set of n elements have",
+   "disc.power_set_count",
+   "sentence"
+  ],
+  [
+   "power set size",
+   "disc.power_set_count",
+   "keyword"
+  ],
+  [
+   "sum of the digits of a number",
+   "disc.digit_sum",
+   "sentence"
+  ],
+  [
+   "digit sum",
+   "disc.digit_sum",
+   "keyword"
+  ],
+  [
+   "resistance from voltage and current",
+   "elec.resistance",
+   "sentence"
+  ],
+  [
+   "ohm's law resistance",
+   "elec.resistance",
+   "keyword"
+  ],
+  [
+   "conductance from resistance",
+   "elec.conductance",
+   "sentence"
+  ],
+  [
+   "conductance",
+   "elec.conductance",
+   "keyword"
+  ],
+  [
+   "rc time constant",
+   "elec.rc_tau",
+   "sentence"
+  ],
+  [
+   "rc time constant",
+   "elec.rc_tau",
+   "keyword"
+  ],
+  [
+   "capacitance from charge and voltage",
+   "elec.capacitance",
+   "sentence"
+  ],
+  [
+   "capacitance",
+   "elec.capacitance",
+   "keyword"
+  ],
+  [
+   "total resistance of resistors in series",
+   "eng.resistance_series",
+   "sentence"
+  ],
+  [
+   "series resistance",
+   "eng.resistance_series",
+   "keyword"
+  ],
+  [
+   "evaluate an arithmetic expression",
+   "expr.eval",
+   "sentence"
+  ],
+  [
+   "evaluate expression",
+   "expr.eval",
+   "keyword"
+  ],
+  [
+   "return on investment",
+   "fin.roi",
+   "sentence"
+  ],
+  [
+   "roi",
+   "fin.roi",
+   "keyword"
+  ],
+  [
+   "present value of a perpetuity",
+   "fin.perpetuity_pv",
+   "sentence"
+  ],
+  [
+   "perpetuity",
+   "fin.perpetuity_pv",
+   "keyword"
+  ],
+  [
+   "price after a 20 percent discount",
+   "fin.discount",
+   "sentence"
+  ],
+  [
+   "discount price",
+   "fin.discount",
+   "keyword"
+  ],
+  [
+   "downstream pressure from bernoulli's equation",
+   "fluid.bernoulli_pressure2",
+   "sentence"
+  ],
+  [
+   "bernoulli",
+   "fluid.bernoulli_pressure2",
+   "keyword"
+  ],
+  [
+   "laminar flow rate in a pipe with poiseuille's law",
+   "fluid.poiseuille_flow",
+   "sentence"
+  ],
+  [
+   "poiseuille",
+   "fluid.poiseuille_flow",
+   "keyword"
+  ],
+  [
+   "dynamic pressure of a moving fluid",
+   "fluid.dynamic_pressure",
+   "sentence"
+  ],
+  [
+   "dynamic pressure",
+   "fluid.dynamic_pressure",
+   "keyword"
+  ],
+  [
+   "check if two vectors are in the same coordinate frame",
+   "frame.same",
+   "sentence"
+  ],
+  [
+   "same frame",
+   "frame.same",
+   "keyword"
+  ],
+  [
+   "dot product of vectors in the same frame",
+   "frame.dot",
+   "sentence"
+  ],
+  [
+   "frame dot product",
+   "frame.dot",
+   "keyword"
+  ],
+  [
+   "area of a trapezoid",
+   "geo.trapezoid_area",
+   "sentence"
+  ],
+  [
+   "trapezoid area",
+   "geo.trapezoid_area",
+   "keyword"
+  ],
+  [
+   "volume of a torus",
+   "geo.torus_volume",
+   "sentence"
+  ],
+  [
+   "torus volume",
+   "geo.torus_volume",
+   "keyword"
+  ],
+  [
+   "perimeter of a regular hexagon",
+   "geo.regular_polygon_perimeter",
+   "sentence"
+  ],
+  [
+   "polygon perimeter",
+   "geo.regular_polygon_perimeter",
+   "keyword"
+  ],
+  [
+   "longitude from mercator x coordinate",
+   "geod.mercator_lon",
+   "sentence"
+  ],
+  [
+   "mercator longitude",
+   "geod.mercator_lon",
+   "keyword"
+  ],
+  [
+   "convert meters to degrees of longitude at a latitude",
+   "geod.m_to_deg_lon",
+   "sentence"
+  ],
+  [
+   "meters to degrees longitude",
+   "geod.m_to_deg_lon",
+   "keyword"
+  ],
+  [
+   "radius of a sphere from its surface area",
+   "geod.radius_from_area",
+   "sentence"
+  ],
+  [
+   "radius from area",
+   "geod.radius_from_area",
+   "keyword"
+  ],
+  [
+   "approximate distance between two lat lon points with equirectangular projection",
+   "geod.equirect_distance",
+   "sentence"
+  ],
+  [
+   "equirectangular distance",
+   "geod.equirect_distance",
+   "keyword"
+  ],
+  [
+   "8-bit checksum of bytes",
+   "info.checksum8",
+   "sentence"
+  ],
+  [
+   "checksum",
+   "info.checksum8",
+   "keyword"
+  ],
+  [
+   "kl divergence between two distributions",
+   "info.kl_divergence",
+   "sentence"
+  ],
+  [
+   "kl divergence",
+   "info.kl_divergence",
+   "keyword"
+  ],
+  [
+   "cross entropy between two probability distributions",
+   "info.cross_entropy",
+   "sentence"
+  ],
+  [
+   "cross entropy",
+   "info.cross_entropy",
+   "keyword"
+  ],
+  [
+   "floor division of big integers",
+   "int.div_floor",
+   "sentence"
+  ],
+  [
+   "floor division",
+   "int.div_floor",
+   "keyword"
+  ],
+  [
+   "sign of an integer",
+   "int.sign",
+   "sentence"
+  ],
+  [
+   "sign",
+   "int.sign",
+   "keyword"
+  ],
+  [
+   "quotient and remainder with floor division",
+   "int.divmod_floor",
+   "sentence"
+  ],
+  [
+   "divmod",
+   "int.divmod_floor",
+   "keyword"
+  ],
+  [
+   "rank of a matrix",
+   "linalg.rank",
+   "sentence"
+  ],
+  [
+   "matrix rank",
+   "linalg.rank",
+   "keyword"
+  ],
+  [
+   "eigenvalues of a symmetric matrix",
+   "linalg.eigenvalues_symmetric",
+   "sentence"
+  ],
+  [
+   "eigenvalues",
+   "linalg.eigenvalues_symmetric",
+   "keyword"
+  ],
+  [
+   "make a diagonal matrix from a vector",
+   "mat.diagonal",
+   "sentence"
+  ],
+  [
+   "diagonal matrix",
+   "mat.diagonal",
+   "keyword"
+  ],
+  [
+   "multiply a matrix by a scalar",
+   "mat.scale",
+   "sentence"
+  ],
+  [
+   "scale matrix",
+   "mat.scale",
+   "keyword"
+  ],
+  [
+   "raise a matrix to a power",
+   "mat.power",
+   "sentence"
+  ],
+  [
+   "matrix power",
+   "mat.power",
+   "keyword"
+  ],
+  [
+   "mean of each row of a matrix",
+   "mat.row_mean",
+   "sentence"
+  ],
+  [
+   "row mean",
+   "mat.row_mean",
+   "keyword"
+  ],
+  [
+   "largest absolute value in a matrix",
+   "mat.max_abs",
+   "sentence"
+  ],
+  [
+   "max abs",
+   "mat.max_abs",
+   "keyword"
+  ],
+  [
+   "sine of an angle",
+   "math.sin",
+   "sentence"
+  ],
+  [
+   "sine",
+   "math.sin",
+   "keyword"
+  ],
+  [
+   "cube root",
+   "math.cbrt",
+   "sentence"
+  ],
+  [
+   "cube root",
+   "math.cbrt",
+   "keyword"
+  ],
+  [
+   "hyperbolic cosine",
+   "math.cosh",
+   "sentence"
+  ],
+  [
+   "cosh",
+   "math.cosh",
+   "keyword"
+  ],
+  [
+   "tangent of an angle",
+   "math.tan",
+   "sentence"
+  ],
+  [
+   "tangent",
+   "math.tan",
+   "keyword"
+  ],
+  [
+   "mass from force and acceleration",
+   "mech.mass_from_force",
+   "sentence"
+  ],
+  [
+   "mass from force",
+   "mech.mass_from_force",
+   "keyword"
+  ],
+  [
+   "linear speed of a wheel from radius and angular velocity",
+   "mech.wheel_linear_speed",
+   "sentence"
+  ],
+  [
+   "wheel speed",
+   "mech.wheel_linear_speed",
+   "keyword"
+  ],
+  [
+   "period of a mass on a spring",
+   "mech.spring_period",
+   "sentence"
+  ],
+  [
+   "spring period",
+   "mech.spring_period",
+   "keyword"
+  ],
+  [
+   "hooke's law spring force",
+   "mech.spring_force",
+   "sentence"
+  ],
+  [
+   "spring force",
+   "mech.spring_force",
+   "keyword"
+  ],
+  [
+   "first usable host address in a subnet",
+   "net.first_host",
+   "sentence"
+  ],
+  [
+   "first host",
+   "net.first_host",
+   "keyword"
+  ],
+  [
+   "convert an ipv4 address to an integer",
+   "net.ipv4_to_u32",
+   "sentence"
+  ],
+  [
+   "ip to integer",
+   "net.ipv4_to_u32",
+   "keyword"
+  ],
+  [
+   "convert an integer to an ipv4 address",
+   "net.u32_to_ipv4",
+   "sentence"
+  ],
+  [
+   "integer to ip",
+   "net.u32_to_ipv4",
+   "keyword"
+  ],
+  [
+   "round to 3 significant figures",
+   "num.round_sigfig",
+   "sentence"
+  ],
+  [
+   "significant figures",
+   "num.round_sigfig",
+   "keyword"
+  ],
+  [
+   "numerical derivative with central difference",
+   "num.derivative3",
+   "sentence"
+  ],
+  [
+   "central difference",
+   "num.derivative3",
+   "keyword"
+  ],
+  [
+   "index of the largest value",
+   "num.argmax",
+   "sentence"
+  ],
+  [
+   "argmax",
+   "num.argmax",
+   "keyword"
+  ],
+  [
+   "solve an ode with runge kutta 4",
+   "ode.rk4",
+   "sentence"
+  ],
+  [
+   "runge kutta",
+   "ode.rk4",
+   "keyword"
+  ],
+  [
+   "lens power in diopters from focal length",
+   "optics.lens_power_diopter",
+   "sentence"
+  ],
+  [
+   "diopter",
+   "optics.lens_power_diopter",
+   "keyword"
+  ],
+  [
+   "diffraction angle for a grating",
+   "optics.diffraction_grating_angle",
+   "sentence"
+  ],
+  [
+   "diffraction grating",
+   "optics.diffraction_grating_angle",
+   "keyword"
+  ],
+  [
+   "solid angle of a cone",
+   "optics.solid_angle_cone",
+   "sentence"
+  ],
+  [
+   "solid angle",
+   "optics.solid_angle_cone",
+   "keyword"
+  ],
+  [
+   "minimize a function of one variable on an interval",
+   [
+    "optimize.line_search1d",
+    "optimize.golden_section"
+   ],
+   "sentence"
+  ],
+  [
+   "line search",
+   [
+    "optimize.line_search1d",
+    "optimize.golden_section"
+   ],
+   "keyword"
+  ],
+  [
+   "percentage change from old to new value",
+   "pct.change",
+   "sentence"
+  ],
+  [
+   "percent change",
+   "pct.change",
+   "keyword"
+  ],
+  [
+   "final velocity squared from acceleration and distance",
+   "phys.kinematic_v2",
+   "sentence"
+  ],
+  [
+   "final velocity",
+   "phys.kinematic_v2",
+   "keyword"
+  ],
+  [
+   "do two circles intersect",
+   "predicate.circles_intersect",
+   "sentence"
+  ],
+  [
+   "circles intersect",
+   "predicate.circles_intersect",
+   "keyword"
+  ],
+  [
+   "probability of a or b for independent events",
+   "prob.union_independent",
+   "sentence"
+  ],
+  [
+   "union probability",
+   "prob.union_independent",
+   "keyword"
+  ],
+  [
+   "cdf of a uniform distribution",
+   "prob.uniform_cdf",
+   "sentence"
+  ],
+  [
+   "uniform cdf",
+   "prob.uniform_cdf",
+   "keyword"
+  ],
+  [
+   "poisson probability of k events",
+   "prob.poisson_pmf",
+   "sentence"
+  ],
+  [
+   "poisson",
+   "prob.poisson_pmf",
+   "keyword"
+  ],
+  [
+   "variance of an exponential distribution",
+   "prob.exponential_variance",
+   "sentence"
+  ],
+  [
+   "exponential variance",
+   "prob.exponential_variance",
+   "keyword"
+  ],
+  [
+   "f distribution density",
+   "prob.f_pdf",
+   "sentence"
+  ],
+  [
+   "f distribution pdf",
+   "prob.f_pdf",
+   "keyword"
+  ],
+  [
+   "logistic sigmoid function",
+   "prob.sigmoid",
+   "sentence"
+  ],
+  [
+   "sigmoid",
+   "prob.sigmoid",
+   "keyword"
+  ],
+  [
+   "variance of a uniform distribution",
+   "prob.uniform_variance",
+   "sentence"
+  ],
+  [
+   "uniform variance",
+   "prob.uniform_variance",
+   "keyword"
+  ],
+  [
+   "fit a power law y = a x^b",
+   "reg.power",
+   "sentence"
+  ],
+  [
+   "power law fit",
+   "reg.power",
+   "keyword"
+  ],
+  [
+   "p value of a regression slope",
+   "reg.slope_p",
+   "sentence"
+  ],
+  [
+   "slope p value",
+   "reg.slope_p",
+   "keyword"
+  ],
+  [
+   "t statistic of a regression slope",
+   "reg.slope_t",
+   "sentence"
+  ],
+  [
+   "slope t statistic",
+   "reg.slope_t",
+   "keyword"
+  ],
+  [
+   "sum of a finite series",
+   "series.partial_sum",
+   "sentence"
+  ],
+  [
+   "partial sum",
+   "series.partial_sum",
+   "keyword"
+  ],
+  [
+   "discrete fourier transform",
+   "signal.dft",
+   "sentence"
+  ],
+  [
+   "dft",
+   "signal.dft",
+   "keyword"
+  ],
+  [
+   "amplitude ratio to decibels",
+   "signal.db20",
+   "sentence"
+  ],
+  [
+   "db20",
+   "signal.db20",
+   "keyword"
+  ],
+  [
+   "full wave rectify a signal",
+   "signal.rectify",
+   "sentence"
+  ],
+  [
+   "rectify",
+   "signal.rectify",
+   "keyword"
+  ],
+  [
+   "downsample a signal by keeping every nth sample",
+   "signal.decimate",
+   "sentence"
+  ],
+  [
+   "decimate",
+   "signal.decimate",
+   "keyword"
+  ],
+  [
+   "riemann zeta function",
+   "special.zeta",
+   "sentence"
+  ],
+  [
+   "zeta",
+   "special.zeta",
+   "keyword"
+  ],
+  [
+   "lambert w function",
+   "special.lambert_w0",
+   "sentence"
+  ],
+  [
+   "lambert w",
+   "special.lambert_w0",
+   "keyword"
+  ],
+  [
+   "pearson correlation coefficient",
+   "stat.correlation",
+   "sentence"
+  ],
+  [
+   "correlation",
+   "stat.correlation",
+   "keyword"
+  ],
+  [
+   "average of numbers",
+   "stat.mean",
+   "sentence"
+  ],
+  [
+   "average",
+   "stat.mean",
+   "keyword"
+  ],
+  [
+   "find outliers by z score",
+   "stat.outlier_z",
+   "sentence"
+  ],
+  [
+   "outliers",
+   "stat.outlier_z",
+   "keyword"
+  ],
+  [
+   "multiply all numbers in a list",
+   "stat.product",
+   "sentence"
+  ],
+  [
+   "product",
+   "stat.product",
+   "keyword"
+  ],
+  [
+   "mean absolute error",
+   "stat.mae",
+   "sentence"
+  ],
+  [
+   "mae",
+   "stat.mae",
+   "keyword"
+  ],
+  [
+   "autocorrelation of a series",
+   "stat.autocorr",
+   "sentence"
+  ],
+  [
+   "autocorrelation",
+   "stat.autocorr",
+   "keyword"
+  ],
+  [
+   "eta squared effect size for anova",
+   "test.eta_squared",
+   "sentence"
+  ],
+  [
+   "eta squared",
+   "test.eta_squared",
+   "keyword"
+  ],
+  [
+   "bonferroni correction of p values",
+   "test.p_adjust_bonferroni",
+   "sentence"
+  ],
+  [
+   "bonferroni",
+   "test.p_adjust_bonferroni",
+   "keyword"
+  ],
+  [
+   "relative risk from a 2x2 table",
+   "test.risk_ratio",
+   "sentence"
+  ],
+  [
+   "risk ratio",
+   "test.risk_ratio",
+   "keyword"
+  ],
+  [
+   "cohen's h effect size for two proportions",
+   "test.cohen_h",
+   "sentence"
+  ],
+  [
+   "cohen h",
+   "test.cohen_h",
+   "keyword"
+  ],
+  [
+   "holm correction for multiple comparisons",
+   "test.p_adjust_holm",
+   "sentence"
+  ],
+  [
+   "holm",
+   "test.p_adjust_holm",
+   "keyword"
+  ],
+  [
+   "pairwise t tests between groups",
+   "test.pairwise_t",
+   "sentence"
+  ],
+  [
+   "pairwise t test",
+   "test.pairwise_t",
+   "keyword"
+  ],
+  [
+   "specific heat capacity from heat mass and temperature change",
+   "thermo.specific_heat",
+   "sentence"
+  ],
+  [
+   "specific heat",
+   "thermo.specific_heat",
+   "keyword"
+  ],
+  [
+   "convert fahrenheit to rankine",
+   "thermo.fahrenheit_to_rankine",
+   "sentence"
+  ],
+  [
+   "fahrenheit to rankine",
+   "thermo.fahrenheit_to_rankine",
+   "keyword"
+  ],
+  [
+   "ideal gas pressure from moles temperature and volume",
+   "thermo.ideal_gas_pressure",
+   "sentence"
+  ],
+  [
+   "ideal gas pressure",
+   "thermo.ideal_gas_pressure",
+   "keyword"
+  ],
+  [
+   "entropy change at constant temperature",
+   "thermo.entropy_isothermal",
+   "sentence"
+  ],
+  [
+   "isothermal entropy",
+   "thermo.entropy_isothermal",
+   "keyword"
+  ],
+  [
+   "convert a per second rate to per day",
+   "time.per_second_to_per_day",
+   "sentence"
+  ],
+  [
+   "per second to per day",
+   "time.per_second_to_per_day",
+   "keyword"
+  ],
+  [
+   "convert per minute to per second",
+   "time.per_minute_to_per_second",
+   "sentence"
+  ],
+  [
+   "per minute to per second",
+   "time.per_minute_to_per_second",
+   "keyword"
+  ],
+  [
+   "uninstall an operation pack",
+   "udo.uninstall",
+   "sentence"
+  ],
+  [
+   "uninstall pack",
+   "udo.uninstall",
+   "keyword"
+  ],
+  [
+   "convert pounds to kilograms",
+   "unit.mass",
+   "sentence"
+  ],
+  [
+   "mass conversion",
+   "unit.mass",
+   "keyword"
+  ],
+  [
+   "convert newton meters to foot pounds",
+   "unit.torque",
+   "sentence"
+  ],
+  [
+   "torque conversion",
+   "unit.torque",
+   "keyword"
+  ],
+  [
+   "manhattan distance between two vectors",
+   "vec.manhattan",
+   "sentence"
+  ],
+  [
+   "manhattan distance",
+   "vec.manhattan",
+   "keyword"
+  ],
+  [
+   "interpolate between two vectors",
+   "vec.lerp",
+   "sentence"
+  ],
+  [
+   "vector lerp",
+   "vec.lerp",
+   "keyword"
+  ],
+  [
+   "relative change between two values",
+   "verify.rel_change",
+   "sentence"
+  ],
+  [
+   "relative change",
+   "verify.rel_change",
+   "keyword"
+  ],
+  [
+   "check if a number is finite",
+   "verify.finite",
+   "sentence"
+  ],
+  [
+   "is finite",
+   "verify.finite",
+   "keyword"
+  ],
+  [
+   "angular frequency from frequency",
+   "wave.angular_frequency",
+   "sentence"
+  ],
+  [
+   "angular frequency",
+   "wave.angular_frequency",
+   "keyword"
+  ],
+  [
+   "wave speed from frequency and wavelength",
+   "wave.speed",
+   "sentence"
+  ],
+  [
+   "wave speed",
+   "wave.speed",
+   "keyword"
+  ],
+  [
+   "sound intensity level in decibels",
+   "wave.db_intensity",
+   "sentence"
+  ],
+  [
+   "intensity level db",
+   "wave.db_intensity",
+   "keyword"
+  ],
+  [
+   "magnetic field strength from a b-h curve",
+   "xfmr.bh_field_strength",
+   "sentence"
+  ],
+  [
+   "bh curve",
+   "xfmr.bh_field_strength",
+   "keyword"
+  ]
+ ]
+}

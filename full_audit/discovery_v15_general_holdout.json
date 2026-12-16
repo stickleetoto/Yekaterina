@@ -1,0 +1,698 @@
+{
+ "version": "1.5",
+ "note": "Natural-language requests for operations outside the CAD layer: a stratified random sample (seed 20261216, about 15 % of each family, hidden duplicates excluded) of the 1,316 visible v1.4 operations, two requests per operation: a sentence as a user would phrase it, and a short keyword query as an agent might type. Measured by scripts/measure_cad_discovery.py --queries. Held-out set: never use it to tune yk.find. Operations that docs/V15_DUPLICATE_AUDIT.md records as giving the same values while both stay visible accept either opcode; no other alternative was added after measuring.",
+ "floor_top1": 0.391,
+ "floor_top5": 0.449,
+ "queries": [
+  [
+   "roots of a quadratic equation",
+   "alg.quadratic_roots",
+   "sentence"
+  ],
+  [
+   "quadratic formula",
+   "alg.quadratic_roots",
+   "keyword"
+  ],
+  [
+   "solve a/b = c/x",
+   "alg.proportion",
+   "sentence"
+  ],
+  [
+   "proportion",
+   "alg.proportion",
+   "keyword"
+  ],
+  [
+   "surface gravity of a planet from mass and radius",
+   "astro.surface_gravity",
+   "sentence"
+  ],
+  [
+   "surface gravity",
+   "astro.surface_gravity",
+   "keyword"
+  ],
+  [
+   "parallax angle of a star at a distance in parsecs",
+   "astro.parallax_arcsec",
+   "sentence"
+  ],
+  [
+   "parallax",
+   "astro.parallax_arcsec",
+   "keyword"
+  ],
+  [
+   "is this string a valid number in base 16",
+   "base.is_valid",
+   "sentence"
+  ],
+  [
+   "valid base",
+   "base.is_valid",
+   "keyword"
+  ],
+  [
+   "bitwise and of two integers",
+   "bit.and",
+   "sentence"
+  ],
+  [
+   "bitwise and",
+   "bit.and",
+   "keyword"
+  ],
+  [
+   "number of molecules in 2 moles",
+   "chem.particles_from_moles",
+   "sentence"
+  ],
+  [
+   "avogadro particles",
+   "chem.particles_from_moles",
+   "keyword"
+  ],
+  [
+   "convert rgb to ycbcr",
+   "color.rgb_to_ycbcr",
+   "sentence"
+  ],
+  [
+   "rgb to ycbcr",
+   "color.rgb_to_ycbcr",
+   "keyword"
+  ],
+  [
+   "square root of a complex number",
+   "cplx.sqrt",
+   "sentence"
+  ],
+  [
+   "complex square root",
+   "cplx.sqrt",
+   "keyword"
+  ],
+  [
+   "hyperbolic tangent of a complex number",
+   "cplx.tanh",
+   "sentence"
+  ],
+  [
+   "complex tanh",
+   "cplx.tanh",
+   "keyword"
+  ],
+  [
+   "is a polyline closed",
+   "curve.is_closed",
+   "sentence"
+  ],
+  [
+   "closed polyline",
+   "curve.is_closed",
+   "keyword"
+  ],
+  [
+   "adler-32 checksum",
+   "data.adler32",
+   "sentence"
+  ],
+  [
+   "adler32",
+   "data.adler32",
+   "keyword"
+  ],
+  [
+   "banker's rounding to 2 decimal places",
+   "dec.round_even",
+   "sentence"
+  ],
+  [
+   "round half even",
+   "dec.round_even",
+   "keyword"
+  ],
+  [
+   "number of combinations n choose k",
+   "disc.ncr",
+   "sentence"
+  ],
+  [
+   "n choose k",
+   "disc.ncr",
+   "keyword"
+  ],
+  [
+   "output voltage of a voltage divider",
+   "elec.voltage_divider",
+   "sentence"
+  ],
+  [
+   "voltage divider",
+   "elec.voltage_divider",
+   "keyword"
+  ],
+  [
+   "energy stored in a capacitor",
+   "elec.capacitor_energy",
+   "sentence"
+  ],
+  [
+   "capacitor energy",
+   "elec.capacitor_energy",
+   "keyword"
+  ],
+  [
+   "current through each of two parallel resistors",
+   "eng.current_divider_two",
+   "sentence"
+  ],
+  [
+   "current divider",
+   "eng.current_divider_two",
+   "keyword"
+  ],
+  [
+   "price of a coupon bond",
+   "fin.bond_price",
+   "sentence"
+  ],
+  [
+   "bond price",
+   "fin.bond_price",
+   "keyword"
+  ],
+  [
+   "density from mass and volume",
+   "fluid.density",
+   "sentence"
+  ],
+  [
+   "density",
+   "fluid.density",
+   "keyword"
+  ],
+  [
+   "reynolds number",
+   "fluid.reynolds",
+   "sentence"
+  ],
+  [
+   "reynolds number",
+   "fluid.reynolds",
+   "keyword"
+  ],
+  [
+   "tag a 3d vector with a frame name",
+   "frame.vec3",
+   "sentence"
+  ],
+  [
+   "frame vector",
+   "frame.vec3",
+   "keyword"
+  ],
+  [
+   "perimeter of an ellipse",
+   "geo.ellipse_perimeter",
+   "sentence"
+  ],
+  [
+   "ellipse perimeter",
+   "geo.ellipse_perimeter",
+   "keyword"
+  ],
+  [
+   "surface area of a sphere",
+   "geod.sphere_area",
+   "sentence"
+  ],
+  [
+   "sphere area",
+   "geod.sphere_area",
+   "keyword"
+  ],
+  [
+   "latitude of the antipode",
+   "geod.antipode_lat",
+   "sentence"
+  ],
+  [
+   "antipode",
+   "geod.antipode_lat",
+   "keyword"
+  ],
+  [
+   "information content of an event with probability p",
+   "info.surprisal",
+   "sentence"
+  ],
+  [
+   "surprisal",
+   "info.surprisal",
+   "keyword"
+  ],
+  [
+   "least common multiple of two integers",
+   "int.lcm",
+   "sentence"
+  ],
+  [
+   "lcm",
+   "int.lcm",
+   "keyword"
+  ],
+  [
+   "pseudo inverse of a matrix",
+   "linalg.pinv",
+   "sentence"
+  ],
+  [
+   "pseudoinverse",
+   "linalg.pinv",
+   "keyword"
+  ],
+  [
+   "inverse of a matrix",
+   "mat.inverse",
+   "sentence"
+  ],
+  [
+   "matrix inverse",
+   "mat.inverse",
+   "keyword"
+  ],
+  [
+   "add two matrices",
+   "mat.add",
+   "sentence"
+  ],
+  [
+   "matrix addition",
+   "mat.add",
+   "keyword"
+  ],
+  [
+   "absolute value",
+   "math.abs",
+   "sentence"
+  ],
+  [
+   "abs",
+   "math.abs",
+   "keyword"
+  ],
+  [
+   "linear interpolation between two numbers",
+   "math.lerp",
+   "sentence"
+  ],
+  [
+   "lerp",
+   "math.lerp",
+   "keyword"
+  ],
+  [
+   "centripetal acceleration",
+   "mech.centripetal_accel",
+   "sentence"
+  ],
+  [
+   "centripetal acceleration",
+   "mech.centripetal_accel",
+   "keyword"
+  ],
+  [
+   "momentum of a moving object",
+   "mech.momentum",
+   "sentence"
+  ],
+  [
+   "momentum",
+   "mech.momentum",
+   "keyword"
+  ],
+  [
+   "wildcard mask for a /24 prefix",
+   "net.wildcard_from_prefix",
+   "sentence"
+  ],
+  [
+   "wildcard mask",
+   "net.wildcard_from_prefix",
+   "keyword"
+  ],
+  [
+   "link utilization percent",
+   "net.utilization",
+   "sentence"
+  ],
+  [
+   "utilization",
+   "net.utilization",
+   "keyword"
+  ],
+  [
+   "numerically integrate a function from a to b",
+   "num.integrate",
+   "sentence"
+  ],
+  [
+   "numerical integration",
+   "num.integrate",
+   "keyword"
+  ],
+  [
+   "find a root with the regula falsi method",
+   "num.false_position",
+   "sentence"
+  ],
+  [
+   "regula falsi",
+   "num.false_position",
+   "keyword"
+  ],
+  [
+   "adaptive step ode solver",
+   "ode.rk45",
+   "sentence"
+  ],
+  [
+   "rk45",
+   "ode.rk45",
+   "keyword"
+  ],
+  [
+   "line spacing of a diffraction grating",
+   "optics.grating_spacing",
+   "sentence"
+  ],
+  [
+   "grating spacing",
+   "optics.grating_spacing",
+   "keyword"
+  ],
+  [
+   "speed of light in a medium with refractive index n",
+   "optics.refractive_speed",
+   "sentence"
+  ],
+  [
+   "speed of light in medium",
+   "optics.refractive_speed",
+   "keyword"
+  ],
+  [
+   "backtracking line search step size",
+   "optimize.armijo_step2d",
+   "sentence"
+  ],
+  [
+   "armijo",
+   "optimize.armijo_step2d",
+   "keyword"
+  ],
+  [
+   "difference in percentage points",
+   "pct.point_change",
+   "sentence"
+  ],
+  [
+   "percentage points",
+   "pct.point_change",
+   "keyword"
+  ],
+  [
+   "speed from distance and time",
+   "phys.speed",
+   "sentence"
+  ],
+  [
+   "speed",
+   "phys.speed",
+   "keyword"
+  ],
+  [
+   "is a point on a line segment",
+   "predicate.point_on_segment",
+   "sentence"
+  ],
+  [
+   "point on segment",
+   "predicate.point_on_segment",
+   "keyword"
+  ],
+  [
+   "upper tail probability of student t",
+   "prob.t_sf",
+   "sentence"
+  ],
+  [
+   "t distribution tail",
+   "prob.t_sf",
+   "keyword"
+  ],
+  [
+   "negative binomial probability",
+   "prob.negative_binomial_pmf",
+   "sentence"
+  ],
+  [
+   "negative binomial",
+   "prob.negative_binomial_pmf",
+   "keyword"
+  ],
+  [
+   "expected value of a discrete distribution",
+   "prob.expected_value",
+   "sentence"
+  ],
+  [
+   "expected value",
+   "prob.expected_value",
+   "keyword"
+  ],
+  [
+   "binary entropy of a probability",
+   "prob.binary_entropy",
+   "sentence"
+  ],
+  [
+   "binary entropy",
+   "prob.binary_entropy",
+   "keyword"
+  ],
+  [
+   "linear regression slope and intercept",
+   "reg.linear",
+   "sentence"
+  ],
+  [
+   "linear regression",
+   "reg.linear",
+   "keyword"
+  ],
+  [
+   "taylor series approximation of sine",
+   "series.taylor_sin",
+   "sentence"
+  ],
+  [
+   "taylor sine",
+   "series.taylor_sin",
+   "keyword"
+  ],
+  [
+   "exponential moving average",
+   "signal.ema",
+   "sentence"
+  ],
+  [
+   "ema",
+   "signal.ema",
+   "keyword"
+  ],
+  [
+   "convert decibels to a power ratio",
+   "signal.from_db10",
+   "sentence"
+  ],
+  [
+   "db to power ratio",
+   "signal.from_db10",
+   "keyword"
+  ],
+  [
+   "upper incomplete gamma function",
+   "special.gamma_q",
+   "sentence"
+  ],
+  [
+   "incomplete gamma",
+   "special.gamma_q",
+   "keyword"
+  ],
+  [
+   "z scores of a sample",
+   "stat.standardize_sample",
+   "sentence"
+  ],
+  [
+   "standardize",
+   "stat.standardize_sample",
+   "keyword"
+  ],
+  [
+   "winsorized mean",
+   "stat.winsorized_mean",
+   "sentence"
+  ],
+  [
+   "winsorized mean",
+   "stat.winsorized_mean",
+   "keyword"
+  ],
+  [
+   "variance of a list of numbers",
+   "stat.variance",
+   "sentence"
+  ],
+  [
+   "variance",
+   "stat.variance",
+   "keyword"
+  ],
+  [
+   "paired t test",
+   "test.t_paired",
+   "sentence"
+  ],
+  [
+   "paired t test",
+   "test.t_paired",
+   "keyword"
+  ],
+  [
+   "benjamini hochberg false discovery rate threshold",
+   "test.fdr_threshold",
+   "sentence"
+  ],
+  [
+   "benjamini hochberg",
+   "test.fdr_threshold",
+   "keyword"
+  ],
+  [
+   "two sample t test with equal variances",
+   "test.t_two_equal_test",
+   "sentence"
+  ],
+  [
+   "pooled t test",
+   "test.t_two_equal_test",
+   "keyword"
+  ],
+  [
+   "entropy change of an ideal gas from volume change",
+   "thermo.entropy_ideal_gas_volume",
+   "sentence"
+  ],
+  [
+   "ideal gas entropy",
+   "thermo.entropy_ideal_gas_volume",
+   "keyword"
+  ],
+  [
+   "mass melted from heat and latent heat",
+   "thermo.mass_from_latent",
+   "sentence"
+  ],
+  [
+   "latent heat mass",
+   "thermo.mass_from_latent",
+   "keyword"
+  ],
+  [
+   "duty cycle percentage",
+   "time.duty_percent",
+   "sentence"
+  ],
+  [
+   "duty cycle",
+   "time.duty_percent",
+   "keyword"
+  ],
+  [
+   "remove a user defined operation",
+   "udo.remove",
+   "sentence"
+  ],
+  [
+   "remove user operation",
+   "udo.remove",
+   "keyword"
+  ],
+  [
+   "convert psi to bar",
+   "unit.pressure",
+   "sentence"
+  ],
+  [
+   "pressure conversion",
+   "unit.pressure",
+   "keyword"
+  ],
+  [
+   "scalar triple product of three vectors",
+   "vec.triple3",
+   "sentence"
+  ],
+  [
+   "triple product",
+   "vec.triple3",
+   "keyword"
+  ],
+  [
+   "check if a sequence has converged",
+   "verify.convergence",
+   "sentence"
+  ],
+  [
+   "convergence check",
+   "verify.convergence",
+   "keyword"
+  ],
+  [
+   "fundamental frequency of a pipe closed at one end",
+   "wave.closed_pipe_fundamental",
+   "sentence"
+  ],
+  [
+   "closed pipe frequency",
+   "wave.closed_pipe_fundamental",
+   "keyword"
+  ],
+  [
+   "pressure reflection coefficient between two media",
+   "wave.reflection_pressure",
+   "sentence"
+  ],
+  [
+   "reflection coefficient",
+   "wave.reflection_pressure",
+   "keyword"
+  ],
+  [
+   "transformer winding layer build",
+   "xfmr.winding_geometry",
+   "sentence"
+  ],
+  [
+   "winding layers",
+   "xfmr.winding_geometry",
+   "keyword"
+  ]
+ ]
+}
