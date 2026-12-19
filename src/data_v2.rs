@@ -224,8 +224,16 @@ fn parse_net(v: &Value) -> Result<Net, &'static str> {
 fn cidr_split(args: &[Value]) -> Result<Value, &'static str> {
     arity(args, 2)?;
     let n = parse_net(&args[0])?;
-    let np = args[1].as_u64().ok_or("TYPE")? as u32;
-    if np < n.prefix || np > n.bits() {
+    // The new prefix as given: a huge or negative integer is out of range
+    // (DOMAIN), never reduced modulo 2^32 (2^32 + 26 used to split into /26).
+    let np = match args[1].as_u64() {
+        Some(v) if v <= n.bits() as u64 => v as u32,
+        Some(_) => return Err("DOMAIN"),
+        None if args[1].as_i64().is_some() => return Err("DOMAIN"),
+        None if args[1].as_f64().is_some_and(|x| x.fract() == 0.0 && x.abs() >= 9.2e18) => return Err("DOMAIN"),
+        None => return Err("TYPE"),
+    };
+    if np < n.prefix {
         return Err("DOMAIN");
     }
     if np - n.prefix > 12 {
