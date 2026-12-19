@@ -19,7 +19,13 @@ pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> 
     // A hidden alias (V15_HIDDEN) must answer exactly as its canonical operation
     // does, so it gets the canonical operation's fixes (phys.wave_speed is
     // wave.speed).
-    if let Some((_, canonical, extra)) = crate::registry::V15_HIDDEN.iter().find(|(hidden, _, _)| *hidden == op) {
+    // Only the physics and engineering families have fixes here (a cheap
+    // reject keeps every other call at its v2.8 cost).
+    let family = op.split('.').next().unwrap_or("");
+    if !PHYSICS_FAMILIES.contains(&family) && !matches!(family, "data" | "time" | "unit") {
+        return None;
+    }
+    if let Some((canonical, extra)) = hidden_alias(op) {
         let mut full = args.to_vec();
         full.extend(extra.iter().map(|x| json!(x)));
         if let Some(result) = execute_canonical(canonical, &full) {
@@ -27,6 +33,16 @@ pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> 
         }
     }
     execute_canonical(op, args)
+}
+
+const PHYSICS_FAMILIES: &[&str] = &["mech", "phys", "eng", "elec", "xfmr", "thermo", "fluid", "chem", "wave", "optics", "astro", "geod"];
+
+/// V15_HIDDEN as a hash map: (canonical, extra arguments) of a hidden alias.
+pub(crate) fn hidden_alias(op: &str) -> Option<(&'static str, &'static [&'static str])> {
+    use std::collections::HashMap;
+    use std::sync::OnceLock;
+    static MAP: OnceLock<HashMap<&'static str, (&'static str, &'static [&'static str])>> = OnceLock::new();
+    MAP.get_or_init(|| crate::registry::V15_HIDDEN.iter().map(|(h, c, e)| (*h, (*c, *e))).collect()).get(op).copied()
 }
 
 fn execute_canonical(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> {
