@@ -213,6 +213,14 @@ if it wins outside noise and changes no result; record the numbers.
 | O4 | Cold start | process start to `initialize` | 40 alternating pairs |
 | O5 | Release binary size | 5.2 MB | file size |
 
+### Results so far
+
+| # | Before | After | Change |
+|---|---|---|---|
+| O1 | first `yk.find` in a fresh process 11.7 ms (word index 6.5 ms of it) | 9.7 ms | stop words and synonyms in hash sets, plural endings removed in place (2 rounds x 10 processes, alternating) |
+| O2 | CAD phrases split into words on every query | split once | no measurable change per query (3 us of 1.06 ms); kept because it is free |
+| O2b | per `yk.find` in process 1.06 ms, of which the frozen v1.4 search is 0.94 ms (its fallback re-tokenizes all 1,429 summaries for every multi-word query) | deferred | the frozen search cannot change in place; a faster equivalent belongs to v3.0, where search is rebuilt behind an equivalence test |
+
 ## Tonight (2026-12-20, 02:00-10:00)
 
 Branch per theme, small commits, pushed as they go, merged when CI passes and
