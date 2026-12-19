@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.4.0 — Linear algebra and vectors (2026-12-20)
+
+- Every linear-algebra operation (111) value-checked with tolerances scaled by the condition number; 62 defects fixed.
+- SVD by one-sided Jacobi on A (was the eigenvalues of A^T A): correct rank, nullity, pseudoinverse, condition number, least squares and PCA for singular and ill-conditioned matrices.
+- Relative singularity thresholds (small well-conditioned matrices were SINGULAR or of determinant 0); vectors and frames without overflow, underflow or null results; QR orthogonal to working precision.
+
 ## v2.3.0 — Statistics and probability (2026-12-20)
 
 - Every statistics operation (263) value-checked against scipy, statsmodels, mpmath or exact references; 86 defects fixed.
