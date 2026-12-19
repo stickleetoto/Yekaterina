@@ -71,6 +71,21 @@ def source_integrity_map() -> dict[str, str]:
     return out
 
 
+def check_integrity_record(integrity: dict[str, str]) -> None:
+    """Every file SOURCE_INTEGRITY_V12.txt pins matches the tree.
+
+    static_audit_v12 holds the same check but is not run by CI, so release
+    commits from v2.2 to v2.5 bumped Cargo.toml and README without
+    regenerating the record (found 2026-12-20). This makes it load-bearing.
+    """
+    drifted = [rel for rel, digest in integrity.items()
+               if not (ROOT / rel).is_file() or hashlib.sha256((ROOT / rel).read_bytes()).hexdigest() != digest]
+    if drifted:
+        fail(f"source integrity drift in {drifted}; regenerate with scripts/gen_source_integrity_v12.py")
+    else:
+        ok(f"SOURCE_INTEGRITY_V12.txt verifies all {len(integrity)} pinned files")
+
+
 def check_v15_signatures(legacy_registry: str) -> None:
     """The v1.5 overlay names exactly the operations v1.2 declares as args...,
     and the Rust table is exactly what scripts/gen_signatures_v15.py makes."""
@@ -429,6 +444,7 @@ def main() -> int:
         else:
             ok(f"agent discovery hint present: {phrase}")
 
+    check_integrity_record(integrity)
     check_v15_signatures(legacy_registry)
     check_v15_cad(all_ops)
     check_v15_hidden(all_ops)
