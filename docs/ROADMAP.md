@@ -1,0 +1,229 @@
+# Yekaterina roadmap and optimization plan
+
+> Written 2026-12-20 on `dev/v1.5` after v1.5.0 (CAD release) and the search
+> work of PR #23-#26. Navigation: `CURRENT_STATE.md` for what is true now,
+> `KNOWN_ISSUES.md` for defects, `DECISIONS.md` for why. This file says where
+> the project goes next and how progress is measured.
+
+## Principles (unchanged)
+
+1. **Three MCP tools**, a 412-token schema and MCP `initialize` 1.0.0. Capability
+   grows behind `yk.find`, `yk.spec`, `yk.compute`.
+2. **A wrong value is worse than none.** Every operation should be value-checked
+   against an independent reference, not only executed.
+3. **Discovery is measured**, on tuning and held-out request sets, and gated.
+4. **Frozen layers stay frozen.** Fixes and additions go in a new layer with a
+   test that shows exactly what changed.
+5. **Open source, one line.** Apache-2.0, public repository, no paid packs.
+
+## Where it stands (2026-12-20)
+
+| Area | Measure | Now |
+|---|---|---|
+| Operations | registered | 1,486 (57 CAD) |
+| Correctness | visible operations value-checked by golden or a verifier | about 669 of 1,316 |
+| Discovery, general held-out | sentence / keyword top-1 | 73.9 % / 78.3 % (v1.5.0: 13.0 % / 65.2 %) |
+| Discovery, CAD held-out | top-1 | 84.2 % |
+| Speed | per call vs v1.4.0, paired A/B | within +/-2 % |
+| Speed | `yk.find` per MCP call | about 2.2 ms |
+| Distribution | platforms / installer | Windows x64 ZIP only, manual MCP config |
+
+Weakest value coverage by family: `elec` 4/38, `wave` 4/34, `geod`, `thermo`,
+`mech` 5/40, `fluid`, `optics` 5/35, `time` 3/22, `phys` 3/13, `eng` 1/10,
+`data` 5/21, `cplx` 10/34.
+
+## Long-term tracks
+
+### A. Correctness
+- A1. Value-check every visible operation against an independent reference
+  written from the definition (not from the Rust). Target: 1,316 / 1,316.
+  Order: the weakest families above first.
+- A2. Fix confirmed defects in the v1.5 layer, each with the old and new value
+  in a test: `geod.deg_to_dms` sign, `prob.normal_cdf` accuracy.
+- A3. Decide the `mae` alias collision (behaviour change; needs a decision).
+- A4. Optional trailing arguments visible in `yk.spec`.
+
+### B. Discovery
+- B1. One ranking for CAD and general operations that keeps the CAD held-out
+  rate (a first attempt cost one request and was reverted).
+- B2. Ambiguous families ("capacitance", "checksum"): ranking by family intent.
+- B3. Keep both held-out sets unseen; add a fresh held-out set before each
+  release so tuning never meets its own test.
+
+### C. Performance (see the optimization plan below)
+
+### D. Distribution (M2)
+- D1. `--version` and `selftest` in the binary (v2.0).
+- D2. Per-host `install` (Claude Desktop, Claude Code, Codex) that writes the
+  MCP entry with a backup.
+- D3. macOS and Linux release builds.
+
+### E. Capabilities (M3, M4)
+- E1. Calendar dates and durations; hashes and encodings (v1.6).
+- E2. Strings, semantic versions, table aggregation (v1.7).
+
+### F. Maintenance
+- F1. The layer stack (v1.2 -> v1.5) resolves names in every layer; a v2
+  should flatten it behind the same opcodes.
+- F2. `server::tests::concurrent_mutations_do_not_lose_updates` is timing
+  sensitive.
+- F3. `docs/DLC.md` on `main` describes paid packs; remove it.
+
+## Quality bar (every theme release)
+
+A theme is released only when all of these hold; otherwise it waits.
+
+| Gate | What it means |
+|---|---|
+| Q1 Values | Every visible operation of the theme is checked against an independent reference written from the definition (Python `math`/`fractions`/`decimal`, scipy, or a different algorithm), at typical inputs **and** at edges: zero, negative, very large, very small, boundary of the domain. |
+| Q2 Errors | Each operation's error contract is tested: wrong arity `ARG`, wrong type `TYPE`, non-finite `NONFINITE`, impossible input `DOMAIN`, limits `LIMIT`. No panics; no silent `NaN`/`inf` results. |
+| Q3 Properties | Where a law exists, a property check over many random inputs: inverses round-trip, identities hold, symmetric operations agree, units convert back. |
+| Q4 Defects | Every defect found is fixed in the newest layer with the old and new value in a test, or recorded in `KNOWN_ISSUES.md` with a reason. |
+| Q5 Discovery | A held-out request set for the theme written before any tuning; top-1 and top-5 recorded and gated; no earlier gate drops. |
+| Q6 Speed | Paired A/B against the previous release: no slowdown outside +/-2 %; `yk.find` and cold start measured. |
+| Q7 Docs | A theme document (`docs/THEME_<name>.md`): what is covered, conventions and units, references used, known limits. |
+| Q8 Release | All CI gates on the exact release commit, release notes, and the `promote` workflow on `main` builds, smoke-tests, checks and publishes; assets verified remotely. |
+
+## Release plan (decided 2026-12-20)
+
+Each major version has at least ten minor versions, one **theme** each.
+Patch versions (x.y.1) only fix defects. Within a theme the order is: measure
+(coverage, discovery) -> write references -> fix or record defects -> add the
+missing common operations -> discovery -> docs -> release.
+
+### v1.5.x - finish the CAD line
+| Version | Theme | Deliverables |
+|---|---|---|
+| v1.5.1 | Search | Word matching for all operations, 983 summaries (PR #23-#26); first-query and per-query search cost measured and reduced |
+
+### v2 - verified core (one domain per minor)
+
+**v2.0 Platform.** `yekaterina --version` and `yekaterina selftest` (runs a
+fixed set of operations and checks their values, exit code for CI and users);
+one generic `promote` workflow on `main` for every release; coverage report
+script (value-checked operations per family) gated in CI so coverage cannot
+fall; error-contract test harness used by every later theme.
+
+**v2.1 Math** (`math`, `alg`, `disc`, `int`, `dec`, `bit`, `base`).
+Q1-Q3 for all; exact-integer edge cases past 2^53 and 2^64; rounding modes
+documented and checked against `decimal`; additions where missing: integer
+square root, modular arithmetic set (modular add/mul/sqrt), Euler totient /
+Carmichael check, rational arithmetic on exact fractions, continued fractions,
+base conversion with fractional parts.
+
+**v2.2 Numerical methods** (`num`, `series`, `special`, `optimize`, `ode`,
+`cplx`). Accuracy tables against mpmath for special functions; convergence
+and iteration-limit contracts; complex branch cuts documented and tested;
+additions: Brent root finding, adaptive Gauss-Kronrod integration, polynomial
+roots (companion matrix), complex polynomial evaluation.
+
+**v2.3 Statistics and probability** (`stat`, `prob`, `test`, `reg`, `info`).
+Fix `prob.normal_cdf` accuracy (exact `erfc`); decide and fix the `mae` alias
+(the error between two lists is what users mean); scipy parity for every
+distribution (pdf/cdf/sf/ppf); quantile methods named (type 7 default);
+additions: weighted mean/variance, bootstrap confidence interval with a fixed
+seed, Spearman and Kendall correlation if missing, Shapiro-Wilk reference.
+
+**v2.4 Linear algebra and vectors** (`mat`, `linalg`, `vec`, `frame`).
+numpy parity with tolerances scaled by condition number; singular and
+near-singular contracts; additions: QR, Cholesky, LU with pivots exposed,
+least-squares solve, matrix exponential (Pade), 3D rotation helpers
+(quaternion <-> matrix <-> Euler) with conventions stated.
+
+**v2.5 CAD geometry** (`geo`, `curve`, `predicate`, the v1.5 CAD layer).
+Robust predicates (orientation, incircle) with exact fallback; polygon boolean
+area checks; additions: polygon centroid/area with holes for any input,
+point-in-polygon with boundary policy, arc length/area helpers, B-spline and
+Bezier evaluation, DXF entity helpers (ellipse, spline control points).
+
+**v2.6 CAD standards and mechanical design** (`cad.*`). ISO 286 extended to
+all hole classes up to 3,150 mm with the ISO 286-2 reference; ISO metric
+fine-thread tolerance classes (6g/6H limits); keys and keyways (ISO 773/DIN
+6885), O-ring grooves (ISO 3601), bearing fits, gear geometry (module, pitch
+diameter, centre distance); each table transcribed and double-checked like ISO
+286.
+
+**v2.7 Mechanics and materials** (`mech`, `phys`, `eng` mechanical). Beam
+formulas (simply supported, cantilever: deflection, moment, shear) with sign
+conventions; stress transformation and Mohr circle; buckling (Euler,
+Johnson); springs (helical spring rate, stress with Wahl factor); fatigue
+(Goodman, Soderberg); material property table with sources.
+
+**v2.8 Electrical** (`elec`, `eng` electrical, `xfmr`). Series/parallel
+networks, AC impedance with complex numbers, power factor and three-phase
+power, RC/RL/RLC transients and resonance, wire gauge (AWG <-> mm2) and
+ampacity tables with sources, E-series preferred values (E6-E192), PCB trace
+width (IPC-2221) and via current.
+
+**v2.9 Thermodynamics, fluids and chemistry** (`thermo`, `fluid`, `chem`).
+Unit-explicit ideal gas and phase-change; pipe flow (Darcy-Weisbach with
+Colebrook / Swamee-Jain), pump power, Reynolds regimes; heat exchanger LMTD
+and effectiveness-NTU; chemistry: molar mass from a formula string,
+stoichiometry balance check, pH of weak acids/bases, dilution.
+
+**v2.10 Waves, optics, astronomy and geodesy** (`wave`, `optics`, `astro`,
+`geod`). Fix `geod.deg_to_dms` sign; WGS84 geodesics (Vincenty or Karney)
+against GeographicLib values; UTM conversion; lens and mirror sign
+conventions stated; Doppler (relativistic and classical) named; orbital
+elements helpers.
+
+**v2.11 Data, networks, colour and time** (`data`, `net`, `color`, `time`).
+IPv6 parity with IPv4 helpers, CIDR split/merge, checksum and CRC catalogue
+with standard test vectors ("123456789"), colour spaces against
+CIE/sRGB references (Lab, LCh, OKLab, delta-E 2000), data-size and rate
+conversions with SI vs IEC prefixes.
+
+**v2.12 Units, percentages and finance** (`unit`, `pct`, `fin`). Unit tables
+checked against NIST SP 811 values; finance against spreadsheet definitions
+(NPV, IRR, XIRR, PMT, amortization schedule, day-count conventions).
+
+**v2.13 Signals and control** (`signal` and new operations). FFT parity with
+numpy, window functions, filters (biquad coefficients for low/high/band-pass,
+FIR design by windowing), step and frequency response of first/second-order
+systems, PID discrete update.
+
+### v3 - new capability
+| Version | Theme | Deliverables |
+|---|---|---|
+| v3.0 | Engine | One flattened registry and dispatcher behind the same opcodes; every previous result byte-identical on golden, full audit and all verifiers; per-call cost lower than v2 in a paired A/B |
+| v3.1 | Dates and durations | Calendar arithmetic, ISO 8601 parse/format, weekdays, ISO weeks, business days, durations, time zones by fixed offset; checked against Python `datetime` |
+| v3.2 | Hashes and encodings | SHA-1/2/3, BLAKE2/3, CRC family, HMAC; base16/32/64/58, URL and percent encoding, UTF-8/16 code points; standard test vectors |
+| v3.3 | Strings and text | Length in bytes/code points/graphemes, case folding, normalization (NFC/NFKC), edit distance, slug, word counts; Unicode test data |
+| v3.4 | Identifiers and versions | Semantic version parse/compare/range, UUID v4/v7 parse and validate, ISBN/IBAN/Luhn checks |
+| v3.5 | Tables and aggregation | Group-by, pivot, joins on small JSON tables, descriptive statistics per column, CSV parse with limits |
+| v3.6 | CAD 3D | Mesh repair checks, volume of revolution, swept areas, transformations as 4x4 matrices, bounding boxes and OBB, STL ASCII parse with limits |
+| v3.7 | Units-aware quantities | Values with units through `yk.compute`, dimensional analysis errors, conversions checked against NIST |
+| v3.8 | Engineering economics | Depreciation methods, break-even, life-cycle cost, inflation/real rates |
+| v3.9 | Electronics design pack | Resistor dividers to E-series, LED resistor, op-amp gain, filters from components, PCB impedance (microstrip, stripline) with stated formula sources |
+| v3.10 | Robotics and kinematics | 2D/3D forward kinematics, DH parameters, inverse kinematics for 2-link arms, differential-drive odometry |
+| v3.11 | Distribution | `yekaterina install` for Claude Desktop, Claude Code and Codex with backup; macOS and Linux builds in the release workflow |
+| v3.12 | Discovery 2 | One ranking for all operations, refreshed held-out sets per theme, multilingual queries (Korean) measured |
+
+## Optimization plan
+
+Rules: measure before and after on the same machine with alternating runs
+(`bench/paired_ab.py`, or the same pattern for MCP calls); keep a change only
+if it wins outside noise and changes no result; record the numbers.
+
+| # | Target | Hypothesis | Measure |
+|---|---|---|---|
+| O1 | First `yk.find` after start | building the word index (about 1,400 documents) is paid by the first query | time of first vs later `yk.find` in a fresh process |
+| O2 | Every `yk.find` | the CAD phrase table (about 230 phrases) is tokenized again on every query | `yk.find` latency, paired |
+| O3 | Every `yk.compute` | the remaining layer overhead after the name table | `bench/paired_ab.py` vs v1.4.0 source |
+| O4 | Cold start | process start to `initialize` | 40 alternating pairs |
+| O5 | Release binary size | 5.2 MB | file size |
+
+### Results so far
+
+| # | Before | After | Change |
+|---|---|---|---|
+| O1 | first `yk.find` in a fresh process 11.7 ms (word index 6.5 ms of it) | 9.7 ms | stop words and synonyms in hash sets, plural endings removed in place (2 rounds x 10 processes, alternating) |
+| O2 | CAD phrases split into words on every query | split once | no measurable change per query (3 us of 1.06 ms); kept because it is free |
+| O2b | per `yk.find` in process 1.06 ms, of which the frozen v1.4 search is 0.94 ms (its fallback re-tokenizes all 1,429 summaries for every multi-word query) | deferred | the frozen search cannot change in place; a faster equivalent belongs to v3.0, where search is rebuilt behind an equivalence test |
+
+## Tonight (2026-12-20, 02:00-10:00)
+
+Branch per theme, small commits, pushed as they go, merged when CI passes and
+released when the theme gate is met: v1.5.1, then v2.0 and as many v2 themes
+as meet the gate by 10:00. A theme that does not meet the gate is not
+released.

@@ -14,7 +14,7 @@
 //! `full_audit/signatures_v15.json` by `scripts/gen_signatures_v15.py`;
 //! `scripts/static_audit_v15.py` checks that the two agree.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::OnceLock;
 
 use crate::registry_v14 as legacy;
@@ -374,24 +374,31 @@ const CAD_SYNONYMS: &[(&str, &str)] = &[
 
 /// Lower-case word with a plural ending removed and a synonym folded in.
 fn cad_word(raw: &str) -> Option<String> {
-    let w = raw.to_ascii_lowercase();
-    if w.is_empty() || CAD_STOP.contains(&w.as_str()) {
+    static STOP: OnceLock<HashSet<&'static str>> = OnceLock::new();
+    static SYNONYMS: OnceLock<HashMap<&'static str, &'static str>> = OnceLock::new();
+    let stop = STOP.get_or_init(|| CAD_STOP.iter().copied().collect());
+    let synonyms = SYNONYMS.get_or_init(|| CAD_SYNONYMS.iter().copied().collect());
+    let mut w = raw.to_ascii_lowercase();
+    if w.is_empty() || stop.contains(w.as_str()) {
         return None;
     }
-    if w.chars().any(|c| c.is_ascii_digit()) && w != "2d" && w != "3d" {
+    if w.bytes().any(|b| b.is_ascii_digit()) && w != "2d" && w != "3d" {
         return None;
     }
-    let stem = if w.len() > 4 && w.ends_with("ies") {
-        format!("{}y", &w[..w.len() - 3])
-    } else if w.len() > 4 && (w.ends_with("ches") || w.ends_with("shes") || w.ends_with("xes")) {
-        w[..w.len() - 2].to_owned()
-    } else if w.len() > 3 && w.ends_with('s') && !w.ends_with("ss") && !w.ends_with("us") {
-        w[..w.len() - 1].to_owned()
-    } else {
-        w
-    };
-    let folded = CAD_SYNONYMS.iter().find(|(from, _)| *from == stem).map_or(stem.as_str(), |(_, to)| *to);
-    Some(folded.to_owned())
+    // Plural endings, removed in place.
+    let n = w.len();
+    if n > 4 && w.ends_with("ies") {
+        w.truncate(n - 3);
+        w.push('y');
+    } else if n > 4 && (w.ends_with("ches") || w.ends_with("shes") || w.ends_with("xes")) {
+        w.truncate(n - 2);
+    } else if n > 3 && w.ends_with('s') && !w.ends_with("ss") && !w.ends_with("us") {
+        w.truncate(n - 1);
+    }
+    match synonyms.get(w.as_str()) {
+        Some(to) => Some((*to).to_owned()),
+        None => Some(w),
+    }
 }
 
 fn cad_words(text: &str) -> Vec<String> {
@@ -557,6 +564,12 @@ fn word_matches(query: &str) -> Vec<(&'static OperationSpec, f64)> {
     // against the standards, then to registry order.
     scored.sort_by(|a, b| b.0.total_cmp(&a.0).then(b.1.cmp(&a.1)).then(b.2.cmp(&a.2)).then(a.3.cmp(&b.3)));
     scored.into_iter().map(|(score, _, _, i)| (index.entries[i].0, score)).collect()
+}
+
+/// `CAD_HINTS` with each phrase split into words once.
+fn hint_words() -> &'static [(Vec<String>, &'static str)] {
+    static WORDS: OnceLock<Vec<(Vec<String>, &'static str)>> = OnceLock::new();
+    WORDS.get_or_init(|| CAD_HINTS.iter().map(|(phrase, opcode)| (tokens(phrase), *opcode)).collect())
 }
 
 fn cad_spec(opcode: &str) -> Option<&'static OperationSpec> {
@@ -2181,12 +2194,9 @@ fn ranked(query: &str, limit: usize) -> Vec<&'static OperationSpec> {
         let mut rest = q_tokens.iter();
         words.iter().all(|word| rest.any(|t| t == word))
     };
-    let mut hits: Vec<(usize, &str)> = CAD_HINTS
+    let mut hits: Vec<(usize, &str)> = hint_words()
         .iter()
-        .filter_map(|(phrase, opcode)| {
-            let words = tokens(phrase);
-            in_order(&words).then_some((words.len(), *opcode))
-        })
+        .filter_map(|(words, opcode)| in_order(words).then_some((words.len(), *opcode)))
         .collect();
     hits.sort_by(|a, b| b.0.cmp(&a.0));
     for (_, opcode) in hits {

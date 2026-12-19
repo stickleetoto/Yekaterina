@@ -4,15 +4,15 @@
 
 ## Current milestone
 
-**v1.5.0 released** (the CAD release). Next: M1 accuracy work, then M2 installation and M3 dates and hashes for the next version.
+**v1.5.1 released** (the search release). Next: the v2 themes in `docs/ROADMAP.md`, starting with v2.0 Platform.
 
 v1.5.0 is the published stable release (2026-12-14), the first under the Apache License 2.0. v1.5 is developed openly on public `dev/*` branches of this repository under the Apache License 2.0. The earlier plan to move post-v1.4 development to a private commercial line was dropped on 2026-12-10.
 
 | Item | State |
 |---|---|
-| Published stable | **v1.5.0** (2026-12-14); previous v1.4.0 Free (2026-09-15) |
+| Published stable | **v1.5.1** (2026-12-20); previous v1.5.0 (2026-12-14) |
 | Development branch | **`dev/v1.5`** (branched from `dev/v1.4` at `d227177`) |
-| Package metadata | `1.5.0` |
+| Package metadata | `1.5.1` |
 | MCP initialize identity | `1.0.0` (hash-pinned, see `CLAUDE.md`) |
 | Operations | **1,486** (1,429 + 57 CAD) |
 | MCP tools | **3** — `yk.compute`, `yk.find`, `yk.spec` |
