@@ -63,6 +63,7 @@ pub mod expr_v2;
 pub mod fixes_linalg_v2;
 pub mod fixes_numeric_v2;
 pub mod fixes_physics_v2;
+pub mod fixes_data_v2;
 pub mod fixes_stats_v2;
 pub mod fixes_v2;
 pub mod math_v2;
