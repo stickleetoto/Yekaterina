@@ -152,3 +152,71 @@ atomic weights), `thermofluids_fixes.py`, `thermofluids_v28_fixes.py`.
 written before measuring: top-1 68.2 %, top-5 72.7 %; gated. The new
 pipe-flow summaries now draw "Reynolds number of flow in a pipe" away from
 `fluid.reynolds`; recorded, not tuned against the held-out set.
+
+## v2.9 Waves, optics, astronomy and geodesy
+
+Reference files: `verify/themes/waves_optics.py` (wave, optics; 407 values,
+495 errors), `verify/themes/astro_geodesy.py` (astro, geod; 452 values, 582
+errors), `verify/themes/geodesy_v29.py` (the new operations, written without
+reading their code), `waves_geodesy_fixes.py`.
+
+### Conventions
+
+- Lenses and mirrors: Gaussian real-is-positive, 1/f = 1/do + 1/di,
+  m = -di/do. Sound Doppler classical with "toward" positive for observer and
+  source; light Doppler with the radial velocity positive when receding
+  (`optics.doppler_light_approx`, `optics.doppler_relativistic`).
+- Airy and Rayleigh use the declared textbook coefficient 1.22 (the exact
+  first Airy zero is 1.21967; kept as a convention, 2.7e-4 relative).
+- Speed of sound in air is the linearization 331.3 + 0.606 T_C.
+- Geodesy: degrees; spherical operations on R = 6371008.8 m; longitudes in
+  [-180, 180); bearings in [0, 360); DMS carries its sign on the first
+  non-zero element. Normal gravity is the 1980 series. Ellipsoidal
+  operations (v2.9) on WGS84; UTM with k0 = 0.9996 and the Norway / Svalbard
+  zones.
+- `astro.kepler_period` takes (central_mass_kg, radius_m), as `yk.spec` has
+  always advertised; before v2.9 the code read (radius, mass).
+
+### Defects found and fixed (84)
+
+- Range (37): decibel and absorbance ratios, SPL to pressure, string and pipe
+  fundamentals, inverse-square intensities, acoustic and Fresnel coefficients
+  at extreme impedances, gravitational force, escape velocity, flux, density,
+  equilibrium temperature, orbital and Hohmann times, magnitudes.
+- Accuracy: solid angle (2 pi (1 - cos x) cancelled to 0 at 1e-8), thin lens
+  and mirror near focus, critical and grating angles near 90 degrees,
+  haversine near the antipode, destination latitude near the poles,
+  Mercator at the equator, Hohmann burns, rocket delta-v near mass ratio 1,
+  synodic period; exact WGS84 b and Stefan-Boltzmann constant.
+- Contracts: exact longitude normalization (2^60 was off by 180 degrees),
+  DMS signs (-0.5 degrees became -0.0, 30, 0 and back +0.5), antimeridian
+  wrap in the equirectangular distance, positive bearings no longer shifted,
+  `astro.kepler_period` argument order, and negative magnitudes, temperatures
+  below absolute zero, harmonic 0, |v| >= c and total internal reflection
+  refused where siblings already refused them.
+
+### Added operations (10)
+
+`geod.vincenty_inverse`, `geod.vincenty_direct` (WGS84; the inverse reports
+NO_CONVERGE for nearly antipodal points), `geod.latlon_to_utm`,
+`geod.utm_to_latlon` (Krueger series to n^6), `geod.ellipsoid_radii`,
+`optics.doppler_relativistic`, `optics.thick_lens_focal`,
+`astro.kepler_equation`, `astro.true_anomaly`, `astro.orbital_elements`.
+
+Checked by `geodesy_v29.py` against an independent mpmath geodesic (Bessel's
+auxiliary sphere, cross-checked by integrating the geodesic equations) and an
+order-12 Krueger series: distances within 0.035 mm, UTM within 7.2e-9 m.
+Its findings in Kepler's equation near e = 1 and in the true anomaly at
+2 pi k were fixed before release.
+
+Limitations kept and documented: Vincenty azimuths of lines shorter than
+about 4 m lose accuracy as about 7e-10 m / length (degrees off at
+micrometres; distances stay exact); `geod.utm_to_latlon` refuses results
+outside the UTM latitude band [-80.5, 84.5] (UTS is not implemented).
+
+*Not yet:* Karney's geodesic algorithm (robust at the antipode) and MGRS.
+
+### Discovery
+
+22 held-out requests (`full_audit/discovery_v29_waves_holdout.json`), written
+before measuring: top-1 77.3 %, top-5 95.5 %; gated.
