@@ -32,13 +32,14 @@
 | v2.6.0 | 2026-12-20 | Mechanics and materials |
 | v2.7.0 | 2026-12-20 | Electrical |
 | v2.8.0 | 2026-12-20 | Thermodynamics, fluids and chemistry |
+| v2.9.0 | 2026-12-20 | Waves, optics, astronomy and geodesy |
 
 ## Where it stands (2026-12-20)
 
 | Area | Measure | Now |
 |---|---|---|
-| Operations | registered | 1,573 (57 CAD, 87 v2) |
-| Correctness | visible operations value-checked (`value_coverage.py`) | 1,243 of 1,460 after v2.8 (v2.0: 726 of 1,373) |
+| Operations | registered | 1,583 (57 CAD, 97 v2) |
+| Correctness | visible operations value-checked (`value_coverage.py`) | 1,365 of 1,470 after v2.9 (v2.0: 726 of 1,373) |
 | Discovery, general held-out | sentence / keyword top-1 | 73.9 % / 78.3 % (v1.5.0: 13.0 % / 65.2 %) |
 | Discovery, CAD held-out | top-1 | 84.2 % |
 | Discovery, math held-out (v2.1) | top-1 / top-5 | 74.0 % / 86.0 % |
@@ -227,6 +228,11 @@ mass from formulas, exact weak acid / base pH, balance check
 against GeographicLib values; UTM conversion; lens and mirror sign
 conventions stated; Doppler (relativistic and classical) named; orbital
 elements helpers.
+*Shipped in v2.9.0:* wave/optics/astro/geod value-checked, 84 defects fixed
+(DMS sign included), Vincenty geodesics (checked against an independent
+mpmath geodesic, GeographicLib not available offline), UTM, relativistic
+Doppler, thick lens, Kepler's equation, orbital elements
+(`docs/THEME_PHYSICS.md`). *Not yet:* Karney's geodesics (antipode-robust).
 
 **v2.10 Data, networks, colour and time** (`data`, `net`, `color`, `time`).
 IPv6 parity with IPv4 helpers, CIDR split/merge, checksum and CRC catalogue

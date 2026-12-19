@@ -28,7 +28,7 @@ pub const V15_SIGNATURE_COUNT: usize = 320;
 
 pub const V14_BUILTIN_COUNT: usize = 1429;
 pub const V15_CAD_COUNT: usize = 57;
-pub const V2_COUNT: usize = 87;
+pub const V2_COUNT: usize = 97;
 pub const BUILTIN_COUNT: usize = V14_BUILTIN_COUNT + V15_CAD_COUNT + V2_COUNT;
 
 /// v1.5 2D CAD geometry, implemented in `src/cad_v15.rs`. Points are `[x, y]`,
@@ -213,7 +213,7 @@ pub const V15_CAD_OPERATIONS: &[OperationSpec] = &[
 
 /// v2 theme operations, implemented by the theme modules (`src/math_v2.rs` and
 /// `src/numtheory_v2.rs` for v2.1 Math, `src/numeric_v2.rs` for v2.2,
-/// `src/stats_v2.rs` for v2.3, `src/rotation_v2.rs` for v2.4.1, `src/geometry_v2.rs` (v2.5), `src/mech_v2.rs` (v2.6), `src/elec_v2.rs` (v2.7), `src/thermo_v2.rs` (v2.8)
+/// `src/stats_v2.rs` for v2.3, `src/rotation_v2.rs` for v2.4.1, `src/geometry_v2.rs` (v2.5), `src/mech_v2.rs` (v2.6), `src/elec_v2.rs` (v2.7), `src/thermo_v2.rs` (v2.8), `src/geo_v2.rs` (v2.9)
 /// for v2.5). Same conventions as the rest of the registry; listed in the
 /// order of the theme that added them.
 pub const V2_OPERATIONS: &[OperationSpec] = &[
@@ -401,6 +401,27 @@ pub const V2_OPERATIONS: &[OperationSpec] = &[
         "pH of a weak base solution from its Kb and concentration (exact, including water)"),
     op("chem.balance_check", &["balance_equation_check", "reaction_balanced"], &["reactants", "products"], "object",
         "check that a chemical equation is balanced: reactant and product formulas with coefficients, element imbalance"),
+    // v2.9 Waves, optics, astronomy and geodesy (src/geo_v2.rs)
+    op("geod.vincenty_inverse", &["geodesic_distance", "ellipsoidal_distance"], &["lat1", "lon1", "lat2", "lon2"], "object",
+        "geodesic distance in metres and azimuths between two points on the WGS84 ellipsoid (Vincenty inverse)"),
+    op("geod.vincenty_direct", &["geodesic_destination", "ellipsoidal_destination"], &["lat", "lon", "azimuth", "distance"], "object",
+        "destination point on the WGS84 ellipsoid from a start point, azimuth in degrees and distance in metres (Vincenty direct)"),
+    op("geod.latlon_to_utm", &["to_utm", "utm_coordinates"], &["lat", "lon"], "object",
+        "convert WGS84 latitude and longitude in degrees to UTM zone, hemisphere, easting and northing"),
+    op("geod.utm_to_latlon", &["from_utm", "utm_to_geographic"], &["zone", "hemisphere", "easting", "northing"], "object",
+        "convert a UTM zone, hemisphere N or S, easting and northing to WGS84 latitude and longitude in degrees"),
+    op("geod.ellipsoid_radii", &["radius_of_curvature", "meridian_radius"], &["lat"], "object",
+        "WGS84 meridional and prime vertical radii of curvature at a latitude in degrees"),
+    op("optics.doppler_relativistic", &["relativistic_doppler", "redshift_frequency"], &["frequency", "radial_velocity"], "number",
+        "observed light frequency for a source receding (positive velocity) or approaching, relativistic Doppler shift"),
+    op("optics.thick_lens_focal", &["thick_lens", "lensmaker_thick"], &["refractive_index", "R1", "R2", "thickness"], "number",
+        "focal distance of a thick lens in air from refractive index, surface radii and centre thickness (lensmaker equation)"),
+    op("astro.kepler_equation", &["kepler_equation", "eccentric_anomaly"], &["mean_anomaly", "eccentricity"], "number",
+        "solve Kepler's equation M = E - e sin E for the eccentric anomaly in radians of an elliptic orbit"),
+    op("astro.true_anomaly", &["true_anomaly", "anomaly_from_eccentric"], &["eccentric_anomaly", "eccentricity"], "number",
+        "true anomaly in radians from the eccentric anomaly and eccentricity of an elliptic orbit"),
+    op("astro.orbital_elements", &["orbital_elements", "state_to_elements"], &["position", "velocity", "mu"], "object",
+        "classical orbital elements (a, e, inclination, RAAN, argument of periapsis, true anomaly) from position and velocity vectors"),
 ];
 
 const fn op(
@@ -814,6 +835,7 @@ pub fn cost_code(opcode: &str) -> &'static str {
         | "stat.quantile_method" | "stat.weighted_variance" | "test.shapiro_wilk" | "elec.parallel_impedance" => "n",
         "stat.bootstrap_ci" | "prob.gamma_ppf" | "prob.beta_ppf" | "mat.expm" | "fluid.darcy_friction" | "fluid.pipe_pressure_drop" | "chem.ph_weak_acid" | "chem.ph_weak_base" => "h",
         "chem.molar_mass" | "chem.balance_check" => "n",
+        "geod.vincenty_inverse" | "geod.vincenty_direct" | "astro.kepler_equation" => "h",
         _ if cad_spec(opcode).is_some() || v2_spec(opcode).is_some() => "1",
         _ => legacy::cost_code(opcode),
     }
@@ -2507,7 +2529,7 @@ mod tests {
             ("unit conversion length", "unit.length"),
             ("eigenvalues of a symmetric matrix", "linalg.eigenvalues_symmetric"),
         ] {
-            assert_eq!(search(query, 5)[0].opcode, expected, "{query:?}");
+            assert_eq!(search(query, 5).first().map(|s| s.opcode), Some(expected), "{query:?}");
         }
         // Hidden duplicates never come back through word matching.
         let index = word_index();
@@ -2553,8 +2575,8 @@ mod tests {
         assert_eq!(legacy::OPERATIONS.len(), V14_BUILTIN_COUNT);
         assert_eq!(V15_CAD_OPERATIONS.len(), V15_CAD_COUNT);
         assert_eq!(V2_OPERATIONS.len(), V2_COUNT);
-        assert_eq!(OPERATIONS.len(), 1573);
-        assert_eq!(OPERATIONS.iter().count(), 1573);
+        assert_eq!(OPERATIONS.len(), 1583);
+        assert_eq!(OPERATIONS.iter().count(), 1583);
         let left: Vec<&str> = OPERATIONS
             .iter()
             .filter(|spec| spec.args == UNNAMED_ARGS)

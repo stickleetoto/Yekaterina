@@ -1,9 +1,9 @@
 {
- "total": 1243,
- "visible": 1460,
+ "total": 1365,
+ "visible": 1470,
  "families": {
   "alg": 41,
-  "astro": 12,
+  "astro": 35,
   "base": 5,
   "bit": 11,
   "cad": 12,
@@ -22,7 +22,7 @@
   "frac": 11,
   "frame": 20,
   "geo": 74,
-  "geod": 5,
+  "geod": 45,
   "info": 25,
   "int": 31,
   "linalg": 21,
@@ -32,7 +32,7 @@
   "net": 16,
   "num": 37,
   "ode": 15,
-  "optics": 5,
+  "optics": 34,
   "optimize": 16,
   "pct": 9,
   "phys": 13,
@@ -51,7 +51,7 @@
   "unit": 24,
   "vec": 22,
   "verify": 23,
-  "wave": 4,
+  "wave": 34,
   "xfmr": 15
  }
 }

@@ -1,5 +1,5 @@
 //! Defect fixes for frozen physics and engineering operations, found by the
-//! v2.6+ theme references (`verify/themes/mechanics.py`, ...;
+//! v2.6 - v2.9 theme references (`verify/themes/mechanics.py`, ...;
 //! `docs/THEME_PHYSICS.md`).
 //!
 //! Almost every defect is an intermediate result that overflows or underflows
@@ -16,6 +16,36 @@ use crate::engine_v14;
 const TAU: f64 = std::f64::consts::TAU;
 
 pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> {
+    // A hidden alias (V15_HIDDEN) must answer exactly as its canonical operation
+    // does, so it gets the canonical operation's fixes (phys.wave_speed is
+    // wave.speed).
+    // Only the physics and engineering families have fixes here (a cheap
+    // reject keeps every other call at its v2.8 cost).
+    let family = op.split('.').next().unwrap_or("");
+    if !PHYSICS_FAMILIES.contains(&family) && !matches!(family, "data" | "time" | "unit") {
+        return None;
+    }
+    if let Some((canonical, extra)) = hidden_alias(op) {
+        let mut full = args.to_vec();
+        full.extend(extra.iter().map(|x| json!(x)));
+        if let Some(result) = execute_canonical(canonical, &full) {
+            return Some(result);
+        }
+    }
+    execute_canonical(op, args)
+}
+
+const PHYSICS_FAMILIES: &[&str] = &["mech", "phys", "eng", "elec", "xfmr", "thermo", "fluid", "chem", "wave", "optics", "astro", "geod"];
+
+/// V15_HIDDEN as a hash map: (canonical, extra arguments) of a hidden alias.
+pub(crate) fn hidden_alias(op: &str) -> Option<(&'static str, &'static [&'static str])> {
+    use std::collections::HashMap;
+    use std::sync::OnceLock;
+    static MAP: OnceLock<HashMap<&'static str, (&'static str, &'static [&'static str])>> = OnceLock::new();
+    MAP.get_or_init(|| crate::registry::V15_HIDDEN.iter().map(|(h, c, e)| (*h, (*c, *e))).collect()).get(op).copied()
+}
+
+fn execute_canonical(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> {
     let alt: fn(&[f64]) -> Option<f64> = match op {
         // mechanics (theme v2.6)
         "mech.spring_period" | "mech.pendulum_period" => |a| Some(TAU * (a[0].sqrt() / a[1].sqrt())),
@@ -65,6 +95,145 @@ pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> 
         "thermo.thermal_resistance" => return Some(refuse_negative(op, args, &[0])),
         "chem.moles_from_mass" => return Some(refuse_negative(op, args, &[0])),
         "chem.dilution_v2" | "chem.dilution_c2" => return Some(refuse_negative(op, args, &[0, 1])),
+        // waves and optics (theme v2.9)
+        "wave.db_intensity" => |a| Some(10.0 * (a[0].log10() - a[1].log10())),
+        "wave.db_amplitude" | "wave.sound_pressure_level" => |a| Some(20.0 * (a[0].log10() - a[1].log10())),
+        "optics.absorbance" => |a| Some(-(a[1].log10() - a[0].log10())),
+        "wave.pressure_from_spl" => return Some(guarded(op, args, |a| a.len() == 2 && a[1] <= 0.0, Some(|a| {
+            let p = 10f64.powf(a[0] / 40.0);
+            Some(a[1] * p * p)
+        }))),
+        "wave.string_speed" => |a| Some(a[0].sqrt() / a[1].sqrt()),
+        "wave.string_fundamental" => |a| [(0.5 / a[0]) * (a[1].sqrt() / a[2].sqrt()), 0.5 * (a[1].sqrt() / a[2].sqrt()) / a[0]]
+            .into_iter().find(|y| y.is_finite() && *y != 0.0),
+        "wave.open_pipe_fundamental" => |a| Some((a[1] / 2.0) / a[0]),
+        "wave.closed_pipe_fundamental" => |a| Some((a[1] / 4.0) / a[0]),
+        "wave.sound_intensity_sphere" | "optics.inverse_square_intensity" => return Some(inverse_square(op, args, 1, |a| {
+            Some((a[0] / (4.0 * std::f64::consts::PI)) / a[1] / a[1])
+        })),
+        "wave.transmission_intensity" => return Some(guarded(op, args, |a| a.len() == 2 && (a[0] < 0.0 || a[1] < 0.0), Some(|a| {
+            let m = a[0].max(a[1]);
+            let (x, y) = (a[0] / m, a[1] / m);
+            Some(4.0 * x * y / ((x + y) * (x + y)))
+        }))),
+        "wave.reflection_pressure" => return Some(guarded(op, args, |a| a.len() == 2 && (a[0] < 0.0 || a[1] < 0.0), Some(|a| {
+            Some((a[1] / 2.0 - a[0] / 2.0) / (a[1] / 2.0 + a[0] / 2.0))
+        }))),
+        "optics.reflection_normal" => return Some(guarded(op, args, |a| a.len() == 2 && (a[0] < 0.0 || a[1] < 0.0), Some(|a| {
+            let r = (a[0] / 2.0 - a[1] / 2.0) / (a[0] / 2.0 + a[1] / 2.0);
+            Some(r * r)
+        }))),
+        "optics.solid_angle_cone" => return Some(recompute(op, args, |a| {
+            // 2 pi (1 - cos x) = 4 pi sin^2(x / 2), without the cancellation
+            let s = (a[0] / 2.0).sin();
+            Some(4.0 * std::f64::consts::PI * s * s)
+        })),
+        "optics.thin_lens_image" | "optics.thin_lens_object" => return Some(recompute(op, args, |a| {
+            // 1 / (1/f - 1/d) = f d / (d - f)
+            let d = a[1] - a[0];
+            [a[0] * a[1] / d, (a[0] / d) * a[1], a[0] * (a[1] / d)].into_iter().find(|y| y.is_finite())
+        })),
+        "optics.thin_lens_f" | "optics.mirror_f" => return Some(recompute(op, args, |a| {
+            // 1 / (1/a + 1/b) = a b / (a + b)
+            let s = a[0] + a[1];
+            [a[0] * a[1] / s, (a[0] / s) * a[1], a[0] * (a[1] / s)].into_iter().find(|y| y.is_finite())
+        })),
+        "optics.critical_angle" => return Some(recompute(op, args, |a| {
+            Some(a[1].atan2(((a[0] - a[1]) * (a[0] + a[1])).sqrt()))
+        })),
+        "optics.diffraction_grating_angle" => return Some(grating(op, args)),
+        // sign guards that sibling operations already had
+        "wave.speed" => return Some(guarded(op, args, |a| a.len() == 2 && (a[0] < 0.0 || a[1] < 0.0), None)),
+        "wave.frequency" | "wave.angular_frequency" | "wave.acoustic_impedance" | "optics.aperture_diameter" | "optics.transmittance" =>
+            return Some(guarded(op, args, |a| a.iter().any(|x| *x < 0.0), None)),
+        "wave.doppler_observer" => return Some(guarded(op, args, |a| a.len() == 3 && a[1] + a[2] < 0.0, None)),
+        "wave.doppler_full" => return Some(guarded(op, args, |a| a.len() == 4 && a[1] + a[2] < 0.0, None)),
+        "wave.doppler_source" => return Some(guarded(op, args, |a| a.len() == 3 && a[1] <= 0.0, None)),
+        "optics.doppler_light_approx" => return Some(guarded(op, args, |a| a.len() == 2 && a[1].abs() >= 299_792_458.0, None)),
+        "wave.rms_sine" => return Some(recompute(op, args, |a| Some(a[0].abs() / std::f64::consts::SQRT_2))),
+        "wave.peak_sine" => return Some(guarded(op, args, |a| a.len() == 1 && a[0] < 0.0, None)),
+        "wave.sound_speed_air" => return Some(guarded(op, args, |a| a.len() == 1 && a[0] < -273.15, None)),
+        "wave.wavelength_temperature_air" => return Some(guarded(op, args, |a| a.len() == 2 && a[1] < -273.15, None)),
+        "wave.standing_nodes" | "wave.standing_antinodes" =>
+            return Some(if args.len() == 1 && args[0].as_u64() == Some(0) { Err("DOMAIN") } else { engine_v14::execute(op, args) }),
+        "optics.snell_sin2" => return Some(snell(op, args)),
+        "optics.brewster_angle" => return Some(guarded(op, args, |a| a.len() == 2 && a[1] < 0.0, None)),
+        "optics.airy_radius" => return Some(guarded(op, args, |a| a.len() == 2 && (a[0] < 0.0 || a[1] < 0.0), None)),
+        "optics.depth_of_field_hyperfocal" => return Some(guarded(op, args, |a| a.len() == 3 && a[0] <= 0.0, None)),
+        // astronomy and geodesy (theme v2.9)
+        "geod.deg_to_dms" => return Some(deg_to_dms(args)),
+        "geod.dms_to_deg" => return Some(dms_to_deg(args)),
+        "geod.normalize_lon" => return Some(recompute(op, args, |a| Some(norm_lon(a[0])))),
+        "geod.antipode_lon" => return Some(recompute(op, args, |a| {
+            let y = norm_lon(a[0]);
+            Some(norm_lon(if y >= 0.0 { y - 180.0 } else { y + 180.0 }))
+        })),
+        "geod.central_angle" => return Some(near_antipode(op, args, 1.0)),
+        "geod.great_circle_distance" => return Some(near_antipode(op, args, EARTH_R)),
+        "geod.equirect_distance" => return Some(recompute(op, args, |a| {
+            let x = norm_lon(a[3] - a[1]).to_radians() * ((a[0] + a[2]) / 2.0).to_radians().cos();
+            let y = (a[2] - a[0]).to_radians();
+            Some(EARTH_R * x.hypot(y))
+        })),
+        "geod.initial_bearing" => return Some(recompute(op, args, |a| {
+            let (p1, p2, dl) = (a[0].to_radians(), a[2].to_radians(), (a[3] - a[1]).to_radians());
+            let b = (dl.sin() * p2.cos()).atan2(p1.cos() * p2.sin() - p1.sin() * p2.cos() * dl.cos()).to_degrees();
+            let b = if b < 0.0 { b + 360.0 } else { b };
+            Some(if b >= 360.0 { 0.0 } else { b })
+        })),
+        "geod.destination_lat" => return Some(recompute(op, args, |a| {
+            // latitude of the destination as atan2(z, hypot(x, y)), not asin(z) near +-1
+            let (p1, b, d) = (a[0].to_radians(), a[2].to_radians(), a[3] / EARTH_R);
+            let x = p1.cos() * d.cos() - p1.sin() * d.sin() * b.cos();
+            let y = d.sin() * b.sin();
+            let z = p1.sin() * d.cos() + p1.cos() * d.sin() * b.cos();
+            Some(z.atan2(x.hypot(y)).to_degrees())
+        })),
+        "geod.mercator_y" => return Some(recompute(op, args, |a| {
+            // R ln tan(pi/4 + phi/2) = R asinh(tan phi), exact 0 at the equator
+            Some(EARTH_R * a[0].clamp(-85.051_128_78, 85.051_128_78).to_radians().tan().asinh())
+        })),
+        "geod.mercator_lat" => return Some(recompute(op, args, |a| Some((a[0] / EARTH_R).sinh().atan().to_degrees()))),
+        "geod.geocentric_radius" => return Some(recompute(op, args, |a| {
+            let (b, wa) = (WGS84_A * (1.0 - WGS84_F), WGS84_A);
+            let (s, c) = a[0].to_radians().sin_cos();
+            let n = (wa * wa * c).powi(2) + (b * b * s).powi(2);
+            let d = (wa * c).powi(2) + (b * s).powi(2);
+            Some((n / d).sqrt())
+        })),
+        "geod.deg_lat_to_m" => |a| Some(a[0] * (std::f64::consts::PI * EARTH_R / 180.0)),
+        "geod.horizon_distance" => |a| Some(a[0].sqrt() * (2.0 * EARTH_R + a[0]).sqrt()),
+        "geod.radius_from_volume" => |a| Some((a[0] / (4.0 / 3.0 * std::f64::consts::PI)).cbrt()),
+        "astro.kepler_period" => return Some(kepler_period(args)),
+        "astro.gravitational_force" => |a| Some(G * (a[0] / a[2]) * (a[1] / a[2])),
+        "astro.escape_velocity" => |a| [(2.0 * G).sqrt() * a[0].sqrt() / a[1].sqrt(), (2.0 * G).sqrt() * (a[0] / a[1]).sqrt(), (2.0 * G * a[0]).sqrt() / a[1].sqrt()]
+            .into_iter().find(|y| y.is_finite() && *y != 0.0),
+        "astro.luminosity_flux" => |a| Some((a[0] / (4.0 * std::f64::consts::PI)) / a[1] / a[1]),
+        "astro.sphere_density" => |a| Some((a[0] / (4.0 / 3.0 * std::f64::consts::PI)) / a[1] / a[1] / a[1]),
+        "astro.equilibrium_temperature" => |a| Some(a[0] * (a[1] / (2.0 * a[2])).sqrt() * (1.0 - a[3]).powf(0.25)),
+        "astro.orbital_period" => |a| Some(TAU * a[1] * (a[1] / (G * a[0])).sqrt()),
+        "astro.hohmann_transfer_time" => |a| {
+            let s = a[1] / 2.0 + a[2] / 2.0;
+            Some(std::f64::consts::PI * s * (s / a[0]).sqrt())
+        },
+        "astro.flux_magnitude_diff" => |a| Some(-2.5 * (a[0].log10() - a[1].log10())),
+        "astro.hohmann_delta_v1" | "astro.hohmann_delta_v2" => return Some(hohmann(op, args)),
+        "astro.rocket_delta_v" => return Some(recompute(op, args, |a| {
+            // ln(m0/m1): log1p near 1 (cancellation), the ratio's log when it is
+            // well conditioned, and ln m0 - ln m1 only when the ratio overflows.
+            let d = (a[1] - a[2]) / a[2];
+            let r = a[1] / a[2];
+            let l = if d < 1.0 { d.ln_1p() } else if r.is_finite() { r.ln() } else { a[1].ln() - a[2].ln() };
+            Some(a[0] * l)
+        })),
+        "astro.synodic_period" => return Some(recompute(op, args, |a| {
+            // 1 / |1/p1 - 1/p2| = p1 p2 / |p2 - p1|
+            let d = (a[1] - a[0]).abs();
+            [a[0] * a[1] / d, (a[0] / d) * a[1], a[0] * (a[1] / d)].into_iter().find(|y| y.is_finite())
+        })),
+        "astro.stefan_boltzmann_luminosity" => return Some(recompute(op, args, |a| {
+            Some(fourth_power(4.0 * std::f64::consts::PI * SIGMA * a[0] * a[0], a[1]))
+        })),
         _ => return None,
     };
     Some(with_fallback(op, args, alt))
@@ -224,6 +393,188 @@ fn refuse_negative(op: &str, args: &[Value], idx: &[usize]) -> Result<Value, &'s
         }
     }
     engine_v14::execute(op, args)
+}
+
+/// DOMAIN when `refuse` holds (a sign or range a sibling operation already
+/// refuses), else the frozen result, recomputed by `alt` only when it
+/// overflowed or underflowed.
+fn guarded(op: &str, args: &[Value], refuse: fn(&[f64]) -> bool, alt: Option<fn(&[f64]) -> Option<f64>>) -> Result<Value, &'static str> {
+    // An error the frozen code already reported (ARG, TYPE, DIV0, ...) stands;
+    // only its overflow / underflow outcomes are revisited below.
+    match engine_v14::execute(op, args) {
+        Err(e) if e != "NONFINITE" && !(e == "DOMAIN" && alt.is_some()) => return Err(e),
+        Err(e) if alt.is_none() => return Err(e),
+        _ => {}
+    }
+    if let Some(a) = numbers(args) {
+        if refuse(&a) {
+            return Err("DOMAIN");
+        }
+    }
+    match alt {
+        // (z1 + z2)^2 underflowing to 0 was refused as DOMAIN for positive inputs
+        Some(f) if matches!(engine_v14::execute(op, args), Err("DOMAIN")) && numbers(args).is_some_and(|a| a.iter().all(|x| *x > 0.0 && x.is_finite())) => {
+            match f(&numbers(args).unwrap()) {
+                Some(y) if y.is_finite() => Ok(json!(y)),
+                _ => Err("NONFINITE"),
+            }
+        }
+        Some(f) => with_fallback(op, args, f),
+        None => engine_v14::execute(op, args),
+    }
+}
+
+/// asin(m lambda / d) as atan2(m lambda, sqrt((d - |m lambda|)(d + |m lambda|)))
+/// (accurate near 90 degrees); |m lambda| > d is DOMAIN (was NaN, NONFINITE).
+fn grating(op: &str, args: &[Value]) -> Result<Value, &'static str> {
+    let frozen = engine_v14::execute(op, args);
+    if matches!(frozen, Err(e) if e != "NONFINITE") {
+        return frozen;
+    }
+    let Some(a) = numbers(args) else { return frozen };
+    let s = a[0] * a[1];
+    if !s.is_finite() || s.abs() > a[2] {
+        return Err("DOMAIN");
+    }
+    let c = ((a[2] - s.abs()) * (a[2] + s.abs())).sqrt();
+    let y = s.atan2(c);
+    if y.is_finite() { Ok(json!(y)) } else { frozen }
+}
+
+/// sin(theta2) = n1 sin(theta1) / n2; n1 > 0, and |sin| > 1 (total internal
+/// reflection) is DOMAIN, not a "sine" above 1.
+fn snell(op: &str, args: &[Value]) -> Result<Value, &'static str> {
+    if let Some(a) = numbers(args) {
+        if a.len() == 3 && a[0] <= 0.0 {
+            return Err("DOMAIN");
+        }
+    }
+    let frozen = engine_v14::execute(op, args)?;
+    match frozen.as_f64() {
+        // one rounding above 1 at the critical angle is 1, not a refusal
+        Some(s) if s.abs() > 1.0 && s.abs() <= 1.0 + 4.0 * f64::EPSILON => Ok(json!(s.signum())),
+        Some(s) if s.abs() > 1.0 => Err("DOMAIN"),
+        _ => Ok(frozen),
+    }
+}
+
+const EARTH_R: f64 = 6_371_008.8;
+const WGS84_A: f64 = 6_378_137.0;
+const WGS84_F: f64 = 1.0 / 298.257_223_563;
+const G: f64 = 6.674_30e-11;
+
+/// Longitude in [-180, 180), exactly: x % 360 is exact and so is one shift by 360.
+fn norm_lon(x: f64) -> f64 {
+    let r = x % 360.0;
+    if r >= 180.0 {
+        r - 360.0
+    } else if r < -180.0 {
+        r + 360.0
+    } else {
+        r + 0.0
+    }
+}
+
+/// Central angle (radians) by the Vincenty form of the spherical law: accurate
+/// from coincident to antipodal points (haversine returned exactly pi near the
+/// antipode).
+fn central_angle(a: &[f64]) -> f64 {
+    let (p1, p2, dl) = (a[0].to_radians(), a[2].to_radians(), (a[3] - a[1]).to_radians());
+    let (s1, c1) = p1.sin_cos();
+    let (s2, c2) = p2.sin_cos();
+    let (sl, cl) = dl.sin_cos();
+    (c2 * sl).hypot(c1 * s2 - s1 * c2 * cl).atan2(s1 * s2 + c1 * c2 * cl)
+}
+
+/// Haversine (the frozen formula) is accurate below a quarter circle and
+/// ill-conditioned near the antipode, where the atan2 form takes over.
+fn near_antipode(op: &str, args: &[Value], scale: f64) -> Result<Value, &'static str> {
+    let frozen = engine_v14::execute(op, args)?;
+    let Some(a) = numbers(args) else { return Ok(frozen) };
+    let angle = frozen.as_f64().unwrap_or(0.0) / scale;
+    if angle <= std::f64::consts::FRAC_PI_2 {
+        return Ok(frozen);
+    }
+    let y = scale * central_angle(&a);
+    if y.is_finite() { Ok(json!(y)) } else { Ok(frozen) }
+}
+
+/// The sign of a DMS triple goes on its first non-zero element ([0, -30, 0]
+/// is -0.5 degrees; the frozen form put it on a zero degrees element, -0.0).
+fn deg_to_dms(args: &[Value]) -> Result<Value, &'static str> {
+    let frozen = engine_v14::execute("geod.deg_to_dms", args)?;
+    let Some(x) = args.first().and_then(Value::as_f64) else { return Ok(frozen) };
+    let mut v: Vec<f64> = frozen.as_array().map(|a| a.iter().filter_map(Value::as_f64).collect()).unwrap_or_default();
+    if v.len() != 3 {
+        return Ok(frozen);
+    }
+    for y in v.iter_mut() {
+        *y = y.abs();
+    }
+    if x < 0.0 {
+        if let Some(first) = v.iter_mut().find(|y| **y != 0.0) {
+            *first = -*first;
+        }
+    }
+    Ok(json!(v))
+}
+
+/// Negative when the degrees element is negative (also -0.0) or the first
+/// non-zero element is; a negative element after the first non-zero one is
+/// DOMAIN ([-1, -30, 0] was silently -0.5).
+fn dms_to_deg(args: &[Value]) -> Result<Value, &'static str> {
+    let Some(v) = numbers(args) else { return engine_v14::execute("geod.dms_to_deg", args) };
+    if v.len() != 3 {
+        return engine_v14::execute("geod.dms_to_deg", args);
+    }
+    let first = v.iter().position(|y| *y != 0.0);
+    let negative = v[0].is_sign_negative() || first.is_some_and(|i| v[i] < 0.0);
+    if let Some(i) = first {
+        if v[i + 1..].iter().any(|y| *y < 0.0) {
+            return Err("DOMAIN");
+        }
+    }
+    let abs: Vec<Value> = v.iter().map(|y| json!(y.abs())).collect();
+    let r = engine_v14::execute("geod.dms_to_deg", &abs)?;
+    match r.as_f64() {
+        Some(y) if negative => Ok(json!(-y)),
+        _ => Ok(r),
+    }
+}
+
+/// The registry and yk.spec advertise (central_mass_kg, radius_m); the frozen
+/// code read (radius, mass), so a call by the advertised names was wrong by
+/// a factor of about 1e30. It is astro.orbital_period(M, r).
+fn kepler_period(args: &[Value]) -> Result<Value, &'static str> {
+    let Some(a) = numbers(args) else { return engine_v14::execute("astro.kepler_period", args) };
+    if a.len() != 2 {
+        return engine_v14::execute("astro.kepler_period", args);
+    }
+    if !(a[0] > 0.0) || !(a[1] > 0.0) {
+        return Err("DOMAIN");
+    }
+    // the same quantity as astro.orbital_period(M, r), with its range fixes
+    execute("astro.orbital_period", args).unwrap_or_else(|| engine_v14::execute("astro.orbital_period", args))
+}
+
+/// Hohmann burns sqrt(mu/r1)(sqrt(2 r2/(r1+r2)) - 1) and
+/// sqrt(mu/r2)(1 - sqrt(2 r1/(r1+r2))) without the subtraction (and with
+/// r1 + r2 on halves): (r2 - r1)/(r1 + r2) / (sqrt(.) + 1).
+fn hohmann(op: &str, args: &[Value]) -> Result<Value, &'static str> {
+    let frozen = engine_v14::execute(op, args);
+    if matches!(frozen, Err(e) if e != "NONFINITE") {
+        return frozen;
+    }
+    let Some(a) = numbers(args) else { return frozen };
+    let (mu, r1, r2) = (a[0], a[1], a[2]);
+    let s = r1 / 2.0 + r2 / 2.0;
+    let q = (r2 / 2.0 - r1 / 2.0) / s; // (r2 - r1) / (r1 + r2)
+    let y = if op == "astro.hohmann_delta_v1" {
+        (mu / r1).sqrt() * q / ((r2 / s).sqrt() + 1.0)
+    } else {
+        (mu / r2).sqrt() * q / ((r1 / s).sqrt() + 1.0)
+    };
+    if y.is_finite() { Ok(json!(y)) } else { frozen }
 }
 
 fn numbers(args: &[Value]) -> Option<Vec<f64>> {
