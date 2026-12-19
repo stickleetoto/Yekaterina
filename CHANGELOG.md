@@ -1,5 +1,12 @@
 # Changelog
 
+## v2.3.0 — Statistics and probability (2026-12-20)
+
+- Every statistics operation (263) value-checked against scipy, statsmodels, mpmath or exact references; 86 defects fixed.
+- `mae`, `mse`, `rmse`, `sse`, `residuals` now mean the error between two lists (`stat.*`); `prob.normal_cdf` uses erfc (was accurate to ~1e-7).
+- Discrete distributions by Loader's algorithm (no overflow, no k <= 170 limit), accurate Student t at extreme arguments, quantiles without bracket caps, extreme and constant data handled in descriptive statistics.
+- Added `stat.quantile_method`, `stat.weighted_variance`, `stat.bootstrap_ci`, `test.shapiro_wilk` and nine distribution survival / quantile functions. 1,517 -> 1,530 operations; MCP surface unchanged.
+
 ## v2.2.0 — Numerical methods (2026-12-20)
 
 - Every request is answered: a panicking operation returns `INTERNAL`, a line that is not JSON (or a number outside f64) gets JSON-RPC `-32700`; both used to get no reply.
