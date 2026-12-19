@@ -1,3 +1,15 @@
+# Yekaterina v2.5.0 (2026-12-20)
+
+Theme v2.5, CAD geometry (`docs/THEME_GEOMETRY.md`). Release notes: `releases/v2.5.0/RELEASE_NOTES.md`. **1,536 -> 1,542** operations; still 3 MCP tools, schema unchanged.
+
+**Fixed (18)**
+- Orientation, intersection and containment in `curve.*` and `predicate.*` are decided exactly; the hidden absolute 1e-12 on cross products made micro-scale figures degenerate and snapped near misses together. `geo.convex_hull` turns exact.
+- Shoelace and centroid on shifted, scaled coordinates; distances without overflow or underflow; `point_in_circle` exact; `polygon_in_polygon` checks edge crossings; no 1e-12 slack in `circle_in_polygon`; a short segment is not a point.
+
+**Added**
+- `predicate.orient2d`, `predicate.incircle`, `predicate.point_in_polygon_exact`, `geo.bezier_point`, `geo.bspline_point`, `geo.polygon_with_holes`.
+- Reference files `verify/themes/cad_geometry.py`, `geometry_v25.py`, `geometry_fixes.py`; held-out geometry discovery gated (top-1 54.5 %, top-5 68.2 %).
+
 # Yekaterina v2.4.1 (2026-12-20)
 
 Theme v2.4.1, matrix exponential and rotations (`docs/THEME_LINALG.md`). Release notes: `releases/v2.4.1/RELEASE_NOTES.md`. **1,530 -> 1,536** operations; still 3 MCP tools, schema unchanged.

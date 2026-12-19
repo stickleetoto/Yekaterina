@@ -4,23 +4,23 @@
 
 ## Current milestone
 
-**v2.4.1 released** (theme: Linear algebra, matrix exponential and rotations, `docs/THEME_LINALG.md`). Development line `dev/v2`; next theme v2.5 CAD geometry (`docs/ROADMAP.md`).
+**v2.5.0 released** (theme: CAD geometry, `docs/THEME_GEOMETRY.md`). Development line `dev/v2`; next theme v2.6 Mechanics (`docs/ROADMAP.md`).
 
 v1.5.0 is the published stable release (2026-12-14), the first under the Apache License 2.0. v1.5 is developed openly on public `dev/*` branches of this repository under the Apache License 2.0. The earlier plan to move post-v1.4 development to a private commercial line was dropped on 2026-12-10.
 
 | Item | State |
 |---|---|
-| Published stable | **v2.4.1** (2026-12-20); previous v2.4.0 (2026-12-20) |
+| Published stable | **v2.5.0** (2026-12-20); previous v2.4.1 (2026-12-20) |
 | Development branch | **`dev/v2`** (v1.5 line: `dev/v1.5`) |
-| Package metadata | `2.4.1` |
+| Package metadata | `2.5.0` |
 | MCP initialize identity | `1.0.0` (hash-pinned, see `CLAUDE.md`) |
-| Operations | **1,536** (1,429 + 57 CAD + 50 v2) |
+| Operations | **1,542** (1,429 + 57 CAD + 56 v2) |
 | MCP tools | **3** — `yk.compute`, `yk.find`, `yk.spec` |
 | Golden gate | **527/527** |
 | Frozen v1.2 full audit | **1,410/1,410** |
 | Benchmark baseline | `bench_results/v1.5.0-frozen/` (previous `bench_results/v1.4.0-frozen/`) |
 | Live registry | `src/registry_v15.rs` (argument-name overlay over v1.4, plus 57 CAD operations) |
-| Live engine | `src/engine_v15.rs` (input guards, panic guard, v2 defect fixes `src/fixes_v2.rs`, `src/fixes_numeric_v2.rs`, `src/fixes_stats_v2.rs` and `src/fixes_linalg_v2.rs`, CAD, v2 operations `src/math_v2.rs`, `src/numtheory_v2.rs`, `src/numeric_v2.rs`, `src/stats_v2.rs` and `src/rotation_v2.rs`, then the frozen v1.4 engine) |
+| Live engine | `src/engine_v15.rs` (input guards, panic guard, v2 defect fixes `src/fixes_v2.rs`, `src/fixes_numeric_v2.rs`, `src/fixes_stats_v2.rs` and `src/fixes_linalg_v2.rs`, CAD, v2 operations `src/math_v2.rs`, `src/numtheory_v2.rs`, `src/numeric_v2.rs`, `src/stats_v2.rs`, `src/rotation_v2.rs` and `src/geometry_v2.rs`, then the frozen v1.4 engine) |
 | Rust toolchain | 2024 / pinned 1.98.0 |
 | License | Apache-2.0 |
 

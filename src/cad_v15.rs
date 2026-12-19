@@ -422,7 +422,9 @@ fn convex_hull(args: &[Value]) -> Result<Value, &'static str> {
     ps.sort_by(|a, b| a[0].total_cmp(&b[0]).then(a[1].total_cmp(&b[1])));
     ps.dedup();
     if ps.len() < 3 { return out_points(&ps); }
-    let turn = |o: P, a: P, b: P| cross(sub(a, o), sub(b, o));
+    // v2.5: the turn is decided exactly (a float sign dropped a true hull vertex
+    // one ulp off a line).
+    let turn = |o: P, a: P, b: P| crate::geometry_v2::orient2d(o, a, b) as f64;
     let mut hull: Vec<P> = Vec::with_capacity(ps.len() * 2);
     for &p in &ps {
         while hull.len() >= 2 && turn(hull[hull.len() - 2], hull[hull.len() - 1], p) <= 0.0 { hull.pop(); }

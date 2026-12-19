@@ -9,6 +9,7 @@
 #[path = "../src/frame.rs"] mod frame;
 #[path = "../src/curve.rs"] mod curve;
 #[path = "../src/predicate.rs"] mod predicate;
+#[path = "../src/geometry_v2.rs"] mod geometry_v2; // v2.5: exact predicates used by curve/predicate
 #[path = "../src/time_ops.rs"] mod time_ops;
 #[path = "../src/geodesy.rs"] mod geodesy;
 #[path = "../src/thermodynamics.rs"] mod thermodynamics;

@@ -80,11 +80,13 @@ fn solve(mut a: M, mut b: M) -> Result<M, &'static str> {
         for r in c + 1..n {
             let f = a[r][c] / a[c][c];
             if f != 0.0 {
-                for k in c..n {
-                    a[r][k] -= f * a[c][k];
+                let (top, bottom) = a.split_at_mut(r);
+                for (x, y) in bottom[0][c..n].iter_mut().zip(&top[c][c..n]) {
+                    *x -= f * y;
                 }
-                for k in 0..b[0].len() {
-                    b[r][k] -= f * b[c][k];
+                let (btop, bbottom) = b.split_at_mut(r);
+                for (x, y) in bbottom[0].iter_mut().zip(&btop[c]) {
+                    *x -= f * y;
                 }
             }
         }
