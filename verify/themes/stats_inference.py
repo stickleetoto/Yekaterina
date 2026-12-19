@@ -534,7 +534,10 @@ for x, mu, sg in ((NORMAL20, 0.0, 1.0), (NORMAL20, 0.5, 2.0), ([0, 0.1], 0.0, 1.
     CASES.append(("test.ks_normal", [x, mu, sg], {"d": d}, 1e-14))
     CASES.append(("test.ks_normal", [x, mu, sg], {"p": p}, max(rel(p, 1e-9), 1e-15)))
     if p > 1e-9:
-        assert abs(stats.kstest(x, "norm", args=(mu, sg), method="asymp").statistic - d) <= 1e-12
+        # cross-check of the reference itself; standardised data, because the
+        # args= form of kstest changed between scipy releases
+        z = [(v - mu) / sg for v in x]
+        assert abs(stats.kstest(z, "norm", method="asymp").statistic - d) <= 1e-12
 ERRORS += [
     ("test.ks_normal", [[1, 2], 0, 0], "DOMAIN"),
     ("test.ks_normal", [[1], 0, 1], "SHAPE"),
