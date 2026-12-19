@@ -4,17 +4,17 @@
 
 ## Current milestone
 
-**v2.6.0 released** (theme: Mechanics and materials, `docs/THEME_PHYSICS.md`). Development line `dev/v2`; next theme v2.7 Electrical (`docs/ROADMAP.md`).
+**v2.7.0 released** (theme: Electrical, `docs/THEME_PHYSICS.md`). Development line `dev/v2`; next theme v2.8 Thermodynamics, fluids and chemistry (`docs/ROADMAP.md`).
 
 v1.5.0 is the published stable release (2026-12-14), the first under the Apache License 2.0. v1.5 is developed openly on public `dev/*` branches of this repository under the Apache License 2.0. The earlier plan to move post-v1.4 development to a private commercial line was dropped on 2026-12-10.
 
 | Item | State |
 |---|---|
-| Published stable | **v2.6.0** (2026-12-20); previous v2.5.0 (2026-12-20) |
+| Published stable | **v2.7.0** (2026-12-20); previous v2.6.0 (2026-12-20) |
 | Development branch | **`dev/v2`** (v1.5 line: `dev/v1.5`) |
-| Package metadata | `2.6.0` |
+| Package metadata | `2.7.0` |
 | MCP initialize identity | `1.0.0` (hash-pinned, see `CLAUDE.md`) |
-| Operations | **1,552** (1,429 + 57 CAD + 66 v2) |
+| Operations | **1,563** (1,429 + 57 CAD + 77 v2) |
 | MCP tools | **3** — `yk.compute`, `yk.find`, `yk.spec` |
 | Golden gate | **527/527** |
 | Frozen v1.2 full audit | **1,410/1,410** |

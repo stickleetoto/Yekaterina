@@ -30,13 +30,14 @@
 | v2.4.1 | 2026-12-20 | Linear algebra: matrix exponential, rotations |
 | v2.5.0 | 2026-12-20 | CAD geometry |
 | v2.6.0 | 2026-12-20 | Mechanics and materials |
+| v2.7.0 | 2026-12-20 | Electrical |
 
 ## Where it stands (2026-12-20)
 
 | Area | Measure | Now |
 |---|---|---|
-| Operations | registered | 1,552 (57 CAD, 66 v2) |
-| Correctness | visible operations value-checked (`value_coverage.py`) | 1,103 of 1,439 after v2.6 (v2.0: 726 of 1,373) |
+| Operations | registered | 1,563 (57 CAD, 77 v2) |
+| Correctness | visible operations value-checked (`value_coverage.py`) | 1,157 of 1,450 after v2.7 (v2.0: 726 of 1,373) |
 | Discovery, general held-out | sentence / keyword top-1 | 73.9 % / 78.3 % (v1.5.0: 13.0 % / 65.2 %) |
 | Discovery, CAD held-out | top-1 | 84.2 % |
 | Discovery, math held-out (v2.1) | top-1 / top-5 | 74.0 % / 86.0 % |
@@ -205,6 +206,10 @@ networks, AC impedance with complex numbers, power factor and three-phase
 power, RC/RL/RLC transients and resonance, wire gauge (AWG <-> mm2) and
 ampacity tables with sources, E-series preferred values (E6-E192), PCB trace
 width (IPC-2221) and via current.
+*Shipped in v2.7.0:* elec/eng/xfmr value-checked, 15 defects fixed, series
+RLC and parallel complex impedance, AC and three-phase power, RC/RL
+transients, RLC damping, AWG, E6-E192, IPC-2221 trace width
+(`docs/THEME_PHYSICS.md`). *Not yet:* ampacity tables and via current.
 
 **v2.8 Thermodynamics, fluids and chemistry** (`thermo`, `fluid`, `chem`).
 Unit-explicit ideal gas and phase-change; pipe flow (Darcy-Weisbach with
