@@ -129,6 +129,13 @@ fn incircle(a: P, b: P, c: P, d: P) -> i64 {
     sign(&det)
 }
 
+/// |p - c| <= r, decided exactly.
+pub(crate) fn within_exact(p: P, c: P, r: f64) -> bool {
+    let v = exact(&[p[0], p[1], c[0], c[1], r]);
+    let (dx, dy) = (&v[0] - &v[2], &v[1] - &v[3]);
+    &dx * &dx + &dy * &dy <= &v[4] * &v[4]
+}
+
 fn orient2d_op(args: &[Value]) -> Result<Value, &'static str> {
     if args.len() != 3 {
         return Err("ARG");
