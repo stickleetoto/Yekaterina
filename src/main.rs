@@ -3,8 +3,16 @@
 //! v1.1 moved the module set into `src/lib.rs` so the engine can be benchmarked
 //! and tested in-process. This binary is otherwise unchanged from v1.0.0: same
 //! runtime, same transport, same service.
+//!
+//! v2.2 puts a line filter between stdin and the MCP service: a line that is
+//! not JSON (malformed, or a number outside f64 such as 1e400) used to be
+//! dropped by the transport without a reply, so the client waited for its
+//! timeout. Such a line now gets a JSON-RPC parse error (-32700); every other
+//! line reaches the service unchanged.
 
-use rmcp::{ServiceExt, transport::stdio};
+use rmcp::ServiceExt;
+use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
+use tokio::sync::mpsc;
 use yekaterina::{pool, server::Yekaterina};
 
 /// Workers used when nothing is configured.
@@ -100,7 +108,80 @@ async fn main() -> anyhow::Result<()> {
             std::process::exit(2);
         }
     };
-    let service = Yekaterina::with_workers(workers).serve(stdio()).await?;
+    // stdin -> filter -> service input; service output and parse errors ->
+    // one writer -> stdout, so replies are never interleaved within a line.
+    let (mut to_service, service_in) = tokio::io::duplex(1 << 20);
+    let (service_out, from_service) = tokio::io::duplex(1 << 20);
+    let (lines_tx, mut lines_rx) = mpsc::unbounded_channel::<Vec<u8>>();
+
+    let writer = tokio::spawn(async move {
+        let mut stdout = tokio::io::stdout();
+        while let Some(line) = lines_rx.recv().await {
+            if stdout.write_all(&line).await.is_err() || stdout.flush().await.is_err() {
+                break;
+            }
+        }
+    });
+    let replies = lines_tx.clone();
+    tokio::spawn(async move {
+        let mut lines = BufReader::new(from_service).lines();
+        while let Ok(Some(line)) = lines.next_line().await {
+            let mut bytes = line.into_bytes();
+            bytes.push(b'\n');
+            if replies.send(bytes).is_err() {
+                break;
+            }
+        }
+    });
+    tokio::spawn(async move {
+        let mut lines = BufReader::new(tokio::io::stdin()).lines();
+        while let Ok(Some(line)) = lines.next_line().await {
+            if line.trim().is_empty() || serde_json::from_str::<serde_json::Value>(&line).is_ok() {
+                let mut bytes = line.into_bytes();
+                bytes.push(b'\n');
+                if to_service.write_all(&bytes).await.is_err() {
+                    break;
+                }
+            } else {
+                let mut reply = parse_error(&line).into_bytes();
+                reply.push(b'\n');
+                if lines_tx.send(reply).is_err() {
+                    break;
+                }
+            }
+        }
+        let _ = to_service.shutdown().await;
+    });
+
+    let service = Yekaterina::with_workers(workers).serve((service_in, service_out)).await?;
     service.waiting().await?;
+    let _ = writer.await;
     Ok(())
+}
+
+/// JSON-RPC 2.0 parse error for a line that is not JSON. The id is recovered
+/// when the line names one plainly (`"id": 7` or `"id": "abc"`), so the
+/// client can match the reply; otherwise it is null, as the spec requires.
+fn parse_error(line: &str) -> String {
+    serde_json::json!({
+        "jsonrpc": "2.0",
+        "id": request_id(line),
+        "error": {"code": -32700, "message": "Parse error: the request is not valid JSON (numbers must fit in f64)"},
+    })
+    .to_string()
+}
+
+fn request_id(line: &str) -> serde_json::Value {
+    let Some(at) = line.find("\"id\"") else { return serde_json::Value::Null };
+    let rest = line[at + 4..].trim_start();
+    let Some(rest) = rest.strip_prefix(':') else { return serde_json::Value::Null };
+    let rest = rest.trim_start();
+    if let Some(body) = rest.strip_prefix('"') {
+        return match body.find('"') {
+            Some(end) if !body[..end].contains('\\') => serde_json::Value::String(body[..end].to_owned()),
+            _ => serde_json::Value::Null,
+        };
+    }
+    let digits: String = rest.chars().take_while(|c| c.is_ascii_digit() || *c == '-').collect();
+    digits.parse::<i64>().map(serde_json::Value::from).unwrap_or(serde_json::Value::Null)
 }
