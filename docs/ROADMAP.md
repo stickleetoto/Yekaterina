@@ -69,18 +69,61 @@ Weakest value coverage by family: `elec` 4/38, `wave` 4/34, `geod`, `thermo`,
   sensitive.
 - F3. `docs/DLC.md` on `main` describes paid packs; remove it.
 
-## Release plan
+## Release plan (decided 2026-12-20)
 
-| Version | Content |
+Each major version has at least ten minor versions, and each minor version is
+one **theme**. A theme release is done only when it meets the theme gate:
+
+1. every visible operation of the theme is value-checked against an
+   independent reference written from the definition;
+2. confirmed defects of the theme are fixed in the newest layer, each with
+   the old and the new value in a test, or recorded with a reason;
+3. the theme's discovery is measured (tuning and held-out requests) and gated;
+4. a paired A/B against the previous release shows no slowdown outside noise;
+5. all CI gates pass on the exact release commit, and the release is built
+   and published by the `promote` workflow on `main`.
+
+Patch versions (x.y.1) only fix defects.
+
+### v1.5.x - finish the CAD line
+| Version | Theme |
 |---|---|
-| v1.5.1 | Search work (#23-#26), A2 defect fixes, A1 progress, D1 |
-| v1.6.0 | E1 dates, hashes, encodings; D2 install; B1 ranking |
-| v1.7.0 | E2 strings, semver, tables; D3 macOS and Linux |
-| v2.0.0 | F1 flattened layers, same opcodes and MCP surface |
+| v1.5.1 | Search: word matching for all operations, 983 summaries (PR #23-#26) |
 
-Every release: version bump, release notes, paired A/B against the previous
-release, a fresh held-out discovery set, and the `promote-vX` workflow on
-`main`. Publishing is a separate, explicit decision.
+### v2 - verified core (one domain per minor)
+| Version | Theme | Families |
+|---|---|---|
+| v2.0 | Platform | `--version`, `selftest`, generic release workflow, roadmap gates in CI |
+| v2.1 | Math | `math`, `alg`, `disc`, `int`, `dec`, `bit`, `base` |
+| v2.2 | Numerical methods | `num`, `series`, `special`, `optimize`, `ode`, `cplx` |
+| v2.3 | Statistics and probability | `stat`, `prob`, `test`, `reg`, `info` |
+| v2.4 | Linear algebra and vectors | `mat`, `linalg`, `vec`, `frame` |
+| v2.5 | CAD geometry | `geo`, `curve`, `predicate` and the 2D/3D CAD layer |
+| v2.6 | CAD standards and mechanical design | `cad.*`, sheet metal, threads, sections |
+| v2.7 | Mechanics and materials | `mech`, `phys`, `eng` (mechanical) |
+| v2.8 | Electrical | `elec`, `eng` (electrical), `xfmr` |
+| v2.9 | Thermodynamics, fluids and chemistry | `thermo`, `fluid`, `chem` |
+| v2.10 | Waves, optics, astronomy and geodesy | `wave`, `optics`, `astro`, `geod` |
+| v2.11 | Data, networks, colour, time and units | `data`, `net`, `color`, `time`, `unit`, `pct`, `fin` |
+
+### v3 - new capability
+| Version | Theme |
+|---|---|
+| v3.0 | Engine: one flattened layer behind the same opcodes |
+| v3.1 | Dates and durations |
+| v3.2 | Hashes and encodings |
+| v3.3 | Strings and text |
+| v3.4 | Semantic versions and identifiers |
+| v3.5 | Tables and aggregation |
+| v3.6 | CAD 3D: mesh operations and transforms |
+| v3.7 | Units-aware quantities |
+| v3.8 | Engineering economics and finance |
+| v3.9 | Distribution: install command, macOS and Linux builds |
+| v3.10 | Discovery 2: one ranking for all operations, refreshed held-out sets |
+
+Order inside a theme: measure (coverage, discovery), write independent
+references, fix or record defects, improve discovery, release. A theme may add
+operations when a common request in that domain has none.
 
 ## Optimization plan
 
@@ -98,12 +141,7 @@ if it wins outside noise and changes no result; record the numbers.
 
 ## Tonight (2026-12-20, 02:00-10:00)
 
-Work branch `work/2026-12-20`, one small commit per step, pushed as it goes:
-
-1. This plan.
-2. Optimization O1-O2 with measurements.
-3. A2: fix `geod.deg_to_dms` and `prob.normal_cdf` in the v1.5 layer.
-4. A1: value checks for the weakest families, one family per commit.
-5. D1: `--version` and `selftest`.
-6. v1.5.1 identity and notes (not published).
-7. State, changelog, progress record.
+Branch per theme, small commits, pushed as they go, merged when CI passes and
+released when the theme gate is met: v1.5.1, then v2.0 and as many v2 themes
+as meet the gate by 10:00. A theme that does not meet the gate is not
+released.
