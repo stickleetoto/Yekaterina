@@ -50,6 +50,15 @@ fn execute_canonical(op: &str, args: &[Value]) -> Option<Result<Value, &'static 
         "color.linear_to_srgb" => refuse_list(op, args, |x| x > 1.0),
         "color.unpremultiply" | "color.alpha_over" => refuse_list(op, args, |x| !(0.0..=255.0).contains(&x)),
         "color.hex_to_rgb" => hex_to_rgb(args),
+        "time.days_in_month" => {
+            if args.len() == 2 && args[1].as_i64().is_some_and(|m| m < 0) {
+                Err("DOMAIN")
+            } else {
+                engine_v14::execute(op, args)
+            }
+        }
+        "time.midpoint" => guarded(op, args, |_| false, Some(|a| Some(a[0] / 2.0 + a[1] / 2.0))),
+        "time.duty_time" => guarded(op, args, |a| a[0] < 0.0, Some(|a| Some(a[0] * (a[1] / 100.0)))),
         _ => return None,
     };
     Some(result)
