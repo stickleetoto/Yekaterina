@@ -1,8 +1,8 @@
 {
  "version": "2.3",
- "note": "Held-out requests for theme v2.3 Statistics and probability (stat, prob, test, reg, info, and the operations v2.3 adds), written 2026-12-20 before any discovery measurement or tuning for the theme and before the new operations exist. Equivalent operations accepted where both compute what the request asks. Never use it to tune yk.find.",
- "floor_top1": 0.0,
- "floor_top5": 0.0,
+ "note": "Held-out requests for theme v2.3 Statistics and probability (stat, prob, test, reg, info, and the operations v2.3 adds), written 2026-12-20 before any discovery measurement or tuning for the theme and before the new operations exist. Equivalent operations accepted where both compute what the request asks. Never use it to tune yk.find. Measured once for v2.3.0: top-1 76.1%, top-5 80.4% (sentences 70.3%, keywords 100%).",
+ "floor_top1": 0.76,
+ "floor_top5": 0.804,
  "queries": [
   [
    "average of a list of numbers",
