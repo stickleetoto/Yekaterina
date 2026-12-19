@@ -1,6 +1,6 @@
 {
  "version": "2",
- "count": 87,
+ "count": 97,
  "registry_status": "registered",
  "note": "Operations added by the v2 themes (docs/ROADMAP.md), registered in src/registry_v15.rs V2_OPERATIONS in this order. modules names the file that dispatches each theme's operations; values are checked by verify/themes/.",
  "themes": {
@@ -140,6 +140,21 @@
     "chem.ph_weak_base",
     "chem.balance_check"
    ]
+  },
+  "v2.9 Waves, optics, astronomy and geodesy": {
+   "module": "src/geo_v2.rs",
+   "opcodes": [
+    "geod.vincenty_inverse",
+    "geod.vincenty_direct",
+    "geod.latlon_to_utm",
+    "geod.utm_to_latlon",
+    "geod.ellipsoid_radii",
+    "optics.doppler_relativistic",
+    "optics.thick_lens_focal",
+    "astro.kepler_equation",
+    "astro.true_anomaly",
+    "astro.orbital_elements"
+   ]
   }
  },
  "opcodes": [
@@ -229,6 +244,16 @@
   "chem.molar_mass",
   "chem.ph_weak_acid",
   "chem.ph_weak_base",
-  "chem.balance_check"
+  "chem.balance_check",
+  "geod.vincenty_inverse",
+  "geod.vincenty_direct",
+  "geod.latlon_to_utm",
+  "geod.utm_to_latlon",
+  "geod.ellipsoid_radii",
+  "optics.doppler_relativistic",
+  "optics.thick_lens_focal",
+  "astro.kepler_equation",
+  "astro.true_anomaly",
+  "astro.orbital_elements"
  ]
 }
