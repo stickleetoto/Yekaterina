@@ -1,6 +1,6 @@
 {
  "version": "2",
- "count": 66,
+ "count": 77,
  "registry_status": "registered",
  "note": "Operations added by the v2 themes (docs/ROADMAP.md), registered in src/registry_v15.rs V2_OPERATIONS in this order. modules names the file that dispatches each theme's operations; values are checked by verify/themes/.",
  "themes": {
@@ -109,6 +109,22 @@
     "mech.spring_shear_stress",
     "mech.fatigue_safety_factor"
    ]
+  },
+  "v2.7 Electrical": {
+   "module": "src/elec_v2.rs",
+   "opcodes": [
+    "elec.series_rlc_impedance",
+    "elec.parallel_impedance",
+    "elec.ac_power",
+    "elec.three_phase_power",
+    "elec.rc_transient",
+    "elec.rl_transient",
+    "elec.rlc_damping",
+    "elec.awg_diameter",
+    "elec.mm2_to_awg",
+    "elec.e_series_nearest",
+    "elec.pcb_trace_width"
+   ]
   }
  },
  "opcodes": [
@@ -177,6 +193,17 @@
   "mech.helical_spring_rate",
   "mech.wahl_factor",
   "mech.spring_shear_stress",
-  "mech.fatigue_safety_factor"
+  "mech.fatigue_safety_factor",
+  "elec.series_rlc_impedance",
+  "elec.parallel_impedance",
+  "elec.ac_power",
+  "elec.three_phase_power",
+  "elec.rc_transient",
+  "elec.rl_transient",
+  "elec.rlc_damping",
+  "elec.awg_diameter",
+  "elec.mm2_to_awg",
+  "elec.e_series_nearest",
+  "elec.pcb_trace_width"
  ]
 }

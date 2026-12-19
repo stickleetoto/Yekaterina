@@ -28,7 +28,7 @@ pub const V15_SIGNATURE_COUNT: usize = 320;
 
 pub const V14_BUILTIN_COUNT: usize = 1429;
 pub const V15_CAD_COUNT: usize = 57;
-pub const V2_COUNT: usize = 66;
+pub const V2_COUNT: usize = 77;
 pub const BUILTIN_COUNT: usize = V14_BUILTIN_COUNT + V15_CAD_COUNT + V2_COUNT;
 
 /// v1.5 2D CAD geometry, implemented in `src/cad_v15.rs`. Points are `[x, y]`,
@@ -213,7 +213,7 @@ pub const V15_CAD_OPERATIONS: &[OperationSpec] = &[
 
 /// v2 theme operations, implemented by the theme modules (`src/math_v2.rs` and
 /// `src/numtheory_v2.rs` for v2.1 Math, `src/numeric_v2.rs` for v2.2,
-/// `src/stats_v2.rs` for v2.3, `src/rotation_v2.rs` for v2.4.1, `src/geometry_v2.rs` (v2.5), `src/mech_v2.rs` (v2.6)
+/// `src/stats_v2.rs` for v2.3, `src/rotation_v2.rs` for v2.4.1, `src/geometry_v2.rs` (v2.5), `src/mech_v2.rs` (v2.6), `src/elec_v2.rs` (v2.7)
 /// for v2.5). Same conventions as the rest of the registry; listed in the
 /// order of the theme that added them.
 pub const V2_OPERATIONS: &[OperationSpec] = &[
@@ -357,6 +357,29 @@ pub const V2_OPERATIONS: &[OperationSpec] = &[
         "maximum shear stress in a helical spring wire with the Wahl factor"),
     op("mech.fatigue_safety_factor", &["fatigue_safety_factor", "goodman_safety_factor"], &["alternating_stress", "mean_stress", "endurance_limit", "strength", "criterion"], "number",
         "fatigue safety factor by the Goodman, Soderberg or Gerber criterion from alternating and mean stress"),
+    // v2.7 Electrical (src/elec_v2.rs)
+    op("elec.series_rlc_impedance", &["rlc_impedance", "series_rlc"], &["R", "L", "C", "frequency"], "object",
+        "complex impedance of a series RLC circuit at a frequency: real, imaginary part, magnitude and phase angle"),
+    op("elec.parallel_impedance", &["parallel_impedance", "impedances_in_parallel"], &["impedances"], "number[]",
+        "equivalent impedance of complex impedances [re, im] connected in parallel"),
+    op("elec.ac_power", &["ac_power", "power_triangle"], &["voltage_rms", "current_rms", "phase"], "object",
+        "AC real, reactive and apparent power and power factor from rms voltage, current and phase angle"),
+    op("elec.three_phase_power", &["three_phase_power", "3_phase_power"], &["line_voltage", "line_current", "power_factor"], "object",
+        "balanced three-phase real, reactive and apparent power from line voltage, line current and power factor"),
+    op("elec.rc_transient", &["rc_charging", "capacitor_charge_voltage"], &["voltage", "R", "C", "time", "mode"], "number",
+        "capacitor voltage in an RC circuit at time t after a step, mode charge or discharge"),
+    op("elec.rl_transient", &["rl_current", "inductor_current_rise"], &["current", "R", "L", "time", "mode"], "number",
+        "inductor current in an RL circuit at time t after a step, mode rise or decay"),
+    op("elec.rlc_damping", &["rlc_damping", "damping_ratio_rlc"], &["R", "L", "C", "topology"], "object",
+        "resonant frequency, damping ratio, quality factor and damping regime of a series or parallel RLC circuit"),
+    op("elec.awg_diameter", &["awg_to_mm", "wire_gauge_diameter"], &["gauge"], "object",
+        "diameter in mm and cross-section in mm2 of an American wire gauge (AWG) size"),
+    op("elec.mm2_to_awg", &["mm2_to_awg", "area_to_wire_gauge"], &["area_mm2"], "number",
+        "American wire gauge AWG number of a conductor cross-section in mm2"),
+    op("elec.e_series_nearest", &["preferred_value", "nearest_resistor_value"], &["value", "series"], "number",
+        "nearest standard E-series preferred value (E6, E12, E24, E48, E96, E192) for a resistor or capacitor"),
+    op("elec.pcb_trace_width", &["trace_width", "pcb_track_width"], &["current", "temperature_rise", "copper_oz", "layer"], "object",
+        "PCB trace width for a current and temperature rise by IPC-2221, external or internal layer"),
 ];
 
 const fn op(
@@ -767,7 +790,7 @@ pub fn cost_code(opcode: &str) -> &'static str {
         | "geo.rotate_points3d" | "geo.mesh_properties" | "alg.primes_up_to" | "alg.nth_prime" => "n",
         "num.root_brent" | "num.integrate_adaptive" | "alg.poly_roots" | "cplx.poly_roots" | "int.mod_sqrt" => "h",
         "int.crt" | "cplx.poly_eval" | "frac.from_continued_fraction" | "base.convert_fraction"
-        | "stat.quantile_method" | "stat.weighted_variance" | "test.shapiro_wilk" => "n",
+        | "stat.quantile_method" | "stat.weighted_variance" | "test.shapiro_wilk" | "elec.parallel_impedance" => "n",
         "stat.bootstrap_ci" | "prob.gamma_ppf" | "prob.beta_ppf" | "mat.expm" => "h",
         _ if cad_spec(opcode).is_some() || v2_spec(opcode).is_some() => "1",
         _ => legacy::cost_code(opcode),
@@ -2508,8 +2531,8 @@ mod tests {
         assert_eq!(legacy::OPERATIONS.len(), V14_BUILTIN_COUNT);
         assert_eq!(V15_CAD_OPERATIONS.len(), V15_CAD_COUNT);
         assert_eq!(V2_OPERATIONS.len(), V2_COUNT);
-        assert_eq!(OPERATIONS.len(), 1552);
-        assert_eq!(OPERATIONS.iter().count(), 1552);
+        assert_eq!(OPERATIONS.len(), 1563);
+        assert_eq!(OPERATIONS.iter().count(), 1563);
         let left: Vec<&str> = OPERATIONS
             .iter()
             .filter(|spec| spec.args == UNNAMED_ARGS)

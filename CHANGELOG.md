@@ -1,3 +1,17 @@
+# Yekaterina v2.7.0 (2026-12-20)
+
+Theme v2.7, Electrical (`docs/THEME_PHYSICS.md`). Release notes: `releases/v2.7.0/RELEASE_NOTES.md`. **1,552 -> 1,563** operations; still 3 MCP tools, schema unchanged.
+
+**Fixed (15)**
+- Range: `elec.parallel_two`, the voltage and current dividers, `transformer_voltage`, `resonant_frequency`, `wire_area`, `coulomb_force` / `electric_field_point` near r = 1e-170.
+- Signs: negative resistances and distances that a positive sum or r^2 hid are DOMAIN.
+- Cancellation: `xfmr.rogowski_factor` (series below pi h/w = 1) and `xfmr.dowell_foil_ac_factor` (series below x = 2).
+- The source integrity record is now checked by the CI-run audit (release commits since v2.2 had left Cargo.toml and README unpinned); line endings changed by Windows text-mode writes in v2.6 restored.
+
+**Added**
+- `elec.series_rlc_impedance`, `elec.parallel_impedance`, `elec.ac_power`, `elec.three_phase_power`, `elec.rc_transient`, `elec.rl_transient`, `elec.rlc_damping`, `elec.awg_diameter`, `elec.mm2_to_awg`, `elec.e_series_nearest`, `elec.pcb_trace_width` (`src/elec_v2.rs`).
+- Reference files `verify/themes/electrical.py`, `electrical_v27.py` (independent of the code), `electrical_fixes.py`; held-out electrical discovery gated (top-1 81.8 %, top-5 86.4 %).
+
 # Yekaterina v2.6.0 (2026-12-20)
 
 Theme v2.6, Mechanics and materials (`docs/THEME_PHYSICS.md`). Release notes: `releases/v2.6.0/RELEASE_NOTES.md`. **1,542 -> 1,552** operations; still 3 MCP tools, schema unchanged.
