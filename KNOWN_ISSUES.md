@@ -126,7 +126,34 @@ explicit list, so it cannot shadow an operation that already worked.
 `CHANGELOG.md` and `docs/` describe all 1,387 operations, and
 `docs/V12_STATISTICS.md` covers the inference batch.
 
+### The source integrity record was not checked in CI — fixed in v2.7
+`static_audit_v12.py` verified `SOURCE_INTEGRITY_V12.txt` but CI does not run
+it, so the release commits of v2.2 to v2.5 bumped `Cargo.toml` and `README.md`
+without regenerating the record. `static_audit_v15.py` (run by CI) now checks
+every pinned file.
+
+### Hidden aliases missed physics fixes — fixed in v2.9
+`fixes_physics_v2` matched canonical opcodes only, so from v2.6 to v2.8 a
+hidden alias of a fixed operation (for example `phys.wave_speed`) could still
+return the pre-fix answer at extreme inputs. Aliases now resolve to their
+canonical operation first (hashed lookup, so the per-call cost stays inside
+the +/-2 % gate).
+
 ## Known limitations
+
+- **Conventions kept on purpose (themes v2.6 - v2.10):** the Coulomb constant
+  is the CODATA 2018 value 8.9875517923e9; Airy and Rayleigh use the textbook
+  coefficient 1.22 (exact first zero 1.21967); speed of sound in air is the
+  linearization 331.3 + 0.606 T; pKw = 14; the YIQ matrix pair is the
+  published 3-decimal one (not mutually inverse).
+- **Geodesy limits (v2.9):** Vincenty azimuths of lines shorter than about
+  4 m lose accuracy (about 7e-10 m / length; distances stay exact); the
+  inverse reports NO_CONVERGE for nearly antipodal points (Karney's algorithm
+  is not implemented); `geod.utm_to_latlon` refuses results outside the UTM
+  band [-80.5, 84.5].
+- **IPv6 coverage (v2.10):** `net.cidr_normalize`, `net.supernet`,
+  `net.cidr_split` and `net.cidr_merge` take IPv6; the other `net` helpers are
+  IPv4-only, as their argument names say.
 
 - **Pipelines are sequential.** No parallelism, capped at `MAX_PIPE` 256 steps,
   and only the last value is returned unless `all` is set.
