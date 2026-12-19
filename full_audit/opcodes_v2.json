@@ -1,6 +1,6 @@
 {
  "version": "2",
- "count": 101,
+ "count": 103,
  "registry_status": "registered",
  "note": "Operations added by the v2 themes (docs/ROADMAP.md), registered in src/registry_v15.rs V2_OPERATIONS in this order. modules names the file that dispatches each theme's operations; values are checked by verify/themes/.",
  "themes": {
@@ -162,7 +162,9 @@
     "data.crc",
     "data.internet_checksum",
     "data.luhn_valid",
-    "data.luhn_digit"
+    "data.luhn_digit",
+    "net.cidr_split",
+    "net.cidr_merge"
    ]
   }
  },
@@ -267,6 +269,8 @@
   "data.crc",
   "data.internet_checksum",
   "data.luhn_valid",
-  "data.luhn_digit"
+  "data.luhn_digit",
+  "net.cidr_split",
+  "net.cidr_merge"
  ]
 }

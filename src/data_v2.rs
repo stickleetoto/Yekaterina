@@ -15,6 +15,7 @@
 //!   exactly L = 100, a = b = 0. OKLab after Ottosson (2020). CIEDE2000 after
 
 use serde_json::{json, Value};
+use std::net::{Ipv4Addr, Ipv6Addr};
 
 pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> {
     let result = match op {
@@ -22,6 +23,8 @@ pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> 
         "data.internet_checksum" => internet_checksum(args),
         "data.luhn_valid" => luhn_valid(args),
         "data.luhn_digit" => luhn_digit(args),
+        "net.cidr_split" => cidr_split(args),
+        "net.cidr_merge" => cidr_merge(args),
         _ => return None,
     };
     Some(result)
@@ -166,6 +169,121 @@ fn luhn_digit(args: &[Value]) -> Result<Value, &'static str> {
     Ok(json!((10 - luhn_sum(&d, true) % 10) % 10))
 }
 
+// ---------------------------------------------------------------- CIDR
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+struct Net {
+    v6: bool,
+    addr: u128,
+    prefix: u32,
+}
+
+impl Net {
+    fn bits(&self) -> u32 {
+        if self.v6 { 128 } else { 32 }
+    }
+    fn mask(&self, p: u32) -> u128 {
+        let full = if self.v6 { u128::MAX } else { u32::MAX as u128 };
+        if p == 0 { 0 } else { full & (full << (self.bits() - p)) }
+    }
+    fn text(&self) -> String {
+        if self.v6 {
+            format!("{}/{}", Ipv6Addr::from(self.addr), self.prefix)
+        } else {
+            format!("{}/{}", Ipv4Addr::from(self.addr as u32), self.prefix)
+        }
+    }
+}
+
+fn parse_net(v: &Value) -> Result<Net, &'static str> {
+    let s = v.as_str().ok_or("TYPE")?;
+    let (a, p) = s.split_once('/').ok_or("CIDR")?;
+    if p.is_empty() || !p.bytes().all(|b| b.is_ascii_digit()) || p.len() > 3 {
+        return Err("CIDR");
+    }
+    let prefix: u32 = p.parse().map_err(|_| "CIDR")?;
+    let (v6, addr) = if a.contains(':') {
+        (true, u128::from(a.parse::<Ipv6Addr>().map_err(|_| "CIDR")?))
+    } else {
+        (false, u32::from(a.parse::<Ipv4Addr>().map_err(|_| "CIDR")?) as u128)
+    };
+    let mut n = Net { v6, addr, prefix };
+    if prefix > n.bits() {
+        return Err("CIDR");
+    }
+    n.addr &= n.mask(prefix);
+    Ok(n)
+}
+
+/// The subnets of a network at a longer prefix, in address order (at most 4096).
+fn cidr_split(args: &[Value]) -> Result<Value, &'static str> {
+    arity(args, 2)?;
+    let n = parse_net(&args[0])?;
+    let np = args[1].as_u64().ok_or("TYPE")? as u32;
+    if np < n.prefix || np > n.bits() {
+        return Err("DOMAIN");
+    }
+    if np - n.prefix > 12 {
+        return Err("LIMIT");
+    }
+    let count = 1u128 << (np - n.prefix);
+    let step = 1u128 << (n.bits() - np);
+    let out: Vec<String> = (0..count).map(|i| Net { v6: n.v6, addr: n.addr + i * step, prefix: np }.text()).collect();
+    Ok(json!(out))
+}
+
+/// The smallest set of networks covering exactly the union of the inputs
+/// (overlaps removed, adjacent halves joined), sorted.
+fn cidr_merge(args: &[Value]) -> Result<Value, &'static str> {
+    arity(args, 1)?;
+    let list = args[0].as_array().ok_or("TYPE")?;
+    if list.is_empty() {
+        return Err("EMPTY");
+    }
+    if list.len() > 100_000 {
+        return Err("LIMIT");
+    }
+    let mut nets: Vec<Net> = list.iter().map(parse_net).collect::<Result<_, _>>()?;
+    if nets.iter().any(|n| n.v6 != nets[0].v6) {
+        return Err("DOMAIN"); // IPv4 and IPv6 do not merge
+    }
+    nets.sort();
+    // drop networks inside an earlier one
+    let mut kept: Vec<Net> = Vec::new();
+    for n in nets {
+        if let Some(last) = kept.last() {
+            if last.prefix <= n.prefix && (n.addr & last.mask(last.prefix)) == last.addr {
+                continue;
+            }
+        }
+        kept.push(n);
+    }
+    // join sibling halves until nothing changes
+    loop {
+        let mut joined = false;
+        let mut out: Vec<Net> = Vec::new();
+        for n in kept {
+            if let Some(last) = out.last().copied() {
+                if last.prefix == n.prefix && last.prefix > 0 {
+                    let parent = last.mask(last.prefix - 1);
+                    if (last.addr & parent) == (n.addr & parent) && last.addr != n.addr {
+                        out.pop();
+                        out.push(Net { v6: n.v6, addr: last.addr & parent, prefix: last.prefix - 1 });
+                        joined = true;
+                        continue;
+                    }
+                }
+            }
+            out.push(n);
+        }
+        kept = out;
+        if !joined {
+            break;
+        }
+    }
+    Ok(json!(kept.iter().map(Net::text).collect::<Vec<_>>()))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -186,5 +304,7 @@ mod tests {
         }
         assert_eq!(run("data.luhn_valid", json!(["4539 1488 0343 6467"])).unwrap(), json!(true));
         assert_eq!(run("data.luhn_digit", json!(["7992739871"])).unwrap(), json!(3));
+        assert_eq!(run("net.cidr_merge", json!([["10.0.0.0/25", "10.0.0.128/25", "10.0.0.5/32"]])).unwrap(), json!(["10.0.0.0/24"]));
+        assert_eq!(run("net.cidr_split", json!(["2001:db8::/32", 34])).unwrap().as_array().unwrap().len(), 4);
     }
 }

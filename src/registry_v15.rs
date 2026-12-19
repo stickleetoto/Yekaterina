@@ -28,7 +28,7 @@ pub const V15_SIGNATURE_COUNT: usize = 320;
 
 pub const V14_BUILTIN_COUNT: usize = 1429;
 pub const V15_CAD_COUNT: usize = 57;
-pub const V2_COUNT: usize = 101;
+pub const V2_COUNT: usize = 103;
 pub const BUILTIN_COUNT: usize = V14_BUILTIN_COUNT + V15_CAD_COUNT + V2_COUNT;
 
 /// v1.5 2D CAD geometry, implemented in `src/cad_v15.rs`. Points are `[x, y]`,
@@ -431,6 +431,10 @@ pub const V2_OPERATIONS: &[OperationSpec] = &[
         "whether a digit string such as a card or IMEI number passes the Luhn mod 10 check"),
     op("data.luhn_digit", &["luhn_check_digit", "mod10_check_digit"], &["digits"], "integer",
         "Luhn mod 10 check digit to append to a digit string"),
+    op("net.cidr_split", &["subnet_split", "split_network"], &["cidr", "new_prefix"], "string[]",
+        "split an IPv4 or IPv6 CIDR network into subnets of a longer prefix"),
+    op("net.cidr_merge", &["cidr_aggregate", "summarize_networks"], &["cidrs"], "string[]",
+        "merge IPv4 or IPv6 CIDR networks into the smallest covering set (route summarization, overlaps removed)"),
 ];
 
 const fn op(
@@ -2585,8 +2589,8 @@ mod tests {
         assert_eq!(legacy::OPERATIONS.len(), V14_BUILTIN_COUNT);
         assert_eq!(V15_CAD_OPERATIONS.len(), V15_CAD_COUNT);
         assert_eq!(V2_OPERATIONS.len(), V2_COUNT);
-        assert_eq!(OPERATIONS.len(), 1587);
-        assert_eq!(OPERATIONS.iter().count(), 1587);
+        assert_eq!(OPERATIONS.len(), 1589);
+        assert_eq!(OPERATIONS.iter().count(), 1589);
         let left: Vec<&str> = OPERATIONS
             .iter()
             .filter(|spec| spec.args == UNNAMED_ARGS)
