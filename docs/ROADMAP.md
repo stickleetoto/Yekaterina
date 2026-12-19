@@ -177,51 +177,57 @@ area checks; additions: polygon centroid/area with holes for any input,
 point-in-polygon with boundary policy, arc length/area helpers, B-spline and
 Bezier evaluation, DXF entity helpers (ellipse, spline control points).
 
-**v2.6 CAD standards and mechanical design** (`cad.*`). ISO 286 extended to
-all hole classes up to 3,150 mm with the ISO 286-2 reference; ISO metric
-fine-thread tolerance classes (6g/6H limits); keys and keyways (ISO 773/DIN
-6885), O-ring grooves (ISO 3601), bearing fits, gear geometry (module, pitch
-diameter, centre distance); each table transcribed and double-checked like ISO
-286.
+*Order changed 2026-12-20:* CAD standards (previously v2.6) moved to v2.13. Its
+deliverables are tables transcribed from the standards and need the standard
+texts for a second, independent transcription; the verification-first themes
+for the families with the least value coverage (mechanics, electrical,
+thermofluids, waves and geodesy) come first.
 
-**v2.7 Mechanics and materials** (`mech`, `phys`, `eng` mechanical). Beam
+**v2.6 Mechanics and materials** (`mech`, `phys`, `eng` mechanical). Beam
 formulas (simply supported, cantilever: deflection, moment, shear) with sign
 conventions; stress transformation and Mohr circle; buckling (Euler,
 Johnson); springs (helical spring rate, stress with Wahl factor); fatigue
 (Goodman, Soderberg); material property table with sources.
 
-**v2.8 Electrical** (`elec`, `eng` electrical, `xfmr`). Series/parallel
+**v2.7 Electrical** (`elec`, `eng` electrical, `xfmr`). Series/parallel
 networks, AC impedance with complex numbers, power factor and three-phase
 power, RC/RL/RLC transients and resonance, wire gauge (AWG <-> mm2) and
 ampacity tables with sources, E-series preferred values (E6-E192), PCB trace
 width (IPC-2221) and via current.
 
-**v2.9 Thermodynamics, fluids and chemistry** (`thermo`, `fluid`, `chem`).
+**v2.8 Thermodynamics, fluids and chemistry** (`thermo`, `fluid`, `chem`).
 Unit-explicit ideal gas and phase-change; pipe flow (Darcy-Weisbach with
 Colebrook / Swamee-Jain), pump power, Reynolds regimes; heat exchanger LMTD
 and effectiveness-NTU; chemistry: molar mass from a formula string,
 stoichiometry balance check, pH of weak acids/bases, dilution.
 
-**v2.10 Waves, optics, astronomy and geodesy** (`wave`, `optics`, `astro`,
+**v2.9 Waves, optics, astronomy and geodesy** (`wave`, `optics`, `astro`,
 `geod`). Fix `geod.deg_to_dms` sign; WGS84 geodesics (Vincenty or Karney)
 against GeographicLib values; UTM conversion; lens and mirror sign
 conventions stated; Doppler (relativistic and classical) named; orbital
 elements helpers.
 
-**v2.11 Data, networks, colour and time** (`data`, `net`, `color`, `time`).
+**v2.10 Data, networks, colour and time** (`data`, `net`, `color`, `time`).
 IPv6 parity with IPv4 helpers, CIDR split/merge, checksum and CRC catalogue
 with standard test vectors ("123456789"), colour spaces against
 CIE/sRGB references (Lab, LCh, OKLab, delta-E 2000), data-size and rate
 conversions with SI vs IEC prefixes.
 
-**v2.12 Units, percentages and finance** (`unit`, `pct`, `fin`). Unit tables
+**v2.11 Units, percentages and finance** (`unit`, `pct`, `fin`). Unit tables
 checked against NIST SP 811 values; finance against spreadsheet definitions
 (NPV, IRR, XIRR, PMT, amortization schedule, day-count conventions).
 
-**v2.13 Signals and control** (`signal` and new operations). FFT parity with
+**v2.12 Signals and control** (`signal` and new operations). FFT parity with
 numpy, window functions, filters (biquad coefficients for low/high/band-pass,
 FIR design by windowing), step and frequency response of first/second-order
 systems, PID discrete update.
+
+**v2.13 CAD standards and mechanical design** (`cad.*`). ISO 286 extended to
+all hole classes up to 3,150 mm with the ISO 286-2 reference; ISO metric
+fine-thread tolerance classes (6g/6H limits); keys and keyways (ISO 773/DIN
+6885), O-ring grooves (ISO 3601), bearing fits, gear geometry (module, pitch
+diameter, centre distance); each table transcribed and double-checked like ISO
+286.
 
 ### v3 - new capability
 | Version | Theme | Deliverables |
