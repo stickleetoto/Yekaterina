@@ -28,7 +28,7 @@ pub const V15_SIGNATURE_COUNT: usize = 320;
 
 pub const V14_BUILTIN_COUNT: usize = 1429;
 pub const V15_CAD_COUNT: usize = 57;
-pub const V2_COUNT: usize = 103;
+pub const V2_COUNT: usize = 107;
 pub const BUILTIN_COUNT: usize = V14_BUILTIN_COUNT + V15_CAD_COUNT + V2_COUNT;
 
 /// v1.5 2D CAD geometry, implemented in `src/cad_v15.rs`. Points are `[x, y]`,
@@ -435,6 +435,14 @@ pub const V2_OPERATIONS: &[OperationSpec] = &[
         "split an IPv4 or IPv6 CIDR network into subnets of a longer prefix"),
     op("net.cidr_merge", &["cidr_aggregate", "summarize_networks"], &["cidrs"], "string[]",
         "merge IPv4 or IPv6 CIDR networks into the smallest covering set (route summarization, overlaps removed)"),
+    op("color.rgb_to_lab", &["rgb_to_cielab", "srgb_to_lab"], &["rgb"], "number[]",
+        "CIE L*a*b* colour (D65) of an sRGB colour with channels 0-255"),
+    op("color.lab_to_rgb", &["cielab_to_rgb", "lab_to_srgb"], &["lab"], "number[]",
+        "sRGB colour with channels 0-255 of a CIE L*a*b* colour (D65); out-of-gamut colours are refused"),
+    op("color.rgb_to_oklab", &["oklab", "srgb_to_oklab"], &["rgb"], "number[]",
+        "OKLab perceptual colour coordinates of an sRGB colour with channels 0-255"),
+    op("color.delta_e_2000", &["ciede2000", "color_difference"], &["lab1", "lab2"], "number",
+        "CIEDE2000 colour difference between two CIE L*a*b* colours"),
 ];
 
 const fn op(
@@ -2589,8 +2597,8 @@ mod tests {
         assert_eq!(legacy::OPERATIONS.len(), V14_BUILTIN_COUNT);
         assert_eq!(V15_CAD_OPERATIONS.len(), V15_CAD_COUNT);
         assert_eq!(V2_OPERATIONS.len(), V2_COUNT);
-        assert_eq!(OPERATIONS.len(), 1589);
-        assert_eq!(OPERATIONS.iter().count(), 1589);
+        assert_eq!(OPERATIONS.len(), 1593);
+        assert_eq!(OPERATIONS.iter().count(), 1593);
         let left: Vec<&str> = OPERATIONS
             .iter()
             .filter(|spec| spec.args == UNNAMED_ARGS)

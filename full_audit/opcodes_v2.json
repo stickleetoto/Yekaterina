@@ -1,6 +1,6 @@
 {
  "version": "2",
- "count": 103,
+ "count": 107,
  "registry_status": "registered",
  "note": "Operations added by the v2 themes (docs/ROADMAP.md), registered in src/registry_v15.rs V2_OPERATIONS in this order. modules names the file that dispatches each theme's operations; values are checked by verify/themes/.",
  "themes": {
@@ -164,7 +164,11 @@
     "data.luhn_valid",
     "data.luhn_digit",
     "net.cidr_split",
-    "net.cidr_merge"
+    "net.cidr_merge",
+    "color.rgb_to_lab",
+    "color.lab_to_rgb",
+    "color.rgb_to_oklab",
+    "color.delta_e_2000"
    ]
   }
  },
@@ -271,6 +275,10 @@
   "data.luhn_valid",
   "data.luhn_digit",
   "net.cidr_split",
-  "net.cidr_merge"
+  "net.cidr_merge",
+  "color.rgb_to_lab",
+  "color.lab_to_rgb",
+  "color.rgb_to_oklab",
+  "color.delta_e_2000"
  ]
 }
