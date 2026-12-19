@@ -84,7 +84,20 @@ first to zero.
 (`full_audit/discovery_v24_linalg_holdout.json`): top-1 72.2 %, top-5 86.1 %
 (sentences 66.7 %, keywords 100 %). Gated at this level.
 
-## Deferred to v2.4.1
+## v2.4.1: matrix exponential and rotations (6 operations)
 
-Matrix exponential (Pade with scaling and squaring) and 3D rotation helpers
-(quaternion <-> matrix <-> Euler angles with stated conventions).
+- `mat.expm(A)`: scaling and squaring with the [13/13] Pade approximant
+  (Higham 2005, as scipy.linalg.expm); matches mpmath at 50 digits to 1e-13.
+- `rot.quat_to_matrix(q)`, `rot.matrix_to_quat(R)`, `rot.quat_multiply(q1,
+  q2)`: quaternions are `[w, x, y, z]` (scalar first; scipy uses scalar last),
+  normalised on input, w >= 0 on output; q1 q2 is q2 followed by q1.
+- `rot.euler_to_matrix(angles, seq)`, `rot.matrix_to_euler(R, seq)`: radians,
+  active rotations; `seq` as scipy: lowercase extrinsic (`"xyz"`: R = Rz Ry
+  Rx), uppercase intrinsic (`"XYZ"`: R = Rx Ry Rz), all 12 axis orders; at
+  gimbal lock the third angle is 0 (scipy's rule). Matrices must be rotations
+  (orthonormal, det +1, to 1e-8).
+
+Reference file `verify/themes/linalg_rotations.py`: all 24 sequences against
+scipy's Rotation, gimbal lock for each, expm against mpmath and scipy.
+Held-out discovery (`full_audit/discovery_v241_holdout.json`, 10 requests):
+top-1 50.0 %, top-5 80.0 %; gated.

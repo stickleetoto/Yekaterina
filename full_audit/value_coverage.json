@@ -1,6 +1,6 @@
 {
- "total": 1019,
- "visible": 1417,
+ "total": 1025,
+ "visible": 1423,
  "families": {
   "alg": 41,
   "astro": 12,
@@ -26,7 +26,7 @@
   "info": 25,
   "int": 31,
   "linalg": 21,
-  "mat": 48,
+  "mat": 49,
   "math": 46,
   "mech": 5,
   "net": 16,
@@ -39,6 +39,7 @@
   "predicate": 12,
   "prob": 85,
   "reg": 30,
+  "rot": 5,
   "series": 16,
   "signal": 16,
   "special": 21,

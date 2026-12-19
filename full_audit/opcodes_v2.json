@@ -1,6 +1,6 @@
 {
  "version": "2",
- "count": 44,
+ "count": 50,
  "registry_status": "registered",
  "note": "Operations added by the v2 themes (docs/ROADMAP.md), registered in src/registry_v15.rs V2_OPERATIONS in this order. modules names the file that dispatches each theme's operations; values are checked by verify/themes/.",
  "themes": {
@@ -72,6 +72,17 @@
     "prob.poisson_sf",
     "prob.binomial_sf"
    ]
+  },
+  "v2.4.1 Rotations and matrix exponential": {
+   "module": "src/rotation_v2.rs",
+   "opcodes": [
+    "mat.expm",
+    "rot.quat_to_matrix",
+    "rot.matrix_to_quat",
+    "rot.euler_to_matrix",
+    "rot.matrix_to_euler",
+    "rot.quat_multiply"
+   ]
   }
  },
  "opcodes": [
@@ -118,6 +129,12 @@
   "prob.lognormal_ppf",
   "prob.weibull_ppf",
   "prob.poisson_sf",
-  "prob.binomial_sf"
+  "prob.binomial_sf",
+  "mat.expm",
+  "rot.quat_to_matrix",
+  "rot.matrix_to_quat",
+  "rot.euler_to_matrix",
+  "rot.matrix_to_euler",
+  "rot.quat_multiply"
  ]
 }

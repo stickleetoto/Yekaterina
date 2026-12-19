@@ -93,6 +93,7 @@ pub mod server;
 pub mod signal;
 pub mod selftest;
 pub mod special_functions;
+pub mod rotation_v2;
 pub mod stats_v2;
 pub mod stats;
 pub mod storage;
