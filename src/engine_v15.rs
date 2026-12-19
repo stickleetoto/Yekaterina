@@ -9,7 +9,17 @@ use serde_json::Value;
 
 use crate::{cad_3d_v15, cad_mech_v15, cad_std_v15, cad_v15, engine_v14, fixes_v2, guards_v15, math_v2, numeric_v2, numtheory_v2, registry};
 
+/// Every operation runs inside `catch_unwind`: a panic in any layer (the
+/// theme references found `alg.floor_div(-2^63, -1)` and
+/// `series.chebyshev_eval` with no coefficients) used to end the job without a
+/// reply, so the client waited until its timeout. It is now the error
+/// `INTERNAL`, and the server keeps serving.
 pub fn execute(opcode: &str, args: &[Value]) -> Result<Value, &'static str> {
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| execute_unguarded(opcode, args)))
+        .unwrap_or(Err("INTERNAL"))
+}
+
+fn execute_unguarded(opcode: &str, args: &[Value]) -> Result<Value, &'static str> {
     let spec = registry::resolve(opcode).ok_or("OP")?;
     guards_v15::check(spec.opcode, args)?;
     // Fixes for frozen operations found by the v2 theme references.
@@ -59,6 +69,13 @@ mod tests {
         assert_eq!(execute("eng.flow_rate", &[json!(-2.0), json!(3.0)]), Err("DOMAIN"));
         assert_eq!(execute("fluid.flow_rate", &[json!(2.0), json!(3.0)]).unwrap(), json!(6.0));
         assert_eq!(execute("phys.density", &[json!(-4.0), json!(2.0)]), Err("DOMAIN"));
+    }
+
+    #[test]
+    fn a_panicking_operation_is_an_error() {
+        // was a panic (index out of bounds) and no reply
+        assert_eq!(execute("series.chebyshev_eval", &[json!({"c": [], "lo": -1, "hi": 1}), json!(0)]), Err("INTERNAL"));
+        assert!(execute("math.abs", &[json!(-2)]).is_ok());
     }
 
     #[test]
