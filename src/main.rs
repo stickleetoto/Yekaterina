@@ -3,8 +3,20 @@
 //! v1.1 moved the module set into `src/lib.rs` so the engine can be benchmarked
 //! and tested in-process. This binary is otherwise unchanged from v1.0.0: same
 //! runtime, same transport, same service.
+//!
+//! v2.2 puts a line filter between stdin and the MCP service: a line that is
+//! not JSON (malformed, or a number outside f64 such as 1e400) used to be
+//! dropped by the transport without a reply, so the client waited for its
+//! timeout. Such a line now gets a JSON-RPC parse error (-32700); every other
+//! line reaches the service unchanged.
 
-use rmcp::{ServiceExt, transport::stdio};
+use std::io::Write;
+use std::pin::Pin;
+use std::sync::{Arc, Mutex};
+use std::task::{Context, Poll};
+
+use rmcp::ServiceExt;
+use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use yekaterina::{pool, server::Yekaterina};
 
 /// Workers used when nothing is configured.
@@ -100,7 +112,106 @@ async fn main() -> anyhow::Result<()> {
             std::process::exit(2);
         }
     };
-    let service = Yekaterina::with_workers(workers).serve(stdio()).await?;
+    // stdin -> filter -> service input. Service output goes straight to
+    // stdout through a line-buffered writer shared with the filter's parse
+    // errors, so a reply is never interleaved within another.
+    let (mut to_service, service_in) = tokio::io::duplex(1 << 20);
+    let stdout = Arc::new(Mutex::new(LineOut { pending: Vec::new(), out: std::io::stdout() }));
+    let service_out = SharedStdout(stdout.clone());
+    tokio::spawn(async move {
+        let mut lines = BufReader::new(tokio::io::stdin()).lines();
+        while let Ok(Some(line)) = lines.next_line().await {
+            // A full parse: IgnoredAny would accept numbers outside f64.
+            if line.trim().is_empty() || serde_json::from_str::<serde_json::Value>(&line).is_ok() {
+                let mut bytes = line.into_bytes();
+                bytes.push(b'\n');
+                if to_service.write_all(&bytes).await.is_err() {
+                    break;
+                }
+            } else {
+                let reply = parse_error(&line);
+                let mut out = stdout.lock().unwrap_or_else(|e| e.into_inner());
+                let _ = out.line(reply.as_bytes());
+            }
+        }
+        let _ = to_service.shutdown().await;
+    });
+
+    let service = Yekaterina::with_workers(workers).serve((service_in, service_out)).await?;
     service.waiting().await?;
     Ok(())
+}
+
+/// stdout with whole-line writes: bytes from the service are held until a
+/// newline, then written and flushed under the lock that parse-error replies
+/// also take.
+struct LineOut {
+    pending: Vec<u8>,
+    out: std::io::Stdout,
+}
+
+impl LineOut {
+    fn line(&mut self, bytes: &[u8]) -> std::io::Result<()> {
+        let mut lock = self.out.lock();
+        lock.write_all(bytes)?;
+        lock.write_all(b"\n")?;
+        lock.flush()
+    }
+
+    fn push(&mut self, bytes: &[u8]) -> std::io::Result<()> {
+        self.pending.extend_from_slice(bytes);
+        if let Some(end) = self.pending.iter().rposition(|&b| b == b'\n') {
+            let mut lock = self.out.lock();
+            lock.write_all(&self.pending[..=end])?;
+            lock.flush()?;
+            self.pending.drain(..=end);
+        }
+        Ok(())
+    }
+}
+
+struct SharedStdout(Arc<Mutex<LineOut>>);
+
+impl tokio::io::AsyncWrite for SharedStdout {
+    fn poll_write(self: Pin<&mut Self>, _: &mut Context<'_>, buf: &[u8]) -> Poll<std::io::Result<usize>> {
+        let mut out = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        Poll::Ready(out.push(buf).map(|()| buf.len()))
+    }
+
+    fn poll_flush(self: Pin<&mut Self>, _: &mut Context<'_>) -> Poll<std::io::Result<()>> {
+        Poll::Ready(Ok(()))
+    }
+
+    fn poll_shutdown(self: Pin<&mut Self>, _: &mut Context<'_>) -> Poll<std::io::Result<()>> {
+        let mut out = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        let rest = std::mem::take(&mut out.pending);
+        Poll::Ready(if rest.is_empty() { Ok(()) } else { out.line(&rest) })
+    }
+}
+
+/// JSON-RPC 2.0 parse error for a line that is not JSON. The id is recovered
+/// when the line names one plainly (`"id": 7` or `"id": "abc"`), so the
+/// client can match the reply; otherwise it is null, as the spec requires.
+fn parse_error(line: &str) -> String {
+    serde_json::json!({
+        "jsonrpc": "2.0",
+        "id": request_id(line),
+        "error": {"code": -32700, "message": "Parse error: the request is not valid JSON (numbers must fit in f64)"},
+    })
+    .to_string()
+}
+
+fn request_id(line: &str) -> serde_json::Value {
+    let Some(at) = line.find("\"id\"") else { return serde_json::Value::Null };
+    let rest = line[at + 4..].trim_start();
+    let Some(rest) = rest.strip_prefix(':') else { return serde_json::Value::Null };
+    let rest = rest.trim_start();
+    if let Some(body) = rest.strip_prefix('"') {
+        return match body.find('"') {
+            Some(end) if !body[..end].contains('\\') => serde_json::Value::String(body[..end].to_owned()),
+            _ => serde_json::Value::Null,
+        };
+    }
+    let digits: String = rest.chars().take_while(|c| c.is_ascii_digit() || *c == '-').collect();
+    digits.parse::<i64>().map(serde_json::Value::from).unwrap_or(serde_json::Value::Null)
 }

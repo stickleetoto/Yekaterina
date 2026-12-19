@@ -68,6 +68,23 @@ const CHECKS: &[Check] = &[
         expect: || json!(1.0 / 6.0),
         tol: 1e-15,
     },
+    // v2.1 and v2.2 layers: exact fractions, number theory, special functions,
+    // the v2.2 solvers and the v2 expression language.
+    Check { op: "frac.add", args: || json!(["1/3", "1/6"]), pointer: "", expect: || json!("1/2"), tol: 0.0 },
+    Check { op: "alg.prime_factors", args: || json!([18446744030759878681u64]), pointer: "", expect: || json!([[4294967291u64, 2]]), tol: 0.0 },
+    // digamma(1) = -Euler-Mascheroni constant.
+    Check { op: "special.digamma", args: || json!([1]), pointer: "", expect: || json!(-0.5772156649015329), tol: 2e-15 },
+    // The root of cos x = x (Dottie number).
+    Check { op: "num.root_brent", args: || json!([{"e": "cos(x) - x"}, 0, 1]), pointer: "", expect: || json!(0.7390851332151607), tol: 1e-12 },
+    // Gaussian integral over the real line: sqrt(pi).
+    Check {
+        op: "num.integrate_adaptive",
+        args: || json!([{"e": "exp(-x^2)"}, "-inf", "inf"]),
+        pointer: "/value",
+        expect: || json!(1.772453850905516),
+        tol: 1e-12,
+    },
+    Check { op: "cplx.sqrt", args: || json!([[-4, 0]]), pointer: "", expect: || json!([0.0, 2.0]), tol: 0.0 },
 ];
 
 /// Outcome of one check: the operation, whether it passed, and the value got.

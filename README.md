@@ -6,20 +6,20 @@ Yekaterina is a deterministic compute engine for LLM agents over MCP. It keeps t
 
 ## Stable release
 
-**Yekaterina v2.1.1** completes the math theme of the verified-core line: every math operation checked against an independent reference, fourteen defects fixed, prime operations near 2^64 sped up from seconds to milliseconds, and 26 operations added, including exact fractions (`frac.*`) and modular arithmetic (`int.mod_*`, `int.crt`). v2.0.0 added `yekaterina selftest`; v1.5.1 was the search release and v1.5.0 the CAD release.
+**Yekaterina v2.2.0** is the numerical-methods theme of the verified-core line: every `num`, `series`, `special`, `optimize`, `ode` and `cplx` operation checked against mpmath or exact references, 52 defects fixed (special functions now accurate to about 1e-15), every request answered even when an operation fails or a line cannot be decoded, and Brent roots, adaptive Gauss-Kronrod integration (infinite limits) and polynomial roots added with an expression language that has functions. v2.1 was the math theme, v2.0 added `yekaterina selftest`. v2.0.0 added `yekaterina selftest`; v1.5.1 was the search release and v1.5.0 the CAD release.
 
-| Metric | v2.1.1 |
+| Metric | v2.2.0 |
 |---|---:|
-| Operations | **1,512** (1,429 + 57 CAD + 26 math) |
+| Operations | **1,517** (1,429 + 57 CAD + 31 v2) |
 | MCP tools | **3** |
 | MCP schema footprint | **412 tokens / 1,725 bytes** |
-| Value-checked operations | **822 / 1,399** (gated per family; all 184 math) |
+| Value-checked operations | **887 / 1,404** (gated per family; all math and numerical) |
 | Golden regression corpus | **527/527** |
 | Frozen v1.2 Full Capability Audit | **1,410/1,410** |
 | Discovery from a sentence, held-out requests | **73.9 %** top-1, **91.3 %** top-5 (v1.5.0: 13.0 %) |
 | CAD discovery, held-out requests | **84.2 %** top-1, **98.2 %** top-5 |
 | Default workers | **1** |
-| Package version | **2.1.1** |
+| Package version | **2.2.0** |
 | MCP advertised version | **1.0.0** (compatibility-gated) |
 
 The three MCP tools remain:
@@ -45,7 +45,7 @@ Standards tables are transcribed from the standards and checked in CI against a 
 
 v1.5.1 adds word matching over all operations and 983 descriptive summaries, so `yk.find` finds general operations from ordinary sentences, with every earlier result in its place.
 
-See [v2.1.1 release notes](releases/v2.1.1/RELEASE_NOTES.md), [v2.1.0 release notes](releases/v2.1.0/RELEASE_NOTES.md), [v2.0.0 release notes](releases/v2.0.0/RELEASE_NOTES.md), [v1.5.1 release notes](releases/v1.5.1/RELEASE_NOTES.md) and [v1.5.0 release notes](releases/v1.5.0/RELEASE_NOTES.md).
+See [v2.2.0 release notes](releases/v2.2.0/RELEASE_NOTES.md), [v2.1.1 release notes](releases/v2.1.1/RELEASE_NOTES.md), [v2.1.0 release notes](releases/v2.1.0/RELEASE_NOTES.md), [v2.0.0 release notes](releases/v2.0.0/RELEASE_NOTES.md), [v1.5.1 release notes](releases/v1.5.1/RELEASE_NOTES.md) and [v1.5.0 release notes](releases/v1.5.0/RELEASE_NOTES.md).
 
 ## Development
 
