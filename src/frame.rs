@@ -152,7 +152,9 @@ fn cross(args:&[Value])->Result<Value,&'static str>{
     Ok(tagged_json(&fa,"v",[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]))
 }
 fn distance(args:&[Value])->Result<Value,&'static str>{
-    if args.len()!=2{return Err("ARG");} let (fa,a)=tagged_value(&args[0],"p")?; let (fb,b)=tagged_value(&args[1],"p")?; if fa!=fb{return Err("FRAME");} let d=sub(a,b); Ok(json!((d[0]*d[0]+d[1]*d[1]+d[2]*d[2]).sqrt()))
+    if args.len()!=2{return Err("ARG");} let (fa,a)=tagged_value(&args[0],"p")?; let (fb,b)=tagged_value(&args[1],"p")?; if fa!=fb{return Err("FRAME");} // v2.4: halves and hypot, so neither a - b nor the squares overflow or
+    // underflow (distance of 1e-200 was 0, of 1e200 null).
+    let d=[a[0]/2.0-b[0]/2.0,a[1]/2.0-b[1]/2.0,a[2]/2.0-b[2]/2.0]; let r=2.0*d[0].hypot(d[1]).hypot(d[2]); if !r.is_finite(){return Err("NONFINITE");} Ok(json!(r))
 }
 fn basis(args:&[Value])->Result<Value,&'static str>{
     if args.len()!=1{return Err("ARG");} let t=transform(&args[0])?;
