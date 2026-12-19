@@ -151,6 +151,12 @@ the +/-2 % gate).
   inverse reports NO_CONVERGE for nearly antipodal points (Karney's algorithm
   is not implemented); `geod.utm_to_latlon` refuses results outside the UTM
   band [-80.5, 84.5].
+- **Per-call cost drift since v2.6 (open):** paired A/B of published
+  binaries is noisy (v2.6.0 -> v2.9.0 measured +1.2 % and, minutes earlier,
+  "slower"); `batch.scalar_10000_chunked` is consistently +4 % to +9 %. Each
+  release passed against its predecessor; the cumulative fix layers
+  (`fixes_*_v2`) are the likely cost. v2.10 dispatches theme modules by family.
+  Follow-up: route the fix layers by family too and re-measure.
 - **IPv6 coverage (v2.10):** `net.cidr_normalize`, `net.supernet`,
   `net.cidr_split` and `net.cidr_merge` take IPv6; the other `net` helpers are
   IPv4-only, as their argument names say.
