@@ -26,18 +26,20 @@
 | v2.1.1 | 2026-12-20 | Math: number theory, fractions, radix |
 | v2.2.0 | 2026-12-20 | Numerical methods |
 | v2.3.0 | 2026-12-20 | Statistics and probability |
+| v2.4.0 | 2026-12-20 | Linear algebra and vectors |
 
 ## Where it stands (2026-12-20)
 
 | Area | Measure | Now |
 |---|---|---|
 | Operations | registered | 1,530 (57 CAD, 44 v2) |
-| Correctness | visible operations value-checked (`value_coverage.py`) | 981 of 1,417 after v2.3 (v2.0: 726 of 1,373) |
+| Correctness | visible operations value-checked (`value_coverage.py`) | 1,019 of 1,417 after v2.4 (v2.0: 726 of 1,373) |
 | Discovery, general held-out | sentence / keyword top-1 | 73.9 % / 78.3 % (v1.5.0: 13.0 % / 65.2 %) |
 | Discovery, CAD held-out | top-1 | 84.2 % |
 | Discovery, math held-out (v2.1) | top-1 / top-5 | 74.0 % / 86.0 % |
 | Discovery, numeric held-out (v2.2) | top-1 / top-5 | 47.7 % / 77.3 % |
 | Discovery, statistics held-out (v2.3) | top-1 / top-5 | 76.1 % / 80.4 % |
+| Discovery, linear algebra held-out (v2.4) | top-1 / top-5 | 72.2 % / 86.1 % |
 | Speed | per call vs v1.4.0, paired A/B | within +/-2 % |
 | Speed | `yk.find` per MCP call | about 2.2 ms |
 | Distribution | platforms / installer | Windows x64 ZIP only, manual MCP config |
@@ -161,6 +163,11 @@ numpy parity with tolerances scaled by condition number; singular and
 near-singular contracts; additions: QR, Cholesky, LU with pivots exposed,
 least-squares solve, matrix exponential (Pade), 3D rotation helpers
 (quaternion <-> matrix <-> Euler) with conventions stated.
+*Shipped in v2.4.0:* all four families value-checked (111 operations), 62
+defects fixed (one-sided Jacobi SVD, relative singularity thresholds, scaled
+vector operations, CGS2 QR), conventions recorded (`docs/THEME_LINALG.md`).
+QR, Cholesky, LU with pivots and least squares already existed. *Moved to
+v2.4.1:* matrix exponential and rotation helpers.
 
 **v2.5 CAD geometry** (`geo`, `curve`, `predicate`, the v1.5 CAD layer).
 Robust predicates (orientation, incircle) with exact fallback; polygon boolean
