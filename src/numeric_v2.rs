@@ -553,6 +553,21 @@ fn aberth(c: &[C]) -> Result<Vec<C>, &'static str> {
     if z.iter().any(|r| !r.is_finite()) {
         return Err("NONFINITE");
     }
+    // Polish: Newton steps on the polynomial itself, kept only while the
+    // residual shrinks.
+    for r in &mut z {
+        for _ in 0..3 {
+            let (p, dp) = horner(&m, *r);
+            if p == C::ZERO || dp == C::ZERO {
+                break;
+            }
+            let next = r.sub(p.div(dp));
+            if !next.is_finite() || horner(&m, next).0.abs() >= p.abs() {
+                break;
+            }
+            *r = next;
+        }
+    }
     Ok(z)
 }
 
@@ -640,7 +655,7 @@ mod tests {
     fn polynomial_roots() {
         let r = roots("alg.poly_roots", json!([1, -6, 11, -6]));
         for (got, want) in r.iter().zip([1.0, 2.0, 3.0]) {
-            assert!(close(got.0, want, 1e-13) && got.1 == 0.0, "{r:?}");
+            assert!(close(got.0, want, 3e-16) && got.1 == 0.0, "{r:?}");
         }
         let r = roots("alg.poly_roots", json!([1, 0, 1]));
         assert!(close(r[0].1, -1.0, 1e-14) && close(r[1].1, 1.0, 1e-14) && r[0].0.abs() < 1e-15, "{r:?}");
