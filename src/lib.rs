@@ -53,6 +53,7 @@ pub mod inference;
 pub mod information;
 pub mod limits;
 pub mod math_v14;
+pub mod fixes_v2;
 pub mod math_v2;
 pub mod matrix;
 pub mod mechanics;

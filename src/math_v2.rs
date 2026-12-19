@@ -38,7 +38,7 @@ pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> 
         "math.nth_root" => nth_root(args),
         "alg.primes_up_to" => primes_up_to(args),
         "alg.nth_prime" => nth_prime(args),
-        "frac.simplify" => frac_unary(args, |f| Ok(f)),
+        "frac.simplify" => frac_unary(args, Ok),
         "frac.add" => frac_binary(args, |a, b| a.add(&b)),
         "frac.sub" => frac_binary(args, |a, b| a.add(&b.neg())),
         "frac.mul" => frac_binary(args, |a, b| a.mul(&b)),
@@ -290,10 +290,8 @@ fn frac_arg(v: &Value) -> Result<Frac, &'static str> {
     match v {
         Value::String(s) => parse_frac_text(s),
         Value::Number(n) => {
-            if let Some(f) = n.as_f64() {
-                if !f.is_finite() {
-                    return Err("NONFINITE");
-                }
+            if n.as_f64().is_some_and(|f| !f.is_finite()) {
+                return Err("NONFINITE");
             }
             parse_frac_text(&n.to_string())
         }
@@ -476,7 +474,7 @@ mod tests {
         assert_eq!(run("frac.to_decimal", json!(["1/3", 5])).unwrap(), json!("0.33333"));
         assert_eq!(run("frac.to_decimal", json!(["5/2", 0])).unwrap(), json!("2"), "half to even");
         assert_eq!(run("frac.to_decimal", json!(["-1/8", 2])).unwrap(), json!("-0.12"));
-        assert_eq!(run("frac.from_float", json!([3.141592653589793, 1000])).unwrap(), json!("355/113"));
+        assert_eq!(run("frac.from_float", json!([std::f64::consts::PI, 1000])).unwrap(), json!("355/113"));
         assert_eq!(run("frac.from_float", json!([0.5, 10])).unwrap(), json!("1/2"));
         assert_eq!(run("frac.continued_fraction", json!(["415/93"])).unwrap(), json!([4, 2, 6, 7]));
         assert_eq!(run("frac.continued_fraction", json!(["-7/3"])).unwrap(), json!([-3, 1, 2]));
