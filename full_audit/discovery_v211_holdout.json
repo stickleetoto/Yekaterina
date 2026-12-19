@@ -1,8 +1,8 @@
 {
  "version": "2.1.1",
- "note": "Held-out requests for theme v2.1.1 Math (number theory, fractions, radix), written 2026-12-20 before any discovery measurement or tuning for these operations. Never use it to tune yk.find.",
- "floor_top1": 0.0,
- "floor_top5": 0.0,
+ "note": "Held-out requests for theme v2.1.1 Math (number theory, fractions, radix), written 2026-12-20 before any discovery measurement or tuning for these operations. Never use it to tune yk.find. Measured once for v2.1.1: top-1 58.3%, top-5 75.0% (sentences 52.6%, keywords 80.0%); the existing alg.crt_pair (two congruences) often ranks above int.crt.",
+ "floor_top1": 0.583,
+ "floor_top5": 0.75,
  "queries": [
   [
    "add two big numbers modulo m",
