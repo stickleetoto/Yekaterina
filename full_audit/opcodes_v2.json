@@ -1,6 +1,6 @@
 {
  "version": "2",
- "count": 16,
+ "count": 26,
  "registry_status": "registered",
  "note": "Operations added by the v2 themes (docs/ROADMAP.md), registered in src/registry_v15.rs V2_OPERATIONS in this order. modules names the file that dispatches each theme's operations; values are checked by verify/themes/.",
  "themes": {
@@ -24,6 +24,26 @@
     "frac.from_float",
     "frac.continued_fraction"
    ]
+  },
+  "v2.1.1 Number theory": {
+   "module": "src/numtheory_v2.rs",
+   "opcodes": [
+    "int.mod_add",
+    "int.mod_sub",
+    "int.mod_mul",
+    "int.mod_sqrt",
+    "int.crt",
+    "alg.carmichael"
+   ]
+  },
+  "v2.1.1 Fractions and radix": {
+   "module": "src/math_v2.rs",
+   "opcodes": [
+    "frac.from_continued_fraction",
+    "frac.pow",
+    "frac.cmp",
+    "base.convert_fraction"
+   ]
   }
  },
  "opcodes": [
@@ -42,6 +62,16 @@
   "frac.div",
   "frac.to_decimal",
   "frac.from_float",
-  "frac.continued_fraction"
+  "frac.continued_fraction",
+  "int.mod_add",
+  "int.mod_sub",
+  "int.mod_mul",
+  "int.mod_sqrt",
+  "int.crt",
+  "alg.carmichael",
+  "frac.from_continued_fraction",
+  "frac.pow",
+  "frac.cmp",
+  "base.convert_fraction"
  ]
 }

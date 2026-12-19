@@ -41,7 +41,28 @@ and `geod.deg_to_dms(12.5042)` returns seconds `15.120000000003131`. The v1.5
 `15.12`). Found while measuring discovery (2026-12-16); `yk.find` ranks the
 v1.5 operation first on ties. The frozen v1.2 implementation is unchanged.
 
+### Minor error codes in `disc.*` (found by theme v2.1)
+
+`verify/themes/math_number_theory.py` records them: `disc.digit_sum` and
+`disc.digital_root` answer `TYPE` instead of `LIMIT` for a string of more than
+a million digits, and `disc.weak_compositions` and `disc.multiset` answer
+`DOMAIN` instead of `LIMIT` when the result would overflow near 2^64. The
+values are never wrong; only the error code differs from the contract.
+
+### `alg.crt_pair` and `int.crt` overlap (found by theme v2.1.1)
+
+`alg.crt_pair` (two congruences, u64) predates `int.crt` (any number of
+congruences, big integers, moduli need not be coprime). `yk.find` often lists
+`alg.crt_pair` first for "chinese remainder theorem"
+(`full_audit/discovery_v211_holdout.json`). Both are correct where both apply.
+
 ## Resolved since the last snapshot
+
+### Thirteen math defects (theme v2.1) and slow prime operations (v2.1.1) — fixed
+
+Found by the reference files in `verify/themes/`; old and new values in
+`docs/THEME_MATH.md`. Fixed in `src/fixes_v2.rs` and `src/numtheory_v2.rs`.
+
 
 ### `expr.eval` in a parallel wave returned `NYI` — fixed
 The static finding was confirmed by execution before being acted on:

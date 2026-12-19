@@ -54,6 +54,12 @@ ERRORS = [
     ("alg.floor_div", [-(2**63), -1], "LIMIT"),            # was no answer (panic)
     ("alg.ceil_div", [-(2**63), -1], "LIMIT"),             # was no answer (panic)
     ("alg.square_pyramidal", [N64], "LIMIT"),              # was 3074457345618258602
+    # v2.1.1: '_' is not a digit (num-bigint and bigdecimal skipped it)
+    ("int.add", ["1__0", "0"], "TYPE"),                    # was "10"
+    ("int.add", ["1_", "0"], "TYPE"),                      # was "1"
+    ("int.mod_inverse", ["1_0", "7"], "TYPE"),
+    ("dec.add", ["1_0", "0"], "TYPE"),                     # was "10"
+    ("dec.mul", ["2", "1_000.5"], "TYPE"),
 ]
 
 

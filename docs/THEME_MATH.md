@@ -6,7 +6,7 @@
 
 ## Coverage
 
-All 174 visible operations of the theme are value-checked (was 100 of 158
+All 174 visible operations of the theme (184 after v2.1.1) are value-checked (was 100 of 158
 before the theme): `math` 46/46, `alg` 39/39, `disc` 28/28, `int` 26/26,
 `dec` 20/20, `bit` 11/11, `base` 4/4, `frac` 8/8.
 
@@ -60,6 +60,26 @@ denominators are limited to 4,096 digits (`LIMIT`, never a wrong value).
 50 held-out requests written before the theme
 (`full_audit/discovery_v2_math_holdout.json`), measured once: top-1 74.0 %,
 top-5 86.0 % (sentences 71.8 %, keywords 81.8 %). Gated at this level.
+
+## v2.1.1: number theory, fractions, radix
+
+| Change | Before | After |
+|---|---|---|
+| `alg.is_prime`, `next_prime`, `prev_prime`, `prime_factors`, `divisor_count`, `divisor_sum`, `totient`, `mobius` on a prime near 2^64 | 3.1-4.6 s per call (trial division) | under 2 ms (deterministic Miller-Rabin, Pollard-Brent rho; same results) |
+| `int.*`, `dec.*` with '_' in a number | "1__0" read as 10, "1_" as 1 | `TYPE` |
+
+Added (10): `int.mod_add`, `int.mod_sub`, `int.mod_mul` (big integers, result
+in 0..m-1), `int.mod_sqrt` (smaller root mod a prime p below 3.3e24, where
+Miller-Rabin with the primes up to 41 proves primality; `LIMIT` above),
+`int.crt` (any number of congruences, moduli need not be coprime, returns
+[x, lcm]), `alg.carmichael`, `frac.from_continued_fraction`, `frac.pow`,
+`frac.cmp`, `base.convert_fraction` (fractional digits between radixes 2-36,
+half to even at the requested places, trailing zeros removed).
+
+Reference file `verify/themes/math_v211.py`: 340 value cases, 48 error cases,
+5 properties (including a speed bound for large primes). Held-out discovery
+(`full_audit/discovery_v211_holdout.json`, 24 requests written before
+measuring): top-1 54.2 %, top-5 70.8 %; gated. The set note records why the first measurement (58.3 %) was not kept.
 
 ## Conventions worth knowing
 

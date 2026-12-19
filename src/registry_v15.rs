@@ -28,7 +28,7 @@ pub const V15_SIGNATURE_COUNT: usize = 320;
 
 pub const V14_BUILTIN_COUNT: usize = 1429;
 pub const V15_CAD_COUNT: usize = 57;
-pub const V2_COUNT: usize = 16;
+pub const V2_COUNT: usize = 26;
 pub const BUILTIN_COUNT: usize = V14_BUILTIN_COUNT + V15_CAD_COUNT + V2_COUNT;
 
 /// v1.5 2D CAD geometry, implemented in `src/cad_v15.rs`. Points are `[x, y]`,
@@ -211,8 +211,8 @@ pub const V15_CAD_OPERATIONS: &[OperationSpec] = &[
         "triangle mesh area, bounding box, closed check, volume, centroid and inertia tensor"),
 ];
 
-/// v2 theme operations, implemented by the theme modules (`src/math_v2.rs` for
-/// v2.1 Math). Same conventions as the rest of the registry; listed in the
+/// v2 theme operations, implemented by the theme modules (`src/math_v2.rs` and
+/// `src/numtheory_v2.rs` for v2.1 Math). Same conventions as the rest of the registry; listed in the
 /// order of the theme that added them.
 pub const V2_OPERATIONS: &[OperationSpec] = &[
     // v2.1 Math
@@ -248,6 +248,28 @@ pub const V2_OPERATIONS: &[OperationSpec] = &[
         "closest fraction to a decimal number with a denominator limit (best rational approximation)"),
     op("frac.continued_fraction", &["continued_fraction"], &["fraction"], "integer[]",
         "continued fraction expansion [a0; a1, a2, ...] of an exact fraction p/q"),
+    // v2.1.1 Math: number theory (src/numtheory_v2.rs)
+    op("int.mod_add", &["modular_add", "add_mod"], &["a", "b", "m"], "string",
+        "modular addition (a + b) mod m of big integers, result in 0..m-1"),
+    op("int.mod_sub", &["modular_sub", "sub_mod"], &["a", "b", "m"], "string",
+        "modular subtraction (a - b) mod m of big integers, result in 0..m-1"),
+    op("int.mod_mul", &["modular_mul", "mul_mod"], &["a", "b", "m"], "string",
+        "modular multiplication (a * b) mod m of big integers, result in 0..m-1"),
+    op("int.mod_sqrt", &["modular_sqrt", "sqrt_mod", "tonelli_shanks"], &["a", "p"], "string",
+        "modular square root: smaller x with x^2 = a mod prime p (quadratic residue, Tonelli-Shanks)"),
+    op("int.crt", &["chinese_remainder", "crt"], &["residues", "moduli"], "string[]",
+        "Chinese remainder theorem: x with x = r_i mod m_i for all i, as [x, lcm]; moduli need not be coprime"),
+    op("alg.carmichael", &["carmichael_lambda", "reduced_totient"], &["n"], "integer",
+        "Carmichael function lambda(n), the exponent of the multiplicative group mod n (reduced totient)"),
+    // v2.1.1 Math: fractions and radix (src/math_v2.rs)
+    op("frac.from_continued_fraction", &["continued_fraction_to_fraction", "convergent"], &["terms"], "string",
+        "exact fraction p/q from continued fraction terms [a0; a1, a2, ...]"),
+    op("frac.pow", &["fraction_pow", "fraction_power"], &["fraction", "n"], "string",
+        "raise a fraction to an integer power exactly (negative power inverts)"),
+    op("frac.cmp", &["fraction_compare", "compare_fractions"], &["a", "b"], "integer",
+        "compare two fractions exactly: -1 if a < b, 0 if equal, 1 if a > b"),
+    op("base.convert_fraction", &["convert_base_fraction", "radix_fraction"], &["number", "from_base", "to_base", "digits"], "string",
+        "convert a number with a fractional part (digits after the radix point) between bases 2 to 36"),
 ];
 
 const fn op(
@@ -2362,8 +2384,8 @@ mod tests {
         assert_eq!(legacy::OPERATIONS.len(), V14_BUILTIN_COUNT);
         assert_eq!(V15_CAD_OPERATIONS.len(), V15_CAD_COUNT);
         assert_eq!(V2_OPERATIONS.len(), V2_COUNT);
-        assert_eq!(OPERATIONS.len(), 1502);
-        assert_eq!(OPERATIONS.iter().count(), 1502);
+        assert_eq!(OPERATIONS.len(), 1512);
+        assert_eq!(OPERATIONS.iter().count(), 1512);
         let left: Vec<&str> = OPERATIONS
             .iter()
             .filter(|spec| spec.args == UNNAMED_ARGS)
