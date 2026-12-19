@@ -1,0 +1,125 @@
+{
+ "version": "2.10",
+ "note": "Held-out requests for theme v2.10 Data, networks, colour and time (data, net, color, time and the operations v2.10 adds), written 2026-12-20 before any discovery measurement or tuning for the theme. Never use it to tune yk.find.",
+ "floor_top1": 0.0,
+ "floor_top5": 0.0,
+ "queries": [
+  [
+   "crc32 of a string",
+   "data.crc",
+   "sentence"
+  ],
+  [
+   "compute the crc16 modbus checksum of these bytes",
+   "data.crc",
+   "sentence"
+  ],
+  [
+   "ip header checksum of a byte array",
+   "data.internet_checksum",
+   "sentence"
+  ],
+  [
+   "is this credit card number valid",
+   "data.luhn_valid",
+   "sentence"
+  ],
+  [
+   "check digit for an imei number",
+   "data.luhn_digit",
+   "sentence"
+  ],
+  [
+   "split a /24 network into /26 subnets",
+   "net.cidr_split",
+   "sentence"
+  ],
+  [
+   "summarize these routes into the fewest prefixes",
+   "net.cidr_merge",
+   "sentence"
+  ],
+  [
+   "convert an rgb colour to cielab",
+   "color.rgb_to_lab",
+   "sentence"
+  ],
+  [
+   "lab colour back to rgb",
+   "color.lab_to_rgb",
+   "sentence"
+  ],
+  [
+   "perceptual oklab coordinates of a colour",
+   "color.rgb_to_oklab",
+   "sentence"
+  ],
+  [
+   "how different are two colours delta e 2000",
+   "color.delta_e_2000",
+   "sentence"
+  ],
+  [
+   "broadcast address of a subnet",
+   "net.broadcast",
+   "sentence"
+  ],
+  [
+   "number of usable hosts in a /27",
+   "net.usable_host_count",
+   "sentence"
+  ],
+  [
+   "does this network contain the address",
+   "net.contains",
+   "sentence"
+  ],
+  [
+   "how long to transfer 2 gigabytes at 100 megabits per second",
+   [
+    "net.transfer_time",
+    "data.transfer_seconds"
+   ],
+   "sentence"
+  ],
+  [
+   "adler32 checksum",
+   "data.adler32",
+   "sentence"
+  ],
+  [
+   "convert rgb to hex colour code",
+   "color.rgb_to_hex",
+   "sentence"
+  ],
+  [
+   "contrast ratio between text and background colours",
+   "color.contrast_ratio",
+   "sentence"
+  ],
+  [
+   "is 2100 a leap year",
+   "time.is_leap_year",
+   "sentence"
+  ],
+  [
+   "number of days in february 2024",
+   "time.days_in_month",
+   "sentence"
+  ],
+  [
+   "cidr",
+   [
+    "net.cidr_normalize",
+    "net.cidr_split",
+    "net.cidr_merge"
+   ],
+   "keyword"
+  ],
+  [
+   "ciede2000",
+   "color.delta_e_2000",
+   "keyword"
+  ]
+ ]
+}
