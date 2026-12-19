@@ -3,8 +3,8 @@
 
 - A line that is not JSON (malformed, or a number outside f64) gets a
   JSON-RPC parse error -32700, with the id when it is plainly written.
-- A panicking operation answers the error INTERNAL and the server keeps
-  serving.
+- An operation that used to panic answers, and the server keeps serving
+  (a panic is the error INTERNAL; unit-tested in engine_v15).
 - Closing stdin ends the server with exit code 0.
 
 Usage: python scripts/verify_transport.py <yekaterina binary>
@@ -48,7 +48,7 @@ def main() -> int:
     send(call(1, "math.abs", [1]).replace("[1]", "[1e400]"))          # number outside f64
     send('{"jsonrpc":"2.0","id":"two","method":"tools/call", BROKEN')  # malformed, id recoverable
     send("not json at all")                                            # malformed, no id
-    send(call(3, "series.chebyshev_eval", [{"c": [], "lo": -1, "hi": 1}, 0]))  # panicked before v2.2
+    send(call(3, "series.chebyshev_eval", [{"c": [], "lo": -1, "hi": 1}, 0]))  # panicked before v2.2 (no reply)
     send(call(4, "math.abs", [-4]))
     deadline = time.time() + 10
     while len(order) < 5 and time.time() < deadline:
@@ -73,8 +73,10 @@ def main() -> int:
         failures.append(f"malformed with id: {replies.get(chr(34) + 'two' + chr(34))}")
     if error_code("null") != -32700:
         failures.append(f"malformed without id: {replies.get('null')}")
-    if text("3") != {"e": "INTERNAL"}:
-        failures.append(f"panic: {replies.get('3')}")
+    # Any answer will do: the panic itself is fixed (ARG), and a panic anywhere
+    # else answers INTERNAL (engine_v15 unit test a_panicking_operation_is_an_error).
+    if text("3") not in ({"e": "ARG"}, {"e": "INTERNAL"}):
+        failures.append(f"former panic: {replies.get('3')}")
     if text("4") != {"r": 4.0}:
         failures.append(f"after the errors: {replies.get('4')}")
     if code != 0:

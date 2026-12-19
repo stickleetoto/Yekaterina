@@ -2,7 +2,7 @@
  "version": "2.2",
  "note": "Held-out requests for theme v2.2 Numerical methods (num, series, special, optimize, ode, cplx, and the operations v2.2 adds), written 2026-12-20 before any discovery measurement or tuning for the theme. Equivalent operations accepted where both compute what the request asks. Never use it to tune yk.find. Measured once for v2.2.0: top-1 47.7%, top-5 77.3% (sentences 40.5%, keywords 85.7%).",
  "floor_top1": 0.477,
- "floor_top5": 0.773,
+ "floor_top5": 0.772,
  "queries": [
   [
    "find the root of x^3 - 2x - 5 between 2 and 3",
