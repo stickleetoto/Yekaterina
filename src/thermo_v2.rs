@@ -226,8 +226,11 @@ fn hx_ntu(args: &[Value]) -> Result<Value, &'static str> {
         if cr == 1.0 {
             e / (1.0 - e)
         } else {
-            // N = ln((1 - e Cr) / (1 - e)) / (1 - Cr)
-            ((1.0 - e * cr) / (1.0 - e)).ln() / (1.0 - cr)
+            // N = ln((1 - e Cr) / (1 - e)) / (1 - Cr) = log1p(e (1 - Cr) / (1 - e)) / (1 - Cr):
+            // rounding the ratio next to 1 before the log lost up to all digits
+            // for small e or Cr near 1.
+            let q = 1.0 - cr;
+            (e * q / (1.0 - e)).ln_1p() / q
         }
     } else {
         let limit = 1.0 / (1.0 + cr);
