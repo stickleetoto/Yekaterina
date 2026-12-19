@@ -22,15 +22,17 @@
 |---|---|---|
 | v1.5.1 | 2026-12-20 | Search |
 | v2.0.0 | 2026-12-20 | Platform |
+| v2.1.0 | 2026-12-20 | Math |
 
 ## Where it stands (2026-12-20)
 
 | Area | Measure | Now |
 |---|---|---|
-| Operations | registered | 1,486 (57 CAD) |
-| Correctness | visible operations value-checked by golden or a verifier | about 669 of 1,316 |
+| Operations | registered | 1,502 (57 CAD, 16 v2) |
+| Correctness | visible operations value-checked (`value_coverage.py`) | 812 of 1,389 after v2.1 (v2.0: 726 of 1,373) |
 | Discovery, general held-out | sentence / keyword top-1 | 73.9 % / 78.3 % (v1.5.0: 13.0 % / 65.2 %) |
 | Discovery, CAD held-out | top-1 | 84.2 % |
+| Discovery, math held-out (v2.1) | top-1 / top-5 | 74.0 % / 86.0 % |
 | Speed | per call vs v1.4.0, paired A/B | within +/-2 % |
 | Speed | `yk.find` per MCP call | about 2.2 ms |
 | Distribution | platforms / installer | Windows x64 ZIP only, manual MCP config |
@@ -117,6 +119,12 @@ documented and checked against `decimal`; additions where missing: integer
 square root, modular arithmetic set (modular add/mul/sqrt), Euler totient /
 Carmichael check, rational arithmetic on exact fractions, continued fractions,
 base conversion with fractional parts.
+*Shipped in v2.1.0:* Q1-Q3 for all 174 operations, 13 defects fixed,
+exact fractions and continued fractions (`frac.*`), inverse hyperbolics,
+`log1p`/`expm1`, `nth_root`, prime sieve and n-th prime. Integer square root
+(`int.sqrt`) and the totient (`alg.totient`) already existed. *Moved to
+v2.1.1:* modular add/mul/sqrt on big integers, Carmichael function, base
+conversion with fractional parts.
 
 **v2.2 Numerical methods** (`num`, `series`, `special`, `optimize`, `ode`,
 `cplx`). Accuracy tables against mpmath for special functions; convergence

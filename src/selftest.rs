@@ -133,3 +133,17 @@ mod tests {
         assert!(super::len() >= 20);
     }
 }
+
+#[cfg(test)]
+mod json_numbers {
+    /// JSON numbers must arrive as the nearest f64 (serde_json's
+    /// `float_roundtrip`); without it these parse one unit in the last place off.
+    #[test]
+    fn json_floats_parse_exactly() {
+        for text in ["91.63216723696891", "11.352874291354127", "-52.562394301822636", "0.1", "1e-300", "2.2250738585072014e-308"] {
+            let json: f64 = serde_json::from_str(text).unwrap();
+            let std: f64 = text.parse().unwrap();
+            assert_eq!(json.to_bits(), std.to_bits(), "{text}");
+        }
+    }
+}

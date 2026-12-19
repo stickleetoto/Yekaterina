@@ -25,6 +25,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "golden"))
 from mcp_client import StdioMcpClient, mcp_text
 
+# Reference values use exact integers and Decimal far beyond 4,300 digits;
+# CPython limits int<->str conversion to 4,300 digits by default, and the pure
+# Python decimal module (used where the C module is absent) converts through str.
+if hasattr(sys, "set_int_max_str_digits"):
+    sys.set_int_max_str_digits(0)
+
 THEMES = ROOT / "verify" / "themes"
 
 

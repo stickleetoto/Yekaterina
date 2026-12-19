@@ -28,7 +28,8 @@ pub const V15_SIGNATURE_COUNT: usize = 320;
 
 pub const V14_BUILTIN_COUNT: usize = 1429;
 pub const V15_CAD_COUNT: usize = 57;
-pub const BUILTIN_COUNT: usize = V14_BUILTIN_COUNT + V15_CAD_COUNT;
+pub const V2_COUNT: usize = 16;
+pub const BUILTIN_COUNT: usize = V14_BUILTIN_COUNT + V15_CAD_COUNT + V2_COUNT;
 
 /// v1.5 2D CAD geometry, implemented in `src/cad_v15.rs`. Points are `[x, y]`,
 /// angles radians counter-clockwise.
@@ -208,6 +209,45 @@ pub const V15_CAD_OPERATIONS: &[OperationSpec] = &[
     op("geo.mesh_properties", &["mesh_properties", "mesh_volume", "stl_properties"],
         &["vertices", "faces"], "object",
         "triangle mesh area, bounding box, closed check, volume, centroid and inertia tensor"),
+];
+
+/// v2 theme operations, implemented by the theme modules (`src/math_v2.rs` for
+/// v2.1 Math). Same conventions as the rest of the registry; listed in the
+/// order of the theme that added them.
+pub const V2_OPERATIONS: &[OperationSpec] = &[
+    // v2.1 Math
+    op("math.asinh", &["asinh", "arcsinh"], &["x"], "number",
+        "inverse hyperbolic sine asinh(x), area hyperbolic sine, ln(x + sqrt(x^2 + 1))"),
+    op("math.acosh", &["acosh", "arccosh"], &["x"], "number",
+        "inverse hyperbolic cosine acosh(x) for x >= 1, area hyperbolic cosine"),
+    op("math.atanh", &["atanh", "arctanh"], &["x"], "number",
+        "inverse hyperbolic tangent atanh(x) for -1 < x < 1, area hyperbolic tangent"),
+    op("math.log1p", &["log1p", "ln1p"], &["x"], "number",
+        "natural log of one plus x, ln(1 + x), accurate for small x (x > -1)"),
+    op("math.expm1", &["expm1"], &["x"], "number",
+        "e to the x minus one, exp(x) - 1, accurate for small x"),
+    op("math.nth_root", &["nth_root", "root_n", "real_root"], &["x", "n"], "number",
+        "real n-th root of x (square, cube, fifth root ...); negative x allowed for odd n"),
+    op("alg.primes_up_to", &["primes_up_to", "prime_sieve", "primes_below"], &["n"], "number[]",
+        "list of all prime numbers up to n by the sieve of Eratosthenes (n at most 2,000,000)"),
+    op("alg.nth_prime", &["nth_prime", "prime_n"], &["n"], "integer",
+        "the n-th prime number (1st is 2), n at most 200,000"),
+    op("frac.simplify", &["simplify_fraction", "reduce_fraction"], &["fraction"], "string",
+        "reduce a fraction p/q to lowest terms; also turns a decimal such as 0.75 into an exact fraction"),
+    op("frac.add", &["fraction_add", "add_fractions"], &["a", "b"], "string",
+        "add two fractions exactly (rational numbers p/q), result in lowest terms"),
+    op("frac.sub", &["fraction_sub", "subtract_fractions"], &["a", "b"], "string",
+        "subtract two fractions exactly (rational numbers p/q), result in lowest terms"),
+    op("frac.mul", &["fraction_mul", "multiply_fractions"], &["a", "b"], "string",
+        "multiply two fractions exactly (rational numbers p/q), result in lowest terms"),
+    op("frac.div", &["fraction_div", "divide_fractions"], &["a", "b"], "string",
+        "divide two fractions exactly (rational numbers p/q), result in lowest terms"),
+    op("frac.to_decimal", &["fraction_to_decimal"], &["fraction", "digits"], "string",
+        "fraction p/q as decimal text with a given number of places, rounded half to even"),
+    op("frac.from_float", &["float_to_fraction", "rational_approximation", "limit_denominator"], &["x", "max_denominator"], "string",
+        "closest fraction to a decimal number with a denominator limit (best rational approximation)"),
+    op("frac.continued_fraction", &["continued_fraction"], &["fraction"], "integer[]",
+        "continued fraction expansion [a0; a1, a2, ...] of an exact fraction p/q"),
 ];
 
 const fn op(
@@ -576,13 +616,21 @@ fn cad_spec(opcode: &str) -> Option<&'static OperationSpec> {
     V15_CAD_OPERATIONS.iter().find(|spec| spec.opcode == opcode)
 }
 
+fn v2_spec(opcode: &str) -> Option<&'static OperationSpec> {
+    V2_OPERATIONS.iter().find(|spec| spec.opcode == opcode)
+}
+
+/// Operations added after v1.4: the v1.5 CAD layer, then the v2 themes.
+fn added_operations() -> impl Iterator<Item = &'static OperationSpec> {
+    V15_CAD_OPERATIONS.iter().chain(V2_OPERATIONS.iter())
+}
+
 fn cad_resolve(name: &str) -> Option<&'static OperationSpec> {
     let raw = name.trim();
-    V15_CAD_OPERATIONS
-        .iter()
+    added_operations()
         .find(|spec| spec.opcode == raw || spec.aliases.contains(&raw))
         .or_else(|| {
-            V15_CAD_OPERATIONS.iter().find(|spec| {
+            added_operations().find(|spec| {
                 spec.opcode.eq_ignore_ascii_case(raw)
                     || spec.aliases.iter().any(|alias| alias.eq_ignore_ascii_case(raw))
             })
@@ -590,7 +638,7 @@ fn cad_resolve(name: &str) -> Option<&'static OperationSpec> {
 }
 
 pub fn capability_code(opcode: &str) -> &'static str {
-    if cad_spec(opcode).is_some() { "d" } else { legacy::capability_code(opcode) }
+    if cad_spec(opcode).is_some() || v2_spec(opcode).is_some() { "d" } else { legacy::capability_code(opcode) }
 }
 
 /// Fixed-size constructions are `1`; operations over a point list are linear.
@@ -600,8 +648,8 @@ pub fn cost_code(opcode: &str) -> &'static str {
         | "geo.convex_hull" | "geo.bolt_circle" | "geo.grid_points" | "geo.offset_polygon"
         | "geo.offset_polyline" | "geo.bulge_polyline_length" | "geo.bulge_polyline_area"
         | "cad.tolerance_stack" | "cad.sheet_flat_length" | "geo.polygon_section"
-        | "geo.rotate_points3d" | "geo.mesh_properties" => "n",
-        _ if cad_spec(opcode).is_some() => "1",
+        | "geo.rotate_points3d" | "geo.mesh_properties" | "alg.primes_up_to" | "alg.nth_prime" => "n",
+        _ if cad_spec(opcode).is_some() || v2_spec(opcode).is_some() => "1",
         _ => legacy::cost_code(opcode),
     }
 }
@@ -2086,9 +2134,12 @@ pub struct OperationsView;
 pub const OPERATIONS: OperationsView = OperationsView;
 
 type OperationsIter = std::iter::Chain<
-    std::iter::Map<
-        <legacy::OperationsView as IntoIterator>::IntoIter,
-        fn(&'static OperationSpec) -> &'static OperationSpec,
+    std::iter::Chain<
+        std::iter::Map<
+            <legacy::OperationsView as IntoIterator>::IntoIter,
+            fn(&'static OperationSpec) -> &'static OperationSpec,
+        >,
+        std::slice::Iter<'static, OperationSpec>,
     >,
     std::slice::Iter<'static, OperationSpec>,
 >;
@@ -2098,12 +2149,13 @@ impl OperationsView {
     pub const fn is_empty(&self) -> bool { false }
 
     /// The v1.4 aggregate in its original order with argument names laid over
-    /// it, then the v1.5 CAD operations.
+    /// it, then the v1.5 CAD operations, then the v2 theme operations.
     pub fn iter(&self) -> OperationsIter {
         legacy::OPERATIONS
             .into_iter()
             .map(overlay as fn(_) -> _)
             .chain(V15_CAD_OPERATIONS.iter())
+            .chain(V2_OPERATIONS.iter())
     }
 }
 
@@ -2217,7 +2269,7 @@ fn ranked(query: &str, limit: usize) -> Vec<&'static OperationSpec> {
     for (spec, _) in word_matches(q) { push_unique(&mut out, spec, limit); }
 
     let lower = q.to_ascii_lowercase();
-    for spec in V15_CAD_OPERATIONS {
+    for spec in added_operations() {
         if spec.opcode.contains(&lower)
             || spec.summary.contains(&lower)
             || spec.aliases.iter().any(|alias| alias.contains(&lower))
@@ -2309,8 +2361,9 @@ mod tests {
     fn no_operation_is_left_unnamed() {
         assert_eq!(legacy::OPERATIONS.len(), V14_BUILTIN_COUNT);
         assert_eq!(V15_CAD_OPERATIONS.len(), V15_CAD_COUNT);
-        assert_eq!(OPERATIONS.len(), 1486);
-        assert_eq!(OPERATIONS.iter().count(), 1486);
+        assert_eq!(V2_OPERATIONS.len(), V2_COUNT);
+        assert_eq!(OPERATIONS.len(), 1502);
+        assert_eq!(OPERATIONS.iter().count(), 1502);
         let left: Vec<&str> = OPERATIONS
             .iter()
             .filter(|spec| spec.args == UNNAMED_ARGS)

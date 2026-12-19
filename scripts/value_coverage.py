@@ -52,7 +52,8 @@ def registered() -> list[str]:
     v13 = re.findall(r'^\s*op\("(xfmr\.[^"]+)"', text("src/registry_v13.rs"), re.M)
     v14 = re.findall(r'^\s*op\(\s*\n?\s*"([^"]+)"', text("src/registry_v14.rs"), re.M)
     cad = json.loads(text("full_audit/opcodes_v15_cad.json"))["opcodes"]
-    return v12 + v13 + v14 + cad
+    v2 = json.loads(text("full_audit/opcodes_v2.json"))["opcodes"]
+    return v12 + v13 + v14 + cad + v2
 
 
 def visible(ops: list[str]) -> list[str]:

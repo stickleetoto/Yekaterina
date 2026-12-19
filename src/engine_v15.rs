@@ -1,16 +1,21 @@
 //! v1.5 execution shim.
 //!
 //! v1.5 input guards run first (`guards_v15`: physically impossible negative
-//! inputs give `DOMAIN`). Then v1.5 CAD geometry operations dispatch here.
+//! inputs give `DOMAIN`), then the v2 defect fixes for frozen operations
+//! (`fixes_v2`). Then v1.5 CAD geometry and v2 theme operations dispatch here.
 //! Every other operation continues through the frozen v1.4 engine shim.
 
 use serde_json::Value;
 
-use crate::{cad_3d_v15, cad_mech_v15, cad_std_v15, cad_v15, engine_v14, guards_v15, registry};
+use crate::{cad_3d_v15, cad_mech_v15, cad_std_v15, cad_v15, engine_v14, fixes_v2, guards_v15, math_v2, registry};
 
 pub fn execute(opcode: &str, args: &[Value]) -> Result<Value, &'static str> {
     let spec = registry::resolve(opcode).ok_or("OP")?;
     guards_v15::check(spec.opcode, args)?;
+    // Fixes for frozen operations found by the v2 theme references.
+    if let Some(result) = fixes_v2::execute(spec.opcode, args) {
+        return result;
+    }
     if let Some(result) = cad_v15::execute(spec.opcode, args) {
         return result;
     }
@@ -21,6 +26,9 @@ pub fn execute(opcode: &str, args: &[Value]) -> Result<Value, &'static str> {
         return result;
     }
     if let Some(result) = cad_3d_v15::execute(spec.opcode, args) {
+        return result;
+    }
+    if let Some(result) = math_v2::execute(spec.opcode, args) {
         return result;
     }
     engine_v14::execute(spec.opcode, args)
@@ -50,6 +58,9 @@ mod tests {
     #[test]
     fn every_cad_operation_is_dispatched() {
         for spec in registry::V15_CAD_OPERATIONS {
+            assert_ne!(execute(spec.opcode, &[]), Err("OP"), "{}", spec.opcode);
+        }
+        for spec in registry::V2_OPERATIONS {
             assert_ne!(execute(spec.opcode, &[]), Err("OP"), "{}", spec.opcode);
         }
         assert_eq!(
