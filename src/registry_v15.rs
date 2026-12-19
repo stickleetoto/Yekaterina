@@ -28,7 +28,7 @@ pub const V15_SIGNATURE_COUNT: usize = 320;
 
 pub const V14_BUILTIN_COUNT: usize = 1429;
 pub const V15_CAD_COUNT: usize = 57;
-pub const V2_COUNT: usize = 26;
+pub const V2_COUNT: usize = 31;
 pub const BUILTIN_COUNT: usize = V14_BUILTIN_COUNT + V15_CAD_COUNT + V2_COUNT;
 
 /// v1.5 2D CAD geometry, implemented in `src/cad_v15.rs`. Points are `[x, y]`,
@@ -212,7 +212,7 @@ pub const V15_CAD_OPERATIONS: &[OperationSpec] = &[
 ];
 
 /// v2 theme operations, implemented by the theme modules (`src/math_v2.rs` and
-/// `src/numtheory_v2.rs` for v2.1 Math). Same conventions as the rest of the registry; listed in the
+/// `src/numtheory_v2.rs` for v2.1 Math, `src/numeric_v2.rs` for v2.2). Same conventions as the rest of the registry; listed in the
 /// order of the theme that added them.
 pub const V2_OPERATIONS: &[OperationSpec] = &[
     // v2.1 Math
@@ -270,6 +270,17 @@ pub const V2_OPERATIONS: &[OperationSpec] = &[
         "compare two fractions exactly: -1 if a < b, 0 if equal, 1 if a > b"),
     op("base.convert_fraction", &["convert_base_fraction", "radix_fraction"], &["number", "from_base", "to_base", "digits"], "string",
         "convert a number with a fractional part between bases 2 to 36 (binary 101.101 to decimal 5.625)"),
+    // v2.2 Numerical methods (src/numeric_v2.rs)
+    op("num.root_brent", &["brent_root", "root_find", "zero_brent"], &["{e,v?}", "lo", "hi", "tol?", "max_iter?"], "number",
+        "root of an expression f(x) = 0 on a bracket [lo, hi] by Brent's method (fast, never slower than bisection)"),
+    op("num.integrate_adaptive", &["adaptive_quadrature", "gauss_kronrod", "quad"], &["{e,v?}", "a", "b", "tol?", "max_intervals?"], "object",
+        "definite integral of an expression by adaptive Gauss-Kronrod quadrature with error estimate; limits may be inf"),
+    op("alg.poly_roots", &["polynomial_roots", "roots_of_polynomial"], &["coefficients"], "number[][]",
+        "all real and complex roots of a polynomial, coefficients highest degree first, as [re, im] pairs"),
+    op("cplx.poly_roots", &["complex_polynomial_roots"], &["coefficients"], "number[][]",
+        "all roots of a polynomial with complex coefficients [re, im], highest degree first"),
+    op("cplx.poly_eval", &["complex_poly_eval", "complex_horner"], &["coefficients", "z"], "number[]",
+        "evaluate a polynomial with complex coefficients at a complex point z by Horner's rule"),
 ];
 
 const fn op(
@@ -660,7 +671,14 @@ fn cad_resolve(name: &str) -> Option<&'static OperationSpec> {
 }
 
 pub fn capability_code(opcode: &str) -> &'static str {
-    if cad_spec(opcode).is_some() || v2_spec(opcode).is_some() { "d" } else { legacy::capability_code(opcode) }
+    if cad_spec(opcode).is_some() {
+        "d"
+    } else if v2_spec(opcode).is_some() {
+        // Exact big-integer and rational results, as the frozen int./dec./base. families.
+        if ["int.", "dec.", "base.", "disc.", "frac."].iter().any(|f| opcode.starts_with(f)) { "ed" } else { "d" }
+    } else {
+        legacy::capability_code(opcode)
+    }
 }
 
 /// Fixed-size constructions are `1`; operations over a point list are linear.
@@ -671,6 +689,8 @@ pub fn cost_code(opcode: &str) -> &'static str {
         | "geo.offset_polyline" | "geo.bulge_polyline_length" | "geo.bulge_polyline_area"
         | "cad.tolerance_stack" | "cad.sheet_flat_length" | "geo.polygon_section"
         | "geo.rotate_points3d" | "geo.mesh_properties" | "alg.primes_up_to" | "alg.nth_prime" => "n",
+        "num.root_brent" | "num.integrate_adaptive" | "alg.poly_roots" | "cplx.poly_roots" | "int.mod_sqrt" => "h",
+        "int.crt" | "cplx.poly_eval" | "frac.from_continued_fraction" | "base.convert_fraction" => "n",
         _ if cad_spec(opcode).is_some() || v2_spec(opcode).is_some() => "1",
         _ => legacy::cost_code(opcode),
     }
@@ -2384,8 +2404,8 @@ mod tests {
         assert_eq!(legacy::OPERATIONS.len(), V14_BUILTIN_COUNT);
         assert_eq!(V15_CAD_OPERATIONS.len(), V15_CAD_COUNT);
         assert_eq!(V2_OPERATIONS.len(), V2_COUNT);
-        assert_eq!(OPERATIONS.len(), 1512);
-        assert_eq!(OPERATIONS.iter().count(), 1512);
+        assert_eq!(OPERATIONS.len(), 1517);
+        assert_eq!(OPERATIONS.iter().count(), 1517);
         let left: Vec<&str> = OPERATIONS
             .iter()
             .filter(|spec| spec.args == UNNAMED_ARGS)

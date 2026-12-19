@@ -1,6 +1,6 @@
 {
  "version": "2",
- "count": 26,
+ "count": 31,
  "registry_status": "registered",
  "note": "Operations added by the v2 themes (docs/ROADMAP.md), registered in src/registry_v15.rs V2_OPERATIONS in this order. modules names the file that dispatches each theme's operations; values are checked by verify/themes/.",
  "themes": {
@@ -44,6 +44,16 @@
     "frac.cmp",
     "base.convert_fraction"
    ]
+  },
+  "v2.2 Numerical methods": {
+   "module": "src/numeric_v2.rs",
+   "opcodes": [
+    "num.root_brent",
+    "num.integrate_adaptive",
+    "alg.poly_roots",
+    "cplx.poly_roots",
+    "cplx.poly_eval"
+   ]
   }
  },
  "opcodes": [
@@ -72,6 +82,11 @@
   "frac.from_continued_fraction",
   "frac.pow",
   "frac.cmp",
-  "base.convert_fraction"
+  "base.convert_fraction",
+  "num.root_brent",
+  "num.integrate_adaptive",
+  "alg.poly_roots",
+  "cplx.poly_roots",
+  "cplx.poly_eval"
  ]
 }
