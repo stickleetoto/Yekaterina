@@ -1,6 +1,6 @@
 {
  "version": "2",
- "count": 31,
+ "count": 44,
  "registry_status": "registered",
  "note": "Operations added by the v2 themes (docs/ROADMAP.md), registered in src/registry_v15.rs V2_OPERATIONS in this order. modules names the file that dispatches each theme's operations; values are checked by verify/themes/.",
  "themes": {
@@ -54,6 +54,24 @@
     "cplx.poly_roots",
     "cplx.poly_eval"
    ]
+  },
+  "v2.3 Statistics and probability": {
+   "module": "src/stats_v2.rs",
+   "opcodes": [
+    "stat.quantile_method",
+    "stat.weighted_variance",
+    "stat.bootstrap_ci",
+    "test.shapiro_wilk",
+    "prob.gamma_sf",
+    "prob.gamma_ppf",
+    "prob.beta_sf",
+    "prob.beta_ppf",
+    "prob.exponential_ppf",
+    "prob.lognormal_ppf",
+    "prob.weibull_ppf",
+    "prob.poisson_sf",
+    "prob.binomial_sf"
+   ]
   }
  },
  "opcodes": [
@@ -87,6 +105,19 @@
   "num.integrate_adaptive",
   "alg.poly_roots",
   "cplx.poly_roots",
-  "cplx.poly_eval"
+  "cplx.poly_eval",
+  "stat.quantile_method",
+  "stat.weighted_variance",
+  "stat.bootstrap_ci",
+  "test.shapiro_wilk",
+  "prob.gamma_sf",
+  "prob.gamma_ppf",
+  "prob.beta_sf",
+  "prob.beta_ppf",
+  "prob.exponential_ppf",
+  "prob.lognormal_ppf",
+  "prob.weibull_ppf",
+  "prob.poisson_sf",
+  "prob.binomial_sf"
  ]
 }
