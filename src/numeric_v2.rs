@@ -195,6 +195,7 @@ fn root_brent(args: &[Value]) -> Result<Value, &'static str> {
 
 /// Kronrod 15-point abscissae (descending, last is 0) and weights; the Gauss
 /// 7-point rule uses the odd-indexed abscissae. Values from QUADPACK `qk15`.
+#[allow(clippy::excessive_precision)] // QUADPACK's digits, kept as published
 const XGK: [f64; 8] = [
     0.991_455_371_120_812_639_206_854_697_526_329,
     0.949_107_912_342_758_524_526_189_684_047_851,
@@ -205,6 +206,7 @@ const XGK: [f64; 8] = [
     0.207_784_955_007_898_467_600_689_403_773_245,
     0.0,
 ];
+#[allow(clippy::excessive_precision)] // QUADPACK's digits, kept as published
 const WGK: [f64; 8] = [
     0.022_935_322_010_529_224_963_732_008_058_970,
     0.063_092_092_629_978_553_290_700_663_189_204,
@@ -215,6 +217,7 @@ const WGK: [f64; 8] = [
     0.204_432_940_075_298_892_414_161_999_234_649,
     0.209_482_141_084_727_828_012_999_174_891_714,
 ];
+#[allow(clippy::excessive_precision)] // QUADPACK's digits, kept as published
 const WG: [f64; 4] = [
     0.129_484_966_168_869_693_270_611_432_679_082,
     0.279_705_391_489_276_667_901_467_771_423_780,
@@ -451,11 +454,29 @@ fn poly_roots(args: &[Value], complex_allowed: bool) -> Result<Value, &'static s
     roots.extend(std::iter::repeat_n(C::ZERO, zeros));
     let real = !complex_allowed || c.iter().all(|a| a.im == 0.0);
     if real {
-        // Real coefficients: conjugate pairs; an imaginary part at rounding
-        // level is a real root.
+        // Real coefficients: an imaginary part at rounding level is a real
+        // root, and the others come in exact conjugate pairs (each pair takes
+        // the mean of its two estimates), so the listing is symmetric.
         for z in &mut roots {
             if z.im.abs() <= 4.0 * f64::EPSILON * z.abs().max(1.0) {
                 z.im = 0.0;
+            }
+        }
+        let upper: Vec<usize> = (0..roots.len()).filter(|&i| roots[i].im > 0.0).collect();
+        let mut lower: Vec<usize> = (0..roots.len()).filter(|&i| roots[i].im < 0.0).collect();
+        if upper.len() == lower.len() {
+            for &u in &upper {
+                let (k, _) = lower
+                    .iter()
+                    .enumerate()
+                    .map(|(k, &l)| (k, roots[u].sub(C { re: roots[l].re, im: -roots[l].im }).abs()))
+                    .min_by(|a, b| a.1.total_cmp(&b.1))
+                    .expect("as many lower as upper");
+                let l = lower.swap_remove(k);
+                let re = 0.5 * (roots[u].re + roots[l].re);
+                let im = 0.5 * (roots[u].im - roots[l].im);
+                roots[u] = C { re, im };
+                roots[l] = C { re, im: -im };
             }
         }
     }
@@ -592,7 +613,7 @@ mod tests {
     #[test]
     fn adaptive_integration() {
         let v = |args: Value| run("num.integrate_adaptive", args).unwrap()["value"].as_f64().unwrap();
-        assert!(close(v(json!([{"e": "sin(x)"}, 0, 3.141592653589793])), 2.0, 1e-12));
+        assert!(close(v(json!([{"e": "sin(x)"}, 0, std::f64::consts::PI])), 2.0, 1e-12));
         assert!(close(v(json!([{"e": "1/sqrt(x)"}, 0, 1])), 2.0, 1e-9));
         assert!(close(v(json!([{"e": "exp(-x*x)"}, "-inf", "inf"])), std::f64::consts::PI.sqrt(), 1e-10));
         assert!(close(v(json!([{"e": "exp(-x)"}, 0, "inf"])), 1.0, 1e-10));
