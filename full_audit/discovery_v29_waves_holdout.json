@@ -1,0 +1,141 @@
+{
+ "version": "2.9",
+ "note": "Held-out requests for theme v2.9 Waves, optics, astronomy and geodesy (wave, optics, astro, geod and the operations v2.9 adds), written 2026-12-20 before any discovery measurement or tuning for the theme. Never use it to tune yk.find.",
+ "floor_top1": 0.0,
+ "floor_top5": 0.0,
+ "queries": [
+  [
+   "distance between two cities on the wgs84 ellipsoid",
+   "geod.vincenty_inverse",
+   "sentence"
+  ],
+  [
+   "where do I end up after travelling 50 km on a bearing on the ellipsoid",
+   [
+    "geod.vincenty_direct",
+    "geod.destination_lat",
+    "geod.destination_lon"
+   ],
+   "sentence"
+  ],
+  [
+   "convert latitude and longitude to utm coordinates",
+   "geod.latlon_to_utm",
+   "sentence"
+  ],
+  [
+   "utm easting and northing back to latitude longitude",
+   "geod.utm_to_latlon",
+   "sentence"
+  ],
+  [
+   "radius of curvature of the earth at a latitude",
+   [
+    "geod.ellipsoid_radii",
+    "geod.geocentric_radius"
+   ],
+   "sentence"
+  ],
+  [
+   "relativistic doppler shift of light from a receding galaxy",
+   "optics.doppler_relativistic",
+   "sentence"
+  ],
+  [
+   "focal length of a thick lens",
+   "optics.thick_lens_focal",
+   "sentence"
+  ],
+  [
+   "solve kepler's equation for the eccentric anomaly",
+   "astro.kepler_equation",
+   "sentence"
+  ],
+  [
+   "true anomaly from eccentric anomaly",
+   "astro.true_anomaly",
+   "sentence"
+  ],
+  [
+   "orbital elements from position and velocity",
+   "astro.orbital_elements",
+   "sentence"
+  ],
+  [
+   "great circle distance between two points",
+   "geod.great_circle_distance",
+   "sentence"
+  ],
+  [
+   "convert decimal degrees to degrees minutes seconds",
+   "geod.deg_to_dms",
+   "sentence"
+  ],
+  [
+   "initial bearing from one point to another",
+   "geod.initial_bearing",
+   "sentence"
+  ],
+  [
+   "wavelength of a sound at a frequency",
+   [
+    "wave.wavelength",
+    "wave.wavelength_temperature_air"
+   ],
+   "sentence"
+  ],
+  [
+   "sound pressure level in decibels",
+   "wave.sound_pressure_level",
+   "sentence"
+  ],
+  [
+   "refraction angle with snell's law",
+   "optics.snell_sin2",
+   "sentence"
+  ],
+  [
+   "image distance of a thin lens",
+   "optics.thin_lens_image",
+   "sentence"
+  ],
+  [
+   "escape velocity from a planet",
+   [
+    "astro.escape_velocity",
+    "phys.escape_velocity"
+   ],
+   "sentence"
+  ],
+  [
+   "orbital period of a satellite",
+   [
+    "astro.orbital_period",
+    "astro.kepler_period",
+    "phys.orbital_period"
+   ],
+   "sentence"
+  ],
+  [
+   "doppler frequency heard by a moving observer",
+   [
+    "wave.doppler_observer",
+    "wave.doppler_full"
+   ],
+   "sentence"
+  ],
+  [
+   "utm zone",
+   "geod.latlon_to_utm",
+   "keyword"
+  ],
+  [
+   "vincenty",
+   [
+    "geod.vincenty_inverse",
+    "geod.vincenty_direct"
+   ],
+   "keyword"
+  ]
+ ]
+}
