@@ -65,6 +65,7 @@ jobs:
       - run: python scripts/measure_cad_discovery.py ./target/release/yekaterina --gate --quiet --queries full_audit/discovery_v25_geometry_holdout.json
       - run: python scripts/measure_cad_discovery.py ./target/release/yekaterina --gate --quiet --queries full_audit/discovery_v26_mechanics_holdout.json
       - run: python scripts/measure_cad_discovery.py ./target/release/yekaterina --gate --quiet --queries full_audit/discovery_v27_electrical_holdout.json
+      - run: python scripts/measure_cad_discovery.py ./target/release/yekaterina --gate --quiet --queries full_audit/discovery_v28_thermofluids_holdout.json
       - run: python scripts/verify_v15_hidden.py ./target/release/yekaterina
       - run: python scripts/verify_v15_guards.py ./target/release/yekaterina
 

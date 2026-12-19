@@ -1,8 +1,8 @@
 {
  "version": "2.8",
- "note": "Held-out requests for theme v2.8 Thermodynamics, fluids and chemistry (thermo, fluid, chem and the operations v2.8 adds), written 2026-12-20 before any discovery measurement or tuning for the theme. Never use it to tune yk.find.",
- "floor_top1": 0.0,
- "floor_top5": 0.0,
+ "note": "Held-out requests for theme v2.8 Thermodynamics, fluids and chemistry (thermo, fluid, chem and the operations v2.8 adds), written 2026-12-20 before any discovery measurement or tuning for the theme. Never use it to tune yk.find. Measured once for v2.8.0: top-1 68.2%, top-5 72.7% (sentences 65.0%).",
+ "floor_top1": 0.681,
+ "floor_top5": 0.727,
  "queries": [
   [
    "friction factor for turbulent flow in a rough pipe",
