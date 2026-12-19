@@ -43,7 +43,7 @@ Every CI gate on the release commit, including the new reference file
 `verify/themes/math_v211.py` (340 value cases against trial division, the
 Carmichael definition, brute-force square roots and CRT, `fractions`; 48
 error cases; 5 properties including a speed bound for large primes) and a
-held-out discovery set for the new operations (top-1 58.3 %, top-5 75.0 %).
+held-out discovery set for the new operations (top-1 54.2 %, top-5 70.8 %).
 Paired A/B against v2.1.0 on the standard workload. The release workflow
 runs `selftest` on the packaged binary.
 

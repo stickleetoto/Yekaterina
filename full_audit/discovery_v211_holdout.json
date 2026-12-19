@@ -1,8 +1,8 @@
 {
  "version": "2.1.1",
- "note": "Held-out requests for theme v2.1.1 Math (number theory, fractions, radix), written 2026-12-20 before any discovery measurement or tuning for these operations. Never use it to tune yk.find. Measured once for v2.1.1: top-1 58.3%, top-5 75.0% (sentences 52.6%, keywords 80.0%); the existing alg.crt_pair (two congruences) often ranks above int.crt.",
- "floor_top1": 0.583,
- "floor_top5": 0.75,
+ "note": "Held-out requests for theme v2.1.1 Math (number theory, fractions, radix), written 2026-12-20 before any discovery measurement or tuning for these operations. Never use it to tune yk.find. First measured at top-1 58.3%, top-5 75.0% while base.convert_fraction's summary contained the example 'binary 101.101 to decimal 5.625', which the request 'convert binary 101.101 to decimal' repeats (same author). That example also made base.convert_fraction outrank base.to10 for an integer request in discovery_v2_math_holdout.json (a regression seen there, so that one request is no longer blind). The released summary has no example; measured once on it before release: top-1 54.2%, top-5 70.8%; gated at this level.",
+ "floor_top1": 0.541,
+ "floor_top5": 0.708,
  "queries": [
   [
    "add two big numbers modulo m",
