@@ -10,9 +10,13 @@
 //! timeout. Such a line now gets a JSON-RPC parse error (-32700); every other
 //! line reaches the service unchanged.
 
+use std::io::Write;
+use std::pin::Pin;
+use std::sync::{Arc, Mutex};
+use std::task::{Context, Poll};
+
 use rmcp::ServiceExt;
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
-use tokio::sync::mpsc;
 use yekaterina::{pool, server::Yekaterina};
 
 /// Workers used when nothing is configured.
@@ -108,34 +112,16 @@ async fn main() -> anyhow::Result<()> {
             std::process::exit(2);
         }
     };
-    // stdin -> filter -> service input; service output and parse errors ->
-    // one writer -> stdout, so replies are never interleaved within a line.
+    // stdin -> filter -> service input. Service output goes straight to
+    // stdout through a line-buffered writer shared with the filter's parse
+    // errors, so a reply is never interleaved within another.
     let (mut to_service, service_in) = tokio::io::duplex(1 << 20);
-    let (service_out, from_service) = tokio::io::duplex(1 << 20);
-    let (lines_tx, mut lines_rx) = mpsc::unbounded_channel::<Vec<u8>>();
-
-    let writer = tokio::spawn(async move {
-        let mut stdout = tokio::io::stdout();
-        while let Some(line) = lines_rx.recv().await {
-            if stdout.write_all(&line).await.is_err() || stdout.flush().await.is_err() {
-                break;
-            }
-        }
-    });
-    let replies = lines_tx.clone();
-    tokio::spawn(async move {
-        let mut lines = BufReader::new(from_service).lines();
-        while let Ok(Some(line)) = lines.next_line().await {
-            let mut bytes = line.into_bytes();
-            bytes.push(b'\n');
-            if replies.send(bytes).is_err() {
-                break;
-            }
-        }
-    });
+    let stdout = Arc::new(Mutex::new(LineOut { pending: Vec::new(), out: std::io::stdout() }));
+    let service_out = SharedStdout(stdout.clone());
     tokio::spawn(async move {
         let mut lines = BufReader::new(tokio::io::stdin()).lines();
         while let Ok(Some(line)) = lines.next_line().await {
+            // A full parse: IgnoredAny would accept numbers outside f64.
             if line.trim().is_empty() || serde_json::from_str::<serde_json::Value>(&line).is_ok() {
                 let mut bytes = line.into_bytes();
                 bytes.push(b'\n');
@@ -143,11 +129,9 @@ async fn main() -> anyhow::Result<()> {
                     break;
                 }
             } else {
-                let mut reply = parse_error(&line).into_bytes();
-                reply.push(b'\n');
-                if lines_tx.send(reply).is_err() {
-                    break;
-                }
+                let reply = parse_error(&line);
+                let mut out = stdout.lock().unwrap_or_else(|e| e.into_inner());
+                let _ = out.line(reply.as_bytes());
             }
         }
         let _ = to_service.shutdown().await;
@@ -155,8 +139,54 @@ async fn main() -> anyhow::Result<()> {
 
     let service = Yekaterina::with_workers(workers).serve((service_in, service_out)).await?;
     service.waiting().await?;
-    let _ = writer.await;
     Ok(())
+}
+
+/// stdout with whole-line writes: bytes from the service are held until a
+/// newline, then written and flushed under the lock that parse-error replies
+/// also take.
+struct LineOut {
+    pending: Vec<u8>,
+    out: std::io::Stdout,
+}
+
+impl LineOut {
+    fn line(&mut self, bytes: &[u8]) -> std::io::Result<()> {
+        let mut lock = self.out.lock();
+        lock.write_all(bytes)?;
+        lock.write_all(b"\n")?;
+        lock.flush()
+    }
+
+    fn push(&mut self, bytes: &[u8]) -> std::io::Result<()> {
+        self.pending.extend_from_slice(bytes);
+        if let Some(end) = self.pending.iter().rposition(|&b| b == b'\n') {
+            let mut lock = self.out.lock();
+            lock.write_all(&self.pending[..=end])?;
+            lock.flush()?;
+            self.pending.drain(..=end);
+        }
+        Ok(())
+    }
+}
+
+struct SharedStdout(Arc<Mutex<LineOut>>);
+
+impl tokio::io::AsyncWrite for SharedStdout {
+    fn poll_write(self: Pin<&mut Self>, _: &mut Context<'_>, buf: &[u8]) -> Poll<std::io::Result<usize>> {
+        let mut out = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        Poll::Ready(out.push(buf).map(|()| buf.len()))
+    }
+
+    fn poll_flush(self: Pin<&mut Self>, _: &mut Context<'_>) -> Poll<std::io::Result<()>> {
+        Poll::Ready(Ok(()))
+    }
+
+    fn poll_shutdown(self: Pin<&mut Self>, _: &mut Context<'_>) -> Poll<std::io::Result<()>> {
+        let mut out = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        let rest = std::mem::take(&mut out.pending);
+        Poll::Ready(if rest.is_empty() { Ok(()) } else { out.line(&rest) })
+    }
 }
 
 /// JSON-RPC 2.0 parse error for a line that is not JSON. The id is recovered
