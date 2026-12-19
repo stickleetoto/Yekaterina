@@ -125,7 +125,7 @@ fn future_value(args:&[Value])->Result<Value,&'static str>{if args.len()!=3{retu
 fn loan_payment(args:&[Value])->Result<Value,&'static str>{if args.len()!=3{return Err("ARG");}let p=num(&args[0])?;let annual=num(&args[1])?/100.0;let months=args[2].as_u64().ok_or("TYPE")? as usize;if months==0{return Err("DOMAIN");}let r=annual/12.0;if r==0.0{return finite(p/months as f64);}let q=(1.0+r).powf(months as f64);finite(p*r*q/(q-1.0))}
 fn cagr(args:&[Value])->Result<Value,&'static str>{if args.len()!=3{return Err("ARG");}let begin=num(&args[0])?;let end=num(&args[1])?;let years=num(&args[2])?;if begin<=0.0||end<0.0||years<=0.0{return Err("DOMAIN");}finite(((end/begin).powf(1.0/years)-1.0)*100.0)}
 fn discount(args:&[Value])->Result<Value,&'static str>{if args.len()!=2{return Err("ARG");}let price=num(&args[0])?;let pct=num(&args[1])?;finite(price*(1.0-pct/100.0))}
-fn convert(args:&[Value],table:&[(&str,f64)])->Result<Value,&'static str>{if args.len()!=3{return Err("ARG");}let x=num(&args[0])?;let from=args[1].as_str().ok_or("TYPE")?;let to=args[2].as_str().ok_or("TYPE")?;let f=unit_factor(table,from)?;let t=unit_factor(table,to)?;finite(x*f/t)}
+fn convert(args:&[Value],table:&[(&str,f64)])->Result<Value,&'static str>{if args.len()!=3{return Err("ARG");}let x=num(&args[0])?;let from=args[1].as_str().ok_or("TYPE")?;let to=args[2].as_str().ok_or("TYPE")?;let f=unit_factor(table,from)?;let t=unit_factor(table,to)?;let y=x*f/t;if y.is_finite(){return Ok(json!(y));}finite(x*(f/t))} // v2.11: x*f overflowed for 1e308 km -> km
 /// v2.11: the exact name first; a case-insensitive match only when it cannot
 /// change an SI prefix or bits into bytes. Folding every name read 1 mW as a
 /// megawatt, Mg as a milligram and kb (kilobit) as a kilobyte.
