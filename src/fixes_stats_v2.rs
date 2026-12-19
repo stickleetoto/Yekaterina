@@ -118,13 +118,17 @@ fn scaled(op: &str, args: &[Value], rule: Rule) -> Result<Value, &'static str> {
     } else {
         None
     };
+    let frozen = engine_v14::execute(op, args);
+    // Arity, type, size and EMPTY errors exactly as before.
+    if frozen.as_ref().is_err_and(|e| *e != "NONFINITE" && *e != "DOMAIN") {
+        return frozen;
+    }
     if needs_spread(op) && !first.is_empty() {
         let constant = |x: &[f64]| x.iter().all(|v| *v == x[0]);
         if constant(&first) || second.as_ref().is_some_and(|y| !y.is_empty() && constant(y)) {
             return Err("DOMAIN");
         }
     }
-    let frozen = engine_v14::execute(op, args);
     let (m1, m2) = (largest(&first), second.as_ref().map_or(0.0, |y| largest(y)));
     let broken = matches!(frozen, Err("NONFINITE")) || frozen.as_ref().is_ok_and(has_null);
     if !broken && !extreme(m1) && !extreme(m2) {
@@ -205,10 +209,24 @@ fn mean(args: &[Value]) -> Result<Value, &'static str> {
 /// The harmonic mean is defined for positive values: [1, -2] gave 4, outside
 /// the data. Tiny values whose reciprocals overflow are scaled.
 fn hmean(args: &[Value]) -> Result<Value, &'static str> {
-    if one_list(args).is_ok_and(|x| x.iter().any(|v| *v < 0.0)) {
+    let x = match one_list(args) {
+        Ok(x) => x,
+        Err(_) => return engine_v14::execute("stat.hmean", args),
+    };
+    if x.iter().any(|v| *v < 0.0) {
         return Err("DOMAIN");
     }
-    scaled("stat.hmean", args, Rule::Degree(1))
+    let frozen = engine_v14::execute("stat.hmean", args);
+    // The smallest value dominates a harmonic mean: when its reciprocal
+    // overflows (frozen result 0 for positive data), scale by it.
+    let smallest = x.iter().copied().fold(f64::INFINITY, f64::min);
+    if !(frozen == Ok(json!(0.0)) && smallest > 0.0) {
+        return frozen;
+    }
+    let e = exponent(smallest);
+    let scaled_args = [json!(x.iter().map(|v| ldexp(*v, -e)).collect::<Vec<_>>())];
+    let r = engine_v14::execute("stat.hmean", &scaled_args)?;
+    map_numbers(r, &|v| ldexp(v, e))
 }
 
 /// -0.0 and 0.0 are one value (the frozen tables keyed on the bit pattern:
