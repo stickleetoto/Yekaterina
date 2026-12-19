@@ -1,3 +1,22 @@
+# Yekaterina v2.1.0 (2026-12-20)
+
+Theme v2.1, Math (`docs/THEME_MATH.md`). Release notes: `releases/v2.1.0/RELEASE_NOTES.md`. **1,486 -> 1,502** operations; still 3 MCP tools, schema unchanged.
+
+**Fixed**
+- JSON float arguments are read exactly (`serde_json` `float_roundtrip`); some 17-digit numbers reached every operation one ulp off.
+- `alg.floor_div` / `alg.ceil_div` (-2^63, -1) panicked in the worker and the request never answered; now `LIMIT`.
+- `disc.triangular`, `tetrahedral`, `pentagonal`, `hexagonal`, `sum_squares`, `sum_cubes` wrapped in u64 near 2^64 (several returned "0"); now exact. `alg.square_pyramidal(2^64-1)` returns `LIMIT` instead of a wrapped value.
+- `alg.mod_pow(x, 0, 1)` and `int.mod_inverse(-5, 1)` return 0 (were 1).
+- `math.round` rounds the exact value half away from zero (`round(2.675, 2)` = 2.67, was 2.68) and no longer overflows near 1e308; `math.lerp(-1e308, 1e308, 0.5)` = 0 (was `NONFINITE`).
+- `base.*` reject "--5", "-+5", "1__0" (`TYPE`) and a radix above 36 written as 2^32+10 (`DOMAIN`; it was cut to 10).
+- `dec.*` results are in plain notation ("0.0000001", not "1E-7"); `dec.div` gives the same digits however the dividend is written.
+- Fixes live in `src/fixes_v2.rs`; frozen layers unchanged.
+
+**Added**
+- `math.asinh`, `math.acosh`, `math.atanh`, `math.log1p`, `math.expm1`, `math.nth_root`, `alg.primes_up_to`, `alg.nth_prime`; exact rationals `frac.simplify`, `frac.add`, `frac.sub`, `frac.mul`, `frac.div`, `frac.to_decimal`, `frac.from_float`, `frac.continued_fraction` (`src/math_v2.rs`, `V2_OPERATIONS`).
+- Reference files for all 174 math operations (`verify/themes/math_*.py`): 814 value cases, 469 error cases, 40 properties. Value coverage 726 -> 812 of 1,389; every math family complete.
+- Math held-out discovery set, 50 requests written before the theme: top-1 74.0 %, top-5 86.0 %; CI gate.
+
 # Yekaterina v2.0.0 (2026-12-20)
 
 Theme v2.0, Platform (`docs/THEME_PLATFORM.md`). Opens the verified-core line of `docs/ROADMAP.md`. No operation added, removed or renamed; no result changed.
