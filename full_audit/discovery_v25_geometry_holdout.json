@@ -1,0 +1,133 @@
+{
+ "version": "2.5",
+ "note": "Held-out requests for theme v2.5 CAD geometry (geo, curve, predicate and the operations v2.5 adds), written 2026-12-20 before any discovery measurement or tuning for the theme. Never use it to tune yk.find.",
+ "floor_top1": 0.0,
+ "floor_top5": 0.0,
+ "queries": [
+  [
+   "is the point inside the polygon or on its edge",
+   [
+    "predicate.point_in_polygon_exact",
+    "predicate.point_in_polygon"
+   ],
+   "sentence"
+  ],
+  [
+   "robust orientation test of three points",
+   "predicate.orient2d",
+   "sentence"
+  ],
+  [
+   "are these three points clockwise or counterclockwise",
+   [
+    "predicate.orient2d",
+    "curve.orientation"
+   ],
+   "sentence"
+  ],
+  [
+   "is a point inside the circle through three points",
+   "predicate.incircle",
+   "sentence"
+  ],
+  [
+   "incircle test for delaunay triangulation",
+   "predicate.incircle",
+   "sentence"
+  ],
+  [
+   "evaluate a bezier curve at t",
+   "geo.bezier_point",
+   "sentence"
+  ],
+  [
+   "cubic bezier point",
+   "geo.bezier_point",
+   "keyword"
+  ],
+  [
+   "evaluate a b-spline with a knot vector",
+   "geo.bspline_point",
+   "sentence"
+  ],
+  [
+   "nurbs b-spline point",
+   "geo.bspline_point",
+   "keyword"
+  ],
+  [
+   "area of a polygon with a hole",
+   "geo.polygon_with_holes",
+   "sentence"
+  ],
+  [
+   "centroid of a plate with cutouts",
+   [
+    "geo.polygon_with_holes",
+    "geo.polygon_section"
+   ],
+   "sentence"
+  ],
+  [
+   "do two segments intersect",
+   [
+    "predicate.segments_intersect",
+    "geo.segment_intersection"
+   ],
+   "sentence"
+  ],
+  [
+   "intersection point of two lines",
+   "geo.line_intersection",
+   "sentence"
+  ],
+  [
+   "length of a polyline",
+   "curve.arc_length",
+   "sentence"
+  ],
+  [
+   "signed area of a closed curve",
+   "curve.signed_area",
+   "sentence"
+  ],
+  [
+   "does the polyline cross itself",
+   [
+    "curve.self_intersections",
+    "curve.is_simple_closed"
+   ],
+   "sentence"
+  ],
+  [
+   "do two polygons overlap",
+   "predicate.polygons_intersect",
+   "sentence"
+  ],
+  [
+   "is one polygon inside another",
+   "predicate.polygon_in_polygon",
+   "sentence"
+  ],
+  [
+   "bounding box of points",
+   "curve.bbox",
+   "sentence"
+  ],
+  [
+   "convex hull of points",
+   "geo.convex_hull",
+   "sentence"
+  ],
+  [
+   "distance from a point to a segment",
+   "geo.point_segment_distance",
+   "sentence"
+  ],
+  [
+   "fillet two lines with a radius",
+   "geo.fillet",
+   "sentence"
+  ]
+ ]
+}
