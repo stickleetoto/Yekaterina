@@ -195,7 +195,7 @@
   [
    "shannon entropy of a probability distribution",
    [
-    "info.entropy",
+    "info.shannon_entropy",
     "stat.entropy"
    ],
    "sentence"
