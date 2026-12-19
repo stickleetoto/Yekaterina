@@ -19,7 +19,7 @@ V2_MANIFEST = json.loads((ROOT / "full_audit" / "opcodes_v2.json").read_text(enc
 V2_COUNT = V2_MANIFEST["count"]
 V2_TOTAL_COUNT = V15_TOTAL_COUNT + V2_COUNT
 NAME_RE = re.compile(r"^[a-z][a-z0-9_]{0,23}$")
-EXPECTED_DEV_PACKAGE_VERSION = "2.1.1"
+EXPECTED_DEV_PACKAGE_VERSION = "2.2.0"
 EXPECTED_TOOLS = ["yk.compute", "yk.find", "yk.spec"]
 
 # Git blob ids from the final v1.3.0 development release commit. v1.4 is
@@ -304,13 +304,13 @@ def main() -> int:
         else:
             ok(f"frozen v1.4 layer artifact preserved: {rel}")
 
-    # Release metadata is pinned to the package version being released (2.1.1).
+    # Release metadata is pinned to the package version being released (2.2.0).
     cargo_toml = (ROOT / "Cargo.toml").read_text(encoding="utf-8")
     package_version = re.search(r'^\s*version\s*=\s*"([^"]+)"', cargo_toml, re.M)
     if package_version is None or package_version.group(1) != EXPECTED_DEV_PACKAGE_VERSION:
-        fail("release Cargo.toml metadata is not 2.1.1")
+        fail("release Cargo.toml metadata is not 2.2.0")
     else:
-        ok("release package metadata is pinned to 2.1.1")
+        ok("release package metadata is pinned to 2.2.0")
 
     cargo_lock = (ROOT / "Cargo.lock").read_text(encoding="utf-8")
     locked_version = re.search(
@@ -319,9 +319,9 @@ def main() -> int:
         re.M,
     )
     if locked_version is None or locked_version.group(1) != EXPECTED_DEV_PACKAGE_VERSION:
-        fail("release Cargo.lock metadata is not 2.1.1")
+        fail("release Cargo.lock metadata is not 2.2.0")
     else:
-        ok("Cargo.lock is synchronized with 2.1.1 package metadata")
+        ok("Cargo.lock is synchronized with 2.2.0 package metadata")
 
     legacy_manifest = json.loads(
         (ROOT / "full_audit" / "opcodes_alpha12.json").read_text(encoding="utf-8-sig")

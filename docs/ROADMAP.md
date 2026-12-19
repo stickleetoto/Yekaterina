@@ -24,16 +24,18 @@
 | v2.0.0 | 2026-12-20 | Platform |
 | v2.1.0 | 2026-12-20 | Math |
 | v2.1.1 | 2026-12-20 | Math: number theory, fractions, radix |
+| v2.2.0 | 2026-12-20 | Numerical methods |
 
 ## Where it stands (2026-12-20)
 
 | Area | Measure | Now |
 |---|---|---|
-| Operations | registered | 1,512 (57 CAD, 26 v2) |
-| Correctness | visible operations value-checked (`value_coverage.py`) | 822 of 1,399 after v2.1.1 (v2.0: 726 of 1,373) |
+| Operations | registered | 1,517 (57 CAD, 31 v2) |
+| Correctness | visible operations value-checked (`value_coverage.py`) | 887 of 1,404 after v2.2 (v2.0: 726 of 1,373) |
 | Discovery, general held-out | sentence / keyword top-1 | 73.9 % / 78.3 % (v1.5.0: 13.0 % / 65.2 %) |
 | Discovery, CAD held-out | top-1 | 84.2 % |
 | Discovery, math held-out (v2.1) | top-1 / top-5 | 74.0 % / 86.0 % |
+| Discovery, numeric held-out (v2.2) | top-1 / top-5 | 47.7 % / 77.3 % |
 | Speed | per call vs v1.4.0, paired A/B | within +/-2 % |
 | Speed | `yk.find` per MCP call | about 2.2 ms |
 | Distribution | platforms / installer | Windows x64 ZIP only, manual MCP config |
@@ -133,6 +135,12 @@ continued-fraction convergents, and fast u64 primality and factoring.
 and iteration-limit contracts; complex branch cuts documented and tested;
 additions: Brent root finding, adaptive Gauss-Kronrod integration, polynomial
 roots (companion matrix), complex polynomial evaluation.
+*Shipped in v2.2.0:* all six families value-checked (141 operations), 52
+defects fixed (special-function accuracy, silent iteration caps, null in
+lists, complex scaling), requests that never answered (panics, undecodable
+lines) now answer, the four additions (polynomial roots by Aberth-Ehrlich
+instead of the companion matrix) and an expression language with functions
+for them (`docs/THEME_NUMERIC.md`).
 
 **v2.3 Statistics and probability** (`stat`, `prob`, `test`, `reg`, `info`).
 Fix `prob.normal_cdf` accuracy (exact `erfc`); decide and fix the `mae` alias

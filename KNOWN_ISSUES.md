@@ -56,7 +56,37 @@ congruences, big integers, moduli need not be coprime). `yk.find` often lists
 `alg.crt_pair` first for "chinese remainder theorem"
 (`full_audit/discovery_v211_holdout.json`). Both are correct where both apply.
 
+### The frozen expression grammar reads `-2^2` as 4 and has no functions (found by theme v2.2)
+
+`expr.eval`, `num.integrate`, `num.bisect`, `num.newton`, `ode.*`,
+`optimize.*` and `series.*` parse expressions with `src/formula.rs`, where unary
+minus binds tighter than `^` (`-x^2` is x^2, so `exp(-x^2)` style integrands
+silently change sign) and there are no functions or constants. The v2.2
+solvers use `src/expr_v2.rs`, which follows mathematical precedence and has
+functions (`docs/THEME_NUMERIC.md`). Moving the frozen operations to it would
+change results for expressions that use `-a^b`; deferred to a later theme with
+a migration note.
+
+### Iteration-limit contract differs between solvers (found by theme v2.2)
+
+`optimize.golden_section` and `optimize.line_search1d` return
+`converged: false` at `max_iter`; `brent`, `newton`, the gradient descents,
+`nelder_mead2d`, `bfgs2d`, `bracket` and `ode.rk45` return `NO_CONVERGE`.
+Pinned as is by `verify/themes/numeric_solvers.py`.
+
+### Numeric discovery from sentences is weak (theme v2.2)
+
+`full_audit/discovery_v22_numeric_holdout.json`: sentences top-1 40.5 %,
+keywords 85.7 %. Gated at this level.
+
 ## Resolved since the last snapshot
+
+### Requests that never answered, and 52 numerical defects (theme v2.2) — fixed
+
+Panics and undecodable request lines now answer (`INTERNAL`, `-32700`);
+special-function accuracy, silent iteration caps, null in lists and complex
+scaling are fixed. Old and new values in `docs/THEME_NUMERIC.md`.
+
 
 ### Thirteen math defects (theme v2.1) and slow prime operations (v2.1.1) — fixed
 

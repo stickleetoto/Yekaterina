@@ -1,3 +1,17 @@
+# Yekaterina v2.2.0 (2026-12-20)
+
+Theme v2.2, Numerical methods (`docs/THEME_NUMERIC.md`). Release notes: `releases/v2.2.0/RELEASE_NOTES.md`. **1,512 -> 1,517** operations; still 3 MCP tools, schema unchanged.
+
+**Fixed**
+- Every request is answered: a panicking operation returns `INTERNAL` (it ended the job with no reply), and a request line that is not JSON - malformed, or a number outside f64 such as `1e400` - gets a JSON-RPC parse error `-32700` (it was dropped). `scripts/verify_transport.py` in CI.
+- Special functions: `digamma`/`trigamma` (~1e-10 -> ~1e-15), `gamma_p`/`gamma_q`/`beta_inc` silent 300-iteration cap (gamma_p(1e4, 1e4) 0.49994 -> 0.50133; also the chi-square, t, F, gamma distributions), cancellation in `gamma_q`, `beta`, `beta_inc` front factors, Lambert W near -1/e. Results that converged before are unchanged.
+- `null` in result lists from overflow (`num.*diff`, `cumulative_trapezoid`, `linspace`, `logspace`, `geomspace`, `cplx.to_polar*`); intermediate overflow in `inv_lerp`, `map_range`, `interpolate_linear`, `derivative3/5`; `geometric_sum` near r = 1; `aitken`'s singularity test; `chebyshev_eval` with no coefficients (panic -> ARG); optimizers reporting convergence for a diverged iterate.
+- Complex: Smith division (`div`, `recip`, `tan`, `tanh`), square root without cancellation or overflow, `ln` near |z| = 1, `normalize`, `pow_int` for large negative n, `0^p`, degree operations reduced by quadrant.
+
+**Added**
+- `num.root_brent`, `num.integrate_adaptive` (Gauss-Kronrod 7/15, infinite limits, error estimate), `alg.poly_roots`, `cplx.poly_roots` (Aberth-Ehrlich), `cplx.poly_eval`; expressions for them in `src/expr_v2.rs` with functions (`sin`, `exp`, `sqrt` ...), `pi`, `e`, and mathematical precedence (`-x^2` = -(x^2)).
+- Reference files for all 141 numerical operations (`verify/themes/numeric_*.py`, 1,058 value cases, 421 error cases, 45 properties); value coverage 822 -> 887 of 1,404. Held-out numeric discovery set, gated (top-1 47.7 %, top-5 77.3 %). `selftest` 24 -> 30 checks.
+
 # Yekaterina v2.1.1 (2026-12-20)
 
 Theme v2.1.1, Math: number theory, fractions and radix (`docs/THEME_MATH.md`). Release notes: `releases/v2.1.1/RELEASE_NOTES.md`. **1,502 -> 1,512** operations; still 3 MCP tools, schema unchanged.
