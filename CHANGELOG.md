@@ -1,5 +1,10 @@
 # Changelog
 
+## v2.4.1 — Matrix exponential and rotations (2026-12-20)
+
+- `mat.expm` (scaling and squaring with the [13/13] Pade approximant, as scipy.linalg.expm).
+- Rotation helpers with stated conventions: quaternions `[w, x, y, z]`, Euler angles in all 12 axis orders, extrinsic (lowercase) and intrinsic (uppercase) as scipy, checked against scipy's Rotation for every sequence. 1,530 -> 1,536 operations; MCP surface unchanged.
+
 ## v2.4.0 — Linear algebra and vectors (2026-12-20)
 
 - Every linear-algebra operation (111) value-checked with tolerances scaled by the condition number; 62 defects fixed.
