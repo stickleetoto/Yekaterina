@@ -105,10 +105,15 @@ fn jacobi_eigen(a: &Mat, tol: f64, max_iter: usize) -> Result<(Vec<f64>, Mat, us
     let n=square(a)?;
     if !symmetric(a, tol.max(1e-10)) { return Err("DOMAIN"); }
     let mut d=a.clone(); let mut v=identity(n);
+    // v2.4: the stopping test is relative to the matrix scale (it was
+    // absolute, so [[2e-12, 1e-12], [1e-12, 2e-12]] was never rotated), and
+    // the rotation uses the stable Numerical Recipes update.
+    // Relative below unit scale (tiny matrices), absolute above it as before.
+    let scale = { let m = max_abs(a); if m > 0.0 { m } else { 1.0 } };
     for iter in 0..max_iter {
         let mut p=0usize; let mut q=0usize; let mut best=0.0;
         for i in 0..n { for j in i+1..n { let z=d[i][j].abs(); if z>best {best=z;p=i;q=j;} } }
-        if best <= tol {
+        if best <= tol * scale.min(1.0) {
             let mut vals=(0..n).map(|i| d[i][i]).collect::<Vec<_>>();
             let mut idx=(0..n).collect::<Vec<_>>();
             idx.sort_by(|&i,&j| vals[j].total_cmp(&vals[i]));
@@ -118,17 +123,18 @@ fn jacobi_eigen(a: &Mat, tol: f64, max_iter: usize) -> Result<(Vec<f64>, Mat, us
             vals=sorted;
             return Ok((vals,vv,iter));
         }
-        let app=d[p][p]; let aqq=d[q][q]; let apq=d[p][q];
-        let phi=0.5*(2.0*apq).atan2(aqq-app); let c=phi.cos(); let s=phi.sin();
+        let apq=d[p][q];
+        let theta=0.5*(d[q][q]-d[p][p])/apq;
+        let t=if theta.abs()>1e150 { 0.5/theta } else { theta.signum()/(theta.abs()+(theta*theta+1.0).sqrt()) };
+        let t=if theta==0.0 { 1.0 } else { t };
+        let c=1.0/(t*t+1.0).sqrt(); let s=t*c; let tau=s/(1.0+c);
+        d[p][p]-=t*apq; d[q][q]+=t*apq; d[p][q]=0.0; d[q][p]=0.0;
         for k in 0..n { if k!=p && k!=q {
-            let dkp=d[k][p]; let dkq=d[k][q];
-            d[k][p]=c*dkp-s*dkq; d[p][k]=d[k][p];
-            d[k][q]=s*dkp+c*dkq; d[q][k]=d[k][q];
+            let g=d[k][p]; let h=d[k][q];
+            d[k][p]=g-s*(h+g*tau); d[p][k]=d[k][p];
+            d[k][q]=h+s*(g-h*tau); d[q][k]=d[k][q];
         }}
-        d[p][p]=c*c*app-2.0*s*c*apq+s*s*aqq;
-        d[q][q]=s*s*app+2.0*s*c*apq+c*c*aqq;
-        d[p][q]=0.0; d[q][p]=0.0;
-        for k in 0..n { let vkp=v[k][p]; let vkq=v[k][q]; v[k][p]=c*vkp-s*vkq; v[k][q]=s*vkp+c*vkq; }
+        for k in 0..n { let g=v[k][p]; let h=v[k][q]; v[k][p]=g-s*(h+g*tau); v[k][q]=h+s*(g-h*tau); }
     }
     Err("NO_CONVERGE")
 }
@@ -143,29 +149,57 @@ fn eigen_symmetric_op(args:&[Value], vectors:bool)->Result<Value,&'static str>{
     if vectors {Ok(json!({"values":values,"vectors":v,"iterations":it}))} else {Ok(json!(values))}
 }
 
+/// v2.4: one-sided (Hestenes) Jacobi SVD directly on A. It used the
+/// eigenvalues of A^T A, which squares the condition number: Hilbert(6) lost
+/// its two smallest singular values, a singular 3x3 came out with rank 3, and
+/// pinv of a wide matrix had entries of 1e4. Columns of the scaled A are
+/// rotated pairwise until they are orthogonal to working precision; their
+/// norms are the singular values (high relative accuracy).
 fn svd_core(a:&Mat, tol:f64)->Result<(Mat,Vec<f64>,Mat,f64),&'static str>{
     if tol<=0.0 { return Err("DOMAIN"); }
     let m=a.len(); let n=a[0].len(); let r=n;
     let scale=max_abs(a);
     if scale==0.0 { return Ok((vec![vec![0.0;r];m],vec![0.0;r],transpose(&identity(n)),0.0)); }
     let scaled=a.iter().map(|row|row.iter().map(|x|x/scale).collect::<Vec<_>>()).collect::<Mat>();
-    let at=transpose(&scaled); let ata=mul(&at,&scaled)?;
-    let jacobi_tol=tol.max(1e-14);
-    let (evals,v,_)=jacobi_eigen(&ata,jacobi_tol,20_000)?;
-    let ss=evals.iter().map(|x| if *x<=0.0 {0.0}else{x.sqrt()}).collect::<Vec<_>>();
-    let s=ss.iter().map(|x|x*scale).collect::<Vec<_>>();
-    let ssmax=ss.iter().copied().fold(0.0,f64::max);
+    let mut w:Vec<Vec<f64>>=(0..n).map(|j|(0..m).map(|i|scaled[i][j]).collect()).collect();
+    let mut v=identity(n);
+    let mut converged=false;
+    // Columns at rounding level of the whole matrix are zero singular
+    // directions (a wide matrix has n - m of them); they are not rotated.
+    let total=frob(&scaled);
+    let negligible=(f64::EPSILON*total)*(f64::EPSILON*total);
+    for _sweep in 0..100 {
+        let mut rotated=false;
+        for p in 0..n { for q in p+1..n {
+            let alpha=dot(&w[p],&w[p]); let beta=dot(&w[q],&w[q]); let gamma=dot(&w[p],&w[q]);
+            if alpha<=negligible || beta<=negligible { continue; }
+            if gamma==0.0 || gamma.abs()<=f64::EPSILON*(alpha*beta).sqrt() { continue; }
+            rotated=true;
+            let zeta=(beta-alpha)/(2.0*gamma);
+            let t=if zeta.abs()>1e150 { 0.5/zeta } else { (if zeta>=0.0 {1.0} else {-1.0})/(zeta.abs()+(1.0+zeta*zeta).sqrt()) };
+            let c=1.0/(1.0+t*t).sqrt(); let s=c*t;
+            for k in 0..m { let x=w[p][k]; let y=w[q][k]; w[p][k]=c*x-s*y; w[q][k]=s*x+c*y; }
+            for k in 0..n { let x=v[k][p]; let y=v[k][q]; v[k][p]=c*x-s*y; v[k][q]=s*x+c*y; }
+        }}
+        if !rotated { converged=true; break; }
+    }
+    if !converged { return Err("NO_CONVERGE"); }
+    let ss:Vec<f64>=w.iter().map(|col|norm(col)).collect();
+    let mut idx:Vec<usize>=(0..n).collect();
+    idx.sort_by(|&i,&j| ss[j].total_cmp(&ss[i]));
+    let ssmax=ss[idx[0]];
     let cut=tol*ssmax;
     let mut u=vec![vec![0.0;r];m];
-    for j in 0..r {
-        if ss[j] > cut {
-            let col=(0..n).map(|i|v[i][j]).collect::<Vec<_>>();
-            let av=mat_vec(&scaled,&col)?;
-            for i in 0..m {u[i][j]=av[i]/ss[j];}
-        }
+    let mut vs=vec![vec![0.0;n];n];
+    let mut sorted=vec![0.0;r];
+    for (newc,&oldc) in idx.iter().enumerate() {
+        sorted[newc]=ss[oldc];
+        for k in 0..n { vs[k][newc]=v[k][oldc]; }
+        if ss[oldc]>cut { for i in 0..m { u[i][newc]=w[oldc][i]/ss[oldc]; } }
     }
-    let vt=transpose(&v);
-    let mut us=vec![vec![0.0;r];m]; for i in 0..m{for j in 0..r{us[i][j]=u[i][j]*ss[j];}}
+    let s=sorted.iter().map(|x|x*scale).collect::<Vec<_>>();
+    let vt=transpose(&vs);
+    let mut us=vec![vec![0.0;r];m]; for i in 0..m{for j in 0..r{us[i][j]=u[i][j]*sorted[j];}}
     let recon=mul(&us,&vt)?;
     let mut diff=scaled.clone(); for i in 0..m{for j in 0..n{diff[i][j]-=recon[i][j];}}
     let residual=frob(&diff)/frob(&scaled).max(EPS);
@@ -206,11 +240,11 @@ fn covariance_core(a:&Mat)->Result<Mat,&'static str>{if a.len()<2{return Err("SH
 fn covariance_op(args:&[Value])->Result<Value,&'static str>{if args.len()!=1{return Err("ARG");}Ok(json!(covariance_core(&mat(&args[0])?)?))}
 fn pca_op(args:&[Value])->Result<Value,&'static str>{if args.is_empty()||args.len()>2{return Err("ARG");}let a=mat(&args[0])?;let k=if args.len()==2{args[1].as_u64().ok_or("TYPE")? as usize}else{a[0].len()};if k==0||k>a[0].len(){return Err("SHAPE");}let cov=covariance_core(&a)?;let(vals,vecs,_)=jacobi_eigen(&cov,1e-12,20_000)?;let total=vals.iter().map(|x|x.max(0.0)).sum::<f64>();let ratios=vals.iter().take(k).map(|x|if total==0.0{0.0}else{x.max(0.0)/total}).collect::<Vec<_>>();let components=(0..k).map(|j|(0..vecs.len()).map(|i|vecs[i][j]).collect::<Vec<_>>()).collect::<Vec<_>>();Ok(json!({"values":vals[..k].to_vec(),"ratio":ratios,"components":components}))}
 fn least_squares(args:&[Value])->Result<Value,&'static str>{if args.len()<2||args.len()>3{return Err("ARG");}let a=mat(&args[0])?;let b=vecf(&args[1])?;if a.len()!=b.len(){return Err("SHAPE");}let tol=if args.len()==3{num(&args[2])?}else{1e-10};let p=pinv_core(&a,tol)?;let x=mat_vec(&p,&b)?;let ax=mat_vec(&a,&x)?;let res=ax.iter().zip(&b).map(|(u,v)|(u-v)*(u-v)).sum::<f64>().sqrt();Ok(json!({"x":x,"residual":res}))}
-fn project(args:&[Value])->Result<Value,&'static str>{if args.len()!=2{return Err("ARG");}let x=vecf(&args[0])?;let b=vecf(&args[1])?;if x.len()!=b.len(){return Err("SHAPE");}let bb=dot(&b,&b);if bb<=EPS{return Err("DIV0");}let s=dot(&x,&b)/bb;Ok(json!(b.iter().map(|v|s*v).collect::<Vec<_>>()))}
+fn project(args:&[Value])->Result<Value,&'static str>{if args.len()!=2{return Err("ARG");}let x=vecf(&args[0])?;let b=vecf(&args[1])?;if x.len()!=b.len(){return Err("SHAPE");}let mb=b.iter().fold(0.0f64,|m,v|m.max(v.abs()));if mb==0.0{return Err("DIV0");}let bs:Vec<f64>=b.iter().map(|v|v/mb).collect();let s=dot(&x,&bs)/dot(&bs,&bs);Ok(json!(bs.iter().map(|v|s*v).collect::<Vec<_>>()))} // v2.4: zero test exact, b scaled (was an absolute 1e-12 on |b|^2)
 fn gram(args:&[Value])->Result<Value,&'static str>{if args.len()!=1{return Err("ARG");}let a=mat(&args[0])?;Ok(json!(mul(&transpose(&a),&a)?))}
 fn orthogonality_error(a:&Mat)->Result<f64,&'static str>{let at=transpose(a);let g=mul(&at,a)?;let n=g.len();let mut d=g;for i in 0..n{d[i][i]-=1.0;}Ok(frob(&d))}
 fn orthogonality_error_op(args:&[Value])->Result<Value,&'static str>{if args.len()!=1{return Err("ARG");}Ok(json!(orthogonality_error(&mat(&args[0])?)?))}
-fn reconstruction_error(args:&[Value])->Result<Value,&'static str>{if args.len()!=2{return Err("ARG");}let a=mat(&args[0])?;let b=mat(&args[1])?;if a.len()!=b.len()||a[0].len()!=b[0].len(){return Err("SHAPE");}let mut d=a.clone();for i in 0..a.len(){for j in 0..a[0].len(){d[i][j]-=b[i][j];}}Ok(json!(frob(&d)/frob(&a).max(EPS)))}
+fn reconstruction_error(args:&[Value])->Result<Value,&'static str>{if args.len()!=2{return Err("ARG");}let a=mat(&args[0])?;let b=mat(&args[1])?;if a.len()!=b.len()||a[0].len()!=b[0].len(){return Err("SHAPE");}let mut d=a.clone();for i in 0..a.len(){for j in 0..a[0].len(){d[i][j]-=b[i][j];}}let fa=frob(&a);Ok(json!(if fa>0.0{frob(&d)/fa}else{frob(&d)}))} // v2.4: relative to |A| (floored at 1e-12 before); absolute when A = 0
 fn matrix_diff_norm(a:&Mat,b:&Mat)->Result<f64,&'static str>{if a.len()!=b.len()||a[0].len()!=b[0].len(){return Err("SHAPE");}let mut d=a.clone();for i in 0..a.len(){for j in 0..a[0].len(){d[i][j]-=b[i][j];}}Ok(frob(&d))}
 fn symmetry_error(a:&Mat)->Result<f64,&'static str>{matrix_diff_norm(a,&transpose(a))}
 fn moore_penrose_error(args:&[Value])->Result<Value,&'static str>{
@@ -233,8 +267,15 @@ fn power_iteration(args:&[Value])->Result<Value,&'static str>{
         if residual>tol*(1.0+value.abs()){return Err("NO_CONVERGE");}
         return Ok(json!({"value":value,"vector":vector,"residual":residual,"iterations":it}));
     }
-    let mut x=(0..n).map(|i|(i+1)as f64).collect::<Vec<_>>();let nx=norm(&x);for v in &mut x{*v/=nx;}
-    for it in 0..max{let y=mat_vec(&a,&x)?;let ny=norm(&y);if ny<=EPS{return Err("DOMAIN");}let xn=y.iter().map(|v|v/ny).collect::<Vec<_>>();let ax=mat_vec(&a,&xn)?;let ln=dot(&xn,&ax);let res=norm(&ax.iter().zip(&xn).map(|(u,v)|u-ln*v).collect::<Vec<_>>());if res<=tol*(1.0+ln.abs()){return Ok(json!({"value":ln,"vector":xn,"residual":res,"iterations":it+1}));}x=xn;}Err("NO_CONVERGE")
+    // v2.4: if A maps the start vector (1, 2, ..., n) to zero, try the next
+    // start (alternating signs, then unit vectors) instead of failing.
+    let fa=frob(&a);
+    let mut starts:Vec<Vec<f64>>=vec![(0..n).map(|i|(i+1)as f64).collect(),(0..n).map(|i|if i%2==0{(i+1) as f64}else{-((i+1) as f64)}).collect()];
+    for k in 0..n { let mut e=vec![0.0;n]; e[k]=1.0; starts.push(e); }
+    let mut x=Vec::new();
+    for st in starts { let nx=norm(&st); let cand:Vec<f64>=st.iter().map(|v|v/nx).collect(); if norm(&mat_vec(&a,&cand)?)>1e-14*fa { x=cand; break; } }
+    if x.is_empty(){return Err("DOMAIN");}
+    for it in 0..max{let y=mat_vec(&a,&x)?;let ny=norm(&y);if ny==0.0{return Err("DOMAIN");}let xn=y.iter().map(|v|v/ny).collect::<Vec<_>>();let ax=mat_vec(&a,&xn)?;let ln=dot(&xn,&ax);let res=norm(&ax.iter().zip(&xn).map(|(u,v)|u-ln*v).collect::<Vec<_>>());if res<=tol*(1.0+ln.abs()){return Ok(json!({"value":ln,"vector":xn,"residual":res,"iterations":it+1}));}x=xn;}Err("NO_CONVERGE")
 }
-fn rayleigh_quotient(args:&[Value])->Result<Value,&'static str>{if args.len()!=2{return Err("ARG");}let a=mat(&args[0])?;square(&a)?;let x=vecf(&args[1])?;if x.len()!=a.len(){return Err("SHAPE");}let den=dot(&x,&x);if den<=EPS{return Err("DIV0");}Ok(json!(dot(&x,&mat_vec(&a,&x)?)/den))}
+fn rayleigh_quotient(args:&[Value])->Result<Value,&'static str>{if args.len()!=2{return Err("ARG");}let a=mat(&args[0])?;square(&a)?;let x=vecf(&args[1])?;if x.len()!=a.len(){return Err("SHAPE");}let mx=x.iter().fold(0.0f64,|m,v|m.max(v.abs()));if mx==0.0{return Err("DIV0");}let xs:Vec<f64>=x.iter().map(|v|v/mx).collect();Ok(json!(dot(&xs,&mat_vec(&a,&xs)?)/dot(&xs,&xs)))} // v2.4: scale-free
 fn spectral_norm(args:&[Value])->Result<Value,&'static str>{if args.len()!=1{return Err("ARG");}let a=mat(&args[0])?;let(_,s,_,_)=svd_core(&a,1e-12)?;Ok(json!(s.first().copied().unwrap_or(0.0)))}
