@@ -28,7 +28,7 @@ pub const V15_SIGNATURE_COUNT: usize = 320;
 
 pub const V14_BUILTIN_COUNT: usize = 1429;
 pub const V15_CAD_COUNT: usize = 57;
-pub const V2_COUNT: usize = 44;
+pub const V2_COUNT: usize = 50;
 pub const BUILTIN_COUNT: usize = V14_BUILTIN_COUNT + V15_CAD_COUNT + V2_COUNT;
 
 /// v1.5 2D CAD geometry, implemented in `src/cad_v15.rs`. Points are `[x, y]`,
@@ -213,7 +213,7 @@ pub const V15_CAD_OPERATIONS: &[OperationSpec] = &[
 
 /// v2 theme operations, implemented by the theme modules (`src/math_v2.rs` and
 /// `src/numtheory_v2.rs` for v2.1 Math, `src/numeric_v2.rs` for v2.2,
-/// `src/stats_v2.rs` for v2.3). Same conventions as the rest of the registry; listed in the
+/// `src/stats_v2.rs` for v2.3, `src/rotation_v2.rs` for v2.4.1). Same conventions as the rest of the registry; listed in the
 /// order of the theme that added them.
 pub const V2_OPERATIONS: &[OperationSpec] = &[
     // v2.1 Math
@@ -309,6 +309,19 @@ pub const V2_OPERATIONS: &[OperationSpec] = &[
         "Poisson survival function P(X > k) events given rate lambda, accurate in the far tail"),
     op("prob.binomial_sf", &["binomial_sf"], &["n", "k", "p"], "number",
         "binomial survival function P(X > k) successes in n trials, accurate in the far tail"),
+    // v2.4.1 Linear algebra: matrix exponential and rotations (src/rotation_v2.rs)
+    op("mat.expm", &["matrix_exponential", "expm"], &["matrix"], "matrix",
+        "matrix exponential e^A by scaling and squaring with the 13th order Pade approximant"),
+    op("rot.quat_to_matrix", &["quaternion_to_matrix", "quat_to_rotation_matrix"], &["q_wxyz"], "matrix",
+        "3x3 rotation matrix of a quaternion [w, x, y, z] (scalar first, normalised)"),
+    op("rot.matrix_to_quat", &["rotation_matrix_to_quaternion", "matrix_to_quaternion"], &["matrix"], "number[]",
+        "unit quaternion [w, x, y, z] with w >= 0 of a 3x3 rotation matrix"),
+    op("rot.euler_to_matrix", &["euler_to_rotation_matrix", "euler_angles_to_matrix"], &["angles", "sequence"], "matrix",
+        "rotation matrix from three Euler angles in radians; sequence like xyz (extrinsic) or XYZ (intrinsic), as scipy"),
+    op("rot.matrix_to_euler", &["rotation_matrix_to_euler", "euler_angles"], &["matrix", "sequence"], "number[]",
+        "Euler angles in radians of a rotation matrix for a sequence like xyz (extrinsic) or ZYX (intrinsic), as scipy"),
+    op("rot.quat_multiply", &["quaternion_multiply", "compose_quaternions"], &["q1", "q2"], "number[]",
+        "Hamilton product q1 q2 of quaternions [w, x, y, z]: rotation q2 followed by q1"),
 ];
 
 const fn op(
@@ -720,7 +733,7 @@ pub fn cost_code(opcode: &str) -> &'static str {
         "num.root_brent" | "num.integrate_adaptive" | "alg.poly_roots" | "cplx.poly_roots" | "int.mod_sqrt" => "h",
         "int.crt" | "cplx.poly_eval" | "frac.from_continued_fraction" | "base.convert_fraction"
         | "stat.quantile_method" | "stat.weighted_variance" | "test.shapiro_wilk" => "n",
-        "stat.bootstrap_ci" | "prob.gamma_ppf" | "prob.beta_ppf" => "h",
+        "stat.bootstrap_ci" | "prob.gamma_ppf" | "prob.beta_ppf" | "mat.expm" => "h",
         _ if cad_spec(opcode).is_some() || v2_spec(opcode).is_some() => "1",
         _ => legacy::cost_code(opcode),
     }
@@ -2460,8 +2473,8 @@ mod tests {
         assert_eq!(legacy::OPERATIONS.len(), V14_BUILTIN_COUNT);
         assert_eq!(V15_CAD_OPERATIONS.len(), V15_CAD_COUNT);
         assert_eq!(V2_OPERATIONS.len(), V2_COUNT);
-        assert_eq!(OPERATIONS.len(), 1530);
-        assert_eq!(OPERATIONS.iter().count(), 1530);
+        assert_eq!(OPERATIONS.len(), 1536);
+        assert_eq!(OPERATIONS.iter().count(), 1536);
         let left: Vec<&str> = OPERATIONS
             .iter()
             .filter(|spec| spec.args == UNNAMED_ARGS)
