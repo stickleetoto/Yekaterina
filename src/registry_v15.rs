@@ -28,7 +28,7 @@ pub const V15_SIGNATURE_COUNT: usize = 320;
 
 pub const V14_BUILTIN_COUNT: usize = 1429;
 pub const V15_CAD_COUNT: usize = 57;
-pub const V2_COUNT: usize = 56;
+pub const V2_COUNT: usize = 66;
 pub const BUILTIN_COUNT: usize = V14_BUILTIN_COUNT + V15_CAD_COUNT + V2_COUNT;
 
 /// v1.5 2D CAD geometry, implemented in `src/cad_v15.rs`. Points are `[x, y]`,
@@ -213,7 +213,7 @@ pub const V15_CAD_OPERATIONS: &[OperationSpec] = &[
 
 /// v2 theme operations, implemented by the theme modules (`src/math_v2.rs` and
 /// `src/numtheory_v2.rs` for v2.1 Math, `src/numeric_v2.rs` for v2.2,
-/// `src/stats_v2.rs` for v2.3, `src/rotation_v2.rs` for v2.4.1, `src/geometry_v2.rs`
+/// `src/stats_v2.rs` for v2.3, `src/rotation_v2.rs` for v2.4.1, `src/geometry_v2.rs` (v2.5), `src/mech_v2.rs` (v2.6)
 /// for v2.5). Same conventions as the rest of the registry; listed in the
 /// order of the theme that added them.
 pub const V2_OPERATIONS: &[OperationSpec] = &[
@@ -336,6 +336,27 @@ pub const V2_OPERATIONS: &[OperationSpec] = &[
         "point on a B-spline curve with a knot vector and degree at parameter t (de Boor)"),
     op("geo.polygon_with_holes", &["polygon_with_holes", "polygon_area_holes"], &["outer", "holes"], "object",
         "area and centroid of a polygon with holes (outer ring minus hole rings, any orientation)"),
+    // v2.6 Mechanics and materials (src/mech_v2.rs)
+    op("mech.beam_max", &["beam_deflection", "beam_max_deflection"], &["case", "load", "length", "E", "I"], "object",
+        "maximum beam deflection, bending moment and shear for a simply supported or cantilever beam with point or uniform load"),
+    op("mech.beam_deflection_at", &["beam_deflection_at", "beam_elastic_curve"], &["case", "load", "length", "E", "I", "x"], "number",
+        "beam deflection at position x along a simply supported or cantilever beam (elastic curve)"),
+    op("mech.mohr_circle", &["mohr_circle", "principal_stresses"], &["sigma_x", "sigma_y", "tau_xy"], "object",
+        "Mohr circle of plane stress: principal stresses, maximum in-plane shear stress and principal angle"),
+    op("mech.stress_transform", &["stress_transformation", "rotate_stress"], &["sigma_x", "sigma_y", "tau_xy", "theta"], "number[]",
+        "plane stress transformation: normal and shear stress on a plane rotated by an angle theta in radians"),
+    op("mech.euler_buckling", &["euler_buckling", "critical_buckling_load"], &["E", "I", "length", "K"], "number",
+        "Euler critical buckling load of a column, pi^2 E I / (K L)^2, K the effective length factor"),
+    op("mech.johnson_buckling", &["johnson_buckling", "column_buckling"], &["yield_strength", "E", "area", "radius_of_gyration", "length", "K"], "object",
+        "column buckling load with the Johnson parabola for intermediate slenderness and Euler for long columns"),
+    op("mech.helical_spring_rate", &["spring_rate", "coil_spring_stiffness"], &["G", "wire_diameter", "mean_coil_diameter", "active_coils"], "number",
+        "stiffness of a helical compression spring, G d^4 / (8 D^3 N)"),
+    op("mech.wahl_factor", &["wahl_factor", "spring_stress_correction"], &["spring_index"], "number",
+        "Wahl correction factor for helical spring shear stress from the spring index C = D/d"),
+    op("mech.spring_shear_stress", &["spring_shear_stress", "coil_spring_stress"], &["force", "mean_coil_diameter", "wire_diameter"], "number",
+        "maximum shear stress in a helical spring wire with the Wahl factor"),
+    op("mech.fatigue_safety_factor", &["fatigue_safety_factor", "goodman_safety_factor"], &["alternating_stress", "mean_stress", "endurance_limit", "strength", "criterion"], "number",
+        "fatigue safety factor by the Goodman, Soderberg or Gerber criterion from alternating and mean stress"),
 ];
 
 const fn op(
@@ -2487,8 +2508,8 @@ mod tests {
         assert_eq!(legacy::OPERATIONS.len(), V14_BUILTIN_COUNT);
         assert_eq!(V15_CAD_OPERATIONS.len(), V15_CAD_COUNT);
         assert_eq!(V2_OPERATIONS.len(), V2_COUNT);
-        assert_eq!(OPERATIONS.len(), 1542);
-        assert_eq!(OPERATIONS.iter().count(), 1542);
+        assert_eq!(OPERATIONS.len(), 1552);
+        assert_eq!(OPERATIONS.iter().count(), 1552);
         let left: Vec<&str> = OPERATIONS
             .iter()
             .filter(|spec| spec.args == UNNAMED_ARGS)

@@ -29,13 +29,14 @@
 | v2.4.0 | 2026-12-20 | Linear algebra and vectors |
 | v2.4.1 | 2026-12-20 | Linear algebra: matrix exponential, rotations |
 | v2.5.0 | 2026-12-20 | CAD geometry |
+| v2.6.0 | 2026-12-20 | Mechanics and materials |
 
 ## Where it stands (2026-12-20)
 
 | Area | Measure | Now |
 |---|---|---|
-| Operations | registered | 1,542 (57 CAD, 56 v2) |
-| Correctness | visible operations value-checked (`value_coverage.py`) | 1,039 of 1,429 after v2.5 (v2.0: 726 of 1,373) |
+| Operations | registered | 1,552 (57 CAD, 66 v2) |
+| Correctness | visible operations value-checked (`value_coverage.py`) | 1,103 of 1,439 after v2.6 (v2.0: 726 of 1,373) |
 | Discovery, general held-out | sentence / keyword top-1 | 73.9 % / 78.3 % (v1.5.0: 13.0 % / 65.2 %) |
 | Discovery, CAD held-out | top-1 | 84.2 % |
 | Discovery, math held-out (v2.1) | top-1 / top-5 | 74.0 % / 86.0 % |
@@ -194,6 +195,10 @@ formulas (simply supported, cantilever: deflection, moment, shear) with sign
 conventions; stress transformation and Mohr circle; buckling (Euler,
 Johnson); springs (helical spring rate, stress with Wahl factor); fatigue
 (Goodman, Soderberg); material property table with sources.
+*Shipped in v2.6.0:* the mech/phys/eng families value-checked, 17 range
+defects fixed, beams, Mohr circle and stress transformation, Euler and Johnson
+buckling, helical springs with the Wahl factor, Goodman / Soderberg / Gerber
+(`docs/THEME_PHYSICS.md`). *Not yet:* the material property table.
 
 **v2.7 Electrical** (`elec`, `eng` electrical, `xfmr`). Series/parallel
 networks, AC impedance with complex numbers, power factor and three-phase

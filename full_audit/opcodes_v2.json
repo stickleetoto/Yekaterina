@@ -1,6 +1,6 @@
 {
  "version": "2",
- "count": 56,
+ "count": 66,
  "registry_status": "registered",
  "note": "Operations added by the v2 themes (docs/ROADMAP.md), registered in src/registry_v15.rs V2_OPERATIONS in this order. modules names the file that dispatches each theme's operations; values are checked by verify/themes/.",
  "themes": {
@@ -94,6 +94,21 @@
     "geo.bspline_point",
     "geo.polygon_with_holes"
    ]
+  },
+  "v2.6 Mechanics and materials": {
+   "module": "src/mech_v2.rs",
+   "opcodes": [
+    "mech.beam_max",
+    "mech.beam_deflection_at",
+    "mech.mohr_circle",
+    "mech.stress_transform",
+    "mech.euler_buckling",
+    "mech.johnson_buckling",
+    "mech.helical_spring_rate",
+    "mech.wahl_factor",
+    "mech.spring_shear_stress",
+    "mech.fatigue_safety_factor"
+   ]
   }
  },
  "opcodes": [
@@ -152,6 +167,16 @@
   "predicate.point_in_polygon_exact",
   "geo.bezier_point",
   "geo.bspline_point",
-  "geo.polygon_with_holes"
+  "geo.polygon_with_holes",
+  "mech.beam_max",
+  "mech.beam_deflection_at",
+  "mech.mohr_circle",
+  "mech.stress_transform",
+  "mech.euler_buckling",
+  "mech.johnson_buckling",
+  "mech.helical_spring_rate",
+  "mech.wahl_factor",
+  "mech.spring_shear_stress",
+  "mech.fatigue_safety_factor"
  ]
 }

@@ -1,0 +1,139 @@
+{
+ "version": "2.6",
+ "note": "Held-out requests for theme v2.6 Mechanics (mech, phys, eng), written 2026-12-20 before any discovery measurement or tuning for the theme. Never use it to tune yk.find. Measured once for v2.6.0: top-1 72.7%, top-5 77.3% (sentences 75.0%).",
+ "floor_top1": 0.727,
+ "floor_top5": 0.772,
+ "queries": [
+  [
+   "period of a mass on a spring",
+   "mech.spring_period",
+   "sentence"
+  ],
+  [
+   "how long does a pendulum take to swing back and forth",
+   "mech.pendulum_period",
+   "sentence"
+  ],
+  [
+   "centripetal acceleration of a car going round a curve",
+   [
+    "mech.centripetal_accel",
+    "phys.centripetal_accel"
+   ],
+   "sentence"
+  ],
+  [
+   "force needed to keep a mass moving in a circle",
+   [
+    "mech.centripetal_force",
+    "phys.centripetal_force"
+   ],
+   "sentence"
+  ],
+  [
+   "convert revolutions per minute to radians per second",
+   "mech.rpm_to_rad_s",
+   "sentence"
+  ],
+  [
+   "wheel rpm from vehicle speed and wheel radius",
+   "mech.rolling_rpm",
+   "sentence"
+  ],
+  [
+   "final velocity from initial velocity acceleration and distance",
+   "phys.kinematic_v2",
+   "sentence"
+  ],
+  [
+   "total resistance of resistors in parallel",
+   "eng.resistance_parallel",
+   "sentence"
+  ],
+  [
+   "equivalent capacitance of capacitors in series",
+   "eng.capacitance_series",
+   "sentence"
+  ],
+  [
+   "current through one of two parallel resistors",
+   "eng.current_divider_two",
+   "sentence"
+  ],
+  [
+   "power dissipated in a resistor from voltage and resistance",
+   "eng.power_vr",
+   "sentence"
+  ],
+  [
+   "kinetic energy of a moving object",
+   [
+    "mech.kinetic_energy",
+    "phys.kinetic_energy"
+   ],
+   "sentence"
+  ],
+  [
+   "momentum of a body with mass and velocity",
+   [
+    "mech.momentum",
+    "phys.momentum"
+   ],
+   "sentence"
+  ],
+  [
+   "friction force on a block with coefficient mu",
+   "mech.friction_force",
+   "sentence"
+  ],
+  [
+   "force along an inclined plane",
+   "mech.incline_force",
+   "sentence"
+  ],
+  [
+   "range of a projectile launched at an angle",
+   [
+    "mech.projectile_range",
+    "phys.projectile_range"
+   ],
+   "sentence"
+  ],
+  [
+   "maximum height reached by a projectile",
+   "phys.projectile_max_height",
+   "sentence"
+  ],
+  [
+   "output torque of a gearbox with efficiency",
+   "mech.output_torque",
+   "sentence"
+  ],
+  [
+   "stress from force over cross section area",
+   [
+    "mech.stress",
+    "eng.stress"
+   ],
+   "sentence"
+  ],
+  [
+   "energy stored in a stretched spring",
+   [
+    "mech.spring_energy",
+    "phys.spring_energy"
+   ],
+   "sentence"
+  ],
+  [
+   "de broglie wavelength",
+   "phys.de_broglie",
+   "keyword"
+  ],
+  [
+   "photon energy from frequency",
+   "phys.photon_energy",
+   "keyword"
+  ]
+ ]
+}
