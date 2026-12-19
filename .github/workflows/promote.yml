@@ -63,6 +63,8 @@ jobs:
           "sha=$sha" >> $env:GITHUB_OUTPUT
           "exists=$($exists.ToString().ToLower())" >> $env:GITHUB_OUTPUT
           Write-Host "v$version from $sha (release exists: $exists)"
+          # gh release view leaves exit code 1 when the release does not exist yet.
+          exit 0
 
       - name: Checkout verified source
         if: steps.release.outputs.exists == 'false'
