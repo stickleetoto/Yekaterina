@@ -1,3 +1,18 @@
+# Yekaterina v2.9.0 (2026-12-20)
+
+Theme v2.9, Waves, optics, astronomy and geodesy (`docs/THEME_PHYSICS.md`). Release notes: `releases/v2.9.0/RELEASE_NOTES.md`. **1,573 -> 1,583** operations; still 3 MCP tools, schema unchanged.
+
+**Fixed (84)**
+- Range: decibel and absorbance ratios, string / pipe / inverse-square formulas, acoustic and Fresnel coefficients, gravitational and orbital formulas at extreme magnitudes.
+- Accuracy: solid angle, thin lens and mirror near focus, critical and grating angles, distances near the antipode, Mercator at the equator, Hohmann burns, rocket delta-v, synodic period; exact WGS84 b and Stefan-Boltzmann constant.
+- Contracts: exact longitude normalization, DMS signs, antimeridian wrap, `astro.kepler_period` now reads its advertised (central_mass_kg, radius_m) order, and negative magnitudes, sub-absolute-zero temperatures, harmonic 0, |v| >= c and total internal reflection are DOMAIN.
+- Hidden aliases (for example `phys.wave_speed`) now get every fix of their canonical operation; since v2.6 an alias of a fixed physics operation could still give the pre-fix answer at extreme inputs.
+- `thermo.hx_ntu` (parallel flow) no longer depends on the platform's log1p near the effectiveness limit.
+
+**Added**
+- `geod.vincenty_inverse`, `geod.vincenty_direct`, `geod.latlon_to_utm`, `geod.utm_to_latlon`, `geod.ellipsoid_radii`, `optics.doppler_relativistic`, `optics.thick_lens_focal`, `astro.kepler_equation`, `astro.true_anomaly`, `astro.orbital_elements` (`src/geo_v2.rs`).
+- Reference files `verify/themes/waves_optics.py`, `astro_geodesy.py`, `geodesy_v29.py` (independent of the code), `waves_geodesy_fixes.py`; held-out discovery gated (top-1 77.3 %, top-5 95.5 %).
+
 # Yekaterina v2.8.0 (2026-12-20)
 
 Theme v2.8, Thermodynamics, fluids and chemistry (`docs/THEME_PHYSICS.md`). Release notes: `releases/v2.8.0/RELEASE_NOTES.md`. **1,563 -> 1,573** operations; still 3 MCP tools, schema unchanged.
