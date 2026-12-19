@@ -16,6 +16,13 @@
    test that shows exactly what changed.
 5. **Open source, one line.** Apache-2.0, public repository, no paid packs.
 
+## Release log
+
+| Version | Date | Theme |
+|---|---|---|
+| v1.5.1 | 2026-12-20 | Search |
+| v2.0.0 | 2026-12-20 | Platform |
+
 ## Where it stands (2026-12-20)
 
 | Area | Measure | Now |
