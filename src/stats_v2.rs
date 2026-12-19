@@ -131,7 +131,7 @@ fn values(v: &Value) -> Result<Vec<f64>, &'static str> {
 /// The quantile for p: by the cdf for p <= 1/2, by the survival function for
 /// p > 1/2 (near 1 the cdf cannot resolve x: beta_ppf(1 - 1e-9, 2, 5) was off
 /// by 1.2e-10 relative).
-fn invert(p: f64, cdf: impl Fn(f64) -> f64, sf: impl Fn(f64) -> f64, lo: f64, hi: f64) -> Result<f64, &'static str> {
+pub(crate) fn invert(p: f64, cdf: impl Fn(f64) -> f64, sf: impl Fn(f64) -> f64, lo: f64, hi: f64) -> Result<f64, &'static str> {
     if p <= 0.5 || p == 1.0 {
         return invert_increasing(p, cdf, lo, hi);
     }
@@ -142,7 +142,7 @@ fn invert(p: f64, cdf: impl Fn(f64) -> f64, sf: impl Fn(f64) -> f64, lo: f64, hi
 /// x in [lo, hi] with cdf(x) = p for an increasing cdf: bracket, then
 /// bisection to the last bit (each step halves the bracket; at most ~2100
 /// steps from the full f64 range, usually ~60).
-fn invert_increasing(p: f64, cdf: impl Fn(f64) -> f64, lo: f64, hi: f64) -> Result<f64, &'static str> {
+pub(crate) fn invert_increasing(p: f64, cdf: impl Fn(f64) -> f64, lo: f64, hi: f64) -> Result<f64, &'static str> {
     if p == 0.0 {
         return Ok(lo);
     }

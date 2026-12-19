@@ -33,6 +33,7 @@ pub mod data_ops;
 pub mod deep_linalg;
 pub mod discrete;
 pub mod electrical;
+pub mod dist_v2;
 #[path = "engine.rs"]
 pub mod engine_v12;
 #[path = "engine_v13.rs"]

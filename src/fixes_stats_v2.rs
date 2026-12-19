@@ -5,8 +5,11 @@
 
 use serde_json::{json, Value};
 
-use crate::advanced_probability::normal_cdf_std;
+use crate::advanced_probability::{normal_cdf_std, normal_sf_std};
+use crate::dist_v2::{dbinom_raw, dgamma, dpois_raw};
 use crate::engine_v14;
+use crate::special_functions::{beta_inc_xy, gamma_p, gamma_q, log_beta_accurate};
+use crate::stats_v2::{invert, invert_increasing};
 
 pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> {
     let result = match op {
@@ -26,6 +29,24 @@ pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> 
         "info.binary_entropy" => binary_entropy(args),
         "info.channel_capacity_bsc" => bsc_capacity(args),
         "info.shannon_capacity" => shannon_capacity(args),
+        "prob.normal_interval" => normal_interval(args),
+        "prob.t_pdf" | "prob.t_cdf" | "prob.t_sf" => t_dist(op, args),
+        "prob.t_ppf" => t_ppf(args),
+        "prob.chi2_ppf" => chi2_ppf(args),
+        "prob.normal_ppf" => normal_ppf(args),
+        "prob.exponential_cdf" => exponential_cdf(args),
+        "prob.geometric_pmf" | "prob.geometric_cdf" => geometric(op, args),
+        "prob.binary_entropy" => {
+            engine_v14::execute(op, args).and_then(|_| Ok(json!(entropy_bits(one_number(args)?))))
+        }
+        "prob.binary_cross_entropy" => cross_entropy(args),
+        "prob.kl_bernoulli" | "prob.js_bernoulli" => kl_js(op, args),
+        "prob.binomial_pmf" | "prob.binomial_cdf" | "prob.poisson_pmf" | "prob.poisson_cdf"
+        | "prob.negative_binomial_pmf" | "prob.hypergeometric_pmf" => discrete(op, args),
+        "prob.gamma_pdf" | "prob.chi2_pdf" => gamma_pdf(op, args),
+        "prob.weibull_pdf" => weibull_pdf(args),
+        "prob.normalize_weights" => normalize_weights(args),
+        "prob.uniform_mean" => uniform_mean(args),
         _ => scaled(op, args, scaling(op)?),
     };
     Some(result)
@@ -516,6 +537,355 @@ fn shannon_capacity(args: &[Value]) -> Result<Value, &'static str> {
     let (b, snr) = (num(&args[0])?, num(&args[1])?);
     let c = b * snr.ln_1p() / std::f64::consts::LN_2;
     if c.is_finite() { Ok(json!(c)) } else { Err("NONFINITE") }
+}
+
+// ---------------------------------------------------------------- probability
+
+fn frozen_error(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> {
+    match engine_v14::execute(op, args) {
+        Err(e) if !matches!(e, "NONFINITE" | "LIMIT") => Some(Err(e)),
+        _ => None,
+    }
+}
+
+fn out(x: f64) -> Result<Value, &'static str> {
+    if x.is_finite() { Ok(json!(x)) } else { Err("NONFINITE") }
+}
+
+/// P(a < X < b): erf for an interval near the mean, erfc on the side of a
+/// tail, so neither a tiny interval nor a far one cancels
+/// ([10, 20] standard deviations gave 0; [0, 1e-9] lost 5 digits).
+fn normal_interval(args: &[Value]) -> Result<Value, &'static str> {
+    if let Some(e) = frozen_error("prob.normal_interval", args) {
+        return e;
+    }
+    let (a, b, mu, s) = (num(&args[0])?, num(&args[1])?, num(&args[2])?, num(&args[3])?);
+    let (za, zb) = ((a - mu) / s, (b - mu) / s);
+    let r2 = std::f64::consts::SQRT_2;
+    let p = if za.abs() < 0.5 && zb.abs() < 0.5 {
+        0.5 * (libm::erf(zb / r2) - libm::erf(za / r2))
+    } else if za >= 0.0 {
+        normal_sf_std(za) - normal_sf_std(zb)
+    } else if zb <= 0.0 {
+        normal_cdf_std(zb) - normal_cdf_std(za)
+    } else {
+        1.0 - normal_cdf_std(za) - normal_sf_std(zb)
+    };
+    out(p.max(0.0))
+}
+
+/// Student t with exact 1 - x: P(|T| < |t|) = I_{t^2/(df+t^2)}(1/2, df/2)
+/// near the centre, the tail 1/2 I_{df/(df+t^2)}(df/2, 1/2) outside, both
+/// with the complementary argument formed exactly; the density by
+/// ln B(df/2, 1/2) without lgamma cancellation. (t_cdf(-1e-8, 4) was 0.5,
+/// t_pdf(1, 1e15) was 4.97, t_cdf(-1.5, 1e10) 1.2e-7 off.)
+fn t_cdf_value(t: f64, df: f64) -> f64 {
+    let t2 = t * t;
+    let (x, y) = (t2 / (df + t2), df / (df + t2));
+    if t.abs() < 1.0 {
+        let central = beta_inc_xy(0.5, df / 2.0, x, y);
+        0.5 + 0.5 * central.copysign(t)
+    } else {
+        let tail = 0.5 * beta_inc_xy(df / 2.0, 0.5, y, x);
+        if t < 0.0 { tail } else { 1.0 - tail }
+    }
+}
+
+fn t_sf_value(t: f64, df: f64) -> f64 {
+    t_cdf_value(-t, df)
+}
+
+fn t_dist(op: &str, args: &[Value]) -> Result<Value, &'static str> {
+    if let Some(e) = frozen_error(op, args) {
+        return e;
+    }
+    let (t, df) = (num(&args[0])?, num(&args[1])?);
+    out(match op {
+        "prob.t_pdf" => {
+            let ln = -(df + 1.0) / 2.0 * (t * t / df).ln_1p() - 0.5 * df.ln() - log_beta_accurate(df / 2.0, 0.5);
+            ln.exp()
+        }
+        "prob.t_cdf" => t_cdf_value(t, df),
+        _ => t_sf_value(t, df),
+    })
+}
+
+/// Quantile by bracketing without a cap (t_ppf(1e-100, 1) = -3.2e99 was
+/// DOMAIN), on the tail it belongs to.
+fn t_ppf(args: &[Value]) -> Result<Value, &'static str> {
+    // The frozen DOMAIN also meant "outside my bracket"; validate here.
+    if args.len() != 2 {
+        return Err("ARG");
+    }
+    let (p, df) = (num(&args[0])?, num(&args[1])?);
+    if !(0.0..=1.0).contains(&p) || df.is_nan() || df <= 0.0 || !df.is_finite() {
+        return engine_v14::execute("prob.t_ppf", args);
+    }
+    if p == 0.0 || p == 1.0 {
+        return engine_v14::execute("prob.t_ppf", args);
+    }
+    if p == 0.5 {
+        return Ok(json!(0.0));
+    }
+    let q = if p < 0.5 { p } else { 1.0 - p };
+    // sf(t) = q on t >= 0, as an increasing function -sf (1 - q would round to 1).
+    let t = invert_increasing(-q, |x| -t_sf_value(x, df), 0.0, f64::INFINITY)?;
+    out(if p < 0.5 { -t } else { t })
+}
+
+/// 2 x the gamma(df/2) quantile, bisected to the last bit (the frozen fixed
+/// 200 steps on [0, 25] could not go below 1.6e-59: chi2_ppf(1e-30, 1) was
+/// 7.8e-60, true 1.6e-60).
+fn chi2_ppf(args: &[Value]) -> Result<Value, &'static str> {
+    if let Some(e) = frozen_error("prob.chi2_ppf", args) {
+        return e;
+    }
+    let (p, df) = (num(&args[0])?, num(&args[1])?);
+    if p == 0.0 || p == 1.0 {
+        return engine_v14::execute("prob.chi2_ppf", args);
+    }
+    let k = df / 2.0;
+    out(2.0 * invert(p, |x| gamma_p(k, x), |x| gamma_q(k, x), 0.0, f64::INFINITY)?)
+}
+
+/// Below 1e-290 the frozen Halley step overflowed (normal_ppf(5e-324) was
+/// DOMAIN, true -38.47); there the quantile is bisected on the cdf.
+fn normal_ppf(args: &[Value]) -> Result<Value, &'static str> {
+    let frozen = engine_v14::execute("prob.normal_ppf", args);
+    if args.len() != 3 {
+        return frozen;
+    }
+    let (p, mu, s) = (num(&args[0])?, num(&args[1])?, num(&args[2])?);
+    let tail = if p > 0.0 && p < 1e-290 {
+        Some(-1.0)
+    } else if p < 1.0 && 1.0 - p < 1e-290 && 1.0 - p > 0.0 {
+        Some(1.0)
+    } else {
+        None
+    };
+    let (Some(sign), true) = (tail, s > 0.0) else { return frozen };
+    let q = if sign < 0.0 { p } else { 1.0 - p };
+    // Newton on ln Phi(z) = ln q with the asymptotic series
+    // ln Phi(z) = -z^2/2 - ln(-z) - ln sqrt(2 pi) + ln(1 - 1/z^2 + 3/z^4 - 15/z^6 + 105/z^8)
+    // (z < -37 here, so the series is exact to f64).
+    let lq = q.ln();
+    let ln_phi = |z: f64| {
+        let w = 1.0 / (z * z);
+        -0.5 * z * z - (-z).ln() - 0.918_938_533_204_672_8 + (w * (-1.0 + w * (3.0 + w * (-15.0 + w * 105.0)))).ln_1p()
+    };
+    let mut z = -(-2.0 * lq).sqrt();
+    for _ in 0..50 {
+        let f = ln_phi(z) - lq;
+        let h = 1e-6;
+        let d = (ln_phi(z + h) - ln_phi(z - h)) / (2.0 * h);
+        let step = f / d;
+        z -= step;
+        if step.abs() < 1e-15 * z.abs() {
+            break;
+        }
+    }
+    out(mu + s * sign * -z)
+}
+
+fn exponential_cdf(args: &[Value]) -> Result<Value, &'static str> {
+    if let Some(e) = frozen_error("prob.exponential_cdf", args) {
+        return e;
+    }
+    let (x, rate) = (num(&args[0])?, num(&args[1])?);
+    out(if x < 0.0 { 0.0 } else { -(-rate * x).exp_m1() }) // 1 - e^-rx lost 1e-300
+}
+
+fn geometric(op: &str, args: &[Value]) -> Result<Value, &'static str> {
+    if let Some(e) = frozen_error(op, args) {
+        return e;
+    }
+    let k = args[0].as_u64().ok_or("TYPE")? as f64;
+    let p = num(&args[1])?;
+    let l = (-p).ln_1p();
+    out(if op == "prob.geometric_cdf" { -(k * l).exp_m1() } else { p * ((k - 1.0) * l).exp() })
+}
+
+fn cross_entropy(args: &[Value]) -> Result<Value, &'static str> {
+    if let Some(e) = frozen_error("prob.binary_cross_entropy", args) {
+        return e;
+    }
+    let (y, p) = (num(&args[0])?, num(&args[1])?);
+    let a = if y > 0.0 { y * p.ln() } else { 0.0 };
+    let b = if y < 1.0 { (1.0 - y) * (-p).ln_1p() } else { 0.0 };
+    out(-(a + b))
+}
+
+/// (1 + u) ln(1 + u) - u, accurate for small u (u^2/2 - u^3/6 + ...).
+fn g(u: f64) -> f64 {
+    if u == -1.0 {
+        return 1.0;
+    }
+    if u.abs() < 0.1 {
+        let (mut term, mut sum, mut k) = (u * u, 0.0f64, 2.0f64);
+        loop {
+            let add = term / (k * (k - 1.0));
+            sum += if (k as i64) % 2 == 0 { add } else { -add };
+            if add.abs() <= f64::EPSILON * 0.25 * sum.abs() || k > 60.0 {
+                return sum;
+            }
+            term *= u;
+            k += 1.0;
+        }
+    }
+    (1.0 + u) * u.ln_1p() - u
+}
+
+/// KL(p || q) = q g(p/q - 1) + (1 - q) g((1-p)/(1-q) - 1) in nats: the two
+/// first-order terms cancel exactly, so p close to q keeps its digits
+/// (kl_bernoulli(0.3, 0.3000001) was 0.2 % off, js 1 %).
+fn kl(p: f64, q: f64) -> f64 {
+    let a = if q > 0.0 { q * g((p - q) / q) } else if p == 0.0 { 0.0 } else { f64::INFINITY };
+    let b = if q < 1.0 { (1.0 - q) * g((q - p) / (1.0 - q)) } else if p == 1.0 { 0.0 } else { f64::INFINITY };
+    a + b
+}
+
+fn kl_js(op: &str, args: &[Value]) -> Result<Value, &'static str> {
+    if let Some(e) = frozen_error(op, args) {
+        return e;
+    }
+    let (p, q) = (num(&args[0])?, num(&args[1])?);
+    out(if op == "prob.kl_bernoulli" {
+        kl(p, q)
+    } else {
+        let m = 0.5 * (p + q);
+        0.5 * (kl(p, m) + kl(q, m))
+    })
+}
+
+fn integer(v: &Value) -> Result<f64, &'static str> {
+    v.as_u64().map(|n| n as f64).ok_or("TYPE")
+}
+
+/// Loader's algorithm (`dist_v2`), no factorials: binomial(2000, 1000, 0.5)
+/// and Poisson(800, k = 170) no longer overflow, and poisson_cdf(800, 170) is
+/// 2.2e-161, not 1.0. The k <= 170 and n <= 100,000 limits are gone; the cdfs
+/// are regularized incomplete beta / gamma functions.
+fn discrete(op: &str, args: &[Value]) -> Result<Value, &'static str> {
+    let frozen = engine_v14::execute(op, args);
+    let allowed = |e: &str| matches!(e, "NONFINITE" | "LIMIT")
+        || (e == "DOMAIN" && matches!(op, "prob.poisson_cdf" | "prob.binomial_cdf"));
+    if frozen.as_ref().is_err_and(|e| !allowed(e)) {
+        return frozen;
+    }
+    // The frozen sums are exact to an ulp or two for moderate arguments; they
+    // fail (or, for Poisson beyond lambda ~ 700, clamp a NaN to 1.0) only for
+    // large ones.
+    let large = match op {
+        // lambda^k / k! in the frozen sum overflows once k ln(lambda) passes ~700
+        // (poisson_cdf(100, 170) clamped inf to 1.0).
+        "prob.poisson_pmf" | "prob.poisson_cdf" => match (num(&args[0]), integer(&args[1])) {
+            (Ok(l), Ok(k)) => l > 600.0 || (l > 1.0 && k * l.ln() > 600.0),
+            _ => false,
+        },
+        "prob.binomial_cdf" => integer(&args[0]).is_ok_and(|n| n > 1000.0),
+        _ => false,
+    };
+    if frozen.is_ok() && !large {
+        return frozen;
+    }
+    out(match op {
+        "prob.binomial_pmf" | "prob.binomial_cdf" => {
+            let (n, k, p) = (integer(&args[0])?, integer(&args[1])?, num(&args[2])?);
+            if !(0.0..=1.0).contains(&p) || (op == "prob.binomial_pmf" && k > n) {
+                return Err("DOMAIN");
+            }
+            if op == "prob.binomial_pmf" {
+                dbinom_raw(k, n, p, 1.0 - p)
+            } else if k >= n || p == 0.0 {
+                1.0
+            } else if p == 1.0 {
+                0.0
+            } else {
+                // P(X <= k) = I_{1-p}(n - k, k + 1)
+                beta_inc_xy(n - k, k + 1.0, 1.0 - p, p)
+            }
+        }
+        "prob.poisson_pmf" | "prob.poisson_cdf" => {
+            let (lambda, k) = (num(&args[0])?, integer(&args[1])?);
+            if lambda < 0.0 {
+                return Err("DOMAIN");
+            }
+            if op == "prob.poisson_pmf" {
+                dpois_raw(k, lambda)
+            } else if lambda == 0.0 {
+                1.0
+            } else {
+                gamma_q(k + 1.0, lambda)
+            }
+        }
+        "prob.negative_binomial_pmf" => {
+            // trial k of the r-th success: C(k-1, r-1) p^r q^(k-r) = (r/k) b(r; k, p)
+            let (k, r, p) = (integer(&args[0])?, integer(&args[1])?, num(&args[2])?);
+            r / k * dbinom_raw(r, k, p, 1.0 - p)
+        }
+        _ => {
+            // population n with k successes, `draws` drawn, x successes drawn
+            let (n, k, draws, x) = (integer(&args[0])?, integer(&args[1])?, integer(&args[2])?, integer(&args[3])?);
+            let p = draws / n;
+            let q = (n - draws) / n;
+            let p1 = dbinom_raw(x, k, p, q);
+            let p2 = dbinom_raw(draws - x, n - k, p, q);
+            let p3 = dbinom_raw(draws, n, p, q);
+            if p3 == 0.0 {
+                return frozen;
+            }
+            p1 * p2 / p3
+        }
+    })
+}
+
+fn gamma_pdf(op: &str, args: &[Value]) -> Result<Value, &'static str> {
+    if let Some(e) = frozen_error(op, args) {
+        return e;
+    }
+    let x = num(&args[0])?;
+    let (k, theta) = if op == "prob.chi2_pdf" { (num(&args[1])? / 2.0, 2.0) } else { (num(&args[1])?, num(&args[2])?) };
+    if x <= 0.0 {
+        return engine_v14::execute(op, args);
+    }
+    out(dgamma(x, k, theta)) // lgamma cancellation at k = 1e6 was 6.8e-10
+}
+
+/// In logarithms: (x/scale)^shape overflowed into inf * 0 (weibull_pdf(3,
+/// 1000, 1) was DOMAIN; it is 0).
+fn weibull_pdf(args: &[Value]) -> Result<Value, &'static str> {
+    if args.len() != 3 {
+        return Err("ARG");
+    }
+    let (x, k, l) = (num(&args[0])?, num(&args[1])?, num(&args[2])?);
+    // The frozen DOMAIN also came from inf * 0; parameters are checked here.
+    if !(k > 0.0 && l > 0.0) || x <= 0.0 {
+        return engine_v14::execute("prob.weibull_pdf", args);
+    }
+    let z = x / l;
+    let ln = (k / l).ln() + (k - 1.0) * z.ln() - z.powf(k);
+    out(ln.exp())
+}
+
+fn normalize_weights(args: &[Value]) -> Result<Value, &'static str> {
+    let frozen = engine_v14::execute("prob.normalize_weights", args);
+    let Some(x) = args.first().and_then(list) else { return frozen };
+    let m = largest(&x);
+    if frozen.is_err() || m <= 2f64.powi(1000) {
+        return frozen;
+    }
+    let e = exponent(m);
+    let scaled = [json!(x.iter().map(|v| ldexp(*v, -e)).collect::<Vec<_>>())];
+    engine_v14::execute("prob.normalize_weights", &scaled) // [1e308, 1e308] was [0, 0]
+}
+
+fn uniform_mean(args: &[Value]) -> Result<Value, &'static str> {
+    let frozen = engine_v14::execute("prob.uniform_mean", args);
+    if frozen != Err("NONFINITE") {
+        return frozen;
+    }
+    let (a, b) = (num(&args[0])?, num(&args[1])?);
+    out(a / 2.0 + b / 2.0)
 }
 
 #[cfg(test)]
