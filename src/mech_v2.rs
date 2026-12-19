@@ -85,13 +85,11 @@ fn beam_args(args: &[Value]) -> Result<(Beam, f64, f64, f64, f64), &'static str>
 fn beam_max(args: &[Value]) -> Result<Value, &'static str> {
     arity(args, 5)?;
     let (case, q, l, e, i) = beam_args(args)?;
-    // load * L^n / (E I) evaluated as a product of ratios to stay in range.
-    let r = (q / e) * (l / i);
     let (deflection, moment, shear) = match case {
-        Beam::SimplyCenterPoint => (r * l * l / 48.0, q * l / 4.0, q / 2.0),
-        Beam::SimplyUniform => (5.0 * r * l * l * l / 384.0, q * l * l / 8.0, q * l / 2.0),
-        Beam::CantileverEndPoint => (r * l * l / 3.0, q * l, q),
-        Beam::CantileverUniform => (r * l * l * l / 8.0, q * l * l / 2.0, q * l),
+        Beam::SimplyCenterPoint => (scaled_product(&[q, l, l, l, 1.0 / 48.0], &[e, i]), q * l / 4.0, q / 2.0),
+        Beam::SimplyUniform => (scaled_product(&[q, l, l, l, l, 5.0 / 384.0], &[e, i]), q * l * l / 8.0, q * l / 2.0),
+        Beam::CantileverEndPoint => (scaled_product(&[q, l, l, l, 1.0 / 3.0], &[e, i]), q * l, q),
+        Beam::CantileverUniform => (scaled_product(&[q, l, l, l, l, 1.0 / 8.0], &[e, i]), q * l * l / 2.0, q * l),
     };
     let mut m = Map::new();
     m.insert("deflection".into(), json!(finite(deflection)?));
@@ -108,17 +106,73 @@ fn beam_deflection_at(args: &[Value]) -> Result<Value, &'static str> {
     if !(0.0..=l).contains(&x) {
         return Err("DOMAIN");
     }
-    let r = (q / e) / i;
+    // The elastic curves in u = x / L (and w = (L - x) / L), times load L^n / (E I).
+    let (u, w) = (x / l, (l - x) / l);
     let v = match case {
         Beam::SimplyCenterPoint => {
-            let x = x.min(l - x); // symmetric about midspan
-            r * x * (3.0 * l * l - 4.0 * x * x) / 48.0
+            let u = u.min(w); // symmetric about midspan
+            scaled_product(&[q, l, l, l, u * (3.0 - 4.0 * u * u) / 48.0], &[e, i])
         }
-        Beam::SimplyUniform => r * x * (l - x) * (l * l + x * (l - x)) / 24.0,
-        Beam::CantileverEndPoint => r * x * x * (3.0 * l - x) / 6.0,
-        Beam::CantileverUniform => r * x * x * (6.0 * l * l - 4.0 * l * x + x * x) / 24.0,
+        Beam::SimplyUniform => scaled_product(&[q, l, l, l, l, u * w * (1.0 + u * w) / 24.0], &[e, i]),
+        Beam::CantileverEndPoint => scaled_product(&[q, l, l, l, u * u * (3.0 - u) / 6.0], &[e, i]),
+        Beam::CantileverUniform => scaled_product(&[q, l, l, l, l, u * u * (6.0 - 4.0 * u + u * u) / 24.0], &[e, i]),
     };
     Ok(json!(finite(v)?))
+}
+
+/// Mantissa and exponent: x = m 2^e with |m| in [0.5, 1) (frexp); 0 for 0.
+fn frexp(x: f64) -> (f64, i32) {
+    if x == 0.0 || !x.is_finite() {
+        return (x, 0);
+    }
+    let (x, shift) = if x.abs() < f64::MIN_POSITIVE { (x * 2f64.powi(64), -64) } else { (x, 0) };
+    let bits = x.to_bits();
+    let e = ((bits >> 52) & 0x7ff) as i32 - 1022;
+    (f64::from_bits((bits & !(0x7ffu64 << 52)) | (1022u64 << 52)), e + shift)
+}
+
+/// m 2^e, with the final scaling split so no step overflows early.
+fn ldexp(mut m: f64, mut e: i32) -> f64 {
+    while e > 1000 {
+        m *= 2f64.powi(1000);
+        e -= 1000;
+    }
+    while e < -1000 {
+        m *= 2f64.powi(-1000);
+        e += 1000;
+        if m == 0.0 {
+            return m;
+        }
+    }
+    if e < -1021 {
+        // reach the subnormal range in one rounding
+        return m * 2f64.powi(e + 100) * 2f64.powi(-100);
+    }
+    m * 2f64.powi(e)
+}
+
+/// prod(num) / prod(den) on mantissas and exponents, so intermediate
+/// quotients such as load / (E I) cannot overflow or underflow
+/// (deflection of a 1e-150 load on E = I = 1e150 was 0).
+fn scaled_product(num: &[f64], den: &[f64]) -> f64 {
+    let (mut m, mut e) = (1.0f64, 0i32);
+    for &x in num {
+        let (a, b) = frexp(x);
+        m *= a;
+        e += b;
+        let (a, b) = frexp(m);
+        m = a;
+        e += b;
+    }
+    for &x in den {
+        let (a, b) = frexp(x);
+        m /= a;
+        e -= b;
+        let (a, b) = frexp(m);
+        m = a;
+        e += b;
+    }
+    ldexp(m, e)
 }
 
 fn plane_stress(args: &[Value]) -> Result<(f64, f64, f64), &'static str> {
@@ -203,6 +257,12 @@ fn wahl_of(c: f64) -> f64 {
     (4.0 * c - 1.0) / (4.0 * c - 4.0) + 0.615 / c
 }
 
+/// The Wahl factor from D and d directly: (4D - d) / (4 (D - d)) + 0.615 d / D
+/// (rounding C = D/d first was amplified by C/(C - 1) near C = 1).
+fn wahl_of_diameters(dm: f64, d: f64) -> f64 {
+    (4.0 * dm - d) / (4.0 * (dm - d)) + 0.615 * (d / dm)
+}
+
 /// Wahl factor (4C - 1)/(4C - 4) + 0.615/C for spring index C > 1.
 fn wahl(args: &[Value]) -> Result<Value, &'static str> {
     arity(args, 1)?;
@@ -223,7 +283,7 @@ fn spring_stress(args: &[Value]) -> Result<Value, &'static str> {
     if c <= 1.0 {
         return Err("DOMAIN");
     }
-    Ok(json!(finite(wahl_of(c) * 8.0 * f * c / (PI * d * d))?))
+    Ok(json!(finite(wahl_of_diameters(dm, d) * 8.0 * f * c / (PI * d * d))?))
 }
 
 /// Safety factor against fatigue failure, criterion goodman, soderberg or gerber;
