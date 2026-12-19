@@ -237,7 +237,12 @@ fn hx_ntu(args: &[Value]) -> Result<Value, &'static str> {
         if e >= limit {
             return Err("DOMAIN");
         }
-        -(-e * (1.0 + cr)).ln_1p() / (1.0 + cr)
+        // ln(1 - e (1 + Cr)): form t = 1 - e - e Cr with one rounding (1 - e is
+        // exact for e >= 0.5); near t = 0 a rounded e (1 + Cr) would be
+        // amplified by 1/t (the Linux libm showed 9 ulps at e = 0.66, Cr = 0.5).
+        let t = (-e).mul_add(cr, 1.0 - e);
+        let l = if t < 0.5 { t.ln() } else { (-e * (1.0 + cr)).ln_1p() };
+        -l / (1.0 + cr)
     };
     Ok(json!(finite(n)?))
 }
