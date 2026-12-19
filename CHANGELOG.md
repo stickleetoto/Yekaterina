@@ -1,5 +1,12 @@
 # Changelog
 
+## v2.2.0 — Numerical methods (2026-12-20)
+
+- Every request is answered: a panicking operation returns `INTERNAL`, a line that is not JSON (or a number outside f64) gets JSON-RPC `-32700`; both used to get no reply.
+- Special functions accurate to about 1e-15: digamma/trigamma (were ~1e-10 off), gamma_p/gamma_q/beta_inc (silent iteration cap; also the chi-square, t, F, gamma distributions), beta, Lambert W near -1/e.
+- 36 more numerical fixes: no `null` inside results, no intermediate overflow, optimizers no longer report convergence for a diverged iterate, scaled complex arithmetic.
+- Added `num.root_brent`, `num.integrate_adaptive` (infinite limits, error estimate), `alg.poly_roots`, `cplx.poly_roots`, `cplx.poly_eval`, with an expression language that has functions. 1,512 -> 1,517 operations; MCP surface unchanged.
+
 ## v2.1.1 — Math: number theory, fractions, radix (2026-12-20)
 
 - Prime operations (`alg.is_prime`, `prime_factors`, `totient`, ...) on numbers near 2^64: 3-5 s -> under 2 ms (Miller-Rabin, Pollard rho), same results.
