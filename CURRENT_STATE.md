@@ -4,23 +4,23 @@
 
 ## Current milestone
 
-**v2.2.0 released** (theme: Numerical methods, `docs/THEME_NUMERIC.md`). Development line `dev/v2`; next theme v2.3 Statistics and probability (`docs/ROADMAP.md`).
+**v2.3.0 released** (theme: Statistics and probability, `docs/THEME_STATS.md`). Development line `dev/v2`; next theme v2.4 Linear algebra (`docs/ROADMAP.md`).
 
 v1.5.0 is the published stable release (2026-12-14), the first under the Apache License 2.0. v1.5 is developed openly on public `dev/*` branches of this repository under the Apache License 2.0. The earlier plan to move post-v1.4 development to a private commercial line was dropped on 2026-12-10.
 
 | Item | State |
 |---|---|
-| Published stable | **v2.2.0** (2026-12-20); previous v2.1.1 (2026-12-20) |
+| Published stable | **v2.3.0** (2026-12-20); previous v2.2.0 (2026-12-20) |
 | Development branch | **`dev/v2`** (v1.5 line: `dev/v1.5`) |
-| Package metadata | `2.2.0` |
+| Package metadata | `2.3.0` |
 | MCP initialize identity | `1.0.0` (hash-pinned, see `CLAUDE.md`) |
-| Operations | **1,517** (1,429 + 57 CAD + 31 v2) |
+| Operations | **1,530** (1,429 + 57 CAD + 44 v2) |
 | MCP tools | **3** — `yk.compute`, `yk.find`, `yk.spec` |
 | Golden gate | **527/527** |
 | Frozen v1.2 full audit | **1,410/1,410** |
 | Benchmark baseline | `bench_results/v1.5.0-frozen/` (previous `bench_results/v1.4.0-frozen/`) |
 | Live registry | `src/registry_v15.rs` (argument-name overlay over v1.4, plus 57 CAD operations) |
-| Live engine | `src/engine_v15.rs` (input guards, panic guard, v2 defect fixes `src/fixes_v2.rs` and `src/fixes_numeric_v2.rs`, CAD, v2 operations `src/math_v2.rs`, `src/numtheory_v2.rs` and `src/numeric_v2.rs`, then the frozen v1.4 engine) |
+| Live engine | `src/engine_v15.rs` (input guards, panic guard, v2 defect fixes `src/fixes_v2.rs`, `src/fixes_numeric_v2.rs` and `src/fixes_stats_v2.rs`, CAD, v2 operations `src/math_v2.rs`, `src/numtheory_v2.rs`, `src/numeric_v2.rs` and `src/stats_v2.rs`, then the frozen v1.4 engine) |
 | Rust toolchain | 2024 / pinned 1.98.0 |
 | License | Apache-2.0 |
 

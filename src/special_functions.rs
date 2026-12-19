@@ -74,7 +74,7 @@ fn stirling_tail(z: f64) -> f64 {
 /// ln B(a, b). v2.2: lgamma(a) + lgamma(b) - lgamma(a + b) cancels about
 /// log10(lgamma(max)) digits once an argument is large (B(1e-5, 1e5) was off
 /// by 6.8e-11 relative); above 1000 the difference is taken in closed form.
-fn log_beta_accurate(a: f64, b: f64) -> f64 {
+pub(crate) fn log_beta_accurate(a: f64, b: f64) -> f64 {
     let (s, l) = if a < b { (a, b) } else { (b, a) };
     if l < 1000.0 {
         return libm::lgamma(a) + libm::lgamma(b) - libm::lgamma(a + b);
@@ -385,8 +385,14 @@ fn beta_cf(a: f64, b: f64, x: f64) -> f64 {
 /// cancelling lgamma terms of size 1e5 and more (beta_inc(1e4, 1e4, 0.5)
 /// was 0.5000000000141).
 fn beta_front(a: f64, b: f64, x: f64) -> f64 {
-    if a < 1000.0 || b < 1000.0 {
+    if a < 1000.0 && b < 1000.0 {
         return libm::lgamma(a + b) - libm::lgamma(a) - libm::lgamma(b) + a * x.ln() + b * (1.0 - x).ln();
+    }
+    if a < 1000.0 || b < 1000.0 {
+        // v2.3: one parameter large, one small (the t and F distributions with
+        // large degrees of freedom): ln B by the Stirling difference, not a
+        // difference of lgamma values of size 1e6 (p_t(1.3, 1e6) was 1.6e-9 off).
+        return a * x.ln() + b * (1.0 - x).ln() - log_beta_accurate(a, b);
     }
     let t = a + b;
     let u = (x * b - (1.0 - x) * a) / a; // x t / a - 1
@@ -408,4 +414,38 @@ pub(crate) fn beta_inc(a: f64, b: f64, x: f64) -> f64 {
     } else {
         1.0 - front * beta_cf(b, a, 1.0 - x) / b
     }
+}
+
+/// I_x(a, b) with y = 1 - x supplied exactly by the caller (v2.3): the t and
+/// binomial distributions know 1 - x as t^2 / (df + t^2) or p, and forming it
+/// as 1.0 - x loses the digits of a small y (t_cdf(-1.5, 1e10) was 1.2e-7
+/// off).
+pub(crate) fn beta_inc_xy(a: f64, b: f64, x: f64, y: f64) -> f64 {
+    if a <= 0.0 || b <= 0.0 || !(0.0..=1.0).contains(&x) || !(0.0..=1.0).contains(&y) { return f64::NAN; }
+    if x == 0.0 { return 0.0; }
+    if y == 0.0 { return 1.0; }
+    let front = beta_front_xy(a, b, x, y).exp();
+    if x < (a + 1.0) / (a + b + 2.0) {
+        front * beta_cf(a, b, x) / a
+    } else {
+        1.0 - front * beta_cf(b, a, y) / b
+    }
+}
+
+/// beta_front with ln x and ln y each taken from the smaller of the two
+/// (ln x = ln1p(-y) when x is near 1).
+fn beta_front_xy(a: f64, b: f64, x: f64, y: f64) -> f64 {
+    let lx = if x > 0.5 { (-y).ln_1p() } else { x.ln() };
+    let ly = if y > 0.5 { (-x).ln_1p() } else { y.ln() };
+    if a < 1000.0 && b < 1000.0 {
+        return libm::lgamma(a + b) - libm::lgamma(a) - libm::lgamma(b) + a * lx + b * ly;
+    }
+    if a < 1000.0 || b < 1000.0 {
+        return a * lx + b * ly - log_beta_accurate(a, b);
+    }
+    let t = a + b;
+    let u = (x * b - y * a) / a;
+    let v = (y * a - x * b) / b;
+    a * u.ln_1p() + b * v.ln_1p() + 0.5 * (a * b / t).ln() - 0.5 * (2.0 * std::f64::consts::PI).ln()
+        - (stirling_tail(a) + stirling_tail(b) - stirling_tail(t))
 }

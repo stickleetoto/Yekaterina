@@ -28,7 +28,7 @@ pub const V15_SIGNATURE_COUNT: usize = 320;
 
 pub const V14_BUILTIN_COUNT: usize = 1429;
 pub const V15_CAD_COUNT: usize = 57;
-pub const V2_COUNT: usize = 31;
+pub const V2_COUNT: usize = 44;
 pub const BUILTIN_COUNT: usize = V14_BUILTIN_COUNT + V15_CAD_COUNT + V2_COUNT;
 
 /// v1.5 2D CAD geometry, implemented in `src/cad_v15.rs`. Points are `[x, y]`,
@@ -212,7 +212,8 @@ pub const V15_CAD_OPERATIONS: &[OperationSpec] = &[
 ];
 
 /// v2 theme operations, implemented by the theme modules (`src/math_v2.rs` and
-/// `src/numtheory_v2.rs` for v2.1 Math, `src/numeric_v2.rs` for v2.2). Same conventions as the rest of the registry; listed in the
+/// `src/numtheory_v2.rs` for v2.1 Math, `src/numeric_v2.rs` for v2.2,
+/// `src/stats_v2.rs` for v2.3). Same conventions as the rest of the registry; listed in the
 /// order of the theme that added them.
 pub const V2_OPERATIONS: &[OperationSpec] = &[
     // v2.1 Math
@@ -281,6 +282,33 @@ pub const V2_OPERATIONS: &[OperationSpec] = &[
         "all roots of a polynomial with complex coefficients [re, im], highest degree first"),
     op("cplx.poly_eval", &["complex_poly_eval", "complex_horner"], &["coefficients", "z"], "number[]",
         "evaluate a polynomial with complex coefficients at a complex point z by Horner's rule"),
+    // v2.3 Statistics and probability (src/stats_v2.rs)
+    op("stat.quantile_method", &["quantile_method", "percentile_method"], &["values", "q", "method?"], "number",
+        "sample quantile with a named method (numpy names: linear default type 7, hazen, weibull, median_unbiased, inverted_cdf ...)"),
+    op("stat.weighted_variance", &["weighted_variance", "wvar"], &["values", "weights", "kind?"], "number",
+        "weighted variance of values with weights: population, frequency (n - 1 style) or reliability weights"),
+    op("stat.bootstrap_ci", &["bootstrap_ci", "bootstrap_interval"], &["values", "statistic?", "confidence?", "resamples?", "seed?"], "object",
+        "percentile bootstrap confidence interval of the mean, median, std or variance, reproducible with a seed"),
+    op("test.shapiro_wilk", &["shapiro_wilk", "shapiro"], &["values"], "object",
+        "Shapiro-Wilk normality test: W statistic and p-value (Royston), small p means not normally distributed"),
+    op("prob.gamma_sf", &["gamma_sf"], &["x", "shape", "scale"], "number",
+        "gamma distribution survival function P(X > x), upper tail, shape and scale"),
+    op("prob.gamma_ppf", &["gamma_ppf", "gamma_quantile"], &["p", "shape", "scale"], "number",
+        "gamma distribution quantile (inverse CDF, percent point function) for p with shape and scale"),
+    op("prob.beta_sf", &["beta_sf"], &["x", "a", "b"], "number",
+        "beta distribution survival function P(X > x) for x in [0, 1]"),
+    op("prob.beta_ppf", &["beta_ppf", "beta_quantile"], &["p", "a", "b"], "number",
+        "beta distribution quantile (inverse CDF, percent point function) for p"),
+    op("prob.exponential_ppf", &["exponential_ppf", "exponential_quantile"], &["p", "rate"], "number",
+        "exponential distribution quantile -ln(1 - p) / rate (inverse CDF)"),
+    op("prob.lognormal_ppf", &["lognormal_ppf", "lognormal_quantile"], &["p", "mu", "sigma"], "number",
+        "lognormal distribution quantile exp(mu + sigma z_p) (inverse CDF), log-space parameters"),
+    op("prob.weibull_ppf", &["weibull_ppf", "weibull_quantile"], &["p", "shape", "scale"], "number",
+        "Weibull distribution quantile scale (-ln(1 - p))^(1/shape) (inverse CDF)"),
+    op("prob.poisson_sf", &["poisson_sf"], &["lambda", "k"], "number",
+        "Poisson survival function P(X > k) events given rate lambda, accurate in the far tail"),
+    op("prob.binomial_sf", &["binomial_sf"], &["n", "k", "p"], "number",
+        "binomial survival function P(X > k) successes in n trials, accurate in the far tail"),
 ];
 
 const fn op(
@@ -690,7 +718,9 @@ pub fn cost_code(opcode: &str) -> &'static str {
         | "cad.tolerance_stack" | "cad.sheet_flat_length" | "geo.polygon_section"
         | "geo.rotate_points3d" | "geo.mesh_properties" | "alg.primes_up_to" | "alg.nth_prime" => "n",
         "num.root_brent" | "num.integrate_adaptive" | "alg.poly_roots" | "cplx.poly_roots" | "int.mod_sqrt" => "h",
-        "int.crt" | "cplx.poly_eval" | "frac.from_continued_fraction" | "base.convert_fraction" => "n",
+        "int.crt" | "cplx.poly_eval" | "frac.from_continued_fraction" | "base.convert_fraction"
+        | "stat.quantile_method" | "stat.weighted_variance" | "test.shapiro_wilk" => "n",
+        "stat.bootstrap_ci" | "prob.gamma_ppf" | "prob.beta_ppf" => "h",
         _ if cad_spec(opcode).is_some() || v2_spec(opcode).is_some() => "1",
         _ => legacy::cost_code(opcode),
     }
@@ -2222,7 +2252,23 @@ pub fn resolve(name: &str) -> Option<&'static OperationSpec> {
     }
 }
 
+/// v2.3: the error aliases mean the error between two lists. `reg.*` and
+/// `stat.*` both declared `mae`, `mse`, `rmse`, `sse` and `residuals`, and
+/// the regression versions (statistics of a fitted line of y on x) were
+/// registered first, so `mae([1,2,3,4],[2,4,5,8])` gave 0.35 instead of 2.25.
+/// The `reg.*` operations keep their full names.
+pub const ALIASES_V23: &[(&str, &str)] = &[
+    ("mae", "stat.mae"),
+    ("mse", "stat.mse"),
+    ("rmse", "stat.rmse"),
+    ("sse", "stat.sse"),
+    ("residuals", "stat.residuals"),
+];
+
 fn slow_resolve(name: &str) -> Option<&'static OperationSpec> {
+    if let Some((_, target)) = ALIASES_V23.iter().find(|(alias, _)| *alias == name) {
+        return legacy::resolve(target).map(overlay);
+    }
     legacy::resolve(name).map(overlay).or_else(|| cad_resolve(name))
 }
 
@@ -2335,6 +2381,16 @@ mod tests {
     }
 
     #[test]
+    fn error_aliases_mean_the_error_between_two_lists() {
+        for (alias, target) in ALIASES_V23 {
+            assert_eq!(resolve(alias).expect("alias").opcode, *target, "{alias}");
+            // the regression versions keep their full names
+            let reg = target.replace("stat.", "reg.");
+            assert_eq!(resolve(&reg).expect("reg").opcode, reg);
+        }
+    }
+
+    #[test]
     fn summaries_overlay_only_the_summary() {
         for (opcode, summary) in V15_SUMMARIES {
             let base = legacy::resolve(opcode).expect("registered");
@@ -2404,8 +2460,8 @@ mod tests {
         assert_eq!(legacy::OPERATIONS.len(), V14_BUILTIN_COUNT);
         assert_eq!(V15_CAD_OPERATIONS.len(), V15_CAD_COUNT);
         assert_eq!(V2_OPERATIONS.len(), V2_COUNT);
-        assert_eq!(OPERATIONS.len(), 1517);
-        assert_eq!(OPERATIONS.iter().count(), 1517);
+        assert_eq!(OPERATIONS.len(), 1530);
+        assert_eq!(OPERATIONS.iter().count(), 1530);
         let left: Vec<&str> = OPERATIONS
             .iter()
             .filter(|spec| spec.args == UNNAMED_ARGS)

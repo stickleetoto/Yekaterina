@@ -33,6 +33,7 @@ pub mod data_ops;
 pub mod deep_linalg;
 pub mod discrete;
 pub mod electrical;
+pub mod dist_v2;
 #[path = "engine.rs"]
 pub mod engine_v12;
 #[path = "engine_v13.rs"]
@@ -55,6 +56,7 @@ pub mod limits;
 pub mod math_v14;
 pub mod expr_v2;
 pub mod fixes_numeric_v2;
+pub mod fixes_stats_v2;
 pub mod fixes_v2;
 pub mod math_v2;
 pub mod numeric_v2;
@@ -90,6 +92,7 @@ pub mod server;
 pub mod signal;
 pub mod selftest;
 pub mod special_functions;
+pub mod stats_v2;
 pub mod stats;
 pub mod storage;
 pub mod thermodynamics;

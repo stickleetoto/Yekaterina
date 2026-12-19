@@ -25,17 +25,19 @@
 | v2.1.0 | 2026-12-20 | Math |
 | v2.1.1 | 2026-12-20 | Math: number theory, fractions, radix |
 | v2.2.0 | 2026-12-20 | Numerical methods |
+| v2.3.0 | 2026-12-20 | Statistics and probability |
 
 ## Where it stands (2026-12-20)
 
 | Area | Measure | Now |
 |---|---|---|
-| Operations | registered | 1,517 (57 CAD, 31 v2) |
-| Correctness | visible operations value-checked (`value_coverage.py`) | 887 of 1,404 after v2.2 (v2.0: 726 of 1,373) |
+| Operations | registered | 1,530 (57 CAD, 44 v2) |
+| Correctness | visible operations value-checked (`value_coverage.py`) | 981 of 1,417 after v2.3 (v2.0: 726 of 1,373) |
 | Discovery, general held-out | sentence / keyword top-1 | 73.9 % / 78.3 % (v1.5.0: 13.0 % / 65.2 %) |
 | Discovery, CAD held-out | top-1 | 84.2 % |
 | Discovery, math held-out (v2.1) | top-1 / top-5 | 74.0 % / 86.0 % |
 | Discovery, numeric held-out (v2.2) | top-1 / top-5 | 47.7 % / 77.3 % |
+| Discovery, statistics held-out (v2.3) | top-1 / top-5 | 76.1 % / 80.4 % |
 | Speed | per call vs v1.4.0, paired A/B | within +/-2 % |
 | Speed | `yk.find` per MCP call | about 2.2 ms |
 | Distribution | platforms / installer | Windows x64 ZIP only, manual MCP config |
@@ -148,6 +150,11 @@ Fix `prob.normal_cdf` accuracy (exact `erfc`); decide and fix the `mae` alias
 distribution (pdf/cdf/sf/ppf); quantile methods named (type 7 default);
 additions: weighted mean/variance, bootstrap confidence interval with a fixed
 seed, Spearman and Kendall correlation if missing, Shapiro-Wilk reference.
+*Shipped in v2.3.0:* all five families value-checked (263 operations), 86
+defects fixed, normal_cdf by erfc, the error aliases decided (stat.*), named
+quantile methods, weighted variance, seeded bootstrap, Shapiro-Wilk, nine
+distribution tails and quantiles (`docs/THEME_STATS.md`). Spearman and
+Kendall already existed (Kendall's tau-b fixed).
 
 **v2.4 Linear algebra and vectors** (`mat`, `linalg`, `vec`, `frame`).
 numpy parity with tolerances scaled by condition number; singular and
