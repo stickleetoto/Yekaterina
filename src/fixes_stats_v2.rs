@@ -16,6 +16,16 @@ pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> 
         "stat.hmean" => hmean(args),
         "stat.unique_count" | "stat.ranks" | "stat.mode" | "stat.entropy" | "stat.frequency" | "stat.gini_impurity"
         | "stat.spearman" => engine_v14::execute(op, &without_negative_zero(args)),
+        "reg.kendall_tau" => kendall_tau(args),
+        "test.mann_whitney_u" | "test.wilcoxon_signed_rank" => rank_test(op, args),
+        "test.ks_normal" => ks_normal(args),
+        "reg.sse" | "reg.residuals" | "reg.mse" | "reg.rmse" | "reg.mae" | "reg.standard_error" | "reg.slope_se"
+        | "reg.slope_t" | "reg.slope_p" | "reg.slope_ci" | "reg.f_test" | "reg.linear_r2" => shifted_fit(op, args),
+        "reg.polynomial" => polynomial(args),
+        "reg.multiple" => multiple(args),
+        "info.binary_entropy" => binary_entropy(args),
+        "info.channel_capacity_bsc" => bsc_capacity(args),
+        "info.shannon_capacity" => shannon_capacity(args),
         _ => scaled(op, args, scaling(op)?),
     };
     Some(result)
@@ -262,6 +272,252 @@ fn normal_cdf(args: &[Value]) -> Result<Value, &'static str> {
     if p.is_finite() { Ok(json!(p)) } else { Err("NONFINITE") }
 }
 
+// ---------------------------------------------------------------- tests and regression
+
+/// Kendall's tau-b: (C - D) / sqrt((n0 - n1)(n0 - n2)), where n1 and n2 count
+/// the pairs tied in x and in y. Pairs tied in both belong to both n1 and n2,
+/// so they leave both factors; the frozen code added them to both
+/// (tau_b([1,1,2,3],[1,1,2,2]) was 0.7303, scipy 0.8944).
+fn kendall_tau(args: &[Value]) -> Result<Value, &'static str> {
+    engine_v14::execute("reg.kendall_tau", args)?; // validation as before
+    let (x, y) = (list(&args[0]).ok_or("TYPE")?, list(&args[1]).ok_or("TYPE")?);
+    let n = x.len();
+    let (mut c, mut d, mut tx, mut ty) = (0.0f64, 0.0f64, 0.0f64, 0.0f64);
+    for i in 0..n {
+        for j in i + 1..n {
+            let (dx, dy) = (x[i] - x[j], y[i] - y[j]);
+            if dx == 0.0 && dy == 0.0 {
+                continue;
+            }
+            match (dx == 0.0, dy == 0.0) {
+                (true, _) => tx += 1.0,
+                (_, true) => ty += 1.0,
+                _ if (dx > 0.0) == (dy > 0.0) => c += 1.0,
+                _ => d += 1.0,
+            }
+        }
+    }
+    let den = ((c + d + tx) * (c + d + ty)).sqrt();
+    if den == 0.0 {
+        return Err("DEGENERATE");
+    }
+    Ok(json!((c - d) / den))
+}
+
+/// The continuity correction moves |U - mu| toward 0 by 1/2 and must stop
+/// at 0: with U = mu the frozen z became +0.5/sigma (p 0.88 for identical
+/// samples). The statistic is the smaller of the two, so z <= 0.
+fn rank_test(op: &str, args: &[Value]) -> Result<Value, &'static str> {
+    let mut r = engine_v14::execute(op, args)?;
+    if r.get("z").and_then(Value::as_f64).is_some_and(|z| z > 0.0) {
+        r["z"] = json!(0.0);
+        r["p"] = json!(1.0);
+    }
+    Ok(r)
+}
+
+/// For small lambda = sqrt(n) D the alternating Kolmogorov series converges
+/// too slowly (100 terms gave p 0.867 where it is 1.0); below 1 the
+/// theta-function form 1 - sqrt(2 pi)/lambda sum exp(-(2k-1)^2 pi^2 / (8
+/// lambda^2)) converges in a few terms.
+fn ks_normal(args: &[Value]) -> Result<Value, &'static str> {
+    let mut r = engine_v14::execute("test.ks_normal", args)?;
+    let n = args[0].as_array().map_or(0, Vec::len) as f64;
+    let d = r.get("d").and_then(Value::as_f64).ok_or("TYPE")?;
+    let lambda = n.sqrt() * d;
+    if lambda < 1.0 {
+        let p = if lambda <= 0.0 {
+            1.0
+        } else {
+            let pi = std::f64::consts::PI;
+            let cdf: f64 = (1..=20)
+                .map(|k| {
+                    let m = (2 * k - 1) as f64;
+                    (-(m * m) * pi * pi / (8.0 * lambda * lambda)).exp()
+                })
+                .sum::<f64>()
+                * (2.0 * pi).sqrt()
+                / lambda;
+            (1.0 - cdf).clamp(0.0, 1.0)
+        };
+        r["p"] = json!(p);
+    }
+    Ok(r)
+}
+
+fn mean_of(x: &[f64]) -> f64 {
+    neumaier(x) / x.len() as f64
+}
+
+/// True when the values sit far from zero relative to their spread, where
+/// y - (a + b x) cancels: x = 1e9 + i gave sse 0.16875008 instead of 0.16875.
+fn offset(x: &[f64]) -> bool {
+    let (lo, hi) = x.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), v| (a.min(*v), b.max(*v)));
+    !x.is_empty() && lo.is_finite() && hi.is_finite() && lo.abs().max(hi.abs()) > 1e4 * (hi - lo)
+}
+
+/// Residual statistics of the fitted line do not change when x and y are
+/// shifted, so far from zero they are computed on centred data.
+fn shifted_fit(op: &str, args: &[Value]) -> Result<Value, &'static str> {
+    let frozen = engine_v14::execute(op, args);
+    let (Some(x), Some(y)) = (args.first().and_then(list), args.get(1).and_then(list)) else {
+        return frozen;
+    };
+    if frozen.is_err() || !(offset(&x) || offset(&y)) {
+        return frozen;
+    }
+    let (cx, cy) = (mean_of(&x), mean_of(&y));
+    let mut shifted = args.to_vec();
+    shifted[0] = json!(x.iter().map(|v| v - cx).collect::<Vec<_>>());
+    shifted[1] = json!(y.iter().map(|v| v - cy).collect::<Vec<_>>());
+    engine_v14::execute(op, &shifted)
+}
+
+/// Polynomial fit far from zero: the normal equations on raw x cancelled to
+/// SINGULAR (x = 1e9 + i). Fit in t = x - c, then expand the polynomial in
+/// (x - c) back to powers of x by repeated synthetic division (Taylor shift).
+fn polynomial(args: &[Value]) -> Result<Value, &'static str> {
+    let frozen = engine_v14::execute("reg.polynomial", args);
+    let Some(x) = args.first().and_then(list) else { return frozen };
+    if !offset(&x) || args.len() != 3 {
+        return frozen;
+    }
+    let c = mean_of(&x);
+    let mut shifted = args.to_vec();
+    shifted[0] = json!(x.iter().map(|v| v - c).collect::<Vec<_>>());
+    let r = engine_v14::execute("reg.polynomial", &shifted)?;
+    let t: Vec<f64> = r.as_array().ok_or("TYPE")?.iter().map(|v| v.as_f64().ok_or("TYPE")).collect::<Result<_, _>>()?;
+    // p(x) = sum t_k (x - c)^k, highest first; shift by -c.
+    let mut a = t.clone();
+    let n = a.len();
+    for i in 0..n {
+        for j in 1..n - i {
+            a[j] -= c * a[j - 1];
+        }
+    }
+    if a.iter().all(|v| v.is_finite()) { Ok(json!(a)) } else { Err("NONFINITE") }
+}
+
+/// Householder QR rank test on centred, unit-norm columns: a column whose
+/// residual norm is below 1e-12 of the largest is a linear combination of the
+/// others (condition number above 1e12). The frozen absolute pivot test
+/// (1e-300) let a column three times another through with arbitrary
+/// coefficients, and cancelled genuine columns far from zero to SINGULAR.
+fn collinear(cols: &[Vec<f64>]) -> bool {
+    let p = cols.len();
+    let m = cols.first().map_or(0, Vec::len);
+    let mut a: Vec<Vec<f64>> = cols.to_vec();
+    for col in a.iter_mut() {
+        let norm = col.iter().map(|v| v * v).sum::<f64>().sqrt();
+        if norm == 0.0 {
+            return true;
+        }
+        col.iter_mut().for_each(|v| *v /= norm);
+    }
+    for k in 0..p {
+        // the largest remaining column norm below row k
+        let norm = a[k][k..].iter().map(|v| v * v).sum::<f64>().sqrt();
+        if norm < 1e-12 || k >= m {
+            return true;
+        }
+        let alpha = if a[k][k] > 0.0 { -norm } else { norm };
+        let mut v: Vec<f64> = a[k][k..].to_vec();
+        v[0] -= alpha;
+        let vn = v.iter().map(|x| x * x).sum::<f64>();
+        if vn == 0.0 {
+            continue;
+        }
+        for col in a.iter_mut().skip(k) {
+            let dot: f64 = col[k..].iter().zip(&v).map(|(x, y)| x * y).sum();
+            let f = 2.0 * dot / vn;
+            for (x, y) in col[k..].iter_mut().zip(&v) {
+                *x -= f * y;
+            }
+        }
+    }
+    false
+}
+
+/// Multiple regression on centred columns (coefficients, r2, sse and the
+/// standard errors are unchanged by centring; the intercept is moved back).
+fn multiple(args: &[Value]) -> Result<Value, &'static str> {
+    let frozen = engine_v14::execute("reg.multiple", args);
+    if args.len() != 2 {
+        return frozen;
+    }
+    let Some(rows) = args[0].as_array() else { return frozen };
+    let Some(y) = list(&args[1]) else { return frozen };
+    let rows: Option<Vec<Vec<f64>>> = rows.iter().map(list).collect();
+    let Some(rows) = rows else { return frozen };
+    let p = rows.first().map_or(0, Vec::len);
+    if p == 0 || rows.iter().any(|r| r.len() != p) || rows.len() != y.len() {
+        return frozen;
+    }
+    let cols: Vec<Vec<f64>> = (0..p).map(|j| rows.iter().map(|r| r[j]).collect()).collect();
+    let means: Vec<f64> = cols.iter().map(|c| mean_of(c)).collect();
+    let centred: Vec<Vec<f64>> = cols.iter().zip(&means).map(|(c, m)| c.iter().map(|v| v - m).collect()).collect();
+    if matches!(frozen, Err(e) if e != "SINGULAR") {
+        return frozen;
+    }
+    if collinear(&centred) {
+        return Err("SINGULAR");
+    }
+    let cy = mean_of(&y);
+    let shifted_rows: Vec<Vec<f64>> = (0..rows.len()).map(|i| centred.iter().map(|c| c[i]).collect()).collect();
+    let shifted_y: Vec<f64> = y.iter().map(|v| v - cy).collect();
+    let mut r = engine_v14::execute("reg.multiple", &[json!(shifted_rows), json!(shifted_y)])?;
+    let b: Vec<f64> = r["coefficients"].as_array().ok_or("TYPE")?.iter().filter_map(Value::as_f64).collect();
+    let a0 = r["intercept"].as_f64().ok_or("TYPE")?;
+    let intercept = a0 + cy - b.iter().zip(&means).map(|(b, m)| b * m).sum::<f64>();
+    r["intercept"] = json!(intercept);
+    Ok(r)
+}
+
+// ---------------------------------------------------------------- information
+
+fn one_number(args: &[Value]) -> Result<f64, &'static str> {
+    if args.len() != 1 {
+        return Err("ARG");
+    }
+    num(&args[0])
+}
+
+/// H(p) in bits with ln(1 - p) by ln_1p (binary_entropy(1e-20) was 2 % off).
+fn entropy_bits(p: f64) -> f64 {
+    let ln2 = std::f64::consts::LN_2;
+    let a = if p > 0.0 { -p * p.ln() } else { 0.0 };
+    let b = if p < 1.0 { -(1.0 - p) * (-p).ln_1p() } else { 0.0 };
+    (a + b) / ln2
+}
+
+fn binary_entropy(args: &[Value]) -> Result<Value, &'static str> {
+    engine_v14::execute("info.binary_entropy", args)?;
+    Ok(json!(entropy_bits(one_number(args)?)))
+}
+
+/// B (1 - H(p)). Near p = 1/2, with p = 1/2 + d, 1 - H is computed as
+/// ((1/2 + d) ln(1 + 2d) + (1/2 - d) ln(1 - 2d)) / ln 2 without cancellation
+/// (it was 0 for p = 0.500000001).
+fn bsc_capacity(args: &[Value]) -> Result<Value, &'static str> {
+    engine_v14::execute("info.channel_capacity_bsc", args)?;
+    let (b, p) = (num(&args[0])?, num(&args[1])?);
+    let d = p - 0.5;
+    let c = if d.abs() < 0.25 {
+        ((0.5 + d) * (2.0 * d).ln_1p() + (0.5 - d) * (-2.0 * d).ln_1p()) / std::f64::consts::LN_2
+    } else {
+        1.0 - entropy_bits(p)
+    };
+    Ok(json!(b * c.max(0.0)))
+}
+
+/// B log2(1 + snr) by ln_1p (shannon_capacity(1, 1e-10) was 8e-8 off).
+fn shannon_capacity(args: &[Value]) -> Result<Value, &'static str> {
+    engine_v14::execute("info.shannon_capacity", args)?;
+    let (b, snr) = (num(&args[0])?, num(&args[1])?);
+    let c = b * snr.ln_1p() / std::f64::consts::LN_2;
+    if c.is_finite() { Ok(json!(c)) } else { Err("NONFINITE") }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -311,6 +567,28 @@ mod tests {
         assert_eq!(run("stat.hmean", json!([[5e-324]])).unwrap(), json!(5e-324)); // was 0
         assert_eq!(run("stat.unique_count", json!([[0.0, -0.0]])).unwrap(), json!(1)); // was 2
         assert_eq!(run("stat.ranks", json!([[0.0, -0.0]])).unwrap(), json!([1.5, 1.5]));
+    }
+
+    #[test]
+    fn inference_fixes() {
+        let t = run("reg.kendall_tau", json!([[1, 1, 2, 3], [1, 1, 2, 2]])).unwrap().as_f64().unwrap();
+        assert!((t - 0.8944271909999159).abs() < 1e-15, "{t}"); // was 0.7303
+        let m = run("test.mann_whitney_u", json!([[1, 2, 3, 4], [1, 2, 3, 4]])).unwrap();
+        assert_eq!((m["z"].clone(), m["p"].clone()), (json!(0.0), json!(1.0)));
+        let x: Vec<f64> = (0..8).map(|i| 1e9 + i as f64).collect();
+        let y: Vec<f64> = x.iter().map(|v| 2.0 * v - 1999999999.0 + if (v - 1e9) as i64 % 2 == 0 { 0.1 } else { -0.1 }).collect();
+        let p = run("reg.polynomial", json!([x, y, 1])).unwrap();
+        // exact least squares (Fractions): slope 1.9904761904761905, intercept -1990476189.442857
+        assert!((p[0].as_f64().unwrap() - 1.9904761904761905).abs() < 1e-12, "{p}"); // was SINGULAR
+        assert!((p[1].as_f64().unwrap() / -1990476189.442857 - 1.0).abs() < 1e-12, "{p}");
+        let rows: Vec<Vec<f64>> = (1..=6).map(|i| vec![0.1 * i as f64, 0.3 * i as f64]).collect();
+        assert_eq!(run("reg.multiple", json!([rows, [1, 2, 3, 4, 5, 7]])), Err("SINGULAR")); // was arbitrary
+        let h = run("info.binary_entropy", json!([1e-20])).unwrap().as_f64().unwrap();
+        assert!((h / 6.788125693863621e-19 - 1.0).abs() < 1e-14, "{h}");
+        let c = run("info.channel_capacity_bsc", json!([1, 0.500000001])).unwrap().as_f64().unwrap();
+        assert!((c / 2.88538991856912e-18 - 1.0).abs() < 1e-6, "{c}");
+        let s = run("info.shannon_capacity", json!([1, 1e-10])).unwrap().as_f64().unwrap();
+        assert!((s / 1.4426950408168288e-10 - 1.0).abs() < 1e-15, "{s}");
     }
 
     #[test]

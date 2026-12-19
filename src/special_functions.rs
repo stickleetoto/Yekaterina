@@ -385,8 +385,14 @@ fn beta_cf(a: f64, b: f64, x: f64) -> f64 {
 /// cancelling lgamma terms of size 1e5 and more (beta_inc(1e4, 1e4, 0.5)
 /// was 0.5000000000141).
 fn beta_front(a: f64, b: f64, x: f64) -> f64 {
-    if a < 1000.0 || b < 1000.0 {
+    if a < 1000.0 && b < 1000.0 {
         return libm::lgamma(a + b) - libm::lgamma(a) - libm::lgamma(b) + a * x.ln() + b * (1.0 - x).ln();
+    }
+    if a < 1000.0 || b < 1000.0 {
+        // v2.3: one parameter large, one small (the t and F distributions with
+        // large degrees of freedom): ln B by the Stirling difference, not a
+        // difference of lgamma values of size 1e6 (p_t(1.3, 1e6) was 1.6e-9 off).
+        return a * x.ln() + b * (1.0 - x).ln() - log_beta_accurate(a, b);
     }
     let t = a + b;
     let u = (x * b - (1.0 - x) * a) / a; // x t / a - 1
