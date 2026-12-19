@@ -27,13 +27,14 @@
 | v2.2.0 | 2026-12-20 | Numerical methods |
 | v2.3.0 | 2026-12-20 | Statistics and probability |
 | v2.4.0 | 2026-12-20 | Linear algebra and vectors |
+| v2.4.1 | 2026-12-20 | Linear algebra: matrix exponential, rotations |
 
 ## Where it stands (2026-12-20)
 
 | Area | Measure | Now |
 |---|---|---|
-| Operations | registered | 1,530 (57 CAD, 44 v2) |
-| Correctness | visible operations value-checked (`value_coverage.py`) | 1,019 of 1,417 after v2.4 (v2.0: 726 of 1,373) |
+| Operations | registered | 1,536 (57 CAD, 50 v2) |
+| Correctness | visible operations value-checked (`value_coverage.py`) | 1,025 of 1,423 after v2.4.1 (v2.0: 726 of 1,373) |
 | Discovery, general held-out | sentence / keyword top-1 | 73.9 % / 78.3 % (v1.5.0: 13.0 % / 65.2 %) |
 | Discovery, CAD held-out | top-1 | 84.2 % |
 | Discovery, math held-out (v2.1) | top-1 / top-5 | 74.0 % / 86.0 % |
@@ -166,8 +167,9 @@ least-squares solve, matrix exponential (Pade), 3D rotation helpers
 *Shipped in v2.4.0:* all four families value-checked (111 operations), 62
 defects fixed (one-sided Jacobi SVD, relative singularity thresholds, scaled
 vector operations, CGS2 QR), conventions recorded (`docs/THEME_LINALG.md`).
-QR, Cholesky, LU with pivots and least squares already existed. *Moved to
-v2.4.1:* matrix exponential and rotation helpers.
+QR, Cholesky, LU with pivots and least squares already existed. *Shipped in
+v2.4.1:* matrix exponential and rotation helpers (quaternions, Euler angles
+in all 24 scipy sequences).
 
 **v2.5 CAD geometry** (`geo`, `curve`, `predicate`, the v1.5 CAD layer).
 Robust predicates (orientation, incircle) with exact fallback; polygon boolean

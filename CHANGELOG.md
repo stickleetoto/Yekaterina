@@ -1,3 +1,11 @@
+# Yekaterina v2.4.1 (2026-12-20)
+
+Theme v2.4.1, matrix exponential and rotations (`docs/THEME_LINALG.md`). Release notes: `releases/v2.4.1/RELEASE_NOTES.md`. **1,530 -> 1,536** operations; still 3 MCP tools, schema unchanged.
+
+**Added**
+- `mat.expm` (scaling and squaring, [13/13] Pade), `rot.quat_to_matrix`, `rot.matrix_to_quat`, `rot.quat_multiply` (quaternions `[w, x, y, z]`), `rot.euler_to_matrix`, `rot.matrix_to_euler` (all 12 axis orders, extrinsic lowercase / intrinsic uppercase as scipy, radians, gimbal lock as scipy).
+- `verify/themes/linalg_rotations.py`: every sequence against scipy, expm against mpmath. Held-out discovery for the new operations gated (top-1 50.0 %, top-5 80.0 %).
+
 # Yekaterina v2.4.0 (2026-12-20)
 
 Theme v2.4, Linear algebra and vectors (`docs/THEME_LINALG.md`). Release notes: `releases/v2.4.0/RELEASE_NOTES.md`. 1,530 operations; 3 MCP tools, schema unchanged.
