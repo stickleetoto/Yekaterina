@@ -1,5 +1,12 @@
 # Changelog
 
+## v2.0.0 — Platform (2026-12-20)
+
+- Opens the verified-core line: each v2 minor version value-checks one domain against independent references.
+- `yekaterina selftest` (24 operations checked against values from their definitions), `--version`, `--help`.
+- Value-check coverage measured and gated per family: 726 of 1,373 visible operations today.
+- No operation added, removed or renamed; no result changed; MCP surface unchanged.
+
 ## v1.5.1 — Search release (2026-12-20)
 
 - `yk.find` finds operations from ordinary sentences: held-out top-1 13.0 % -> 73.9 % (top-5 15.9 % -> 91.3 %); keywords 65.2 % -> 78.3 % (top-5 98.6 %). CAD discovery and every earlier result unchanged.

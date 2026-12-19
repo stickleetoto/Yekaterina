@@ -6,19 +6,20 @@ Yekaterina is a deterministic compute engine for LLM agents over MCP. It keeps t
 
 ## Stable release
 
-**Yekaterina v1.5.1** is the search release: agents find operations from ordinary sentences. v1.5.0 was the CAD release and the first under the Apache License 2.0.
+**Yekaterina v2.0.0** opens the verified-core line: `yekaterina selftest`, `--version`, and value-check coverage measured and gated for every theme release that follows. v1.5.1 was the search release and v1.5.0 the CAD release.
 
-| Metric | v1.5.1 |
+| Metric | v2.0.0 |
 |---|---:|
 | Operations | **1,486** (1,429 + 57 CAD) |
 | MCP tools | **3** |
 | MCP schema footprint | **412 tokens / 1,725 bytes** |
+| Value-checked operations | **726 / 1,373** (gated per family) |
 | Golden regression corpus | **527/527** |
 | Frozen v1.2 Full Capability Audit | **1,410/1,410** |
 | Discovery from a sentence, held-out requests | **73.9 %** top-1, **91.3 %** top-5 (v1.5.0: 13.0 %) |
 | CAD discovery, held-out requests | **84.2 %** top-1, **98.2 %** top-5 |
 | Default workers | **1** |
-| Package version | **1.5.1** |
+| Package version | **2.0.0** |
 | MCP advertised version | **1.0.0** (compatibility-gated) |
 
 The three MCP tools remain:
@@ -44,7 +45,7 @@ Standards tables are transcribed from the standards and checked in CI against a 
 
 v1.5.1 adds word matching over all operations and 983 descriptive summaries, so `yk.find` finds general operations from ordinary sentences, with every earlier result in its place.
 
-See [v1.5.1 release notes](releases/v1.5.1/RELEASE_NOTES.md) and [v1.5.0 release notes](releases/v1.5.0/RELEASE_NOTES.md).
+See [v2.0.0 release notes](releases/v2.0.0/RELEASE_NOTES.md), [v1.5.1 release notes](releases/v1.5.1/RELEASE_NOTES.md) and [v1.5.0 release notes](releases/v1.5.0/RELEASE_NOTES.md).
 
 ## Development
 
@@ -78,6 +79,7 @@ Yekaterina is open source under the Apache License 2.0. Development happens in t
 
 ```text
 main       distribution, release notes, documentation
+dev/v2     v2.x release source and theme development
 dev/v1.5   v1.5.x release source
 dev/v1.4   v1.4.0 release source
 dev/*      next feature development
@@ -90,11 +92,11 @@ There is no separate private implementation line.
 Official binaries are distributed through **GitHub Releases**:
 
 ```text
-Yekaterina_v1.5.1_windows-x64.zip
-Yekaterina_v1.5.1_windows-x64.zip.sha256.txt
+Yekaterina_v2.0.0_windows-x64.zip
+Yekaterina_v2.0.0_windows-x64.zip.sha256.txt
 ```
 
-Verify the checksum, extract the archive, and point a stdio-capable MCP client at `yekaterina.exe`.
+Verify the checksum, extract the archive, run `yekaterina.exe selftest` to confirm it computes correctly on your machine, and point a stdio-capable MCP client at `yekaterina.exe`.
 
 See [Installation](https://github.com/stickleetoto/Yekaterina/blob/main/docs/INSTALLATION.md) and [MCP Setup](https://github.com/stickleetoto/Yekaterina/blob/main/docs/MCP_SETUP.md) on `main`.
 
