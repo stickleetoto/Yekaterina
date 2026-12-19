@@ -79,7 +79,7 @@ half to even at the requested places, trailing zeros removed).
 Reference file `verify/themes/math_v211.py`: 340 value cases, 48 error cases,
 5 properties (including a speed bound for large primes). Held-out discovery
 (`full_audit/discovery_v211_holdout.json`, 24 requests written before
-measuring): top-1 58.3 %, top-5 75.0 %; gated.
+measuring): top-1 54.2 %, top-5 70.8 %; gated. The set note records why the first measurement (58.3 %) was not kept.
 
 ## Conventions worth knowing
 

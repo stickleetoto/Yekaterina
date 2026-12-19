@@ -269,7 +269,7 @@ pub const V2_OPERATIONS: &[OperationSpec] = &[
     op("frac.cmp", &["fraction_compare", "compare_fractions"], &["a", "b"], "integer",
         "compare two fractions exactly: -1 if a < b, 0 if equal, 1 if a > b"),
     op("base.convert_fraction", &["convert_base_fraction", "radix_fraction"], &["number", "from_base", "to_base", "digits"], "string",
-        "convert a number with a fractional part between bases 2 to 36 (binary 101.101 to decimal 5.625)"),
+        "convert a number with a fractional part (digits after the radix point) between bases 2 to 36"),
 ];
 
 const fn op(

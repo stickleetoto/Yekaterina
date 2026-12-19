@@ -10,7 +10,7 @@ Theme v2.1.1, Math: number theory, fractions and radix (`docs/THEME_MATH.md`). R
 
 **Added**
 - `int.mod_add`, `int.mod_sub`, `int.mod_mul`, `int.mod_sqrt` (Tonelli-Shanks, prime modulus below 3.3e24), `int.crt` (general Chinese remainder theorem), `alg.carmichael`, `frac.from_continued_fraction`, `frac.pow`, `frac.cmp`, `base.convert_fraction`.
-- `verify/themes/math_v211.py` (340 value cases, 48 error cases, 5 properties); value coverage 812 -> 822 of 1,399. Held-out discovery set for the new operations (top-1 58.3 %, top-5 75.0 %), gated.
+- `verify/themes/math_v211.py` (340 value cases, 48 error cases, 5 properties); value coverage 812 -> 822 of 1,399. Held-out discovery set for the new operations (top-1 54.2 %, top-5 70.8 %), gated.
 
 # Yekaterina v2.1.0 (2026-12-20)
 
