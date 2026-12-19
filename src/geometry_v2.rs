@@ -240,14 +240,14 @@ fn bspline(args: &[Value]) -> Result<Value, &'static str> {
     let p = args[2].as_u64().ok_or("TYPE")? as usize;
     let t = num(&args[3])?;
     let n = pts.len();
-    if p == 0 && n == 0 || p >= n || knots.len() != n + p + 1 {
+    if p >= n || knots.len() != n + p + 1 {
         return Err("SHAPE");
     }
     if knots.windows(2).any(|w| w[1] < w[0]) {
         return Err("DOMAIN");
     }
     let (lo, hi) = (knots[p], knots[n]);
-    if !(lo < hi) || t < lo || t > hi {
+    if lo >= hi || t < lo || t > hi {
         return Err("DOMAIN");
     }
     // span k with knots[k] <= t < knots[k + 1], p <= k <= n - 1
