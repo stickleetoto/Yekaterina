@@ -28,13 +28,14 @@
 | v2.3.0 | 2026-12-20 | Statistics and probability |
 | v2.4.0 | 2026-12-20 | Linear algebra and vectors |
 | v2.4.1 | 2026-12-20 | Linear algebra: matrix exponential, rotations |
+| v2.5.0 | 2026-12-20 | CAD geometry |
 
 ## Where it stands (2026-12-20)
 
 | Area | Measure | Now |
 |---|---|---|
-| Operations | registered | 1,536 (57 CAD, 50 v2) |
-| Correctness | visible operations value-checked (`value_coverage.py`) | 1,025 of 1,423 after v2.4.1 (v2.0: 726 of 1,373) |
+| Operations | registered | 1,542 (57 CAD, 56 v2) |
+| Correctness | visible operations value-checked (`value_coverage.py`) | 1,039 of 1,429 after v2.5 (v2.0: 726 of 1,373) |
 | Discovery, general held-out | sentence / keyword top-1 | 73.9 % / 78.3 % (v1.5.0: 13.0 % / 65.2 %) |
 | Discovery, CAD held-out | top-1 | 84.2 % |
 | Discovery, math held-out (v2.1) | top-1 / top-5 | 74.0 % / 86.0 % |
@@ -176,6 +177,11 @@ Robust predicates (orientation, incircle) with exact fallback; polygon boolean
 area checks; additions: polygon centroid/area with holes for any input,
 point-in-polygon with boundary policy, arc length/area helpers, B-spline and
 Bezier evaluation, DXF entity helpers (ellipse, spline control points).
+*Shipped in v2.5.0:* exact predicates (orient2d, incircle, point in polygon
+with boundary report), hidden absolute tolerances removed from curve and
+predicate operations (18 defects), Bezier and B-spline points, polygons with
+holes (`docs/THEME_GEOMETRY.md`). *Not yet:* polygon booleans and DXF ellipse /
+spline helpers.
 
 *Order changed 2026-12-20:* CAD standards (previously v2.6) moved to v2.13. Its
 deliverables are tables transcribed from the standards and need the standard
