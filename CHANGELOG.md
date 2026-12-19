@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.5.1 — Search release (2026-12-20)
+
+- `yk.find` finds operations from ordinary sentences: held-out top-1 13.0 % -> 73.9 % (top-5 15.9 % -> 91.3 %); keywords 65.2 % -> 78.3 % (top-5 98.6 %). CAD discovery and every earlier result unchanged.
+- Word matching over all operations and 983 new descriptive summaries written from the implementations.
+- No operation added, removed or renamed; no result changed. Per-call speed equal to v1.5.0; `yk.find` faster after the first query in a process.
+- Releases are now published by one `promote` workflow for every version.
+
 ## v1.5.0 — CAD release (2026-12-14)
 
 - First release under the Apache License 2.0, built from `dev/v1.5` of this repository.
