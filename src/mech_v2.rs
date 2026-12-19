@@ -154,7 +154,7 @@ fn ldexp(mut m: f64, mut e: i32) -> f64 {
 /// prod(num) / prod(den) on mantissas and exponents, so intermediate
 /// quotients such as load / (E I) cannot overflow or underflow
 /// (deflection of a 1e-150 load on E = I = 1e150 was 0).
-fn scaled_product(num: &[f64], den: &[f64]) -> f64 {
+pub(crate) fn scaled_product(num: &[f64], den: &[f64]) -> f64 {
     let (mut m, mut e) = (1.0f64, 0i32);
     for &x in num {
         let (a, b) = frexp(x);

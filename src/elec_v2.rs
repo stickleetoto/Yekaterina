@@ -173,8 +173,9 @@ fn transient(args: &[Value], kind: &str) -> Result<Value, &'static str> {
     let (a, b) = (positive(&args[1])?, positive(&args[2])?);
     let t = nonneg(&args[3])?;
     let mode = args[4].as_str().ok_or("TYPE")?;
-    // t / tau without forming tau (R C or L / R may overflow or underflow).
-    let ratio = if kind == "rc" { t / a / b } else { t * (a / b) };
+    // t / tau without forming tau or any partial quotient (R C, L / R or
+    // t R may leave the double range; R/L = 1e-400 made a 2e-100 answer 0).
+    let ratio = if kind == "rc" { crate::mech_v2::scaled_product(&[t], &[a, b]) } else { crate::mech_v2::scaled_product(&[t, a], &[b]) };
     let rising = match (kind, mode) {
         ("rc", "charge") | ("rl", "rise") => true,
         ("rc", "discharge") | ("rl", "decay") => false,
@@ -281,17 +282,44 @@ fn e_series_nearest(args: &[Value]) -> Result<Value, &'static str> {
     } else {
         0
     };
-    let best = values
-        .iter()
-        .copied()
-        .min_by(|a, b| (m / a).ln().abs().total_cmp(&(m / b).ln().abs()))
-        .unwrap();
-    // Rebuild from the decimal mantissa so 4.7e3 prints as 4700, not 4699.999...
     let e = decade + shift;
+    // The neighbours lo <= m < hi; between them the nearest in ratio is decided
+    // exactly (x^2 against lo hi): comparing two rounded logarithms put a value
+    // one ulp below the geometric mean on the wrong side.
+    let j = values.iter().rposition(|v| *v <= m).unwrap_or(0).min(values.len() - 2);
+    let scale: u32 = if name == "E6" || name == "E12" || name == "E24" { 10 } else { 100 };
+    let (lo, hi) = (values[j], values[j + 1]);
+    let units = |v: f64| (v * scale as f64).round() as u64;
+    let best = if nearer_lower(x, units(lo), units(hi), scale, e) { lo } else { hi };
+    // Rebuild from the decimal mantissa so 4.7e3 prints as 4700, not 4699.999...
     let y = if e >= 0 { best * 10f64.powi(e) } else { best / 10f64.powi(-e) };
     let digits = if name == "E6" || name == "E12" || name == "E24" { 1 } else { 2 };
     let y = format!("{:.*e}", digits, y).parse::<f64>().map_err(|_| "NONFINITE")?;
     Ok(json!(finite(y)?))
+}
+
+/// Whether x^2 < (lo / s 10^e)(hi / s 10^e), exactly: x = M 2^k, so compare
+/// M^2 4^k s^2 with lo hi 100^e in integers.
+fn nearer_lower(x: f64, lo: u64, hi: u64, s: u32, e: i32) -> bool {
+    use num_bigint::BigUint;
+    let bits = x.to_bits();
+    let exp = ((bits >> 52) & 0x7ff) as i32;
+    let frac = bits & ((1u64 << 52) - 1);
+    let (m, k) = if exp == 0 { (frac, -1074) } else { (frac | (1u64 << 52), exp - 1075) };
+    let mut left = BigUint::from(m) * BigUint::from(m) * BigUint::from(s) * BigUint::from(s);
+    let mut right = BigUint::from(lo) * BigUint::from(hi);
+    if k >= 0 {
+        left <<= (2 * k) as usize;
+    } else {
+        right <<= (-2 * k) as usize;
+    }
+    let hundred = BigUint::from(100u32);
+    if e >= 0 {
+        right *= hundred.pow(e as u32);
+    } else {
+        left *= hundred.pow((-e) as u32);
+    }
+    left < right
 }
 
 /// {width_mil, width_mm, area_mil2} for a current, temperature rise, copper
