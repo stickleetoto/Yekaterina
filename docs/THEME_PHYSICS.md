@@ -105,3 +105,50 @@ current.
 
 22 held-out requests (`full_audit/discovery_v27_electrical_holdout.json`),
 written before measuring: top-1 81.8 %, top-5 86.4 %; gated.
+
+## v2.8 Thermodynamics, fluids and chemistry
+
+Reference files: `verify/themes/thermofluids.py` (thermo, fluid, chem; 386
+values, 691 errors), `verify/themes/thermofluids_v28.py` (the new operations,
+written without reading their code, with an independent transcription of the
+atomic weights), `thermofluids_fixes.py`, `thermofluids_v28_fixes.py`.
+
+### Conventions
+
+- Temperatures in physical laws are kelvin; absolute zero is accepted where T
+  multiplies and refused where it divides. Pressure in Pa, volume in m^3;
+  molar mass in kg/mol in `fluid` and g/mol in `chem`. pKw = 14 at 25 C.
+- Stefan-Boltzmann and Wien constants are the exact SI 2019 values (the
+  frozen 10-digit truncations were replaced in v2.8).
+- Pipe friction is the Darcy factor: laminar 64/Re below Re = 2300,
+  Colebrook-White from 2300 ("transitional" below 4000). Heat exchangers by
+  effectiveness-NTU, counterflow or parallel flow.
+- Formulas: element symbols, counts, () and [], one hydrate separator "*" or
+  "·" (CuSO4*5H2O); "." is not a separator, and a leading multiplier is only
+  allowed on the hydrate part. CIAAW abridged standard atomic weights (2021
+  values; conventional values for interval elements); elements without a
+  standard weight are DOMAIN. `chem.balance_check` compares exact sums of the
+  given coefficients: use integer or dyadic coefficients.
+
+### Defects found and fixed (13 frozen + 8 new)
+
+- Truncated sigma and Wien b; T^4 - Ts^4 as inf - inf; L^2 underflow in the
+  Fourier number; Celsius <-> Rankine overflow.
+- Negative magnitudes accepted where siblings refuse them (orifice head,
+  Stokes radius, flow area, wall thickness, mass, dilution c1 / v1).
+- New `thermo.hx_ntu` (counterflow) rounded its log argument next to 1.
+
+### Added operations (10)
+
+`fluid.darcy_friction`, `fluid.swamee_jain`, `fluid.pipe_pressure_drop`,
+`thermo.lmtd`, `thermo.hx_effectiveness`, `thermo.hx_ntu`, `chem.molar_mass`,
+`chem.ph_weak_acid`, `chem.ph_weak_base`, `chem.balance_check`.
+
+*Not yet:* unit-explicit ideal gas and phase-change helpers.
+
+### Discovery
+
+22 held-out requests (`full_audit/discovery_v28_thermofluids_holdout.json`),
+written before measuring: top-1 68.2 %, top-5 72.7 %; gated. The new
+pipe-flow summaries now draw "Reynolds number of flow in a pipe" away from
+`fluid.reynolds`; recorded, not tuned against the held-out set.
