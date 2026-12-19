@@ -96,6 +96,11 @@ jobs:
         shell: cmd
         run: devsrc\DEMO_WINDOWS.bat devsrc\target\release\yekaterina.exe
 
+      - name: Run selftest (v2 and later)
+        if: steps.release.outputs.exists == 'false' && !startsWith(steps.release.outputs.version, '1.')
+        shell: cmd
+        run: devsrc\target\release\yekaterina.exe selftest
+
       - name: Run stable distribution smoke test
         if: steps.release.outputs.exists == 'false'
         shell: cmd
