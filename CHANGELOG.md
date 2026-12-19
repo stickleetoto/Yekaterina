@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.1.0 — Math (2026-12-20)
+
+- Every math operation (174, eight families) value-checked against independent references: 814 value cases, 469 error cases, 40 properties.
+- Thirteen defects fixed, among them a hang on `alg.floor_div(-2^63, -1)`, figurate numbers wrapping near 2^64, `math.round(2.675, 2)` = 2.68, exponent notation from `dec.*`; JSON float arguments now read exactly.
+- 16 operations added: inverse hyperbolics, `log1p`, `expm1`, `nth_root`, prime sieve, n-th prime, exact fractions `frac.*`. 1,486 -> 1,502 operations; MCP surface unchanged.
+
 ## v2.0.0 — Platform (2026-12-20)
 
 - Opens the verified-core line: each v2 minor version value-checks one domain against independent references.
