@@ -62,7 +62,17 @@ Pinned as is by `verify/themes/numeric_solvers.py`.
 `full_audit/discovery_v22_numeric_holdout.json`: sentences top-1 40.5 %,
 keywords 85.7 %. Gated at this level.
 
+### Graded matrices are still called singular (theme v2.4)
+
+diag(1e100, 1e-100) and similar: one power-of-two scale cannot bring every
+entry near 1, so the frozen pivot tests (now relative to the largest entry)
+still reject them. Recorded in `docs/THEME_LINALG.md`.
+
 ## Resolved since the last snapshot
+
+### SVD, singularity thresholds and vector overflow (theme v2.4) — fixed
+
+62 defects; old and new values in `docs/THEME_LINALG.md`.
 
 ### `prob.normal_cdf` accuracy and the `mae` alias (theme v2.3) — fixed
 

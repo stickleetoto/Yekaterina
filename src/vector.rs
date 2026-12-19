@@ -16,11 +16,14 @@ fn run(op: &str, args: &[Value]) -> Result<Value, &'static str> {
         "vec.sub"=>binary_vec(args,|a,b|a-b),
         "vec.scale"=>scale(args),
         "vec.dot"=>dot(args).and_then(finite),
-        "vec.norm"=>{let x=one_vec(args)?;finite(x.iter().map(|v|v*v).sum::<f64>().sqrt())},
-        "vec.distance"=>{let (a,b)=two_vec(args)?;finite(a.iter().zip(b.iter()).map(|(x,y)|(x-y)*(x-y)).sum::<f64>().sqrt())},
+        // v2.4: norms and distances scaled by the largest component (squares
+        // overflowed at 1e154 and underflowed at 1e-154); differences halved
+        // first so a - b cannot overflow.
+        "vec.norm"=>{let x=one_vec(args)?;finite(norm(&x))},
+        "vec.distance"=>{let (a,b)=two_vec(args)?;let h=a.iter().zip(b.iter()).map(|(x,y)|x/2.0-y/2.0).collect::<Vec<_>>();finite(2.0*norm(&h))},
         "vec.cosine"=>cosine(args),
         "vec.cross3"=>cross3(args),
-        "vec.sum"=>{let x=one_vec(args)?;finite(x.iter().sum())},
+        "vec.sum"=>{let x=one_vec(args)?;finite(neumaier(&x))}, // v2.4: compensated (sum([1e16, 1, -1e16]) was 0)
         "vec.normalize"=>normalize(args),
         "vec.angle"=>angle(args),
         "vec.reject"=>project(args).map(|(_,r)|json!(r)),
@@ -45,14 +48,18 @@ fn finite(x:f64)->Result<Value,&'static str>{if x.is_finite(){Ok(json!(x))}else{
 fn binary_vec<F:Fn(f64,f64)->f64>(args:&[Value],f:F)->Result<Value,&'static str>{let(a,b)=two_vec(args)?;let out=a.into_iter().zip(b).map(|(x,y)|f(x,y)).collect::<Vec<_>>();if out.iter().any(|x|!x.is_finite()){Err("NONFINITE")}else{Ok(json!(out))}}
 fn scale(args:&[Value])->Result<Value,&'static str>{if args.len()!=2{return Err("ARG");}let a=vec(&args[0])?;let s=num(&args[1])?;let out=a.into_iter().map(|x|x*s).collect::<Vec<_>>();if out.iter().any(|x|!x.is_finite()){Err("NONFINITE")}else{Ok(json!(out))}}
 fn dot(args:&[Value])->Result<f64,&'static str>{let(a,b)=two_vec(args)?;let x=a.iter().zip(b.iter()).map(|(x,y)|x*y).sum::<f64>();if x.is_finite(){Ok(x)}else{Err("NONFINITE")}}
-fn cosine(args:&[Value])->Result<Value,&'static str>{let(a,b)=two_vec(args)?;let d=a.iter().zip(b.iter()).map(|(x,y)|x*y).sum::<f64>();let na=a.iter().map(|x|x*x).sum::<f64>().sqrt();let nb=b.iter().map(|x|x*x).sum::<f64>().sqrt();if na==0.0||nb==0.0{Err("DOMAIN")}else{finite(d/(na*nb))}}
-fn cross3(args:&[Value])->Result<Value,&'static str>{let(a,b)=two_vec(args)?;if a.len()!=3{return Err("SHAPE");}Ok(json!([a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]))}
+fn cosine(args:&[Value])->Result<Value,&'static str>{let(a,b)=two_vec(args)?;let(a,b)=(unit_scale(&a),unit_scale(&b));let d=a.iter().zip(b.iter()).map(|(x,y)|x*y).sum::<f64>();let na=norm(&a);let nb=norm(&b);if na==0.0||nb==0.0{Err("DOMAIN")}else{finite(d/(na*nb))}}
+fn cross3(args:&[Value])->Result<Value,&'static str>{let(a,b)=two_vec(args)?;if a.len()!=3{return Err("SHAPE");}let out=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];if out.iter().any(|x|!x.is_finite()){return Err("NONFINITE");}Ok(json!(out))}
+/// v divided by its largest |component| (exact scaling in practice; scale-free
+/// operations use it so neither squares nor products overflow or underflow).
+fn unit_scale(v:&[f64])->Vec<f64>{let m=v.iter().fold(0.0f64,|m,x|m.max(x.abs()));if m==0.0||!m.is_finite(){v.to_vec()}else{v.iter().map(|x|x/m).collect()}}
+fn neumaier(x:&[f64])->f64{let(mut s,mut c)=(0.0f64,0.0f64);for &v in x{let t=s+v;c+=if s.abs()>=v.abs(){(s-t)+v}else{(v-t)+s};s=t;}s+c}
 
 fn nonempty(x:Vec<f64>)->Result<Vec<f64>,&'static str>{if x.is_empty(){Err("EMPTY")}else{Ok(x)}}
-fn norm(v:&[f64])->f64{v.iter().map(|x|x*x).sum::<f64>().sqrt()}
+fn norm(v:&[f64])->f64{let m=v.iter().fold(0.0f64,|m,x|m.max(x.abs()));if m==0.0||!m.is_finite(){return v.iter().map(|x|x*x).sum::<f64>().sqrt();}m*v.iter().map(|x|(x/m)*(x/m)).sum::<f64>().sqrt()}
 fn map_vec<F:Fn(f64)->f64>(args:&[Value],f:F)->Result<Value,&'static str>{let a=one_vec(args)?;let out=a.into_iter().map(f).collect::<Vec<_>>();if out.iter().any(|x|!x.is_finite()){Err("NONFINITE")}else{Ok(json!(out))}}
 fn normalize(args:&[Value])->Result<Value,&'static str>{
-    let a=nonempty(one_vec(args)?)?;
+    let a=unit_scale(&nonempty(one_vec(args)?)?);
     let n=norm(&a);
     if n==0.0{return Err("DOMAIN");}
     let out=a.into_iter().map(|x|x/n).collect::<Vec<_>>();
@@ -61,17 +68,26 @@ fn normalize(args:&[Value])->Result<Value,&'static str>{
 /// Angle between two vectors in radians. The ratio is clamped before `acos`:
 /// rounding can push a mathematically valid cosine just past 1, and a NaN there
 /// would be an artefact of arithmetic, not of the input.
+///
+/// v2.4: Kahan's 2 atan2(|u - v|, |u + v|) on the unit vectors u, v instead
+/// of acos of the cosine, which loses half the digits near 0 and pi
+/// (angle([1, 0], [1, 1e-8]) was 0).
 fn angle(args:&[Value])->Result<Value,&'static str>{
     let(a,b)=two_vec(args)?;
+    let(a,b)=(unit_scale(&a),unit_scale(&b));
     let(na,nb)=(norm(&a),norm(&b));
     if na==0.0||nb==0.0{return Err("DOMAIN");}
-    let c=a.iter().zip(b.iter()).map(|(x,y)|x*y).sum::<f64>()/(na*nb);
-    finite(c.clamp(-1.0,1.0).acos())
+    let u=a.iter().map(|x|x/na).collect::<Vec<_>>();
+    let v=b.iter().map(|x|x/nb).collect::<Vec<_>>();
+    let diff=u.iter().zip(&v).map(|(x,y)|x-y).collect::<Vec<_>>();
+    let sum=u.iter().zip(&v).map(|(x,y)|x+y).collect::<Vec<_>>();
+    finite(2.0*norm(&diff).atan2(norm(&sum)))
 }
 /// Returns both halves of the decomposition a = projection + rejection, so the
 /// two operations cannot drift apart.
 fn project(args:&[Value])->Result<(Vec<f64>,Vec<f64>),&'static str>{
     let(a,b)=two_vec(args)?;
+    let b=unit_scale(&b); // v2.4: b . b underflowed for |b| = 1e-200
     let bb=b.iter().map(|x|x*x).sum::<f64>();
     if bb==0.0{return Err("DOMAIN");}
     let k=a.iter().zip(b.iter()).map(|(x,y)|x*y).sum::<f64>()/bb;
@@ -83,6 +99,7 @@ fn project(args:&[Value])->Result<(Vec<f64>,Vec<f64>),&'static str>{
 /// Reflection of `v` in the hyperplane whose normal is `n`.
 fn reflect(args:&[Value])->Result<Value,&'static str>{
     let(v,n)=two_vec(args)?;
+    let n=unit_scale(&n);
     let nn=n.iter().map(|x|x*x).sum::<f64>();
     if nn==0.0{return Err("DOMAIN");}
     let k=2.0*v.iter().zip(n.iter()).map(|(x,y)|x*y).sum::<f64>()/nn;
@@ -93,7 +110,9 @@ fn lerp(args:&[Value])->Result<Value,&'static str>{
     if args.len()!=3{return Err("ARG");}
     let a=vec(&args[0])?;let b=vec(&args[1])?;let t=num(&args[2])?;
     if a.len()!=b.len(){return Err("SHAPE");}
-    let out=a.iter().zip(b.iter()).map(|(x,y)|x+(y-x)*t).collect::<Vec<_>>();
+    // v2.4: (1 - t) a + t b: exact endpoints (lerp(1e16, 1, 1) was 0) and no
+    // overflow in b - a.
+    let out=a.iter().zip(b.iter()).map(|(x,y)|(1.0-t)*x+t*y).collect::<Vec<_>>();
     if out.iter().any(|x|!x.is_finite()){Err("NONFINITE")}else{Ok(json!(out))}
 }
 fn minkowski(args:&[Value])->Result<Value,&'static str>{
@@ -101,8 +120,12 @@ fn minkowski(args:&[Value])->Result<Value,&'static str>{
     let a=vec(&args[0])?;let b=vec(&args[1])?;let p=num(&args[2])?;
     if a.len()!=b.len(){return Err("SHAPE");}
     if p<1.0{return Err("DOMAIN");}
-    let s=a.iter().zip(b.iter()).map(|(x,y)|(x-y).abs().powf(p)).sum::<f64>();
-    finite(s.powf(1.0/p))
+    // v2.4: |d|^p scaled by max |d| (minkowski([0], [2], 2000) overflowed).
+    let d=a.iter().zip(b.iter()).map(|(x,y)|(x/2.0-y/2.0).abs()).collect::<Vec<_>>();
+    let m=d.iter().fold(0.0f64,|m,x|m.max(*x));
+    if m==0.0{return Ok(json!(0.0));}
+    let s=d.iter().map(|x|(x/m).powf(p)).sum::<f64>();
+    finite(2.0*m*s.powf(1.0/p))
 }
 /// Scalar triple product a . (b x c): the signed volume of the parallelepiped.
 fn triple3(args:&[Value])->Result<Value,&'static str>{

@@ -1,3 +1,16 @@
+# Yekaterina v2.4.0 (2026-12-20)
+
+Theme v2.4, Linear algebra and vectors (`docs/THEME_LINALG.md`). Release notes: `releases/v2.4.0/RELEASE_NOTES.md`. 1,530 operations; 3 MCP tools, schema unchanged.
+
+**Fixed (62)**
+- SVD by one-sided Jacobi on A instead of the eigenvalues of A^T A: rank, nullity, pseudoinverse, condition number, least squares and PCA are right for singular and ill-conditioned matrices (rank of [[1..9]] was 3; pinv of a wide matrix had entries of 1e4; Hilbert(8) condition 1.3e7 for 1.5e10).
+- Singularity thresholds are relative: small well-conditioned matrices are no longer SINGULAR or of determinant 0; a determinant is 0 only for an exactly zero pivot (as numpy).
+- Vector norms, distances, cosine, normalize, projections, Minkowski and frame distances without overflow or underflow; angle by Kahan's formula; compensated vec.sum; exact lerp endpoints; NONFINITE instead of null in lu, qr, cross3 and frame results.
+- QR with reorthogonalisation (orthogonal to 1e-14 on Hilbert(10), was 1.8e-4); exact Jacobi eigenvalues for small symmetric matrices; power iteration restarts from another vector when the first is in the null space.
+
+**Added**
+- Reference files for all 111 linear-algebra operations (`verify/themes/linalg_*.py`); value coverage 981 -> 1,019 of 1,417. Held-out linear-algebra discovery gated (top-1 72.2 %, top-5 86.1 %).
+
 # Yekaterina v2.3.0 (2026-12-20)
 
 Theme v2.3, Statistics and probability (`docs/THEME_STATS.md`). Release notes: `releases/v2.3.0/RELEASE_NOTES.md`. **1,517 -> 1,530** operations; still 3 MCP tools, schema unchanged.

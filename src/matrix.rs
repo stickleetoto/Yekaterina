@@ -139,7 +139,9 @@ fn determinant(mut a: Vec<Vec<f64>>) -> f64 {
     for i in 0..n {
         let mut pivot = i;
         for r in (i + 1)..n { if a[r][i].abs() > a[pivot][i].abs() { pivot = r; } }
-        if a[pivot][i].abs() <= f64::EPSILON { return 0.0; }
+        // v2.4: only an exactly zero pivot makes the determinant 0 (as numpy);
+        // the absolute EPSILON test made det([[1e-16]]) = 0.
+        if a[pivot][i] == 0.0 { return 0.0; }
         if pivot != i { a.swap(i, pivot); det = -det; }
         let p = a[i][i]; det *= p;
         for r in (i + 1)..n {
