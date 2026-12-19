@@ -16,23 +16,6 @@ cause: the CAD pass ranks a partial CAD match ahead of a complete general one
 ("midpoint of two 2d points" lists `geo.mirror_points` first); a fix cost one
 CAD held-out request and was reverted. Gated in CI at the current level.
 
-### `prob.normal_cdf` is accurate to about 1e-7 and disagrees with `prob.normal_sf`
-
-`prob.normal_cdf` (and `prob.normal_interval`) use the Abramowitz-Stegun erf
-approximation: at x = 1.96 it returns 0.9750021738917761 against
-0.9750021048517796 (error 6.9e-8), while `1 - prob.normal_sf(1.96)` is exact to
-1e-16 (`libm::erfc`). Found while writing summaries (2026-12-16); the frozen
-v1.2 implementation is unchanged and the summary states the accuracy.
-
-### The alias `mae` runs `reg.mae`, not `stat.mae`
-
-Both declare the alias `mae`; `reg.mae` is registered first, so `mae` runs the
-mean absolute residual of the least-squares line fitted to y on x
-(`mae([1,2,3,4],[2,4,5,8])` = 0.35), not the mean absolute error between two
-lists (`stat.mae` = 2.25). `reg.mse`, `reg.rmse` and `reg.sse` are likewise
-residual statistics of the fitted line; their summaries say so. Changing the
-alias would change behaviour and is left for a deliberate decision.
-
 ### `geod.deg_to_dms` loses the sign between -1 and 0 degrees
 
 `geod.deg_to_dms(-0.5)` returns `[-0.0, 30.0, 0.0]`, which reads as +0°30'0",
@@ -80,6 +63,13 @@ Pinned as is by `verify/themes/numeric_solvers.py`.
 keywords 85.7 %. Gated at this level.
 
 ## Resolved since the last snapshot
+
+### `prob.normal_cdf` accuracy and the `mae` alias (theme v2.3) — fixed
+
+`prob.normal_cdf` uses erfc (it was accurate to about 1e-7 and 0 below -8.3
+sd); the aliases `mae`, `mse`, `rmse`, `sse`, `residuals` run `stat.*`, the
+error between two lists. 86 statistics and probability defects fixed with
+them (`docs/THEME_STATS.md`).
 
 ### Requests that never answered, and 52 numerical defects (theme v2.2) — fixed
 

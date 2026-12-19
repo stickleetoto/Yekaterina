@@ -1,3 +1,21 @@
+# Yekaterina v2.3.0 (2026-12-20)
+
+Theme v2.3, Statistics and probability (`docs/THEME_STATS.md`). Release notes: `releases/v2.3.0/RELEASE_NOTES.md`. **1,517 -> 1,530** operations; still 3 MCP tools, schema unchanged.
+
+**Changed (decided)**
+- The aliases `mae`, `mse`, `rmse`, `sse`, `residuals` run `stat.*` (error between two lists), not the residual statistics of a fitted line (`reg.*`, which keep their names).
+- `prob.normal_cdf` uses erfc (was accurate to ~1e-7; 0 below -8.3 sd).
+- Poisson k <= 170 and binomial_cdf n <= 100,000 limits removed.
+
+**Fixed (86)**
+- Descriptive statistics on extreme data (scaled by exact powers of two), constant data (no spread: DOMAIN), compensated sum and mean, hmean of negatives, -0.0 vs 0.0.
+- Kendall tau-b ties, Mann-Whitney/Wilcoxon continuity correction, Kolmogorov p for small lambda, regression far from zero (SINGULAR, lost digits), collinear columns detected, t/F with large df, information measures at the edges.
+- Discrete distributions by Loader's algorithm (no overflow), Student t by tail forms with exact 1 - x, quantiles without bracket caps, expm1/log1p forms, KL/JS of close Bernoullis.
+
+**Added**
+- `stat.quantile_method` (nine numpy methods), `stat.weighted_variance`, `stat.bootstrap_ci` (seeded), `test.shapiro_wilk`, `prob.gamma_sf`, `gamma_ppf`, `beta_sf`, `beta_ppf`, `exponential_ppf`, `lognormal_ppf`, `weibull_ppf`, `poisson_sf`, `binomial_sf`.
+- Reference files for all 263 statistics operations (`verify/themes/stats_*.py`, 1,930 value cases); value coverage 887 -> 981 of 1,417. Held-out statistics discovery gated (top-1 76.1 %, top-5 80.4 %).
+
 # Yekaterina v2.2.0 (2026-12-20)
 
 Theme v2.2, Numerical methods (`docs/THEME_NUMERIC.md`). Release notes: `releases/v2.2.0/RELEASE_NOTES.md`. **1,512 -> 1,517** operations; still 3 MCP tools, schema unchanged.
