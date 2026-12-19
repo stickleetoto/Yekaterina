@@ -7,7 +7,7 @@
 
 use serde_json::Value;
 
-use crate::{cad_3d_v15, cad_mech_v15, cad_std_v15, cad_v15, engine_v14, fixes_numeric_v2, fixes_v2, guards_v15, math_v2, numeric_v2, numtheory_v2, registry, stats_v2};
+use crate::{cad_3d_v15, cad_mech_v15, cad_std_v15, cad_v15, engine_v14, fixes_numeric_v2, fixes_stats_v2, fixes_v2, guards_v15, math_v2, numeric_v2, numtheory_v2, registry, stats_v2};
 
 /// Every operation runs inside `catch_unwind`: a panic in any layer (the
 /// theme references found `alg.floor_div(-2^63, -1)` and
@@ -30,6 +30,9 @@ fn execute_unguarded(opcode: &str, args: &[Value]) -> Result<Value, &'static str
         return result;
     }
     if let Some(result) = fixes_numeric_v2::execute(spec.opcode, args) {
+        return result;
+    }
+    if let Some(result) = fixes_stats_v2::execute(spec.opcode, args) {
         return result;
     }
     if let Some(result) = cad_v15::execute(spec.opcode, args) {

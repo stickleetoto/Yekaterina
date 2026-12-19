@@ -55,6 +55,7 @@ pub mod limits;
 pub mod math_v14;
 pub mod expr_v2;
 pub mod fixes_numeric_v2;
+pub mod fixes_stats_v2;
 pub mod fixes_v2;
 pub mod math_v2;
 pub mod numeric_v2;
