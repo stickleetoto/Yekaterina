@@ -467,3 +467,4 @@ mod tests {
         assert_eq!(run("frac.mul", json!([big, big])), Err("LIMIT"), "size limit is an error, not a wrong value");
     }
 }
+
