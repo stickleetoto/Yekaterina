@@ -12,6 +12,9 @@ use std::str::FromStr;
 use crate::engine_v14;
 
 pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> {
+    if (op.starts_with("int.") || op.starts_with("dec.")) && args.iter().any(has_underscore) {
+        return Some(Err("TYPE"));
+    }
     let result = match op {
         "math.round" => round(args),
         "math.lerp" => lerp(args),
@@ -26,6 +29,16 @@ pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> 
         _ => return None,
     };
     Some(result)
+}
+
+/// num-bigint and bigdecimal skip '_' between digits, so "1__0" and "1_"
+/// were read as 10 and 1 by `int.*` and `dec.*`. Python rejects both.
+fn has_underscore(v: &Value) -> bool {
+    match v {
+        Value::String(s) => s.contains('_'),
+        Value::Array(items) => items.iter().any(has_underscore),
+        _ => false,
+    }
 }
 
 fn need(args: &[Value], n: usize) -> Result<(), &'static str> {
@@ -337,6 +350,17 @@ mod tests {
         assert_eq!(run("disc.hexagonal", json!([3])).unwrap(), json!("15"));
         assert_eq!(run("disc.tetrahedral", json!([4])).unwrap(), json!("20"));
         assert_eq!(run("disc.sum_cubes", json!([3])).unwrap(), json!("36"));
+    }
+
+    #[test]
+    fn underscores_are_not_digits() {
+        // were "10", "1" and "10"
+        assert_eq!(run("int.add", json!(["1__0", "0"])), Err("TYPE"));
+        assert_eq!(run("int.add", json!(["1_", "0"])), Err("TYPE"));
+        assert_eq!(run("dec.add", json!(["1_0", "0"])), Err("TYPE"));
+        assert_eq!(run("int.sum", json!([["1", "2_0"]])), Err("TYPE"));
+        // anything else goes on to the frozen implementation
+        assert!(execute("int.add", &[json!("+5"), json!(" 7 ")]).is_none());
     }
 
     #[test]
