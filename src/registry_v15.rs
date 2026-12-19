@@ -2252,7 +2252,23 @@ pub fn resolve(name: &str) -> Option<&'static OperationSpec> {
     }
 }
 
+/// v2.3: the error aliases mean the error between two lists. `reg.*` and
+/// `stat.*` both declared `mae`, `mse`, `rmse`, `sse` and `residuals`, and
+/// the regression versions (statistics of a fitted line of y on x) were
+/// registered first, so `mae([1,2,3,4],[2,4,5,8])` gave 0.35 instead of 2.25.
+/// The `reg.*` operations keep their full names.
+pub const ALIASES_V23: &[(&str, &str)] = &[
+    ("mae", "stat.mae"),
+    ("mse", "stat.mse"),
+    ("rmse", "stat.rmse"),
+    ("sse", "stat.sse"),
+    ("residuals", "stat.residuals"),
+];
+
 fn slow_resolve(name: &str) -> Option<&'static OperationSpec> {
+    if let Some((_, target)) = ALIASES_V23.iter().find(|(alias, _)| *alias == name) {
+        return legacy::resolve(target).map(overlay);
+    }
     legacy::resolve(name).map(overlay).or_else(|| cad_resolve(name))
 }
 
@@ -2362,6 +2378,16 @@ mod tests {
             && s.len() <= 24
             && s.starts_with(|c: char| c.is_ascii_lowercase())
             && s.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_')
+    }
+
+    #[test]
+    fn error_aliases_mean_the_error_between_two_lists() {
+        for (alias, target) in ALIASES_V23 {
+            assert_eq!(resolve(alias).expect("alias").opcode, *target, "{alias}");
+            // the regression versions keep their full names
+            let reg = target.replace("stat.", "reg.");
+            assert_eq!(resolve(&reg).expect("reg").opcode, reg);
+        }
     }
 
     #[test]
