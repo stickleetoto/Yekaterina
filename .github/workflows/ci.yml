@@ -41,6 +41,7 @@ jobs:
       # Existing three-tool MCP demo and v1.3 transformer runtime gate stay live.
       - run: ./target/release/yekaterina --version
       - run: ./target/release/yekaterina selftest
+      - run: python scripts/verify_transport.py ./target/release/yekaterina
       - run: python tools/demo.py ./target/release/yekaterina
       - run: python scripts/verify_v13_transformer_runtime.py ./target/release/yekaterina
       # v1.4 gate: additive common math plus natural-language yk.find ranking.
