@@ -1,3 +1,18 @@
+# Yekaterina v2.10.0 (2026-12-20)
+
+Theme v2.10, Data, networks, colour and time (`docs/THEME_DATA.md`). Release notes: `releases/v2.10.0/RELEASE_NOTES.md`. **1,583 -> 1,593** operations; still 3 MCP tools, schema unchanged.
+
+**Fixed (36)**
+- data: negative sizes and payloads above the total refused like the net twins; entropy below N = 1; rate overflow.
+- net: rate products overflowing; `fragment_count` wrapping at 2^64; IPv6 in `cidr_normalize` and `supernet`; '+' in CIDR prefixes.
+- color: CMYK of dark colours, near-gray HSV / HSL, `linear_to_srgb` above 1, invalid channels in `unpremultiply` / `alpha_over`, '##' in hex.
+- time: negative months, `midpoint` and `duty_time` overflow, negative duty period.
+
+**Added**
+- `data.crc` (13 catalogue CRCs), `data.internet_checksum`, `data.luhn_valid`, `data.luhn_digit`, `net.cidr_split`, `net.cidr_merge`, `color.rgb_to_lab`, `color.lab_to_rgb`, `color.rgb_to_oklab`, `color.delta_e_2000` (`src/data_v2.rs`).
+- Reference files `verify/themes/data_network.py`, `color_time.py`, `data_v210.py` (independent of the code), `data_fixes.py`; held-out discovery gated (top-1 77.3 %, top-5 81.8 %).
+- KNOWN_ISSUES records the conventions kept on purpose and the geodesy / IPv6 limits.
+
 # Yekaterina v2.9.0 (2026-12-20)
 
 Theme v2.9, Waves, optics, astronomy and geodesy (`docs/THEME_PHYSICS.md`). Release notes: `releases/v2.9.0/RELEASE_NOTES.md`. **1,573 -> 1,583** operations; still 3 MCP tools, schema unchanged.

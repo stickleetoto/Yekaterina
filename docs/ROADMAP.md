@@ -33,13 +33,14 @@
 | v2.7.0 | 2026-12-20 | Electrical |
 | v2.8.0 | 2026-12-20 | Thermodynamics, fluids and chemistry |
 | v2.9.0 | 2026-12-20 | Waves, optics, astronomy and geodesy |
+| v2.10.0 | 2026-12-20 | Data, networks, colour and time |
 
 ## Where it stands (2026-12-20)
 
 | Area | Measure | Now |
 |---|---|---|
-| Operations | registered | 1,583 (57 CAD, 97 v2) |
-| Correctness | visible operations value-checked (`value_coverage.py`) | 1,365 of 1,470 after v2.9 (v2.0: 726 of 1,373) |
+| Operations | registered | 1,593 (57 CAD, 107 v2) |
+| Correctness | visible operations value-checked (`value_coverage.py`) | 1,442 of 1,480 after v2.1 (v2.0: 726 of 1,373) |
 | Discovery, general held-out | sentence / keyword top-1 | 73.9 % / 78.3 % (v1.5.0: 13.0 % / 65.2 %) |
 | Discovery, CAD held-out | top-1 | 84.2 % |
 | Discovery, math held-out (v2.1) | top-1 / top-5 | 74.0 % / 86.0 % |
@@ -239,6 +240,10 @@ IPv6 parity with IPv4 helpers, CIDR split/merge, checksum and CRC catalogue
 with standard test vectors ("123456789"), colour spaces against
 CIE/sRGB references (Lab, LCh, OKLab, delta-E 2000), data-size and rate
 conversions with SI vs IEC prefixes.
+*Shipped in v2.10.0:* data/net/bit/color/time value-checked, 36 defects fixed,
+CRC catalogue with check values, Internet checksum, Luhn, IPv6 CIDR
+normalize / supernet / split / merge, Lab, OKLab, CIEDE2000
+(`docs/THEME_DATA.md`). *Not yet:* LCh, ISO weeks, Julian days, time zones.
 
 **v2.11 Units, percentages and finance** (`unit`, `pct`, `fin`). Unit tables
 checked against NIST SP 811 values; finance against spreadsheet definitions
