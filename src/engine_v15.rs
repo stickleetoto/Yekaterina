@@ -9,6 +9,8 @@ use serde_json::Value;
 
 use crate::{cad_3d_v15, cad_mech_v15, cad_std_v15, cad_v15, data_v2, elec_v2, engine_v14, fixes_data_v2, fixes_linalg_v2, fixes_numeric_v2, fixes_physics_v2, fixes_stats_v2, fixes_v2, geo_v2, geometry_v2, guards_v15, math_v2, mech_v2, numeric_v2, numtheory_v2, registry, rotation_v2, stats_v2, thermo_v2};
 
+type ThemeModule = fn(&str, &[Value]) -> Option<Result<Value, &'static str>>;
+
 /// Every operation runs inside `catch_unwind`: a panic in any layer (the
 /// theme references found `alg.floor_div(-2^63, -1)` and
 /// `series.chebyshev_eval` with no coefficients) used to end the job without a
@@ -74,20 +76,22 @@ fn execute_unguarded(opcode: &str, args: &[Value]) -> Result<Value, &'static str
     if let Some(result) = geometry_v2::execute(spec.opcode, args) {
         return result;
     }
-    if let Some(result) = mech_v2::execute(spec.opcode, args) {
-        return result;
-    }
-    if let Some(result) = elec_v2::execute(spec.opcode, args) {
-        return result;
-    }
-    if let Some(result) = thermo_v2::execute(spec.opcode, args) {
-        return result;
-    }
-    if let Some(result) = geo_v2::execute(spec.opcode, args) {
-        return result;
-    }
-    if let Some(result) = data_v2::execute(spec.opcode, args) {
-        return result;
+    // The v2.6+ theme modules each own a few families; calling one only for its
+    // families keeps every other operation at a prefix check (v2.10 measured
+    // +6 % per call when all of them matched every opcode).
+    let family = spec.opcode.split('.').next().unwrap_or("");
+    let module: Option<ThemeModule> = match family {
+        "mech" => Some(mech_v2::execute),
+        "elec" => Some(elec_v2::execute),
+        "fluid" | "thermo" | "chem" => Some(thermo_v2::execute),
+        "geod" | "optics" | "astro" => Some(geo_v2::execute),
+        "data" | "net" | "color" => Some(data_v2::execute),
+        _ => None,
+    };
+    if let Some(execute) = module {
+        if let Some(result) = execute(spec.opcode, args) {
+            return result;
+        }
     }
     engine_v14::execute(spec.opcode, args)
 }
