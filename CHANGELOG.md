@@ -1,3 +1,17 @@
+# Yekaterina v2.1.1 (2026-12-20)
+
+Theme v2.1.1, Math: number theory, fractions and radix (`docs/THEME_MATH.md`). Release notes: `releases/v2.1.1/RELEASE_NOTES.md`. **1,502 -> 1,512** operations; still 3 MCP tools, schema unchanged.
+
+**Performance**
+- `alg.is_prime`, `next_prime`, `prev_prime`, `prime_factors`, `divisor_count`, `divisor_sum`, `totient`, `mobius`: deterministic Miller-Rabin and Pollard-Brent rho instead of trial division. A prime near 2^64 took 3.1-4.6 s per call and blocked a worker; now under 2 ms. Results identical (`src/numtheory_v2.rs`).
+
+**Fixed**
+- `int.*` and `dec.*` reject '_' inside numbers (`TYPE`); "1__0" was read as 10 and "1_" as 1.
+
+**Added**
+- `int.mod_add`, `int.mod_sub`, `int.mod_mul`, `int.mod_sqrt` (Tonelli-Shanks, prime modulus below 3.3e24), `int.crt` (general Chinese remainder theorem), `alg.carmichael`, `frac.from_continued_fraction`, `frac.pow`, `frac.cmp`, `base.convert_fraction`.
+- `verify/themes/math_v211.py` (340 value cases, 48 error cases, 5 properties); value coverage 812 -> 822 of 1,399. Held-out discovery set for the new operations (top-1 58.3 %, top-5 75.0 %), gated.
+
 # Yekaterina v2.1.0 (2026-12-20)
 
 Theme v2.1, Math (`docs/THEME_MATH.md`). Release notes: `releases/v2.1.0/RELEASE_NOTES.md`. **1,486 -> 1,502** operations; still 3 MCP tools, schema unchanged.
