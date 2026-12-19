@@ -16,6 +16,20 @@ use crate::engine_v14;
 const TAU: f64 = std::f64::consts::TAU;
 
 pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> {
+    // A hidden alias (V15_HIDDEN) must answer exactly as its canonical operation
+    // does, so it gets the canonical operation's fixes (phys.wave_speed is
+    // wave.speed).
+    if let Some((_, canonical, extra)) = crate::registry::V15_HIDDEN.iter().find(|(hidden, _, _)| *hidden == op) {
+        let mut full = args.to_vec();
+        full.extend(extra.iter().map(|x| json!(x)));
+        if let Some(result) = execute_canonical(canonical, &full) {
+            return Some(result);
+        }
+    }
+    execute_canonical(op, args)
+}
+
+fn execute_canonical(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> {
     let alt: fn(&[f64]) -> Option<f64> = match op {
         // mechanics (theme v2.6)
         "mech.spring_period" | "mech.pendulum_period" => |a| Some(TAU * (a[0].sqrt() / a[1].sqrt())),
