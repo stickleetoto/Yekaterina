@@ -435,8 +435,9 @@ fn delta_e_2000(args: &[Value]) -> Result<Value, &'static str> {
     let c1 = a1.hypot(b1);
     let c2 = a2.hypot(b2);
     let cbar = (c1 + c2) / 2.0;
-    let c7 = cbar.powi(7);
-    let g = 0.5 * (1.0 - (c7 / (c7 + 25f64.powi(7))).sqrt());
+    // c^7 / (c^7 + 25^7) as 1 / (1 + (25/c)^7): no overflow for huge chroma
+    let ratio7 = |c: f64| if c == 0.0 { 0.0 } else { 1.0 / (1.0 + (25.0 / c).powi(7)) };
+    let g = 0.5 * (1.0 - ratio7(cbar).sqrt());
     let (a1p, a2p) = ((1.0 + g) * a1, (1.0 + g) * a2);
     let (c1p, c2p) = (a1p.hypot(b1), a2p.hypot(b2));
     let hp = |b: f64, a: f64| if a == 0.0 && b == 0.0 { 0.0 } else { deg(b.atan2(a)).rem_euclid(360.0) };
@@ -467,10 +468,10 @@ fn delta_e_2000(args: &[Value]) -> Result<Value, &'static str> {
     let t = 1.0 - 0.17 * rad(hbarp - 30.0).cos() + 0.24 * rad(2.0 * hbarp).cos() + 0.32 * rad(3.0 * hbarp + 6.0).cos()
         - 0.20 * rad(4.0 * hbarp - 63.0).cos();
     let dtheta = 30.0 * (-((hbarp - 275.0) / 25.0).powi(2)).exp();
-    let cbarp7 = cbarp.powi(7);
-    let rc = 2.0 * (cbarp7 / (cbarp7 + 25f64.powi(7))).sqrt();
-    let l50 = (lbarp - 50.0).powi(2);
-    let sl = 1.0 + 0.015 * l50 / (20.0 + l50).sqrt();
+    let rc = 2.0 * ratio7(cbarp).sqrt();
+    // (L-50)^2 / sqrt(20 + (L-50)^2) as |d| / sqrt(1 + 20/d^2): no overflow
+    let d = (lbarp - 50.0).abs();
+    let sl = 1.0 + 0.015 * if d == 0.0 { 0.0 } else if d > 1e100 { d } else { d * d / (20.0 + d * d).sqrt() };
     let sc = 1.0 + 0.045 * cbarp;
     let sh = 1.0 + 0.015 * cbarp * t;
     let rt = -rad(2.0 * dtheta).sin() * rc;
