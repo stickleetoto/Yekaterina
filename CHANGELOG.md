@@ -1,4 +1,9 @@
-# Unreleased (dev/v1.5)
+# Yekaterina v1.5.1 (2026-12-20)
+
+The search release. No operation added, removed or renamed; no result changed. Held-out discovery for operations outside the CAD layer: sentences top-1 13.0 % -> 73.9 %, keywords 65.2 % -> 78.3 %; CAD unchanged. Release notes: `releases/v1.5.1/RELEASE_NOTES.md`.
+
+**Performance**
+- The search word index is built faster (stop words and synonyms in hash sets, plural endings removed in place, CAD phrases split once): first `yk.find` in a new process 11.7 ms -> 9.7 ms. Roadmap and optimization plan: `docs/ROADMAP.md`.
 
 **Changed**
 - `yk.find` ends with a word matcher over all visible operations, after the whole-query search and the CAD word matches, so a request phrased in words finds general operations too ("volume of a cylinder", "midpoint of two points", "eigenvalues of a symmetric matrix" found nothing before). Held-out sample: sentences top-1 13.0 % -> 52.2 %, keywords 65.2 % -> 75.4 %. Every earlier result keeps its place; CAD discovery is unchanged (100 % / 84.2 %). Names with digits are split into words (`midpoint2d`), converters in the wrong direction are demoted, and ties go to the v1.5 CAD operations. The index is built once, so `yk.find` is faster than in v1.5.0 (2.20 ms against 2.58 ms per MCP call). Five CAD transform and section summaries gained common wording ("shape", "moments of inertia", "line segments").
