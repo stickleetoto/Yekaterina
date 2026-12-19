@@ -1,3 +1,15 @@
+# Yekaterina v2.8.0 (2026-12-20)
+
+Theme v2.8, Thermodynamics, fluids and chemistry (`docs/THEME_PHYSICS.md`). Release notes: `releases/v2.8.0/RELEASE_NOTES.md`. **1,563 -> 1,573** operations; still 3 MCP tools, schema unchanged.
+
+**Fixed (13)**
+- Exact SI 2019 Stefan-Boltzmann and Wien constants (were 10-digit truncations); `thermo.radiation` at equal huge temperatures; `thermo.fourier_number` with L^2 underflow; Celsius <-> Rankine overflow.
+- Negative heads, radii, areas, thicknesses, masses and dilution inputs that siblings already refused are DOMAIN.
+
+**Added**
+- `fluid.darcy_friction`, `fluid.swamee_jain`, `fluid.pipe_pressure_drop`, `thermo.lmtd`, `thermo.hx_effectiveness`, `thermo.hx_ntu`, `chem.molar_mass`, `chem.ph_weak_acid`, `chem.ph_weak_base`, `chem.balance_check` (`src/thermo_v2.rs`).
+- Reference files `verify/themes/thermofluids.py`, `thermofluids_v28.py` (independent of the code, with its own atomic-weight transcription), `thermofluids_fixes.py`, `thermofluids_v28_fixes.py`; held-out thermofluids discovery gated (top-1 68.2 %, top-5 72.7 %).
+
 # Yekaterina v2.7.0 (2026-12-20)
 
 Theme v2.7, Electrical (`docs/THEME_PHYSICS.md`). Release notes: `releases/v2.7.0/RELEASE_NOTES.md`. **1,552 -> 1,563** operations; still 3 MCP tools, schema unchanged.

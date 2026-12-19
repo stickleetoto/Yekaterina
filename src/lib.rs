@@ -52,6 +52,7 @@ pub mod geometry;
 pub mod geometry_v2;
 pub mod mech_v2;
 pub mod elec_v2;
+pub mod thermo_v2;
 pub mod guards_v15;
 pub mod inference;
 pub mod information;

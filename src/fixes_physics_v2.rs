@@ -51,6 +51,20 @@ pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> 
         "elec.electric_field_point" => return Some(inverse_square(op, args, 1, |a| Some(COULOMB_K * (a[0] / a[1]) / a[1]))),
         "xfmr.rogowski_factor" => return Some(rogowski(op, args)),
         "xfmr.dowell_foil_ac_factor" => return Some(dowell(op, args)),
+        // heat, fluids and chemistry (theme v2.8)
+        "thermo.wien_peak" => return Some(recompute(op, args, |a| Some(WIEN_B / a[0]))),
+        "thermo.stefan_flux" => return Some(recompute(op, args, |a| Some(fourth_power(a[0] * SIGMA, a[1])))),
+        "thermo.blackbody_power" => return Some(recompute(op, args, |a| Some(fourth_power(SIGMA * a[0], a[1])))),
+        "thermo.radiation" => return Some(recompute(op, args, |a| Some(radiation(a[0] * SIGMA * a[1], a[2], a[3])))),
+        "thermo.fourier_number" => return Some(fourier(op, args)),
+        "thermo.celsius_to_rankine" => |a| Some(((a[0] + 273.15) / 5.0) * 9.0),
+        "thermo.rankine_to_celsius" => |a| Some((a[0] / 9.0) * 5.0 - 273.15),
+        "fluid.orifice_flow" => return Some(refuse_negative(op, args, &[2, 3])),
+        "fluid.terminal_velocity_stokes" => return Some(refuse_negative(op, args, &[0])),
+        "fluid.area" => return Some(refuse_negative(op, args, &[0, 1])),
+        "thermo.thermal_resistance" => return Some(refuse_negative(op, args, &[0])),
+        "chem.moles_from_mass" => return Some(refuse_negative(op, args, &[0])),
+        "chem.dilution_v2" | "chem.dilution_c2" => return Some(refuse_negative(op, args, &[0, 1])),
         _ => return None,
     };
     Some(with_fallback(op, args, alt))
@@ -146,6 +160,72 @@ fn dowell(op: &str, args: &[Value]) -> Result<Value, &'static str> {
     if factor.is_finite() && factor >= 1.0 { Ok(json!(factor)) } else { frozen }
 }
 
+/// Exact SI 2019 values (h, c, k exact): sigma = 2 pi^5 k^4 / (15 h^3 c^2) and
+/// Wien's b = h c / (k x), x = 5 (1 - e^-x). The frozen code used 10-digit
+/// truncations (relative errors 3.3e-11 and 6.4e-11).
+const SIGMA: f64 = 5.670374419184429e-8;
+const WIEN_B: f64 = 2.8977719551851727e-3;
+
+/// Validation by the frozen code, value by `alt`.
+fn recompute(op: &str, args: &[Value], alt: fn(&[f64]) -> Option<f64>) -> Result<Value, &'static str> {
+    let frozen = engine_v14::execute(op, args);
+    if matches!(frozen, Err(e) if e != "NONFINITE") {
+        return frozen;
+    }
+    let Some(a) = numbers(args) else { return frozen };
+    match alt(&a) {
+        Some(y) if y.is_finite() => Ok(json!(y)),
+        Some(_) => Err("NONFINITE"),
+        None => frozen,
+    }
+}
+
+/// c t^4 multiplied in an order that keeps the partial products in range.
+fn fourth_power(c: f64, t: f64) -> f64 {
+    let t2 = t * t;
+    if t2.is_finite() && (c * t2).is_finite() && c * t2 != 0.0 { c * t2 * t2 } else { c * t * t * t * t }
+}
+
+/// c (t^4 - s^4) as c (t - s)(t + s)(t^2 + s^2) on values scaled by max(t, s)
+/// (t = s = 1e80 was inf - inf).
+fn radiation(c: f64, t: f64, s: f64) -> f64 {
+    let m = t.max(s);
+    if m == 0.0 {
+        return 0.0;
+    }
+    let (x, y) = (t / m, s / m);
+    let d = (x - y) * (x + y) * (x * x + y * y);
+    if d == 0.0 {
+        return 0.0;
+    }
+    fourth_power(c * d, m)
+}
+
+/// alpha t / L^2 with L^2 not formed (L = 1e-170 underflowed to a DOMAIN error).
+fn fourier(op: &str, args: &[Value]) -> Result<Value, &'static str> {
+    let frozen = engine_v14::execute(op, args);
+    let Some(a) = numbers(args) else { return frozen };
+    let underflow = a.len() == 3 && a[0] >= 0.0 && a[1] >= 0.0 && a[2] > 0.0 && a.iter().all(|x| x.is_finite());
+    match frozen {
+        Err("DOMAIN") | Err("NONFINITE") if underflow => {
+            let y = [(a[0] / a[2]) * (a[1] / a[2]), a[0] * a[1] / a[2] / a[2]].into_iter().find(|y| y.is_finite() && *y != 0.0);
+            y.map(|y| json!(y)).ok_or("NONFINITE")
+        }
+        _ => frozen,
+    }
+}
+
+/// Physical magnitudes the frozen code let through negative (a length, a mass,
+/// a concentration, a head) while its siblings refuse them.
+fn refuse_negative(op: &str, args: &[Value], idx: &[usize]) -> Result<Value, &'static str> {
+    if let Some(a) = numbers(args) {
+        if a.len() > *idx.iter().max().unwrap() && idx.iter().any(|&i| a[i] < 0.0) {
+            return Err("DOMAIN");
+        }
+    }
+    engine_v14::execute(op, args)
+}
+
 fn numbers(args: &[Value]) -> Option<Vec<f64>> {
     args.iter().map(Value::as_f64).collect()
 }
@@ -223,6 +303,9 @@ mod tests {
         assert_eq!(run("elec.parallel_two", json!([-1, 3])), Err("DOMAIN"));
         assert_eq!(run("elec.coulomb_force", json!([1, 1, -1])), Err("DOMAIN"));
         assert!((f(run("xfmr.rogowski_factor", json!([1, 1e17]))) / (std::f64::consts::PI * 1e-17 / 2.0) - 1.0).abs() < 1e-15);
+        assert_eq!(f(run("thermo.radiation", json!([1, 1, 1e80, 1e80]))), 0.0);
+        assert!((f(run("thermo.fourier_number", json!([1e-300, 1, 1e-170]))) / 1e40 - 1.0).abs() < 1e-15);
+        assert_eq!(run("fluid.area", json!([2, -1])), Err("DOMAIN"));
         assert!((f(run("xfmr.dowell_foil_ac_factor", json!([0.001, 1, 1]))) - (1.0 + 4e-12 / 45.0)).abs() < 1e-15);
         // ordinary inputs: the frozen value
         assert_eq!(run("mech.centripetal_accel", json!([3, 2])).unwrap(), engine_v14::execute("mech.centripetal_accel", &[json!(3), json!(2)]).unwrap());

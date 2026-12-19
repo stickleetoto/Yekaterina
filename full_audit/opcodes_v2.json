@@ -1,6 +1,6 @@
 {
  "version": "2",
- "count": 77,
+ "count": 87,
  "registry_status": "registered",
  "note": "Operations added by the v2 themes (docs/ROADMAP.md), registered in src/registry_v15.rs V2_OPERATIONS in this order. modules names the file that dispatches each theme's operations; values are checked by verify/themes/.",
  "themes": {
@@ -125,6 +125,21 @@
     "elec.e_series_nearest",
     "elec.pcb_trace_width"
    ]
+  },
+  "v2.8 Thermodynamics, fluids and chemistry": {
+   "module": "src/thermo_v2.rs",
+   "opcodes": [
+    "fluid.darcy_friction",
+    "fluid.swamee_jain",
+    "fluid.pipe_pressure_drop",
+    "thermo.lmtd",
+    "thermo.hx_effectiveness",
+    "thermo.hx_ntu",
+    "chem.molar_mass",
+    "chem.ph_weak_acid",
+    "chem.ph_weak_base",
+    "chem.balance_check"
+   ]
   }
  },
  "opcodes": [
@@ -204,6 +219,16 @@
   "elec.awg_diameter",
   "elec.mm2_to_awg",
   "elec.e_series_nearest",
-  "elec.pcb_trace_width"
+  "elec.pcb_trace_width",
+  "fluid.darcy_friction",
+  "fluid.swamee_jain",
+  "fluid.pipe_pressure_drop",
+  "thermo.lmtd",
+  "thermo.hx_effectiveness",
+  "thermo.hx_ntu",
+  "chem.molar_mass",
+  "chem.ph_weak_acid",
+  "chem.ph_weak_base",
+  "chem.balance_check"
  ]
 }

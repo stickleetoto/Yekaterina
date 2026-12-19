@@ -6,20 +6,20 @@ Yekaterina is a deterministic compute engine for LLM agents over MCP. It keeps t
 
 ## Stable release
 
-**Yekaterina v2.7.0** is the electrical theme of the verified-core line: every `elec`, `eng` electrical and `xfmr` winding operation value-checked, 15 range, sign and cancellation defects fixed, and AC impedance and power, three-phase power, RC/RL transients, RLC damping, wire gauge, E-series preferred values and IPC-2221 trace width added. v2.6.0 covered mechanics and materials.
+**Yekaterina v2.8.0** is the thermodynamics, fluids and chemistry theme of the verified-core line: every `thermo`, `fluid` and `chem` operation value-checked, 13 defects fixed (exact Stefan-Boltzmann and Wien constants among them), and pipe friction (Colebrook, Swamee-Jain, Darcy-Weisbach), heat exchangers (LMTD, effectiveness-NTU), molar mass from a formula, exact weak acid / base pH and a reaction balance check added. v2.7.0 covered electrical.
 
-| Metric | v2.7.0 |
+| Metric | v2.8.0 |
 |---|---:|
-| Operations | **1,563** (1,429 + 57 CAD + 77 v2) |
+| Operations | **1,573** (1,429 + 57 CAD + 87 v2) |
 | MCP tools | **3** |
 | MCP schema footprint | **412 tokens / 1,725 bytes** |
-| Value-checked operations | **1,157 / 1,450** (gated per family; all math, numerical, statistics, linear algebra, geometry, mechanics and electrical) |
+| Value-checked operations | **1,243 / 1,460** (gated per family; all math, numerical, statistics, linear algebra, geometry, mechanics, electrical and thermofluids) |
 | Golden regression corpus | **527/527** |
 | Frozen v1.2 Full Capability Audit | **1,410/1,410** |
 | Discovery from a sentence, held-out requests | **73.9 %** top-1, **91.3 %** top-5 (v1.5.0: 13.0 %) |
 | CAD discovery, held-out requests | **84.2 %** top-1, **98.2 %** top-5 |
 | Default workers | **1** |
-| Package version | **2.7.0** |
+| Package version | **2.8.0** |
 | MCP advertised version | **1.0.0** (compatibility-gated) |
 
 The three MCP tools remain:
@@ -45,7 +45,7 @@ Standards tables are transcribed from the standards and checked in CI against a 
 
 v1.5.1 adds word matching over all operations and 983 descriptive summaries, so `yk.find` finds general operations from ordinary sentences, with every earlier result in its place.
 
-See [v2.7.0 release notes](releases/v2.7.0/RELEASE_NOTES.md), [v2.6.0 release notes](releases/v2.6.0/RELEASE_NOTES.md), [v2.5.0 release notes](releases/v2.5.0/RELEASE_NOTES.md), [v2.4.1 release notes](releases/v2.4.1/RELEASE_NOTES.md), [v2.4.0 release notes](releases/v2.4.0/RELEASE_NOTES.md), [v2.3.0 release notes](releases/v2.3.0/RELEASE_NOTES.md), [v2.2.0 release notes](releases/v2.2.0/RELEASE_NOTES.md), [v2.1.1 release notes](releases/v2.1.1/RELEASE_NOTES.md), [v2.1.0 release notes](releases/v2.1.0/RELEASE_NOTES.md), [v2.0.0 release notes](releases/v2.0.0/RELEASE_NOTES.md), [v1.5.1 release notes](releases/v1.5.1/RELEASE_NOTES.md) and [v1.5.0 release notes](releases/v1.5.0/RELEASE_NOTES.md).
+See [v2.8.0 release notes](releases/v2.8.0/RELEASE_NOTES.md), [v2.7.0 release notes](releases/v2.7.0/RELEASE_NOTES.md), [v2.6.0 release notes](releases/v2.6.0/RELEASE_NOTES.md), [v2.5.0 release notes](releases/v2.5.0/RELEASE_NOTES.md), [v2.4.1 release notes](releases/v2.4.1/RELEASE_NOTES.md), [v2.4.0 release notes](releases/v2.4.0/RELEASE_NOTES.md), [v2.3.0 release notes](releases/v2.3.0/RELEASE_NOTES.md), [v2.2.0 release notes](releases/v2.2.0/RELEASE_NOTES.md), [v2.1.1 release notes](releases/v2.1.1/RELEASE_NOTES.md), [v2.1.0 release notes](releases/v2.1.0/RELEASE_NOTES.md), [v2.0.0 release notes](releases/v2.0.0/RELEASE_NOTES.md), [v1.5.1 release notes](releases/v1.5.1/RELEASE_NOTES.md) and [v1.5.0 release notes](releases/v1.5.0/RELEASE_NOTES.md).
 
 ## Development
 
