@@ -1,0 +1,262 @@
+{
+ "version": "2.3",
+ "note": "Held-out requests for theme v2.3 Statistics and probability (stat, prob, test, reg, info, and the operations v2.3 adds), written 2026-12-20 before any discovery measurement or tuning for the theme and before the new operations exist. Equivalent operations accepted where both compute what the request asks. Never use it to tune yk.find.",
+ "floor_top1": 0.0,
+ "floor_top5": 0.0,
+ "queries": [
+  [
+   "average of a list of numbers",
+   "stat.mean",
+   "sentence"
+  ],
+  [
+   "sample standard deviation",
+   "stat.sample_std",
+   "sentence"
+  ],
+  [
+   "population variance of my data",
+   "stat.variance",
+   "sentence"
+  ],
+  [
+   "90th percentile of response times",
+   [
+    "stat.percentile",
+    "stat.quantile"
+   ],
+   "sentence"
+  ],
+  [
+   "interquartile range",
+   "stat.iqr",
+   "keyword"
+  ],
+  [
+   "how skewed is this distribution",
+   "stat.skewness",
+   "sentence"
+  ],
+  [
+   "excess kurtosis",
+   "stat.kurtosis",
+   "keyword"
+  ],
+  [
+   "pearson correlation between two lists",
+   "stat.correlation",
+   "sentence"
+  ],
+  [
+   "spearman rank correlation",
+   "stat.spearman",
+   "keyword"
+  ],
+  [
+   "kendall tau between two rankings",
+   "reg.kendall_tau",
+   "sentence"
+  ],
+  [
+   "mean absolute error between predictions and actual values",
+   "stat.mae",
+   "sentence"
+  ],
+  [
+   "root mean square error of a forecast",
+   "stat.rmse",
+   "sentence"
+  ],
+  [
+   "find outliers with z scores",
+   "stat.outlier_z",
+   "sentence"
+  ],
+  [
+   "weighted average with weights",
+   "stat.weighted_mean",
+   "sentence"
+  ],
+  [
+   "probability that a normal variable is below 1.5",
+   "prob.normal_cdf",
+   "sentence"
+  ],
+  [
+   "upper tail probability of a z score of 4",
+   [
+    "prob.normal_sf",
+    "test.p_z"
+   ],
+   "sentence"
+  ],
+  [
+   "inverse normal for 97.5 percent",
+   "prob.normal_ppf",
+   "sentence"
+  ],
+  [
+   "binomial probability of 3 successes in 10 trials",
+   "prob.binomial_pmf",
+   "sentence"
+  ],
+  [
+   "poisson probability of k events",
+   "prob.poisson_pmf",
+   "sentence"
+  ],
+  [
+   "chi square critical value",
+   "prob.chi2_ppf",
+   "sentence"
+  ],
+  [
+   "student t cdf",
+   "prob.t_cdf",
+   "keyword"
+  ],
+  [
+   "two sample t test with unequal variances",
+   [
+    "test.t_welch_test",
+    "test.t_welch"
+   ],
+   "sentence"
+  ],
+  [
+   "paired t test",
+   [
+    "test.t_paired_test",
+    "test.t_paired"
+   ],
+   "keyword"
+  ],
+  [
+   "one way anova",
+   "test.anova_one_way",
+   "keyword"
+  ],
+  [
+   "chi square test of independence on a contingency table",
+   "test.chi_square_independence",
+   "sentence"
+  ],
+  [
+   "mann whitney u test",
+   "test.mann_whitney_u",
+   "keyword"
+  ],
+  [
+   "fisher exact test for a 2x2 table",
+   "test.fisher_exact",
+   "sentence"
+  ],
+  [
+   "benjamini hochberg adjusted p values",
+   "test.p_adjust_bh",
+   "sentence"
+  ],
+  [
+   "effect size cohen's d",
+   "test.cohen_d",
+   "sentence"
+  ],
+  [
+   "sample size needed for a mean",
+   "test.sample_size_mean",
+   "sentence"
+  ],
+  [
+   "confidence interval for a proportion",
+   "test.ci_proportion",
+   "sentence"
+  ],
+  [
+   "linear regression slope and intercept",
+   [
+    "reg.linear",
+    "reg.linear_slope"
+   ],
+   "sentence"
+  ],
+  [
+   "r squared of a linear fit",
+   [
+    "reg.linear_r2",
+    "reg.linear"
+   ],
+   "sentence"
+  ],
+  [
+   "fit a polynomial of degree 2",
+   "reg.polynomial",
+   "sentence"
+  ],
+  [
+   "shannon entropy of a probability distribution",
+   [
+    "info.entropy",
+    "stat.entropy"
+   ],
+   "sentence"
+  ],
+  [
+   "kl divergence between two distributions",
+   "info.kl_divergence",
+   "sentence"
+  ],
+  [
+   "weighted variance",
+   "stat.weighted_variance",
+   "keyword"
+  ],
+  [
+   "variance with frequency weights",
+   "stat.weighted_variance",
+   "sentence"
+  ],
+  [
+   "quantile with the hazen method",
+   "stat.quantile_method",
+   "sentence"
+  ],
+  [
+   "percentile using a different interpolation method",
+   "stat.quantile_method",
+   "sentence"
+  ],
+  [
+   "bootstrap confidence interval for the median",
+   "stat.bootstrap_ci",
+   "sentence"
+  ],
+  [
+   "shapiro wilk normality test",
+   "test.shapiro_wilk",
+   "keyword"
+  ],
+  [
+   "is my sample normally distributed",
+   [
+    "test.shapiro_wilk",
+    "test.ks_normal"
+   ],
+   "sentence"
+  ],
+  [
+   "gamma distribution quantile",
+   "prob.gamma_ppf",
+   "sentence"
+  ],
+  [
+   "beta distribution survival function",
+   "prob.beta_sf",
+   "sentence"
+  ],
+  [
+   "probability of more than 5 poisson events",
+   "prob.poisson_sf",
+   "sentence"
+  ]
+ ]
+}
