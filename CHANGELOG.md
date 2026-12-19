@@ -1,3 +1,15 @@
+# Yekaterina v2.6.0 (2026-12-20)
+
+Theme v2.6, Mechanics and materials (`docs/THEME_PHYSICS.md`). Release notes: `releases/v2.6.0/RELEASE_NOTES.md`. **1,542 -> 1,552** operations; still 3 MCP tools, schema unchanged.
+
+**Fixed (17)**
+- Intermediate overflow / underflow with an ordinary answer: spring and pendulum periods, centripetal acceleration and force, `eng.power_vr`, rpm conversions, rolling rpm, `phys.kinematic_v2`, `eng.current_divider_two`, `eng.resistance_parallel` / `capacitance_series` (new `src/fixes_physics_v2.rs`; the frozen formula still runs first).
+- Network sums over more than 100,000 values are LIMIT (were EMPTY).
+
+**Added**
+- `mech.beam_max`, `mech.beam_deflection_at`, `mech.mohr_circle`, `mech.stress_transform`, `mech.euler_buckling`, `mech.johnson_buckling`, `mech.helical_spring_rate`, `mech.wahl_factor`, `mech.spring_shear_stress`, `mech.fatigue_safety_factor` (`src/mech_v2.rs`).
+- Reference files `verify/themes/mechanics.py`, `mechanics_v26.py` (independent of the code), `mechanics_fixes.py`, `mechanics_v26_fixes.py`; held-out mechanics discovery gated (top-1 72.7 %, top-5 77.3 %).
+
 # Yekaterina v2.5.0 (2026-12-20)
 
 Theme v2.5, CAD geometry (`docs/THEME_GEOMETRY.md`). Release notes: `releases/v2.5.0/RELEASE_NOTES.md`. **1,536 -> 1,542** operations; still 3 MCP tools, schema unchanged.
