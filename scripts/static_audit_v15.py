@@ -15,6 +15,9 @@ V15_CAD_COUNT = 57
 V15_HIDDEN_COUNT = 113
 V15_GUARD_COUNT = 18
 V15_TOTAL_COUNT = TOTAL_COUNT + V15_CAD_COUNT
+V2_MANIFEST = json.loads((ROOT / "full_audit" / "opcodes_v2.json").read_text(encoding="utf-8"))
+V2_COUNT = V2_MANIFEST["count"]
+V2_TOTAL_COUNT = V15_TOTAL_COUNT + V2_COUNT
 NAME_RE = re.compile(r"^[a-z][a-z0-9_]{0,23}$")
 EXPECTED_DEV_PACKAGE_VERSION = "2.0.0"
 EXPECTED_TOOLS = ["yk.compute", "yk.find", "yk.spec"]
@@ -204,20 +207,33 @@ def check_v15_cad(v14_ops: list[str]) -> None:
     cad_ops = manifest.get("opcodes", [])
     rust = (ROOT / "src" / "registry_v15.rs").read_text(encoding="utf-8")
     registered = re.findall(r'^\s*op\("([^"]+)"', rust, re.M)
+    v2_ops = V2_MANIFEST.get("opcodes", [])
     if manifest.get("count") != V15_CAD_COUNT or manifest.get("registry_status") != "registered":
         fail(f"v1.5 CAD manifest is not exactly {V15_CAD_COUNT} registered operations")
-    elif registered != cad_ops:
-        fail(f"v1.5 CAD registry specs do not match manifest order: {registered}")
+    elif registered != cad_ops + v2_ops:
+        fail(f"v1.5 CAD + v2 registry specs do not match manifest order: {registered}")
     else:
-        ok(f"v1.5 CAD layer is exactly {V15_CAD_COUNT} registered operations in manifest order")
+        ok(f"v1.5 CAD layer ({V15_CAD_COUNT}) and v2 themes ({V2_COUNT}) registered in manifest order")
 
-    all_ops = v14_ops + cad_ops
-    if len(all_ops) != V15_TOTAL_COUNT or len(set(all_ops)) != V15_TOTAL_COUNT:
-        fail(f"v1.5 aggregate registry names are not {V15_TOTAL_COUNT} unique operations")
+    all_ops = v14_ops + cad_ops + v2_ops
+    if len(all_ops) != V2_TOTAL_COUNT or len(set(all_ops)) != V2_TOTAL_COUNT:
+        fail(f"aggregate registry names are not {V2_TOTAL_COUNT} unique operations")
     else:
-        ok(f"v1.5 aggregate registry is {V15_TOTAL_COUNT} unique operations")
+        ok(f"aggregate registry is {V2_TOTAL_COUNT} unique operations")
 
-    if "pub const BUILTIN_COUNT: usize = V14_BUILTIN_COUNT + V15_CAD_COUNT;" not in rust:
+    v2_bad = []
+    for theme, entry in V2_MANIFEST.get("themes", {}).items():
+        module = (ROOT / entry["module"]).read_text(encoding="utf-8")
+        v2_bad += [op for op in entry["opcodes"] if f'"{op}" =>' not in module]
+        call = f"{Path(entry['module']).stem}::execute(spec.opcode, args)"
+        if call not in (ROOT / "src" / "engine_v15.rs").read_text(encoding="utf-8"):
+            v2_bad.append(f"engine_v15 does not call {call}")
+    if V2_MANIFEST.get("registry_status") != "registered" or len(v2_ops) != V2_COUNT or v2_bad:
+        fail(f"v2 theme operations not dispatched: {v2_bad[:10]}")
+    else:
+        ok(f"every v2 theme operation has a dispatch arm in its theme module")
+
+    if "pub const BUILTIN_COUNT: usize = V14_BUILTIN_COUNT + V15_CAD_COUNT + V2_COUNT;" not in rust:
         fail("registry_v15 aggregate count expression missing")
     else:
         ok("registry_v15 count expression is additive")

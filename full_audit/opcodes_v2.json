@@ -1,0 +1,47 @@
+{
+ "version": "2",
+ "count": 16,
+ "registry_status": "registered",
+ "note": "Operations added by the v2 themes (docs/ROADMAP.md), registered in src/registry_v15.rs V2_OPERATIONS in this order. modules names the file that dispatches each theme's operations; values are checked by verify/themes/.",
+ "themes": {
+  "v2.1 Math": {
+   "module": "src/math_v2.rs",
+   "opcodes": [
+    "math.asinh",
+    "math.acosh",
+    "math.atanh",
+    "math.log1p",
+    "math.expm1",
+    "math.nth_root",
+    "alg.primes_up_to",
+    "alg.nth_prime",
+    "frac.simplify",
+    "frac.add",
+    "frac.sub",
+    "frac.mul",
+    "frac.div",
+    "frac.to_decimal",
+    "frac.from_float",
+    "frac.continued_fraction"
+   ]
+  }
+ },
+ "opcodes": [
+  "math.asinh",
+  "math.acosh",
+  "math.atanh",
+  "math.log1p",
+  "math.expm1",
+  "math.nth_root",
+  "alg.primes_up_to",
+  "alg.nth_prime",
+  "frac.simplify",
+  "frac.add",
+  "frac.sub",
+  "frac.mul",
+  "frac.div",
+  "frac.to_decimal",
+  "frac.from_float",
+  "frac.continued_fraction"
+ ]
+}
