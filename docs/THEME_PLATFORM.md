@@ -7,7 +7,7 @@
 | Piece | Where | Purpose |
 |---|---|---|
 | `yekaterina --version` | `src/main.rs` | package version, operation count, tool count, MCP initialize version |
-| `yekaterina selftest` | `src/selftest.rs`, `src/main.rs` | 24 operations across the v1.2, v1.3, v1.4 and v1.5 CAD layers checked against values written from their definitions; exit 0 only if all pass |
+| `yekaterina selftest` | `src/selftest.rs`, `src/main.rs` | 24 operations across the v1.2, v1.3, v1.4 and v1.5 CAD layers (30 since v2.2, with the v2.1 and v2.2 layers) checked against values written from their definitions; exit 0 only if all pass |
 | `yekaterina --help` | `src/main.rs` | usage; unknown arguments print it and exit 2 |
 | Value-check coverage | `scripts/value_coverage.py`, `full_audit/value_coverage.json` | counts visible operations named by a value-checking source; CI fails if the total or any family falls |
 | Theme reference runner | `scripts/verify_themes.py`, `verify/themes/` | runs each theme's reference cases, error contracts and properties; CI step |
