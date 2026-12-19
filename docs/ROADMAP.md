@@ -31,13 +31,14 @@
 | v2.5.0 | 2026-12-20 | CAD geometry |
 | v2.6.0 | 2026-12-20 | Mechanics and materials |
 | v2.7.0 | 2026-12-20 | Electrical |
+| v2.8.0 | 2026-12-20 | Thermodynamics, fluids and chemistry |
 
 ## Where it stands (2026-12-20)
 
 | Area | Measure | Now |
 |---|---|---|
-| Operations | registered | 1,563 (57 CAD, 77 v2) |
-| Correctness | visible operations value-checked (`value_coverage.py`) | 1,157 of 1,450 after v2.7 (v2.0: 726 of 1,373) |
+| Operations | registered | 1,573 (57 CAD, 87 v2) |
+| Correctness | visible operations value-checked (`value_coverage.py`) | 1,243 of 1,460 after v2.8 (v2.0: 726 of 1,373) |
 | Discovery, general held-out | sentence / keyword top-1 | 73.9 % / 78.3 % (v1.5.0: 13.0 % / 65.2 %) |
 | Discovery, CAD held-out | top-1 | 84.2 % |
 | Discovery, math held-out (v2.1) | top-1 / top-5 | 74.0 % / 86.0 % |
@@ -216,6 +217,10 @@ Unit-explicit ideal gas and phase-change; pipe flow (Darcy-Weisbach with
 Colebrook / Swamee-Jain), pump power, Reynolds regimes; heat exchanger LMTD
 and effectiveness-NTU; chemistry: molar mass from a formula string,
 stoichiometry balance check, pH of weak acids/bases, dilution.
+*Shipped in v2.8.0:* thermo/fluid/chem value-checked, 13 defects fixed,
+Colebrook / Swamee-Jain / Darcy-Weisbach, LMTD and effectiveness-NTU, molar
+mass from formulas, exact weak acid / base pH, balance check
+(`docs/THEME_PHYSICS.md`). *Not yet:* unit-explicit ideal gas and phase change.
 
 **v2.9 Waves, optics, astronomy and geodesy** (`wave`, `optics`, `astro`,
 `geod`). Fix `geod.deg_to_dms` sign; WGS84 geodesics (Vincenty or Karney)
