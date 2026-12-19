@@ -58,3 +58,50 @@ point and uniform load), `mech.mohr_circle`, `mech.stress_transform`,
 22 held-out requests (`full_audit/discovery_v26_mechanics_holdout.json`),
 written before measuring: top-1 72.7 %, top-5 77.3 %; gated. Misses are the
 duplicated mech/eng stress and spring-energy requests.
+
+## v2.7 Electrical
+
+Reference files: `verify/themes/electrical.py` (elec, eng electrical, xfmr;
+284 values, 253 errors), `verify/themes/electrical_v27.py` (the new
+operations, written from the definitions and standards without reading their
+code), `electrical_fixes.py`.
+
+### Conventions
+
+- SI; complex numbers [re, im]; Z = R + jX with X = wL - 1/(wC); a positive
+  phase is inductive. AC power: P = V I cos(phase), Q = V I sin(phase),
+  S = V I; three-phase with line quantities, S = sqrt(3) V I, lagging pf.
+- The Coulomb constant is the frozen 8.9875517923e9 (CODATA 2018; no longer
+  exact since 2019), kept as a convention.
+- Transients are steps at t = 0 ("charge"/"discharge", "rise"/"decay").
+- AWG by ASTM B258 (0000 = -3); E-series by IEC 60063 (E192 has 920 where
+  the rounding formula gives 919); PCB traces by IPC-2221 with 1 oz = 1.378 mil.
+
+### Defects found and fixed (15)
+
+- Range: `parallel_two` (1e200 || 1e200 was NONFINITE, 1e-200 || 1e-200
+  was 0), the dividers, `transformer_voltage`, `resonant_frequency`,
+  `wire_area`, Coulomb force and field at r = 1e-170 (r^2 underflowed to a
+  DOMAIN error).
+- Signs: a negative resistance in `parallel_two` and `current_divider_r1`
+  and a negative distance in `coulomb_force` / `electric_field_point` were
+  accepted (a positive sum or r^2 hid the sign); they are DOMAIN.
+- Cancellation: `xfmr.rogowski_factor` for pi h / w < 1 (h/w = 1e-17 was
+  NONFINITE) now by its series; `xfmr.dowell_foil_ac_factor` below x = 2 by the
+  all-positive series of its four hyperbolic-trigonometric terms (x = 0.001
+  was NONFINITE).
+
+### Added operations (11)
+
+`elec.series_rlc_impedance`, `elec.parallel_impedance`, `elec.ac_power`,
+`elec.three_phase_power`, `elec.rc_transient`, `elec.rl_transient`,
+`elec.rlc_damping`, `elec.awg_diameter`, `elec.mm2_to_awg`,
+`elec.e_series_nearest`, `elec.pcb_trace_width`.
+
+*Not yet:* ampacity tables (need sourced tables transcribed twice) and via
+current.
+
+### Discovery
+
+22 held-out requests (`full_audit/discovery_v27_electrical_holdout.json`),
+written before measuring: top-1 81.8 %, top-5 86.4 %; gated.

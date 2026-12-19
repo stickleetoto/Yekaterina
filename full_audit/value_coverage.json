@@ -1,6 +1,6 @@
 {
- "total": 1103,
- "visible": 1439,
+ "total": 1157,
+ "visible": 1450,
  "families": {
   "alg": 41,
   "astro": 12,
@@ -14,7 +14,7 @@
   "data": 5,
   "dec": 20,
   "disc": 28,
-  "elec": 4,
+  "elec": 49,
   "eng": 10,
   "expr": 0,
   "fin": 29,
@@ -52,6 +52,6 @@
   "vec": 22,
   "verify": 23,
   "wave": 4,
-  "xfmr": 6
+  "xfmr": 15
  }
 }
