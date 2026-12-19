@@ -32,7 +32,7 @@ pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> 
     let result = match op {
         "math.asinh" => unary(args, |x| Ok(x.asinh())),
         "math.acosh" => unary(args, |x| if x >= 1.0 { Ok(x.acosh()) } else { Err("DOMAIN") }),
-        "math.atanh" => unary(args, |x| if x.abs() < 1.0 { Ok(x.atanh()) } else { Err("DOMAIN") }),
+        "math.atanh" => unary(args, atanh),
         "math.log1p" => unary(args, |x| if x > -1.0 { Ok(x.ln_1p()) } else { Err("DOMAIN") }),
         "math.expm1" => unary(args, |x| Ok(x.exp_m1())),
         "math.nth_root" => nth_root(args),
@@ -88,6 +88,21 @@ fn count(v: &Value) -> Result<u64, &'static str> {
         return Err("TYPE");
     }
     Ok(x as u64)
+}
+
+/// atanh(x) = (ln(1 + x) - ln(1 - x)) / 2. For 0.5 <= |x| < 1 both 1 + x and
+/// 1 - x are exact (Sterbenz), so this keeps full precision where the usual
+/// 0.5 log1p(2x / (1 - x)) loses about ten digits near +/-1
+/// (atanh(-0.999999): -7.254328619281081 against -7.254328619247669).
+fn atanh(x: f64) -> Result<f64, &'static str> {
+    if x.abs() >= 1.0 {
+        return Err("DOMAIN");
+    }
+    if x.abs() >= 0.5 {
+        Ok(0.5 * ((1.0 + x).ln() - (1.0 - x).ln()))
+    } else {
+        Ok(x.atanh())
+    }
 }
 
 // ---------------------------------------------------------------- roots
@@ -429,6 +444,8 @@ mod tests {
         assert_eq!(run("math.nth_root", json!([2, 0])), Err("DOMAIN"));
         assert_eq!(run("math.acosh", json!([0.5])), Err("DOMAIN"));
         assert_eq!(run("math.atanh", json!([1])), Err("DOMAIN"));
+        // Correct to the last digit near -1 (exact value -7.2543286192476693...).
+        assert_eq!(run("math.atanh", json!([-0.999999])).unwrap(), json!(-7.254328619247669));
         assert_eq!(run("math.log1p", json!([-1])), Err("DOMAIN"));
         assert_eq!(run("math.log1p", json!([1e-20])).unwrap(), json!(1e-20));
         assert_eq!(run("math.expm1", json!([1e-20])).unwrap(), json!(1e-20));
