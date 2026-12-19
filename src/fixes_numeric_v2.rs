@@ -618,7 +618,10 @@ mod tests {
         let h = std::f64::consts::FRAC_1_SQRT_2;
         assert!(close(&run("cplx.normalize", json!([[1.7e308, 1.7e308]])).unwrap(), &[h, h], 2e-16));
         assert!(close(&run("cplx.normalize", json!([[5e-324, 5e-324]])).unwrap(), &[h, h], 2e-16));
-        assert!(close(&run("cplx.pow_int", json!([[2, 0], -1050])).unwrap(), &[2f64.powi(-1050), 0.0], 1e-15));
+        // 2^-1050 is the subnormal with bit pattern 2^24 (2f64.powi(-1050) is 0 on
+        // some targets: it inverts 2^1050 = inf).
+        let want = f64::from_bits(1u64 << 24);
+        assert_eq!(run("cplx.pow_int", json!([[2, 0], -1050])).unwrap(), json!([want, 0.0]));
         assert_eq!(run("cplx.pow_int", json!([[1, 1], 2])).unwrap(), json!([0.0, 2.0]));
         assert_eq!(run("cplx.pow_real", json!([[0, 0], 2.0])).unwrap(), json!([0.0, 0.0]));
         assert_eq!(run("cplx.pow_real", json!([[0, 0], 0.0])).unwrap(), json!([1.0, 0.0]));
