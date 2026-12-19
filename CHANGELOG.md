@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.1.1 — Math: number theory, fractions, radix (2026-12-20)
+
+- Prime operations (`alg.is_prime`, `prime_factors`, `totient`, ...) on numbers near 2^64: 3-5 s -> under 2 ms (Miller-Rabin, Pollard rho), same results.
+- `int.*` and `dec.*` reject '_' inside numbers ("1__0" was read as 10).
+- 10 operations added: `int.mod_add/sub/mul/sqrt`, `int.crt`, `alg.carmichael`, `frac.pow`, `frac.cmp`, `frac.from_continued_fraction`, `base.convert_fraction`. 1,502 -> 1,512 operations; MCP surface unchanged.
+
 ## v2.1.0 — Math (2026-12-20)
 
 - Every math operation (174, eight families) value-checked against independent references: 814 value cases, 469 error cases, 40 properties.
