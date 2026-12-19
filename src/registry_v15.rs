@@ -28,7 +28,7 @@ pub const V15_SIGNATURE_COUNT: usize = 320;
 
 pub const V14_BUILTIN_COUNT: usize = 1429;
 pub const V15_CAD_COUNT: usize = 57;
-pub const V2_COUNT: usize = 50;
+pub const V2_COUNT: usize = 56;
 pub const BUILTIN_COUNT: usize = V14_BUILTIN_COUNT + V15_CAD_COUNT + V2_COUNT;
 
 /// v1.5 2D CAD geometry, implemented in `src/cad_v15.rs`. Points are `[x, y]`,
@@ -213,7 +213,8 @@ pub const V15_CAD_OPERATIONS: &[OperationSpec] = &[
 
 /// v2 theme operations, implemented by the theme modules (`src/math_v2.rs` and
 /// `src/numtheory_v2.rs` for v2.1 Math, `src/numeric_v2.rs` for v2.2,
-/// `src/stats_v2.rs` for v2.3, `src/rotation_v2.rs` for v2.4.1). Same conventions as the rest of the registry; listed in the
+/// `src/stats_v2.rs` for v2.3, `src/rotation_v2.rs` for v2.4.1, `src/geometry_v2.rs`
+/// for v2.5). Same conventions as the rest of the registry; listed in the
 /// order of the theme that added them.
 pub const V2_OPERATIONS: &[OperationSpec] = &[
     // v2.1 Math
@@ -322,6 +323,19 @@ pub const V2_OPERATIONS: &[OperationSpec] = &[
         "Euler angles in radians of a rotation matrix for a sequence like xyz (extrinsic) or ZYX (intrinsic), as scipy"),
     op("rot.quat_multiply", &["quaternion_multiply", "compose_quaternions"], &["q1", "q2"], "number[]",
         "Hamilton product q1 q2 of quaternions [w, x, y, z]: rotation q2 followed by q1"),
+    // v2.5 CAD geometry (src/geometry_v2.rs)
+    op("predicate.orient2d", &["orient2d", "orientation_test"], &["a", "b", "c"], "integer",
+        "exact orientation of three 2D points: 1 counterclockwise, -1 clockwise, 0 collinear (robust predicate)"),
+    op("predicate.incircle", &["incircle", "in_circle_test"], &["a", "b", "c", "d"], "integer",
+        "exact in-circle test: 1 if point d is inside the circle through a, b, c, -1 outside, 0 on it"),
+    op("predicate.point_in_polygon_exact", &["point_in_polygon_boundary", "pip_exact"], &["point", "polygon"], "string",
+        "exact point in polygon test reporting inside, outside or boundary (on an edge or vertex)"),
+    op("geo.bezier_point", &["bezier_point", "bezier_eval"], &["control_points", "t"], "number[]",
+        "point on a Bezier curve of any degree and dimension at parameter t in [0, 1] (de Casteljau)"),
+    op("geo.bspline_point", &["bspline_point", "bspline_eval"], &["control_points", "knots", "degree", "t"], "number[]",
+        "point on a B-spline curve with a knot vector and degree at parameter t (de Boor)"),
+    op("geo.polygon_with_holes", &["polygon_with_holes", "polygon_area_holes"], &["outer", "holes"], "object",
+        "area and centroid of a polygon with holes (outer ring minus hole rings, any orientation)"),
 ];
 
 const fn op(
@@ -2473,8 +2487,8 @@ mod tests {
         assert_eq!(legacy::OPERATIONS.len(), V14_BUILTIN_COUNT);
         assert_eq!(V15_CAD_OPERATIONS.len(), V15_CAD_COUNT);
         assert_eq!(V2_OPERATIONS.len(), V2_COUNT);
-        assert_eq!(OPERATIONS.len(), 1536);
-        assert_eq!(OPERATIONS.iter().count(), 1536);
+        assert_eq!(OPERATIONS.len(), 1542);
+        assert_eq!(OPERATIONS.iter().count(), 1542);
         let left: Vec<&str> = OPERATIONS
             .iter()
             .filter(|spec| spec.args == UNNAMED_ARGS)

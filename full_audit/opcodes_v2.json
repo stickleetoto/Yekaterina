@@ -1,6 +1,6 @@
 {
  "version": "2",
- "count": 50,
+ "count": 56,
  "registry_status": "registered",
  "note": "Operations added by the v2 themes (docs/ROADMAP.md), registered in src/registry_v15.rs V2_OPERATIONS in this order. modules names the file that dispatches each theme's operations; values are checked by verify/themes/.",
  "themes": {
@@ -83,6 +83,17 @@
     "rot.matrix_to_euler",
     "rot.quat_multiply"
    ]
+  },
+  "v2.5 CAD geometry": {
+   "module": "src/geometry_v2.rs",
+   "opcodes": [
+    "predicate.orient2d",
+    "predicate.incircle",
+    "predicate.point_in_polygon_exact",
+    "geo.bezier_point",
+    "geo.bspline_point",
+    "geo.polygon_with_holes"
+   ]
   }
  },
  "opcodes": [
@@ -135,6 +146,12 @@
   "rot.matrix_to_quat",
   "rot.euler_to_matrix",
   "rot.matrix_to_euler",
-  "rot.quat_multiply"
+  "rot.quat_multiply",
+  "predicate.orient2d",
+  "predicate.incircle",
+  "predicate.point_in_polygon_exact",
+  "geo.bezier_point",
+  "geo.bspline_point",
+  "geo.polygon_with_holes"
  ]
 }
