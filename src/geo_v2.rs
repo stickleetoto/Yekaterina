@@ -413,13 +413,32 @@ fn kepler_equation(args: &[Value]) -> Result<Value, &'static str> {
     let (mut lo, mut hi) = (mr - e, mr + e);
     let mut x = if e < 0.8 { mr + e * mr.sin() } else { mr.signum() * PI.min(mr.abs() + e) };
     x = x.clamp(lo, hi);
+    // f(E) = (1 - e) E + e (E - sin E) - M with E - sin E by its series for
+    // |E| < 1: the direct E - e sin E cancelled near e = 1 (4190 ulps at
+    // e = 0.9999). 1 - e is exact for e >= 1/2.
+    let e_minus_sin = |x: f64| {
+        if x.abs() >= 1.0 {
+            return x - x.sin();
+        }
+        let (x2, mut term, mut sum, mut k) = (x * x, x * x * x / 6.0, 0.0f64, 3.0f64);
+        while term.abs() > f64::EPSILON * sum.abs() * 0.25 || sum == 0.0 {
+            sum += term;
+            term *= -x2 / ((k + 1.0) * (k + 2.0));
+            k += 2.0;
+            if term == 0.0 {
+                break;
+            }
+        }
+        sum
+    };
+    let q = 1.0 - e;
     for _ in 0..100 {
-        let f = x - e * x.sin() - mr;
+        let f = q * x + e * e_minus_sin(x) - mr;
         if f == 0.0 {
             break;
         }
         if f > 0.0 { hi = x } else { lo = x }
-        let step = f / (1.0 - e * x.cos());
+        let step = f / (q + 2.0 * e * (x / 2.0).sin().powi(2));
         let mut next = x - step;
         if !(next > lo && next < hi) {
             next = 0.5 * (lo + hi);
@@ -441,12 +460,12 @@ fn true_anomaly(args: &[Value]) -> Result<Value, &'static str> {
     if !(0.0..1.0).contains(&e) {
         return Err("DOMAIN");
     }
-    let (s, c) = (big_e / 2.0).sin_cos();
+    // reduce E to [-pi, pi] first, then add back the same whole revolutions
+    // (the unreduced form added 2 pi twice just below 2 pi k)
     let k = (big_e / TAU).round();
+    let r = big_e - k * TAU;
+    let (s, c) = (r / 2.0).sin_cos();
     let nu = 2.0 * ((1.0 + e).sqrt() * s).atan2((1.0 - e).sqrt() * c);
-    // keep the revolution of E
-    let base = (big_e - k * TAU).signum();
-    let nu = if nu.signum() != base && nu != 0.0 && base != 0.0 { nu + base * TAU } else { nu };
     Ok(json!(finite(nu + k * TAU)?))
 }
 
