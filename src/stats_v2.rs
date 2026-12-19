@@ -43,7 +43,7 @@ pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> 
             positive(k)?;
             positive(t)?;
             probability(p)?;
-            Ok(json!(t * invert_increasing(p, |x| gamma_p(k, x), 0.0, f64::INFINITY)?))
+            Ok(json!(t * invert(p, |x| gamma_p(k, x), |x| gamma_q(k, x), 0.0, f64::INFINITY)?))
         }),
         "prob.beta_sf" => three(args).and_then(|(x, a, b)| {
             positive(a)?;
@@ -58,7 +58,7 @@ pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> 
             positive(a)?;
             positive(b)?;
             probability(p)?;
-            Ok(json!(invert_increasing(p, |x| beta_inc(a, b, x), 0.0, 1.0)?))
+            Ok(json!(invert(p, |x| beta_inc(a, b, x), |x| beta_inc(b, a, 1.0 - x), 0.0, 1.0)?))
         }),
         "prob.exponential_ppf" => two(args).and_then(|(p, rate)| {
             positive(rate)?;
@@ -128,6 +128,17 @@ fn values(v: &Value) -> Result<Vec<f64>, &'static str> {
     a.iter().map(num).collect()
 }
 
+/// The quantile for p: by the cdf for p <= 1/2, by the survival function for
+/// p > 1/2 (near 1 the cdf cannot resolve x: beta_ppf(1 - 1e-9, 2, 5) was off
+/// by 1.2e-10 relative).
+fn invert(p: f64, cdf: impl Fn(f64) -> f64, sf: impl Fn(f64) -> f64, lo: f64, hi: f64) -> Result<f64, &'static str> {
+    if p <= 0.5 || p == 1.0 {
+        return invert_increasing(p, cdf, lo, hi);
+    }
+    let q = 1.0 - p; // exact for p in (1/2, 1)
+    invert_increasing(-q, |x| -sf(x), lo, hi)
+}
+
 /// x in [lo, hi] with cdf(x) = p for an increasing cdf: bracket, then
 /// bisection to the last bit (each step halves the bracket; at most ~2100
 /// steps from the full f64 range, usually ~60).
@@ -185,8 +196,9 @@ fn quantile_sorted(x: &[f64], q: f64, method: &str) -> Result<f64, &'static str>
         let i = if take_next(g, index) { prev + 1.0 } else { prev };
         x[at(i)]
     };
+    // numpy `_compute_virtual_index`, with its order of operations.
     let continuous = |alpha: f64, beta: f64| -> f64 {
-        let v = nf * q + alpha + q * (1.0 - alpha - beta) - 1.0;
+        let v = nf * q + (alpha + q * (1.0 - alpha - beta)) - 1.0;
         interpolate(x, v, v - v.floor())
     };
     Ok(match method {
@@ -196,11 +208,16 @@ fn quantile_sorted(x: &[f64], q: f64, method: &str) -> Result<f64, &'static str>
             let g = v - v.floor();
             interpolate(x, v, if g == 0.0 { 0.5 } else { 1.0 })
         }
-        "closest_observation" => pick(nf * q - 1.0 - 0.5, &|g, index| g > 0.0 || (g == 0.0 && index.floor() % 2.0 != 0.0)),
+        // numpy keeps the lower order statistic only at g == 0 with an odd
+        // (0-based) floor index: the nearest even 1-based order statistic.
+        "closest_observation" => pick(nf * q - 1.0 - 0.5, &|g, index| !(g == 0.0 && index.floor().rem_euclid(2.0) == 1.0)),
         "interpolated_inverted_cdf" => continuous(0.0, 1.0),
         "hazen" => continuous(0.5, 0.5),
         "weibull" => continuous(0.0, 0.0),
-        "linear" => continuous(1.0, 1.0),
+        "linear" => {
+            let v = (nf - 1.0) * q;
+            interpolate(x, v, v - v.floor())
+        }
         "median_unbiased" => continuous(1.0 / 3.0, 1.0 / 3.0),
         "normal_unbiased" => continuous(3.0 / 8.0, 3.0 / 8.0),
         _ => return Err("DOMAIN"),
