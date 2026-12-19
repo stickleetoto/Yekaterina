@@ -7,7 +7,7 @@
 
 use serde_json::Value;
 
-use crate::{cad_3d_v15, cad_mech_v15, cad_std_v15, cad_v15, engine_v14, fixes_v2, guards_v15, math_v2, numeric_v2, numtheory_v2, registry};
+use crate::{cad_3d_v15, cad_mech_v15, cad_std_v15, cad_v15, engine_v14, fixes_numeric_v2, fixes_v2, guards_v15, math_v2, numeric_v2, numtheory_v2, registry};
 
 /// Every operation runs inside `catch_unwind`: a panic in any layer (the
 /// theme references found `alg.floor_div(-2^63, -1)` and
@@ -15,8 +15,11 @@ use crate::{cad_3d_v15, cad_mech_v15, cad_std_v15, cad_v15, engine_v14, fixes_v2
 /// reply, so the client waited until its timeout. It is now the error
 /// `INTERNAL`, and the server keeps serving.
 pub fn execute(opcode: &str, args: &[Value]) -> Result<Value, &'static str> {
-    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| execute_unguarded(opcode, args)))
-        .unwrap_or(Err("INTERNAL"))
+    guarded(|| execute_unguarded(opcode, args))
+}
+
+fn guarded(f: impl FnOnce() -> Result<Value, &'static str>) -> Result<Value, &'static str> {
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)).unwrap_or(Err("INTERNAL"))
 }
 
 fn execute_unguarded(opcode: &str, args: &[Value]) -> Result<Value, &'static str> {
@@ -24,6 +27,9 @@ fn execute_unguarded(opcode: &str, args: &[Value]) -> Result<Value, &'static str
     guards_v15::check(spec.opcode, args)?;
     // Fixes for frozen operations found by the v2 theme references.
     if let Some(result) = fixes_v2::execute(spec.opcode, args) {
+        return result;
+    }
+    if let Some(result) = fixes_numeric_v2::execute(spec.opcode, args) {
         return result;
     }
     if let Some(result) = cad_v15::execute(spec.opcode, args) {
@@ -73,9 +79,10 @@ mod tests {
 
     #[test]
     fn a_panicking_operation_is_an_error() {
-        // was a panic (index out of bounds) and no reply
-        assert_eq!(execute("series.chebyshev_eval", &[json!({"c": [], "lo": -1, "hi": 1}), json!(0)]), Err("INTERNAL"));
-        assert!(execute("math.abs", &[json!(-2)]).is_ok());
+        assert_eq!(guarded(|| panic!("a defect")), Err("INTERNAL"));
+        assert_eq!(guarded(|| Ok(json!(1))), Ok(json!(1)));
+        // was a panic (index out of bounds) and no reply; now an argument error
+        assert_eq!(execute("series.chebyshev_eval", &[json!({"c": [], "lo": -1, "hi": 1}), json!(0)]), Err("ARG"));
     }
 
     #[test]
