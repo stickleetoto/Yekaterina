@@ -1,0 +1,22 @@
+Yekaterina v2.5.0 stable promotion source
+
+Development repository: stickleetoto/Yekaterina
+Source commit: 1b836c7d90d1c518b6227813083d7e3d5a024972
+Source branch: dev/v2
+Release PR: stickleetoto/Yekaterina#44
+Source CI run: 50540387586
+Source CI: completed / success
+Theme: v2.5 CAD geometry
+Selftest: 30/30
+Transport check: one reply per request line
+Value-checked visible operations: 1039 of 1429
+Golden regression: 527/527
+Frozen v1.2 Full Capability Audit: 1410/1410 --strict
+Paired A/B vs v2.4.1: no difference outside +/-2%; cold start ratio 0.997
+Aggregate operation count: 1542
+MCP tools: 3
+MCP schema footprint: 412 tokens / 1725 bytes
+Package version: 2.5.0
+MCP advertised version: 1.0.0
+License: Apache-2.0
+GitHub Release publication: automated by the promote workflow

@@ -1,104 +1,417 @@
+# Yekaterina v2.5.0 (2026-12-20)
+
+Theme v2.5, CAD geometry (`docs/THEME_GEOMETRY.md`). Release notes: `releases/v2.5.0/RELEASE_NOTES.md`. **1,536 -> 1,542** operations; still 3 MCP tools, schema unchanged.
+
+**Fixed (18)**
+- Orientation, intersection and containment in `curve.*` and `predicate.*` are decided exactly; the hidden absolute 1e-12 on cross products made micro-scale figures degenerate and snapped near misses together. `geo.convex_hull` turns exact.
+- Shoelace and centroid on shifted, scaled coordinates; distances without overflow or underflow; `point_in_circle` exact; `polygon_in_polygon` checks edge crossings; no 1e-12 slack in `circle_in_polygon`; a short segment is not a point.
+
+**Added**
+- `predicate.orient2d`, `predicate.incircle`, `predicate.point_in_polygon_exact`, `geo.bezier_point`, `geo.bspline_point`, `geo.polygon_with_holes`.
+- Reference files `verify/themes/cad_geometry.py`, `geometry_v25.py`, `geometry_fixes.py`; held-out geometry discovery gated (top-1 54.5 %, top-5 68.2 %).
+
+# Yekaterina v2.4.1 (2026-12-20)
+
+Theme v2.4.1, matrix exponential and rotations (`docs/THEME_LINALG.md`). Release notes: `releases/v2.4.1/RELEASE_NOTES.md`. **1,530 -> 1,536** operations; still 3 MCP tools, schema unchanged.
+
+**Added**
+- `mat.expm` (scaling and squaring, [13/13] Pade), `rot.quat_to_matrix`, `rot.matrix_to_quat`, `rot.quat_multiply` (quaternions `[w, x, y, z]`), `rot.euler_to_matrix`, `rot.matrix_to_euler` (all 12 axis orders, extrinsic lowercase / intrinsic uppercase as scipy, radians, gimbal lock as scipy).
+- `verify/themes/linalg_rotations.py`: every sequence against scipy, expm against mpmath. Held-out discovery for the new operations gated (top-1 50.0 %, top-5 80.0 %).
+
+# Yekaterina v2.4.0 (2026-12-20)
+
+Theme v2.4, Linear algebra and vectors (`docs/THEME_LINALG.md`). Release notes: `releases/v2.4.0/RELEASE_NOTES.md`. 1,530 operations; 3 MCP tools, schema unchanged.
+
+**Fixed (62)**
+- SVD by one-sided Jacobi on A instead of the eigenvalues of A^T A: rank, nullity, pseudoinverse, condition number, least squares and PCA are right for singular and ill-conditioned matrices (rank of [[1..9]] was 3; pinv of a wide matrix had entries of 1e4; Hilbert(8) condition 1.3e7 for 1.5e10).
+- Singularity thresholds are relative: small well-conditioned matrices are no longer SINGULAR or of determinant 0; a determinant is 0 only for an exactly zero pivot (as numpy).
+- Vector norms, distances, cosine, normalize, projections, Minkowski and frame distances without overflow or underflow; angle by Kahan's formula; compensated vec.sum; exact lerp endpoints; NONFINITE instead of null in lu, qr, cross3 and frame results.
+- QR with reorthogonalisation (orthogonal to 1e-14 on Hilbert(10), was 1.8e-4); exact Jacobi eigenvalues for small symmetric matrices; power iteration restarts from another vector when the first is in the null space.
+
+**Added**
+- Reference files for all 111 linear-algebra operations (`verify/themes/linalg_*.py`); value coverage 981 -> 1,019 of 1,417. Held-out linear-algebra discovery gated (top-1 72.2 %, top-5 86.1 %).
+
+# Yekaterina v2.3.0 (2026-12-20)
+
+Theme v2.3, Statistics and probability (`docs/THEME_STATS.md`). Release notes: `releases/v2.3.0/RELEASE_NOTES.md`. **1,517 -> 1,530** operations; still 3 MCP tools, schema unchanged.
+
+**Changed (decided)**
+- The aliases `mae`, `mse`, `rmse`, `sse`, `residuals` run `stat.*` (error between two lists), not the residual statistics of a fitted line (`reg.*`, which keep their names).
+- `prob.normal_cdf` uses erfc (was accurate to ~1e-7; 0 below -8.3 sd).
+- Poisson k <= 170 and binomial_cdf n <= 100,000 limits removed.
+
+**Fixed (86)**
+- Descriptive statistics on extreme data (scaled by exact powers of two), constant data (no spread: DOMAIN), compensated sum and mean, hmean of negatives, -0.0 vs 0.0.
+- Kendall tau-b ties, Mann-Whitney/Wilcoxon continuity correction, Kolmogorov p for small lambda, regression far from zero (SINGULAR, lost digits), collinear columns detected, t/F with large df, information measures at the edges.
+- Discrete distributions by Loader's algorithm (no overflow), Student t by tail forms with exact 1 - x, quantiles without bracket caps, expm1/log1p forms, KL/JS of close Bernoullis.
+
+**Added**
+- `stat.quantile_method` (nine numpy methods), `stat.weighted_variance`, `stat.bootstrap_ci` (seeded), `test.shapiro_wilk`, `prob.gamma_sf`, `gamma_ppf`, `beta_sf`, `beta_ppf`, `exponential_ppf`, `lognormal_ppf`, `weibull_ppf`, `poisson_sf`, `binomial_sf`.
+- Reference files for all 263 statistics operations (`verify/themes/stats_*.py`, 1,930 value cases); value coverage 887 -> 981 of 1,417. Held-out statistics discovery gated (top-1 76.1 %, top-5 80.4 %).
+
+# Yekaterina v2.2.0 (2026-12-20)
+
+Theme v2.2, Numerical methods (`docs/THEME_NUMERIC.md`). Release notes: `releases/v2.2.0/RELEASE_NOTES.md`. **1,512 -> 1,517** operations; still 3 MCP tools, schema unchanged.
+
+**Fixed**
+- Every request is answered: a panicking operation returns `INTERNAL` (it ended the job with no reply), and a request line that is not JSON - malformed, or a number outside f64 such as `1e400` - gets a JSON-RPC parse error `-32700` (it was dropped). `scripts/verify_transport.py` in CI.
+- Special functions: `digamma`/`trigamma` (~1e-10 -> ~1e-15), `gamma_p`/`gamma_q`/`beta_inc` silent 300-iteration cap (gamma_p(1e4, 1e4) 0.49994 -> 0.50133; also the chi-square, t, F, gamma distributions), cancellation in `gamma_q`, `beta`, `beta_inc` front factors, Lambert W near -1/e. Results that converged before are unchanged.
+- `null` in result lists from overflow (`num.*diff`, `cumulative_trapezoid`, `linspace`, `logspace`, `geomspace`, `cplx.to_polar*`); intermediate overflow in `inv_lerp`, `map_range`, `interpolate_linear`, `derivative3/5`; `geometric_sum` near r = 1; `aitken`'s singularity test; `chebyshev_eval` with no coefficients (panic -> ARG); optimizers reporting convergence for a diverged iterate.
+- Complex: Smith division (`div`, `recip`, `tan`, `tanh`), square root without cancellation or overflow, `ln` near |z| = 1, `normalize`, `pow_int` for large negative n, `0^p`, degree operations reduced by quadrant.
+
+**Added**
+- `num.root_brent`, `num.integrate_adaptive` (Gauss-Kronrod 7/15, infinite limits, error estimate), `alg.poly_roots`, `cplx.poly_roots` (Aberth-Ehrlich), `cplx.poly_eval`; expressions for them in `src/expr_v2.rs` with functions (`sin`, `exp`, `sqrt` ...), `pi`, `e`, and mathematical precedence (`-x^2` = -(x^2)).
+- Reference files for all 141 numerical operations (`verify/themes/numeric_*.py`, 1,058 value cases, 421 error cases, 45 properties); value coverage 822 -> 887 of 1,404. Held-out numeric discovery set, gated (top-1 47.7 %, top-5 77.3 %). `selftest` 24 -> 30 checks.
+
+# Yekaterina v2.1.1 (2026-12-20)
+
+Theme v2.1.1, Math: number theory, fractions and radix (`docs/THEME_MATH.md`). Release notes: `releases/v2.1.1/RELEASE_NOTES.md`. **1,502 -> 1,512** operations; still 3 MCP tools, schema unchanged.
+
+**Performance**
+- `alg.is_prime`, `next_prime`, `prev_prime`, `prime_factors`, `divisor_count`, `divisor_sum`, `totient`, `mobius`: deterministic Miller-Rabin and Pollard-Brent rho instead of trial division. A prime near 2^64 took 3.1-4.6 s per call and blocked a worker; now under 2 ms. Results identical (`src/numtheory_v2.rs`).
+
+**Fixed**
+- `int.*` and `dec.*` reject '_' inside numbers (`TYPE`); "1__0" was read as 10 and "1_" as 1.
+
+**Added**
+- `int.mod_add`, `int.mod_sub`, `int.mod_mul`, `int.mod_sqrt` (Tonelli-Shanks, prime modulus below 3.3e24), `int.crt` (general Chinese remainder theorem), `alg.carmichael`, `frac.from_continued_fraction`, `frac.pow`, `frac.cmp`, `base.convert_fraction`.
+- `verify/themes/math_v211.py` (340 value cases, 48 error cases, 5 properties); value coverage 812 -> 822 of 1,399. Held-out discovery set for the new operations (top-1 54.2 %, top-5 70.8 %), gated.
+
+# Yekaterina v2.1.0 (2026-12-20)
+
+Theme v2.1, Math (`docs/THEME_MATH.md`). Release notes: `releases/v2.1.0/RELEASE_NOTES.md`. **1,486 -> 1,502** operations; still 3 MCP tools, schema unchanged.
+
+**Fixed**
+- JSON float arguments are read exactly (`serde_json` `float_roundtrip`); some 17-digit numbers reached every operation one ulp off.
+- `alg.floor_div` / `alg.ceil_div` (-2^63, -1) panicked in the worker and the request never answered; now `LIMIT`.
+- `disc.triangular`, `tetrahedral`, `pentagonal`, `hexagonal`, `sum_squares`, `sum_cubes` wrapped in u64 near 2^64 (several returned "0"); now exact. `alg.square_pyramidal(2^64-1)` returns `LIMIT` instead of a wrapped value.
+- `alg.mod_pow(x, 0, 1)` and `int.mod_inverse(-5, 1)` return 0 (were 1).
+- `math.round` rounds the exact value half away from zero (`round(2.675, 2)` = 2.67, was 2.68) and no longer overflows near 1e308; `math.lerp(-1e308, 1e308, 0.5)` = 0 (was `NONFINITE`).
+- `base.*` reject "--5", "-+5", "1__0" (`TYPE`) and a radix above 36 written as 2^32+10 (`DOMAIN`; it was cut to 10).
+- `dec.*` results are in plain notation ("0.0000001", not "1E-7"); `dec.div` gives the same digits however the dividend is written.
+- Fixes live in `src/fixes_v2.rs`; frozen layers unchanged.
+
+**Added**
+- `math.asinh`, `math.acosh`, `math.atanh`, `math.log1p`, `math.expm1`, `math.nth_root`, `alg.primes_up_to`, `alg.nth_prime`; exact rationals `frac.simplify`, `frac.add`, `frac.sub`, `frac.mul`, `frac.div`, `frac.to_decimal`, `frac.from_float`, `frac.continued_fraction` (`src/math_v2.rs`, `V2_OPERATIONS`).
+- Reference files for all 174 math operations (`verify/themes/math_*.py`): 814 value cases, 469 error cases, 40 properties. Value coverage 726 -> 812 of 1,389; every math family complete.
+- Math held-out discovery set, 50 requests written before the theme: top-1 74.0 %, top-5 86.0 %; CI gate.
+
+# Yekaterina v2.0.0 (2026-12-20)
+
+Theme v2.0, Platform (`docs/THEME_PLATFORM.md`). Opens the verified-core line of `docs/ROADMAP.md`. No operation added, removed or renamed; no result changed.
+
+**Added**
+- `yekaterina selftest`: 24 operations across the v1.2, v1.3, v1.4 and v1.5 CAD layers checked against values written from their definitions; exit 0 only if all pass. `yekaterina --version` and `--help`; unknown arguments exit 2. Without arguments the binary is the MCP server as before.
+- `scripts/value_coverage.py` and `full_audit/value_coverage.json`: 726 of 1,373 visible operations (52.9 %) value-checked; CI fails if the total or any family falls.
+- `scripts/verify_themes.py` and `verify/themes/`: reference cases, error contracts and properties for the theme releases; CI step.
+- CI runs `--version` and `selftest` on the release binary.
+
+# Yekaterina v1.5.1 (2026-12-20)
+
+The search release. No operation added, removed or renamed; no result changed. Held-out discovery for operations outside the CAD layer: sentences top-1 13.0 % -> 73.9 %, keywords 65.2 % -> 78.3 %; CAD unchanged. Release notes: `releases/v1.5.1/RELEASE_NOTES.md`.
+
+**Performance**
+- The search word index is built faster (stop words and synonyms in hash sets, plural endings removed in place, CAD phrases split once): first `yk.find` in a new process 11.7 ms -> 9.7 ms. Roadmap and optimization plan: `docs/ROADMAP.md`.
+
+**Changed**
+- `yk.find` ends with a word matcher over all visible operations, after the whole-query search and the CAD word matches, so a request phrased in words finds general operations too ("volume of a cylinder", "midpoint of two points", "eigenvalues of a symmetric matrix" found nothing before). Held-out sample: sentences top-1 13.0 % -> 52.2 %, keywords 65.2 % -> 75.4 %. Every earlier result keeps its place; CAD discovery is unchanged (100 % / 84.2 %). Names with digits are split into words (`midpoint2d`), converters in the wrong direction are demoted, and ties go to the v1.5 CAD operations. The index is built once, so `yk.find` is faster than in v1.5.0 (2.20 ms against 2.58 ms per MCP call). Five CAD transform and section summaries gained common wording ("shape", "moments of inertia", "line segments").
+
+- `yk.find` reads new summaries for the 683 visible operations whose frozen summary was only the opcode words ("elec rc tau" -> "RC circuit time constant tau = R C ..."), written from each implementation and laid over the frozen tables (`full_audit/summaries_v15.json`, `V15_SUMMARIES`). Only the word matcher uses them. Held-out sample: sentences top-1 52.2 % -> 63.8 % (top-5 63.8 % -> 81.2 %), keywords 75.4 % -> 78.3 % (top-5 88.4 % -> 97.1 %). Earlier results keep their order; CAD discovery unchanged.
+
+- 300 more visible operations whose summary had at most three words ("2D midpoint", "floor") get v1.5 summaries that keep every frozen word; 983 in total. Held-out sample: sentences top-1 63.8 % -> 73.9 % (top-5 81.2 % -> 91.3 %), keywords top-5 97.1 % -> 98.6 %. CAD discovery unchanged.
+
+**Added**
+- Discovery measurement for operations outside the CAD layer: `full_audit/discovery_v15_general.json` (tuning) and `full_audit/discovery_v15_general_holdout.json` (held out), a stratified sample of 197 operations with a sentence and a keyword request each. Baseline: sentences top-1 8.6 % / 13.0 %, keywords 63.3 % / 65.2 %. Both sets are CI gates at this level. `scripts/measure_cad_discovery.py` now takes lists of acceptable opcodes and reports per request style. `docs/V15_DISCOVERY_MEASUREMENT.md`.
+
+# Yekaterina v1.5.0 (2026-12-14)
+
+First release under the Apache License 2.0, developed in the open on `dev/v1.5`. **1,429 -> 1,486** operations: 57 CAD operations (29 2D geometry, 9 standards and drafting, 11 mechanical design aids, 8 3D basics).
+
+**Performance**
+- Operation lookup answers opcodes and aliases from a table built once (`registry_v15::resolve`). Every engine layer resolves the name again, and the v1.5 layer had made each call about 16 % slower than v1.4.0 on 1,000-operation batches (paired A/B, 8/8 rounds slower). After the change the paired A/B against v1.4.0 shows no difference outside +/-2 %. Answers are unchanged: the table is built from the previous lookup and a test compares both on every opcode, alias, case variant and unknown name.
+
+**Fixed**
+- `cad.hole_limits`, `cad.shaft_limits`, `cad.fit` and `geo.polygon_section` no longer print a zero as `-0.0` (H holes have EI = -es = -0.0; a symmetric section's principal angle).
+
+**Changed (behaviour)**
+- 18 operations now return `DOMAIN` for a negative value of a quantity that cannot be negative, matching the operation of the same concept that already did (for example `fluid.flow_rate` with a negative area, `elec.rc_tau` with a negative resistance, `phys.density` and `fluid.density` with a negative mass). Previously they returned a number. Enforced before dispatch by `src/guards_v15.rs` (`full_audit/guards_v15.json`, `scripts/verify_v15_guards.py`).
+
+**Changed**
+- `yk.find` now also ranks CAD operations by weighted word overlap, so requests phrased differently from the curated phrases are found ("where do these two lines cross", "moment of inertia of a hollow pipe"). On 114 measured CAD requests top-1 rose from 51.8 % to 100 % (top-5 52.6 % -> 100 %); on 57 held-out requests written before tuning it is 84.2 % (top-5 98.2 %). General results keep their order and come first; CAD word matches are only appended after them. Five CAD summaries gained common wording. Measured by `scripts/measure_cad_discovery.py`, gated in CI; `docs/V15_CAD_3D.md`.
+- `yk.find` no longer lists 113 duplicate operations (99, plus 14 that became identical after the input guards); it shows their canonical operation instead (for example `signal.variance` -> `stat.variance`, `eng.ohm_voltage` -> `elec.voltage`, `time.hours_to_minutes` -> `unit.time`). They still execute and answer `yk.spec`, and a query that is their full opcode still finds them. Audit and list: `docs/V15_DUPLICATE_AUDIT.md`, `full_audit/hidden_v15.json`; checked by `scripts/verify_v15_hidden.py`.
+- `yk.spec` now reports real argument names for the 320 operations the frozen v1.2 table declared only as `args...` (for example `alg.arithmetic_sum` -> `first_term, common_diff, n_terms`). Opcodes, aliases, results and `yk.find` ranking are unchanged.
+
+**Added: 2D CAD geometry** (`geo.*`, points `[x, y]`, angles radians counter-clockwise)
+- Intersections and construction: `geo.line_intersection`, `geo.segment_intersection`, `geo.line_circle_intersection`, `geo.circle_circle_intersection`, `geo.circle_from_3_points`, `geo.tangent_points`, `geo.fillet`, `geo.closest_point_on_segment`, `geo.vertex_angle`.
+- DXF: `geo.bulge_to_arc` turns a polyline bulge into centre, radius, start angle, sweep and arc length.
+- 2D transforms: `geo.rotate_points`, `geo.scale_points`, `geo.mirror_points`, `geo.translate_points`.
+- Patterns: `geo.bolt_circle`, `geo.grid_points`, `geo.convex_hull`.
+- Arcs (CAD month, week 1; an arc is `[cx, cy, radius, start_angle_rad, sweep_rad]` as returned by `geo.bulge_to_arc`): `geo.segment_arc_intersection` and `geo.arc_arc_intersection` keep only points inside the arc spans; `geo.arc_from_3_points`, `geo.arc_endpoints`, `geo.point_arc_distance`.
+- Chamfer and offsets: `geo.chamfer`; `geo.offset_polygon` (mitred, positive grows outward whatever the winding, `DOMAIN` when it collapses) and `geo.offset_polyline` (positive to the left of travel).
+- DXF LWPOLYLINE: `geo.bulge_polyline_length` and `geo.bulge_polyline_area` for vertices `[x, y, bulge]`.
+- Distances: `geo.point_segment_distance`, `geo.segment_distance`.
+- `src/cad_v15.rs`, dispatched first by the new `src/engine_v15.rs`, which delegates everything else to the frozen v1.4 engine. Aliases and `yk.find` phrases for common CAD requests ("bolt circle", "dxf bulge", "fillet", "line intersection").
+- `scripts/verify_v15_cad_runtime.py`: real-process checks of the CAD operations by geometric properties that do not reuse the engine formulas (intersections lie on both inputs, tangent radius is perpendicular, transforms preserve distances), plus discovery.
+
+**Added: CAD standards and drafting** (CAD month, week 2; `src/cad_std_v15.rs`, `docs/V15_CAD_STANDARDS.md`)
+- ISO 286 limits and fits in micrometres: `cad.it_tolerance` (IT1..IT18 to 3,150 mm), `cad.shaft_limits` (a..h, js, k, m, n, p, r, s), `cad.hole_limits` (D..H, JS, K, M, N, P, R, S), `cad.fit` (limits, max/min clearance, clearance/transition/interference).
+- `cad.tolerance_stack`: worst-case and root-sum-square stack-up with add/subtract directions.
+- `unit.mm_to_inch_fraction`, `unit.inch_fraction_to_mm`, `unit.deg_to_dms`, `unit.dms_to_deg`.
+- `scripts/verify_v15_cad_std.py`: 1,680 checks against an independent transcription of the ISO 286-2 tables (`full_audit/iso286_2_reference.json`), plus formula, fit, stack, fraction and DMS checks.
+
+**Added: CAD mechanical design aids** (CAD month, week 3; `src/cad_mech_v15.rs`, `docs/V15_CAD_MECHANICAL.md`)
+- Sheet metal: `cad.bend_allowance`, `cad.bend_deduction`, `cad.sheet_flat_length` (flat blank from outside flange dimensions), `cad.k_factor` (from a measured test bend).
+- ISO metric threads: `cad.metric_thread` (`M10`, `M10x1.25`; every ISO 261 diameter/pitch combination, ISO 724 pitch and minor diameters, root diameter, tap drill, ISO 898-1 tensile stress area), `cad.clearance_hole` (ISO 273 fine/medium/coarse, M1 to M150), `cad.bolt_torque` (T = K F d).
+- Section properties: `geo.polygon_section` (polygon with holes: area, centroid, centroidal and principal second moments, section moduli, radii of gyration), `geo.rect_section`, `geo.circle_section` (solid or tube), `geo.i_section`.
+- `scripts/verify_v15_cad_mech.py`: tables against a separate transcription of ISO 261, 273, 724 and 898-1 (`full_audit/iso_thread_reference.json`), 2,650 thread designations, 69 ISO 724 rows, 36 stress areas, 153 clearance holes, and closed-form section checks.
+
+**Added: CAD 3D basics** (CAD month, week 4; `src/cad_3d_v15.rs`, `docs/V15_CAD_3D.md`; points `[x, y, z]`, planes `[nx, ny, nz, d]`)
+- Planes: `geo.plane_from_3_points`, `geo.point_plane_distance`, `geo.project_point_plane`, `geo.line_plane_intersection`, `geo.plane_plane_intersection`.
+- `geo.segment_distance3d` (distance and closest points), `geo.rotate_points3d` (about any axis).
+- `geo.mesh_properties`: triangle-mesh area, bounding box and watertight check, and for closed meshes volume, centroid and inertia tensor.
+- `scripts/verify_v15_cad_3d.py`: planes, segments against brute force, rotations against quaternions, meshes against closed forms.
+
+**Added**
+- `src/registry_v15.rs` overlay layer, `full_audit/signatures_v15.json` (names, a working fixture and code evidence per operation) and `scripts/gen_signatures_v15.py`.
+- `scripts/static_audit_v15.py` (replaces the v1.4 audit in CI and pins the v1.4 layer files) and `scripts/verify_v15_signatures.py` (real-process check of all 320 names and fixtures).
+- `bench_results/v1.4.0-frozen/` as the v1.5 benchmark baseline.
+
+**Audit**
+- `full_audit/run_full_audit.py` reads the v1.5 fixtures as primary inputs. Named signatures take the 320 operations off the legacy `args...` synthesis path, and without this `test.proportion_z` found no working input.
+
+# Yekaterina v1.3.0
+
+Transformer-native expansion and release finalization. **1,410 -> 1,425** built-in/control operations while preserving the complete v1.2 registry/engine baseline and the three-tool MCP surface.
+
+**Added**
+- 15 registered `xfmr.*` native operations covering material/interpolation/thermal/basic geometry, winding-field/leakage/AC-loss calculations, and deterministic candidate evaluation/ranking.
+- Aggregate `src/registry_v13.rs` and `src/engine_v13.rs` shims. The historical v1.2 `src/registry.rs` and `src/engine.rs` remain frozen and auditable.
+- Real-process transformer runtime verification through `scripts/verify_v13_transformer_runtime.py`.
+
+**Release finalization**
+- Crate metadata promoted to **1.3.0** and synchronized in `Cargo.lock`.
+- `scripts/static_audit_v13.py` now gates both package-version locations as well as the 1,425-op aggregate contract, transformer manifest/fixtures, frozen v1.2 evidence, module wiring, dispatch coverage, and the unchanged three-tool MCP surface.
+- Added `RELEASE_CHECKLIST_V13.md` as the authoritative final acceptance and promotion procedure.
+- v1.3 compute scope is frozen. Additional transformer models, standards/compliance logic, and unrelated calculator expansion move to a later development line.
+
+**Compatibility retained**
+- Exactly 3 MCP tools: `yk.compute`, `yk.find`, `yk.spec`.
+- MCP initialize identity remains deliberately compatibility-gated at `1.0.0`.
+- Every v1.2 canonical operation remains present in the original order.
+- Golden regression corpus remains 527 cases and the frozen v1.2 Full Capability Audit remains 1,410 operations.
+- Default worker count remains 1 and the existing model-facing request schema/error vocabulary are unchanged.
+
+**Verification policy**
+The release is promotable only after the version-promoted finalization commit passes the complete CI path: v1.3 static audit, locked Rust test/clippy/release build, MCP demo, transformer runtime verification, v1.2 independent reference verifiers, Golden regression, frozen full-capability audit, and benchmark invariants.
+
+# Yekaterina v1.2.0
+
+Operation expansion. **1,215 -> 1,410**: 195 operations across nine families,
+plus one v1.1 correctness fix. Nothing else changed.
+
+**Unchanged and gate-verified**
+- Exactly 3 MCP tools; schema still **412 tokens / 1,725 bytes**. `tools/list`
+  never enumerated operations, so this costs the model nothing until it asks.
+- `src/model.rs` byte-identical to the frozen v1.0.0 schema surface.
+- MCP `initialize` still advertises version `1.0.0`; the crate is 1.2.0.
+- 30 error codes; no new code introduced.
+- 527/527 Golden with expectations untouched.
+- **All 1,215 v1.1 operations proven still registered, unrenamed and in the same
+  order** against `full_audit/opcodes_v11_frozen.json`.
+
+**Fixed: `expr.eval` returned `NYI` at more than one worker**
+v1.1 classified `expr.eval` as `Pure` because it is stateless. Statelessness is
+not the property that classification carries: `Pure` means a worker can run it,
+and a worker runs jobs through `engine::execute`, which has no `expr.eval` arm.
+A batch mixing `expr.eval` with enough compute to cross the parallel threshold
+returned `{"e":"NYI"}` at two or more workers and the right answer at one,
+breaking the byte-identical-across-worker-counts invariant. Now `Serialized`,
+with no exception to the "has a dispatcher arm" rule. The unit test that existed
+asserted the wrong property and pinned the bug; it now asserts that no control
+operation is pure. Two batch shapes were added to the cross-worker equivalence
+test, which had twelve shapes and no control operation inside a distributed run.
+Details in `docs/V11_SAFETY_MODEL.md`.
+
+**Added: statistical inference (69)**
+The engine could compute a t statistic and not a p-value, because `prob.*` had
+no t, chi-square or F distribution and `special.*` had no regularized incomplete
+gamma or beta. Built bottom up in three layers:
+- `special` 18 -> 21: `gamma_p`, `gamma_q`, `beta_inc`.
+- `prob` 55 -> 77: t, chi-square, F, gamma, beta, lognormal and Weibull, with a
+  survival function beside each CDF and quantiles for the first three.
+- `test` 10 -> 37: generic p-values, complete tests returning statistic/df/p,
+  ANOVA, Mann-Whitney, Wilcoxon, Levene, Bartlett, Kolmogorov-Smirnov, Fisher
+  exact, exact binomial, McNemar, four confidence intervals, sample sizing,
+  power. New module `src/inference.rs`.
+- `reg` 14 -> 31: multiple least squares, standard errors, slope t/p/CI, overall
+  F, adjusted R2, AIC, BIC, Durbin-Watson, polynomial, Kendall tau-b, three
+  linearisable fits, Theil-Sen.
+
+Tail probabilities are computed rather than subtracted: `prob.normal_sf(10,0,1)`
+is `7.6e-24` where `1 - cdf` is exactly `0.0`. Quantiles solve the CDF on the
+lower half and the survival function on the upper half, never forming `1 - p` on
+the tail being worked. The first quantile implementation did form it and was
+caught by the scipy comparison. Details in `docs/V12_STATISTICS.md`.
+
+**Added: multiplicity, post-hoc and effect size (23)**
+A batch engine makes multiple comparisons cheap: `yk.compute` runs a whole array
+of tests in one call, and twenty independent tests at alpha 0.05 carry a 64%
+chance of a false positive. Shipping the tests without the corrections would have
+made that failure mode easier to reach than before.
+- Seven p-value corrections: Bonferroni, Sidak, Holm and Hochberg (family-wise
+  error rate), Benjamini-Hochberg and Benjamini-Yekutieli (false discovery rate),
+  plus `test.fdr_threshold`.
+- Two post-hoc families: `test.pairwise_t` and `test.pairwise_welch`, returning
+  every unordered pair in index order so a correction can be applied to the array.
+- Eleven effect sizes: Hedges g, Glass delta, eta squared, omega squared,
+  Cohen f/w/h, Cramer V, phi, rank-biserial, Cliff delta.
+- Three risk measures: risk ratio with its interval, and an odds ratio interval,
+  both computed on the log scale where the sampling distribution is approximately
+  normal. New module `src/multiplicity.rs`.
+
+Verified by `scripts/verify_multiplicity.py`: **577 assertions** against
+`statsmodels.multipletests`, `scipy.stats.contingency.association`,
+`scipy.stats.ttest_ind`, `scipy.stats.mannwhitneyu`, and an independent
+transcription of each procedure's definition -- two references for the
+corrections, because a step-up and a step-down procedure differ only in the
+direction of a running extremum and a wrong one still returns plausible numbers.
+21 further Rust tests carry identities: Sidak never exceeds Bonferroni, Holm
+equals Bonferroni when every p is equal, `fdr_threshold` rejects exactly the set
+`p_adjust_bh` rejects, Cliff delta equals the rank-biserial correlation, and
+omega squared goes negative when grouping explains nothing.
+
+**Added: exact arithmetic and applied families (103)**
+- `int` 8 -> 26 and `dec` 4 -> 20: exact arbitrary-precision arithmetic. `dec`
+  had only add/sub/mul/div -- no rounding, no comparison, no aggregation -- so it
+  could not be used for money at all. `0.1 + 0.2` is now exactly `0.3`, and
+  `dec.round("2.675", 2)` is `2.68` where anything float-backed gives `2.67`.
+  Two rounding modes, because ties-away and banker's rounding is a real
+  accounting choice rather than a default to inherit silently.
+- `geo` 8 -> 30, `fin` 8 -> 29, `vec` 9 -> 22, `unit` 13 -> 20, `pct` 3 -> 9.
+
+`alg.mod_pow`, `alg.mod_inverse`, `alg.ext_gcd` and `alg.floor_div` already
+existed and are **not** duplicated: each is capped at u64, i64 or u128 and fails
+above that, while the `int.*` versions have no ceiling.
+
+**Deliberately not added**
+- Nine drafted operations were dropped as duplicates found by checking the whole
+  registry rather than the target families: `pct.error`, `geo.sphere_volume`,
+  `geo.sphere_area`, `geo.circle_arc`, `vec.project`, `vec.mean`/`min`/`max`.
+- `dec.sqrt` was dropped on principle: a square root is irrational and this
+  family's contract is exactness. `dec.pow` refuses a negative exponent likewise.
+
+**Correctness**
+- `scripts/verify_statistics.py`: **961 values** against scipy, numpy and mpmath,
+  including three points where scipy itself disagrees with mpmath in the deep
+  tail and mpmath is used as the reference. Runs in CI.
+- `scripts/verify_v12_operations.py`: 164 assertions across 99 operations, with
+  Python's arbitrary-precision `int` and `decimal.Decimal` as the oracle for the
+  exact families. Exact results are compared as numbers, not strings, and a
+  separate assertion rejects exponent notation in any exact result.
+- 59 Rust tests built on identities a wrong formula would break: F equals t
+  squared on one degree of freedom, both integer division conventions
+  reconstructing the dividend, `root^2 <= n < (root+1)^2`, Minkowski at p=1 and
+  p=2 collapsing onto Manhattan and Euclidean, reflection being its own inverse,
+  a full-turn sector equalling the circle, multiple regression recovering an
+  exactly linear relationship, and NPV at the reported IRR being zero.
+- clippy's excessive-precision lint caught three unit constants that were one ULP
+  wrong (`lb/ft3`, `lb/in3`, `lbf*ft`); the round-trip tests were insensitive to
+  that error and would have shipped it.
+
+**Gates**
+- `scripts/static_audit_v12.py` reproduces every v1.0.0 and v1.1 gate and
+  hash-pins both earlier audits, which are untouched.
+- `validate_full_audit.py` proves the v1.1 set is intact and gates the new
+  fixture file as strictly as the alpha.12 one. Verified by mutation: renaming or
+  reordering an operation with the manifest regenerated to match is caught only
+  by this gate, and is caught.
+- Full Capability Audit **1,410/1,410**; Golden 527/527 at workers 1, 4 and 8.
+
+# Yekaterina v1.1.0
+
+Performance and internal concurrency only. No operation was added, removed,
+renamed or numerically changed.
+
+**Unchanged and gate-verified**
+- Exactly 1,215 registered opcodes and exactly 3 MCP tools.
+- `src/model.rs` byte-identical to the frozen v1.0.0 schema surface.
+- Tool annotation schema hash unchanged; 412 schema tokens / 1,725 bytes.
+- MCP server identity unchanged: `initialize` still advertises version `1.0.0`.
+  The crate version is 1.1.0; the advertised version is deliberately not tied to
+  it, so no client observes a difference. Now pinned by a gate that v1.0.0
+  lacked, which also covers the instructions string.
+- 527/527 Golden and 1,215/1,215 Full Capability Audit, at 1, 4 and 8 workers.
+
+**Faster**
+- Result-size accounting is incremental instead of rescanning every accumulated
+  result (`src/limits.rs`); the v1.0.0 algorithm is retained as a test oracle.
+- Opcode normalization, step parsing and composite argument resolution borrow
+  instead of cloning (`Cow`); four call sites had been cloning arguments only to
+  discard them.
+- Formula evaluation hoists its environment instead of cloning a variable map
+  per evaluation, across `numerical`, `ode`, `series`, `advanced_numerical` and
+  `optimization`.
+- `lto = "fat"`, `codegen-units = 1`.
+- Paired A/B over 33 workloads: median -22%, one workload slower, best
+  `num.integrate` batches at 0.157x. Release binary is smaller than v1.0.0.
+
+**Safely parallel, off by default**
+- `src/pool.rs`: a fixed worker pool, the only module permitted to create OS
+  threads (audit-enforced). Panics are caught in the worker and resumed on the
+  request task, reproducing v1.0.0 behaviour exactly. **No new error code.**
+- `src/safety.rs`: fail-closed classification, no prefix heuristics. 7 control
+  operations serialized, 1,208 pure.
+- `src/scheduler.rs`: waves of independent items; results land in slots keyed by
+  input index, so completion order cannot reach the response.
+- `--workers N|auto` and `YEKATERINA_WORKERS`. **Default is 1**; parallelism is
+  opt-in. Measured 2.98x at 4 workers on integration-heavy batches, neutral
+  elsewhere.
+- All 55 workload response fingerprints are byte-identical across 1/2/4/8
+  workers and to the frozen v1.0.0 baseline.
+
+**Fixed**
+- A real v1.0.0 defect: a composite could observe a registry mutated mid-run and
+  mix two definitions of the same user operation. Reproduced on a copy of the
+  v1.0.0 logic (torn read after 383 runs) and fixed by snapshotting the registry
+  for the whole composite.
+- Concurrent-read tail latency p95 25.7 ms -> 4.2 ms, p99 29.0 -> 4.6 ms.
+
+**Known limitation**
+- On an `OUT_LIMIT` abort a wave may execute items sequential v1.0.0 would have
+  skipped, and discards them. Observable only if a batch both exceeds
+  `OUT_LIMIT` and contains a panicking operation after that point.
+
+# Yekaterina v1.0.0
+
+- Promoted the fully verified `v0.1.0-alpha.12-hotfix9` line to the frozen V1 baseline.
+- No compute opcode additions or algorithm changes in the V1 promotion.
+- Package/runtime version changed to `1.0.0`.
+- Preserved exactly 1,215 registered opcodes and 3 MCP tools.
+- Preserved the frozen MCP request schema and 412-token benchmark footprint.
+- Acceptance evidence: 527/527 Golden, 1,215/1,215 live spec, fixture, and clean replay/type coverage, Golden oracle 100%.
+- Self-regression against alpha.10: +15.28% capability, unchanged schema tokens and 10k wire tokens, hard gate PASS / CURRENT WINS.
+
+# Yekaterina v0.1.0-alpha.12-hotfix9
+
+- Corrected `yk.spec` return metadata for three audit-exposed shape mismatches: `prob.normalize_weights` (`number` -> `number[]`) and `color.contrast_ratio` / `color.relative_luminance` (`number[]` -> `number`).
+- Added exact semantic Full Audit fixtures for the final 16 uncovered operations: reshape, weight normalization, subnet count, color alpha/scalar operations, equilibrium temperature, radiation/Stefan flux, Doppler source/full, and frame axis rotations.
+- Added a registry regression test so scalar color return contracts cannot drift back to array metadata.
+- No opcode additions; the MCP surface remains exactly 3 tools and the fixed audit scope remains 1,215 opcodes.
+
 # Changelog
 
-## v2.4.1 — Matrix exponential and rotations (2026-12-20)
+## v0.1.0-alpha.12-hotfix8
 
-- `mat.expm` (scaling and squaring with the [13/13] Pade approximant, as scipy.linalg.expm).
-- Rotation helpers with stated conventions: quaternions `[w, x, y, z]`, Euler angles in all 12 axis orders, extrinsic (lowercase) and intrinsic (uppercase) as scipy, checked against scipy's Rotation for every sequence. 1,530 -> 1,536 operations; MCP surface unchanged.
+Audit-only hardening. Rust runtime is unchanged from alpha.12-hotfix7/hotfix6.
 
-## v2.4.0 — Linear algebra and vectors (2026-12-20)
-
-- Every linear-algebra operation (111) value-checked with tolerances scaled by the condition number; 62 defects fixed.
-- SVD by one-sided Jacobi on A (was the eigenvalues of A^T A): correct rank, nullity, pseudoinverse, condition number, least squares and PCA for singular and ill-conditioned matrices.
-- Relative singularity thresholds (small well-conditioned matrices were SINGULAR or of determinant 0); vectors and frames without overflow, underflow or null results; QR orthogonal to working precision.
-
-## v2.3.0 — Statistics and probability (2026-12-20)
-
-- Every statistics operation (263) value-checked against scipy, statsmodels, mpmath or exact references; 86 defects fixed.
-- `mae`, `mse`, `rmse`, `sse`, `residuals` now mean the error between two lists (`stat.*`); `prob.normal_cdf` uses erfc (was accurate to ~1e-7).
-- Discrete distributions by Loader's algorithm (no overflow, no k <= 170 limit), accurate Student t at extreme arguments, quantiles without bracket caps, extreme and constant data handled in descriptive statistics.
-- Added `stat.quantile_method`, `stat.weighted_variance`, `stat.bootstrap_ci`, `test.shapiro_wilk` and nine distribution survival / quantile functions. 1,517 -> 1,530 operations; MCP surface unchanged.
-
-## v2.2.0 — Numerical methods (2026-12-20)
-
-- Every request is answered: a panicking operation returns `INTERNAL`, a line that is not JSON (or a number outside f64) gets JSON-RPC `-32700`; both used to get no reply.
-- Special functions accurate to about 1e-15: digamma/trigamma (were ~1e-10 off), gamma_p/gamma_q/beta_inc (silent iteration cap; also the chi-square, t, F, gamma distributions), beta, Lambert W near -1/e.
-- 36 more numerical fixes: no `null` inside results, no intermediate overflow, optimizers no longer report convergence for a diverged iterate, scaled complex arithmetic.
-- Added `num.root_brent`, `num.integrate_adaptive` (infinite limits, error estimate), `alg.poly_roots`, `cplx.poly_roots`, `cplx.poly_eval`, with an expression language that has functions. 1,512 -> 1,517 operations; MCP surface unchanged.
-
-## v2.1.1 — Math: number theory, fractions, radix (2026-12-20)
-
-- Prime operations (`alg.is_prime`, `prime_factors`, `totient`, ...) on numbers near 2^64: 3-5 s -> under 2 ms (Miller-Rabin, Pollard rho), same results.
-- `int.*` and `dec.*` reject '_' inside numbers ("1__0" was read as 10).
-- 10 operations added: `int.mod_add/sub/mul/sqrt`, `int.crt`, `alg.carmichael`, `frac.pow`, `frac.cmp`, `frac.from_continued_fraction`, `base.convert_fraction`. 1,502 -> 1,512 operations; MCP surface unchanged.
-
-## v2.1.0 — Math (2026-12-20)
-
-- Every math operation (174, eight families) value-checked against independent references: 814 value cases, 469 error cases, 40 properties.
-- Thirteen defects fixed, among them a hang on `alg.floor_div(-2^63, -1)`, figurate numbers wrapping near 2^64, `math.round(2.675, 2)` = 2.68, exponent notation from `dec.*`; JSON float arguments now read exactly.
-- 16 operations added: inverse hyperbolics, `log1p`, `expm1`, `nth_root`, prime sieve, n-th prime, exact fractions `frac.*`. 1,486 -> 1,502 operations; MCP surface unchanged.
-
-## v2.0.0 — Platform (2026-12-20)
-
-- Opens the verified-core line: each v2 minor version value-checks one domain against independent references.
-- `yekaterina selftest` (24 operations checked against values from their definitions), `--version`, `--help`.
-- Value-check coverage measured and gated per family: 726 of 1,373 visible operations today.
-- No operation added, removed or renamed; no result changed; MCP surface unchanged.
-
-## v1.5.1 — Search release (2026-12-20)
-
-- `yk.find` finds operations from ordinary sentences: held-out top-1 13.0 % -> 73.9 % (top-5 15.9 % -> 91.3 %); keywords 65.2 % -> 78.3 % (top-5 98.6 %). CAD discovery and every earlier result unchanged.
-- Word matching over all operations and 983 new descriptive summaries written from the implementations.
-- No operation added, removed or renamed; no result changed. Per-call speed equal to v1.5.0; `yk.find` faster after the first query in a process.
-- Releases are now published by one `promote` workflow for every version.
-
-## v1.5.0 — CAD release (2026-12-14)
-
-- First release under the Apache License 2.0, built from `dev/v1.5` of this repository.
-- Expanded the operation set from **1,429 to 1,486** with **57 CAD operations**: 2D geometry, ISO 286 limits and fits, sheet metal, ISO metric threads and clearance holes, section properties, and 3D planes, segments, rotation and triangle meshes.
-- `yk.find` finds CAD operations from ordinary phrasing: 84.2 % top-1 and 98.2 % top-5 on 57 held-out requests; general results keep their order.
-- `yk.spec` reports real argument names for 320 operations that showed `args...`; `yk.find` no longer lists 113 duplicate operations.
-- 18 operations return `DOMAIN` for a negative value of a quantity that cannot be negative.
-- Preserved exactly **3** MCP tools, the **412 tokens / 1,725 bytes** schema and the MCP `initialize` version **1.0.0**.
-- Golden **527/527**, frozen v1.2 Full Capability Audit **1,410/1,410** `--strict`; per-call speed matches v1.4.0 in a paired A/B benchmark.
-
-## v1.3.0 — Transformer-native stable expansion
-
-- Promoted the verified v1.3.0 source line from `stickleetoto/Yekaterina-Dev` at `6955d707c63efccdcf721e8369462cea9ee8d965`.
-- Expanded the registered built-in/control operation set from **1,410 to 1,425**.
-- Added **15 native `xfmr.*` operations** covering transformer material/interpolation/thermal/basic geometry, winding-field/leakage/AC-loss calculations, and deterministic candidate evaluation/ranking.
-- Preserved exactly **3** exposed MCP tools: `yk.compute`, `yk.find`, `yk.spec`.
-- Preserved the MCP schema footprint at **412 tokens / 1,725 bytes** and the compatibility-gated MCP `initialize` version at **1.0.0**.
-- Preserved every v1.2 canonical operation and its ordering through a frozen 1,410-operation legacy registry/engine baseline.
-- Golden correctness regression: **527/527** retained.
-- Frozen v1.2 Full Capability Audit: **1,410/1,410** under `--strict` retained.
-- Added real-process transformer runtime verification for the promoted 15-operation surface.
-- Finalization gates passed on the promoted source commit: v1.3 static audit, aggregate manifest, locked Rust tests, Clippy, release build, MCP demo, transformer runtime verification, v1.2 independent reference verifiers, Golden regression, frozen full audit, and benchmark invariants.
-- Default worker count remains **1** and parallel batch execution remains opt-in.
-
-## v1.2.0 — Stable operation expansion
-
-- Promoted the verified `v1.2.0-rc1` source line from `stickleetoto/Yekaterina-Dev` at `9019194af02f7b9cbe72c5a232e753e236a84b4f`.
-- Expanded the registered built-in/control operation set from **1,215 to 1,410**.
-- Kept exactly **3** exposed MCP tools: `yk.compute`, `yk.find`, `yk.spec`.
-- Kept the MCP schema footprint at **412 tokens / 1,725 bytes**.
-- Added exact/applied arithmetic, statistical inference, multiplicity/post-hoc/effect-size, and risk-measure families.
-- Included the v1.1 ordered parallel batch infrastructure while keeping the default worker count at 1.
-- Fixed the v1.1 `expr.eval` worker-classification defect.
-- Golden correctness: **527/527**.
-- Full Capability Audit: **1,410/1,410** under `--strict`.
-- Rust test executions: **386 / 0 failures**; `cargo clippy --locked --all-targets` PASS.
-- Independent v1.2 verifiers: 164 operation assertions, 961 statistics reference checks, and 577 multiplicity/effect-size assertions.
-- MCP showcase demo: `DEMO PASS`.
-- Mutation gates: **6/6** caught.
-- MCP `initialize` advertised version remains **1.0.0** deliberately for client compatibility.
-
-## v1.0.0 — Frozen V1 baseline
-
-- Promoted the fully verified alpha.12-hotfix9 runtime to V1.
-- 1,215 registered built-in/control opcodes.
-- Exactly 3 exposed MCP tools: `yk.compute`, `yk.find`, `yk.spec`.
-- 527/527 MCP Golden correctness cases.
-- 1,215/1,215 live `yk.spec` coverage.
-- 1,215/1,215 live MCP execution fixture coverage.
-- 1,215/1,215 clean replay / return-type contract coverage.
-- Self-regression hard gate: PASS; verdict: CURRENT WINS.
+- added semantic fixture generation for relationship-constrained operations
+- added fixed-shape color fixtures (RGBA / YCbCr / YIQ / linear RGB)
+- added chain-compatible frame transform/tagged fixtures
+- added nested geometry predicate fixtures
+- added Carnot hot/cold ordering fixtures
+- added network CIDR/IP relationship fixtures
+- added structured series coefficient fixtures
+- added ODE method-code fixture
+- expanded token-to-value inference for structured arguments
+- Full Audit now prints all missing opcode names directly to the console
+- preserved 1215 opcodes, 3 MCP tools, 527 Golden cases / 44 categories
