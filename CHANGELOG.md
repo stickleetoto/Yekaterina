@@ -1,3 +1,13 @@
+# Yekaterina v2.0.0 (2026-12-20)
+
+Theme v2.0, Platform (`docs/THEME_PLATFORM.md`). Opens the verified-core line of `docs/ROADMAP.md`. No operation added, removed or renamed; no result changed.
+
+**Added**
+- `yekaterina selftest`: 24 operations across the v1.2, v1.3, v1.4 and v1.5 CAD layers checked against values written from their definitions; exit 0 only if all pass. `yekaterina --version` and `--help`; unknown arguments exit 2. Without arguments the binary is the MCP server as before.
+- `scripts/value_coverage.py` and `full_audit/value_coverage.json`: 726 of 1,373 visible operations (52.9 %) value-checked; CI fails if the total or any family falls.
+- `scripts/verify_themes.py` and `verify/themes/`: reference cases, error contracts and properties for the theme releases; CI step.
+- CI runs `--version` and `selftest` on the release binary.
+
 # Yekaterina v1.5.1 (2026-12-20)
 
 The search release. No operation added, removed or renamed; no result changed. Held-out discovery for operations outside the CAD layer: sentences top-1 13.0 % -> 73.9 %, keywords 65.2 % -> 78.3 %; CAD unchanged. Release notes: `releases/v1.5.1/RELEASE_NOTES.md`.

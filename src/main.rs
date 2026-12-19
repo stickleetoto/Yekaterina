@@ -37,8 +37,61 @@ fn configured_workers() -> Result<usize, String> {
     }
 }
 
+const USAGE: &str = "\
+Yekaterina - deterministic compute engine for LLM agents over MCP (stdio).
+
+Usage:
+  yekaterina [--workers N|auto]   run the MCP server on stdin/stdout
+  yekaterina selftest             check fixed operations against known values
+  yekaterina --version            print the version
+  yekaterina --help               print this help
+
+Environment: YEKATERINA_WORKERS=N|auto sets the worker count.";
+
+/// Command-line actions that do not start the server. They print to stdout
+/// and exit; the MCP server itself never writes anything but protocol there.
+fn command_line_action() -> Option<i32> {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    match args.first().map(String::as_str) {
+        Some("--version") | Some("-V") => {
+            println!(
+                "yekaterina {} ({} operations, 3 MCP tools, MCP initialize 1.0.0)",
+                env!("CARGO_PKG_VERSION"),
+                yekaterina::registry::OPERATIONS.iter().count()
+            );
+            Some(0)
+        }
+        Some("--help") | Some("-h") => {
+            println!("{USAGE}");
+            Some(0)
+        }
+        Some("selftest") => {
+            let outcomes = yekaterina::selftest::run();
+            let failed = outcomes.iter().filter(|o| !o.passed).count();
+            for o in &outcomes {
+                println!("{} {:<26} {}", if o.passed { "PASS" } else { "FAIL" }, o.op, o.detail);
+            }
+            println!(
+                "selftest: {} of {} checks passed (yekaterina {})",
+                outcomes.len() - failed,
+                outcomes.len(),
+                env!("CARGO_PKG_VERSION")
+            );
+            Some(if failed == 0 { 0 } else { 1 })
+        }
+        Some(other) if !other.starts_with("--workers") => {
+            eprintln!("yekaterina: unknown argument {other:?}\n\n{USAGE}");
+            Some(2)
+        }
+        _ => None,
+    }
+}
+
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
+    if let Some(code) = command_line_action() {
+        std::process::exit(code);
+    }
     let workers = match configured_workers() {
         Ok(n) => n,
         Err(message) => {

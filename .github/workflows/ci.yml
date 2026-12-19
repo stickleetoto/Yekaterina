@@ -25,6 +25,7 @@ jobs:
       # preserves the v1.2 integrity baseline, pins the final v1.3 shim files,
       # and verifies the 1,429-op aggregate surface plus unchanged 3-tool MCP.
       - run: python scripts/static_audit_v15.py
+      - run: python scripts/value_coverage.py --gate
       - run: python scripts/lexical_rust_audit.py
       - run: python scripts/operation_manifest_v14.py
       # These retain the complete frozen v1.2 source/fixture coverage.
@@ -38,6 +39,8 @@ jobs:
       - run: cargo build --locked --release
 
       # Existing three-tool MCP demo and v1.3 transformer runtime gate stay live.
+      - run: ./target/release/yekaterina --version
+      - run: ./target/release/yekaterina selftest
       - run: python tools/demo.py ./target/release/yekaterina
       - run: python scripts/verify_v13_transformer_runtime.py ./target/release/yekaterina
       # v1.4 gate: additive common math plus natural-language yk.find ranking.
@@ -47,6 +50,7 @@ jobs:
       - run: python scripts/verify_v15_cad_std.py ./target/release/yekaterina
       - run: python scripts/verify_v15_cad_mech.py ./target/release/yekaterina
       - run: python scripts/verify_v15_cad_3d.py ./target/release/yekaterina
+      - run: python scripts/verify_themes.py ./target/release/yekaterina
       - run: python scripts/measure_cad_discovery.py ./target/release/yekaterina --gate
       - run: python scripts/measure_cad_discovery.py ./target/release/yekaterina --gate --queries full_audit/cad_discovery_v15_holdout.json
       - run: python scripts/measure_cad_discovery.py ./target/release/yekaterina --gate --quiet --queries full_audit/discovery_v15_general.json
