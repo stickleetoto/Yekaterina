@@ -1,6 +1,6 @@
 {
  "version": "2",
- "count": 97,
+ "count": 101,
  "registry_status": "registered",
  "note": "Operations added by the v2 themes (docs/ROADMAP.md), registered in src/registry_v15.rs V2_OPERATIONS in this order. modules names the file that dispatches each theme's operations; values are checked by verify/themes/.",
  "themes": {
@@ -155,6 +155,15 @@
     "astro.true_anomaly",
     "astro.orbital_elements"
    ]
+  },
+  "v2.10 Data, networks, colour and time": {
+   "module": "src/data_v2.rs",
+   "opcodes": [
+    "data.crc",
+    "data.internet_checksum",
+    "data.luhn_valid",
+    "data.luhn_digit"
+   ]
   }
  },
  "opcodes": [
@@ -254,6 +263,10 @@
   "optics.thick_lens_focal",
   "astro.kepler_equation",
   "astro.true_anomaly",
-  "astro.orbital_elements"
+  "astro.orbital_elements",
+  "data.crc",
+  "data.internet_checksum",
+  "data.luhn_valid",
+  "data.luhn_digit"
  ]
 }

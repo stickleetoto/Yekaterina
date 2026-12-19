@@ -28,7 +28,7 @@ pub const V15_SIGNATURE_COUNT: usize = 320;
 
 pub const V14_BUILTIN_COUNT: usize = 1429;
 pub const V15_CAD_COUNT: usize = 57;
-pub const V2_COUNT: usize = 97;
+pub const V2_COUNT: usize = 101;
 pub const BUILTIN_COUNT: usize = V14_BUILTIN_COUNT + V15_CAD_COUNT + V2_COUNT;
 
 /// v1.5 2D CAD geometry, implemented in `src/cad_v15.rs`. Points are `[x, y]`,
@@ -213,7 +213,7 @@ pub const V15_CAD_OPERATIONS: &[OperationSpec] = &[
 
 /// v2 theme operations, implemented by the theme modules (`src/math_v2.rs` and
 /// `src/numtheory_v2.rs` for v2.1 Math, `src/numeric_v2.rs` for v2.2,
-/// `src/stats_v2.rs` for v2.3, `src/rotation_v2.rs` for v2.4.1, `src/geometry_v2.rs` (v2.5), `src/mech_v2.rs` (v2.6), `src/elec_v2.rs` (v2.7), `src/thermo_v2.rs` (v2.8), `src/geo_v2.rs` (v2.9)
+/// `src/stats_v2.rs` for v2.3, `src/rotation_v2.rs` for v2.4.1, `src/geometry_v2.rs` (v2.5), `src/mech_v2.rs` (v2.6), `src/elec_v2.rs` (v2.7), `src/thermo_v2.rs` (v2.8), `src/geo_v2.rs` (v2.9), `src/data_v2.rs` (v2.10)
 /// for v2.5). Same conventions as the rest of the registry; listed in the
 /// order of the theme that added them.
 pub const V2_OPERATIONS: &[OperationSpec] = &[
@@ -422,6 +422,15 @@ pub const V2_OPERATIONS: &[OperationSpec] = &[
         "true anomaly in radians from the eccentric anomaly and eccentricity of an elliptic orbit"),
     op("astro.orbital_elements", &["orbital_elements", "state_to_elements"], &["position", "velocity", "mu"], "object",
         "classical orbital elements (a, e, inclination, RAAN, argument of periapsis, true anomaly) from position and velocity vectors"),
+    // v2.10 Data, networks, colour and time (src/data_v2.rs)
+    op("data.crc", &["crc", "crc_checksum"], &["data", "algorithm"], "object",
+        "CRC of a string or byte array by a named catalogue algorithm: crc8, crc16_ccitt_false, crc16_xmodem, crc16_modbus, crc32, crc32c, crc64_xz and more"),
+    op("data.internet_checksum", &["internet_checksum", "ip_checksum"], &["data"], "integer",
+        "RFC 1071 Internet checksum (16-bit one's complement) of a byte array or string, as in IP, TCP and UDP headers"),
+    op("data.luhn_valid", &["luhn_check", "credit_card_check"], &["digits"], "boolean",
+        "whether a digit string such as a card or IMEI number passes the Luhn mod 10 check"),
+    op("data.luhn_digit", &["luhn_check_digit", "mod10_check_digit"], &["digits"], "integer",
+        "Luhn mod 10 check digit to append to a digit string"),
 ];
 
 const fn op(
@@ -836,6 +845,7 @@ pub fn cost_code(opcode: &str) -> &'static str {
         "stat.bootstrap_ci" | "prob.gamma_ppf" | "prob.beta_ppf" | "mat.expm" | "fluid.darcy_friction" | "fluid.pipe_pressure_drop" | "chem.ph_weak_acid" | "chem.ph_weak_base" => "h",
         "chem.molar_mass" | "chem.balance_check" => "n",
         "geod.vincenty_inverse" | "geod.vincenty_direct" | "astro.kepler_equation" => "h",
+        "data.crc" | "data.internet_checksum" | "data.luhn_valid" | "data.luhn_digit" | "net.cidr_split" | "net.cidr_merge" => "n",
         _ if cad_spec(opcode).is_some() || v2_spec(opcode).is_some() => "1",
         _ => legacy::cost_code(opcode),
     }
@@ -2575,8 +2585,8 @@ mod tests {
         assert_eq!(legacy::OPERATIONS.len(), V14_BUILTIN_COUNT);
         assert_eq!(V15_CAD_OPERATIONS.len(), V15_CAD_COUNT);
         assert_eq!(V2_OPERATIONS.len(), V2_COUNT);
-        assert_eq!(OPERATIONS.len(), 1583);
-        assert_eq!(OPERATIONS.iter().count(), 1583);
+        assert_eq!(OPERATIONS.len(), 1587);
+        assert_eq!(OPERATIONS.iter().count(), 1587);
         let left: Vec<&str> = OPERATIONS
             .iter()
             .filter(|spec| spec.args == UNNAMED_ARGS)
