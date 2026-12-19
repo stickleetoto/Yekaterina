@@ -62,7 +62,8 @@ properties; mpmath at 50 digits for special functions), the transport check,
 `selftest` with 30 checks, golden 527/527, the frozen full audit, the
 statistics verifier against scipy, value-coverage floors (887 of 1,404) and
 six discovery gates (numeric held-out top-1 47.7 %, top-5 77.3 %). Paired A/B
-against v2.1.1 on the standard workload.
+against v2.1.1: no per-call difference outside +/-2 % (median ratio 0.9997);
+cold start ratio 0.978.
 
 Details: `docs/THEME_NUMERIC.md` in the source repository.
 

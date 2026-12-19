@@ -115,3 +115,11 @@ The frozen expression operations (`expr.eval`, `num.integrate`, `num.bisect`,
 (`full_audit/discovery_v22_numeric_holdout.json`), measured once: top-1 47.7 %,
 top-5 77.3 % (sentences 40.5 %, keywords 85.7 %). Gated at this level; the
 sentence side is the weakest measured so far.
+
+## Speed
+
+The first version of the stdin filter routed the service's output through a
+pipe, a reader task and a channel: +12.9 % per call against v2.1.1 in the
+paired A/B. Output now goes straight to stdout through a line-buffered
+writer shared with the parse-error replies; paired A/B against v2.1.1:
+median ratio 0.9997, no difference outside +/-2 %; cold start ratio 0.978.
