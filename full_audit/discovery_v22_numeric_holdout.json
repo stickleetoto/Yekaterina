@@ -1,0 +1,281 @@
+{
+ "version": "2.2",
+ "note": "Held-out requests for theme v2.2 Numerical methods (num, series, special, optimize, ode, cplx, and the operations v2.2 adds), written 2026-12-20 before any discovery measurement or tuning for the theme. Equivalent operations accepted where both compute what the request asks. Never use it to tune yk.find.",
+ "floor_top1": 0.0,
+ "floor_top5": 0.0,
+ "queries": [
+  [
+   "find the root of x^3 - 2x - 5 between 2 and 3",
+   [
+    "num.root_brent",
+    "num.bisect",
+    "num.secant",
+    "num.false_position"
+   ],
+   "sentence"
+  ],
+  [
+   "brent root finding",
+   "num.root_brent",
+   "keyword"
+  ],
+  [
+   "solve f(x) = 0 on an interval quickly",
+   [
+    "num.root_brent",
+    "num.bisect"
+   ],
+   "sentence"
+  ],
+  [
+   "integrate exp(-x^2) from minus infinity to infinity",
+   "num.integrate_adaptive",
+   "sentence"
+  ],
+  [
+   "adaptive quadrature with error estimate",
+   "num.integrate_adaptive",
+   "sentence"
+  ],
+  [
+   "gauss kronrod integration",
+   "num.integrate_adaptive",
+   "keyword"
+  ],
+  [
+   "numerically integrate sin(x) from 0 to pi",
+   [
+    "num.integrate_adaptive",
+    "num.integrate",
+    "num.integrate_simpson_expr"
+   ],
+   "sentence"
+  ],
+  [
+   "roots of the polynomial x^3 - 6x^2 + 11x - 6",
+   "alg.poly_roots",
+   "sentence"
+  ],
+  [
+   "all complex roots of a polynomial",
+   [
+    "alg.poly_roots",
+    "cplx.poly_roots"
+   ],
+   "sentence"
+  ],
+  [
+   "polynomial roots",
+   [
+    "alg.poly_roots",
+    "cplx.poly_roots"
+   ],
+   "keyword"
+  ],
+  [
+   "roots of a polynomial with complex coefficients",
+   "cplx.poly_roots",
+   "sentence"
+  ],
+  [
+   "evaluate a complex polynomial at z = 1 + 2i",
+   "cplx.poly_eval",
+   "sentence"
+  ],
+  [
+   "derivative of a function at a point",
+   [
+    "num.derivative_expr",
+    "num.central_diff",
+    "num.richardson_derivative"
+   ],
+   "sentence"
+  ],
+  [
+   "second derivative of an expression",
+   "num.second_derivative_expr",
+   "sentence"
+  ],
+  [
+   "simpson's rule integration of an expression",
+   "num.integrate_simpson_expr",
+   "sentence"
+  ],
+  [
+   "trapezoid rule on sampled data",
+   [
+    "num.trapezoid",
+    "num.trapezoid_uniform"
+   ],
+   "sentence"
+  ],
+  [
+   "lagrange interpolation through points",
+   "num.interpolate_lagrange",
+   "sentence"
+  ],
+  [
+   "evenly spaced numbers between two values",
+   "num.linspace",
+   "sentence"
+  ],
+  [
+   "logarithmically spaced values",
+   [
+    "num.logspace",
+    "num.geomspace"
+   ],
+   "sentence"
+  ],
+  [
+   "percent error between measured and true value",
+   "num.percent_error",
+   "sentence"
+  ],
+  [
+   "round to 3 significant figures",
+   "num.round_sigfig",
+   "sentence"
+  ],
+  [
+   "newton raphson root",
+   [
+    "num.newton",
+    "num.root_brent"
+   ],
+   "keyword"
+  ],
+  [
+   "accelerate convergence of a sequence with aitken",
+   "series.aitken",
+   "sentence"
+  ],
+  [
+   "sum a list of floats accurately",
+   "series.kahan_sum",
+   "sentence"
+  ],
+  [
+   "taylor series of sin x",
+   "series.taylor_sin",
+   "sentence"
+  ],
+  [
+   "fourier coefficients of a function",
+   "series.fourier_coefficients",
+   "sentence"
+  ],
+  [
+   "sum of a geometric series",
+   "series.geometric_sum",
+   "sentence"
+  ],
+  [
+   "gamma function of 4.5",
+   "special.gamma",
+   "sentence"
+  ],
+  [
+   "error function erf",
+   "special.erf",
+   "keyword"
+  ],
+  [
+   "bessel function of the first kind order zero",
+   "special.bessel_j0",
+   "sentence"
+  ],
+  [
+   "riemann zeta of 3",
+   "special.zeta",
+   "sentence"
+  ],
+  [
+   "lambert w function",
+   [
+    "special.lambert_w0",
+    "special.lambert_wm1"
+   ],
+   "keyword"
+  ],
+  [
+   "regularized incomplete gamma function",
+   [
+    "special.gamma_p",
+    "special.gamma_q"
+   ],
+   "sentence"
+  ],
+  [
+   "minimize a function of one variable on an interval",
+   [
+    "optimize.brent",
+    "optimize.golden_section"
+   ],
+   "sentence"
+  ],
+  [
+   "nelder mead minimization in two dimensions",
+   "optimize.nelder_mead2d",
+   "sentence"
+  ],
+  [
+   "bfgs",
+   "optimize.bfgs2d",
+   "keyword"
+  ],
+  [
+   "solve the ode dy/dx = -2y with runge kutta",
+   [
+    "ode.rk4",
+    "ode.rk45",
+    "num.rk4_ode"
+   ],
+   "sentence"
+  ],
+  [
+   "adaptive step ode solver",
+   [
+    "ode.rk45",
+    "ode.rk45_trajectory"
+   ],
+   "sentence"
+  ],
+  [
+   "euler method for a differential equation",
+   [
+    "ode.euler",
+    "num.euler_ode"
+   ],
+   "sentence"
+  ],
+  [
+   "complex square root",
+   "cplx.sqrt",
+   "sentence"
+  ],
+  [
+   "natural log of a complex number",
+   "cplx.ln",
+   "sentence"
+  ],
+  [
+   "convert complex number to polar form",
+   [
+    "cplx.to_polar",
+    "cplx.to_polar_deg"
+   ],
+   "sentence"
+  ],
+  [
+   "multiply two complex numbers",
+   "cplx.mul",
+   "sentence"
+  ],
+  [
+   "magnitude of a complex number",
+   "cplx.abs",
+   "sentence"
+  ]
+ ]
+}
