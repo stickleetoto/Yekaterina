@@ -34,6 +34,7 @@
 | v2.8.0 | 2026-12-20 | Thermodynamics, fluids and chemistry |
 | v2.9.0 | 2026-12-20 | Waves, optics, astronomy and geodesy |
 | v2.10.0 | 2026-12-20 | Data, networks, colour and time |
+| v2.11.0 | 2026-12-20 | Units, percentages and finance |
 
 ## Where it stands (2026-12-20)
 
@@ -248,6 +249,10 @@ normalize / supernet / split / merge, Lab, OKLab, CIEDE2000
 **v2.11 Units, percentages and finance** (`unit`, `pct`, `fin`). Unit tables
 checked against NIST SP 811 values; finance against spreadsheet definitions
 (NPV, IRR, XIRR, PMT, amortization schedule, day-count conventions).
+*Shipped in v2.11.0:* unit/pct/fin value-checked, 63 defects fixed (unit name
+case, psi, compounding, loans, annuities, bonds, IRR) (`docs/THEME_FINANCE.md`).
+*Not yet:* XIRR / XNPV and day-count conventions (no such operations yet);
+unit-conversion discovery is weak (59 %).
 
 **v2.12 Signals and control** (`signal` and new operations). FFT parity with
 numpy, window functions, filters (biquad coefficients for low/high/band-pass,

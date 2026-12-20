@@ -23,9 +23,9 @@ pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> 
 
 fn run(op: &str, args: &[Value]) -> Result<Value, &'static str> {
     match op {
-        "pct.of"=>{let(a,p)=two(args)?;finite(a*p/100.0)},
-        "pct.change"=>{let(old,new)=two(args)?;if old==0.0{Err("DIV0")}else{finite((new-old)/old*100.0)}},
-        "pct.diff"=>{let(a,b)=two(args)?;let avg=(a.abs()+b.abs())/2.0;if avg==0.0{Err("DIV0")}else{finite((a-b).abs()/avg*100.0)}},
+        "pct.of"=>{let(a,p)=two(args)?;let y=a*p/100.0;if y.is_finite(){Ok(json!(y))}else{finite(a*(p/100.0))}},
+        "pct.change"=>{let(old,new)=two(args)?;if old==0.0{Err("DIV0")}else{change_pct(old,new)}},
+        "pct.diff"=>{let(a,b)=two(args)?;let avg=a.abs()/2.0+b.abs()/2.0;if avg==0.0{Err("DIV0")}else{finite((a/2.0-b/2.0).abs()/avg*200.0)}},
         "pct.increase"=>{let(v,p)=two(args)?;finite(v*(1.0+p/100.0))},
         "pct.decrease"=>{let(v,p)=two(args)?;finite(v*(1.0-p/100.0))},
         "pct.ratio"=>{let(part,whole)=two(args)?;if whole==0.0{Err("DIV0")}else{finite(part/whole*100.0)}},
@@ -37,7 +37,7 @@ fn run(op: &str, args: &[Value]) -> Result<Value, &'static str> {
         "fin.present_value"=>present_value(args),
         "fin.future_value"=>future_value(args),
         "fin.loan_payment"=>loan_payment(args),
-        "fin.roi"=>{let(a,b)=two(args)?;if a==0.0{Err("DIV0")}else{finite((b-a)/a*100.0)}},
+        "fin.roi"=>{let(a,b)=two(args)?;if a==0.0{Err("DIV0")}else{change_pct(a,b)}},
         "fin.cagr"=>cagr(args),
         "fin.discount"=>discount(args),
         "fin.npv"=>npv_op(args),
@@ -53,14 +53,14 @@ fn run(op: &str, args: &[Value]) -> Result<Value, &'static str> {
         "fin.depreciation_declining"=>dep_declining(args),
         "fin.depreciation_syd"=>dep_syd(args),
         "fin.break_even_units"=>break_even_units(args),
-        "fin.margin"=>{let(cost,price)=two(args)?;if price==0.0{Err("DIV0")}else{finite((price-cost)/price*100.0)}},
+        "fin.margin"=>{let(cost,price)=two(args)?;if price==0.0{Err("DIV0")}else{change_pct(price,cost).map(|v|json!(-v.as_f64().unwrap_or(f64::NAN)))}},
         "fin.markup"=>{let(cost,price)=two(args)?;if cost==0.0{Err("DIV0")}else{finite((price-cost)/cost*100.0)}},
         "fin.effective_rate"=>effective_rate(args),
         "fin.nominal_rate"=>nominal_rate(args),
         "fin.rule72"=>{let r=one(args)?;if r<=0.0{Err("DOMAIN")}else{finite(72.0/r)}},
         "fin.payback_period"=>payback_period(args),
         "fin.bond_price"=>bond_price(args),
-        "fin.real_rate"=>{let(nominal,inflation)=two(args)?;let i=inflation/100.0;if 1.0+i<=0.0{return Err("DOMAIN");}finite(((1.0+nominal/100.0)/(1.0+i)-1.0)*100.0)},
+        "fin.real_rate"=>{let(nominal,inflation)=two(args)?;let i=inflation/100.0;if 1.0+i<=0.0{return Err("DOMAIN");}finite((nominal-inflation)/(100.0+inflation)*100.0)}, // v2.11: (n - i)/(1 + i) on the percentages (exact difference)
         "unit.length"=>convert(args,LENGTH),
         "unit.mass"=>convert(args,MASS),
         "unit.data"=>convert(args,DATA),
@@ -86,20 +86,19 @@ fn run(op: &str, args: &[Value]) -> Result<Value, &'static str> {
 }
 
 const LENGTH:&[(&str,f64)]=&[("m",1.0),("km",1000.0),("cm",0.01),("mm",0.001),("in",0.0254),("ft",0.3048),("yd",0.9144),("mi",1609.344)];
-const MASS:&[(&str,f64)]=&[("kg",1.0),("g",0.001),("mg",0.000001),("lb",0.45359237),("oz",0.028349523125)];
-const DATA:&[(&str,f64)]=&[("B",1.0),("KB",1000.0),("MB",1_000_000.0),("GB",1_000_000_000.0),("TB",1_000_000_000_000.0),("KiB",1024.0),("MiB",1_048_576.0),("GiB",1_073_741_824.0),("TiB",1_099_511_627_776.0),("bit",0.125)];
+const MASS:&[(&str,f64)]=&[("kg",1.0),("g",0.001),("mg",0.000001),("Mg",1000.0),("t",1000.0),("lb",0.45359237),("oz",0.028349523125)];
+const DATA:&[(&str,f64)]=&[("B",1.0),("KB",1000.0),("kB",1000.0),("MB",1_000_000.0),("GB",1_000_000_000.0),("TB",1_000_000_000_000.0),("KiB",1024.0),("MiB",1_048_576.0),("GiB",1_073_741_824.0),("TiB",1_099_511_627_776.0),("bit",0.125),("b",0.125),("kb",125.0),("Kb",125.0),("Mb",125_000.0),("Gb",125_000_000.0),("Tb",125_000_000_000.0)];
 const TIME:&[(&str,f64)]=&[("s",1.0),("ms",0.001),("us",0.000001),("ns",0.000000001),("min",60.0),("h",3600.0),("day",86400.0),("week",604800.0)];
 const AREA:&[(&str,f64)]=&[("m2",1.0),("km2",1_000_000.0),("cm2",0.0001),("mm2",0.000001),("ft2",0.09290304),("acre",4046.8564224),("ha",10000.0)];
 const VOLUME:&[(&str,f64)]=&[("m3",1.0),("L",0.001),("mL",0.000001),("cm3",0.000001),("ft3",0.028316846592),("gal_us",0.003785411784)];
 const SPEED:&[(&str,f64)]=&[("mps",1.0),("kmh",1.0/3.6),("mph",0.44704),("knot",0.5144444444444445),("fps",0.3048)];
 const ANGLE:&[(&str,f64)]=&[("rad",1.0),("deg",std::f64::consts::PI/180.0),("turn",std::f64::consts::TAU)];
-const FREQUENCY:&[(&str,f64)]=&[("Hz",1.0),("kHz",1000.0),("MHz",1_000_000.0),("GHz",1_000_000_000.0)];
-const PRESSURE:&[(&str,f64)]=&[("Pa",1.0),("kPa",1000.0),("MPa",1_000_000.0),("bar",100_000.0),("atm",101_325.0),("psi",6894.757293168)];
-const ENERGY:&[(&str,f64)]=&[("J",1.0),("kJ",1000.0),("MJ",1_000_000.0),("Wh",3600.0),("kWh",3_600_000.0),("cal",4.184),("kcal",4184.0)];
-const POWER:&[(&str,f64)]=&[("W",1.0),("kW",1000.0),("MW",1_000_000.0),("hp",745.6998715822702)];
-// Unit keys are matched case-insensitively, so a table must never contain two
-// keys that differ only by case (e.g. MN and mN): the first would silently win.
-const FORCE:&[(&str,f64)]=&[("N",1.0),("kN",1000.0),("MN",1_000_000.0),("dyn",0.00001),("lbf",4.4482216152605),("kgf",9.80665)];
+const FREQUENCY:&[(&str,f64)]=&[("Hz",1.0),("mHz",0.001),("kHz",1000.0),("MHz",1_000_000.0),("GHz",1_000_000_000.0)];
+const PRESSURE:&[(&str,f64)]=&[("Pa",1.0),("mPa",0.001),("kPa",1000.0),("MPa",1_000_000.0),("bar",100_000.0),("atm",101_325.0),("psi",6894.757293168362)];
+const ENERGY:&[(&str,f64)]=&[("J",1.0),("mJ",0.001),("kJ",1000.0),("MJ",1_000_000.0),("Wh",3600.0),("kWh",3_600_000.0),("cal",4.184),("kcal",4184.0)];
+const POWER:&[(&str,f64)]=&[("W",1.0),("mW",0.001),("kW",1000.0),("MW",1_000_000.0),("hp",745.6998715822702)];
+// Unit keys match exactly first (v2.11); MN and mN may both appear.
+const FORCE:&[(&str,f64)]=&[("N",1.0),("mN",0.001),("kN",1000.0),("MN",1_000_000.0),("dyn",0.00001),("lbf",4.4482216152605),("kgf",9.80665)];
 const TORQUE:&[(&str,f64)]=&[("Nm",1.0),("kNm",1000.0),("lbft",1.3558179483314003),("lbin",0.1129848290276167)];
 const DENSITY:&[(&str,f64)]=&[("kgm3",1.0),("gcm3",1000.0),("gL",1.0),("lbft3",16.018463373960138),("lbin3",27679.90471020312)];
 const FLOW:&[(&str,f64)]=&[("m3s",1.0),("m3h",1.0/3600.0),("Ls",0.001),("Lmin",1.0/60000.0),("gpm",0.0000630901964),("cfm",0.0004719474432)];
@@ -120,21 +119,33 @@ fn series(v:&Value)->Result<Vec<f64>,&'static str>{
 /// Whole-number count argument. Rejects fractions rather than truncating them:
 /// a period index of 2.5 is a caller mistake, not a request to round.
 fn count(v:&Value)->Result<usize,&'static str>{let x=num(v)?;if x<0.0||x.fract()!=0.0||x>1e9{return Err("DOMAIN");}Ok(x as usize)}
-fn compound(args:&[Value])->Result<Value,&'static str>{if args.len()!=4{return Err("ARG");}let p=num(&args[0])?;let r=num(&args[1])?;let n=num(&args[2])?;let t=num(&args[3])?;if n<=0.0{return Err("DOMAIN");}finite(p*(1.0+r/100.0/n).powf(n*t))}
+fn compound(args:&[Value])->Result<Value,&'static str>{if args.len()!=4{return Err("ARG");}let p=num(&args[0])?;let r=num(&args[1])?;let n=num(&args[2])?;let t=num(&args[3])?;if n<=0.0{return Err("DOMAIN");}if 1.0+r/100.0/n<=0.0{return Err("DOMAIN");}finite(p*((n*t)*(r/100.0/n).ln_1p()).exp())} // v2.11: exp(nt log1p(r/n)); base > 0 as PV/FV require
 fn present_value(args:&[Value])->Result<Value,&'static str>{if args.len()!=3{return Err("ARG");}let fv=num(&args[0])?;let r=num(&args[1])?/100.0;let n=num(&args[2])?;if 1.0+r<=0.0{return Err("DOMAIN");}finite(fv/(1.0+r).powf(n))}
-fn future_value(args:&[Value])->Result<Value,&'static str>{if args.len()!=3{return Err("ARG");}let pv=num(&args[0])?;let r=num(&args[1])?/100.0;let n=num(&args[2])?;if 1.0+r<0.0{return Err("DOMAIN");}finite(pv*(1.0+r).powf(n))}
-fn loan_payment(args:&[Value])->Result<Value,&'static str>{if args.len()!=3{return Err("ARG");}let p=num(&args[0])?;let annual=num(&args[1])?/100.0;let months=args[2].as_u64().ok_or("TYPE")? as usize;if months==0{return Err("DOMAIN");}let r=annual/12.0;if r==0.0{return finite(p/months as f64);}let q=(1.0+r).powf(months as f64);finite(p*r*q/(q-1.0))}
-fn cagr(args:&[Value])->Result<Value,&'static str>{if args.len()!=3{return Err("ARG");}let begin=num(&args[0])?;let end=num(&args[1])?;let years=num(&args[2])?;if begin<=0.0||end<0.0||years<=0.0{return Err("DOMAIN");}finite(((end/begin).powf(1.0/years)-1.0)*100.0)}
+fn future_value(args:&[Value])->Result<Value,&'static str>{if args.len()!=3{return Err("ARG");}let pv=num(&args[0])?;let r=num(&args[1])?/100.0;let n=num(&args[2])?;if 1.0+r<0.0{return Err("DOMAIN");}finite(pv*(n*r.ln_1p()).exp())} // v2.11: exp(n log1p(r))
+fn loan_payment(args:&[Value])->Result<Value,&'static str>{if args.len()!=3{return Err("ARG");}let p=num(&args[0])?;let annual=num(&args[1])?/100.0;let m=args[2].as_f64().ok_or("TYPE")?;if m.fract()!=0.0||m<0.0{return Err("TYPE");}let months=m as usize;if months==0{return Err("DOMAIN");}let r=annual/12.0;if 1.0+r<=0.0{return Err("DOMAIN");}if r==0.0{return finite(p/months as f64);}
+    // v2.11: p r / (1 - (1+r)^-n) with the denominator as -expm1(-n log1p(r)): no
+    // cancellation for small n r, and no overflow of (1+r)^n for long terms
+    finite(p*r/(-(-(months as f64)*r.ln_1p()).exp_m1()))}
+fn cagr(args:&[Value])->Result<Value,&'static str>{if args.len()!=3{return Err("ARG");}let begin=num(&args[0])?;let end=num(&args[1])?;let years=num(&args[2])?;if begin<=0.0||end<0.0||years<=0.0{return Err("DOMAIN");}let ratio=end/begin;let l=if (0.5..2.0).contains(&ratio){((end-begin)/begin).ln_1p()}else{ratio.ln()};finite((l/years).exp_m1()*100.0)} // v2.11: expm1(ln(end/begin)/years)
 fn discount(args:&[Value])->Result<Value,&'static str>{if args.len()!=2{return Err("ARG");}let price=num(&args[0])?;let pct=num(&args[1])?;finite(price*(1.0-pct/100.0))}
-fn convert(args:&[Value],table:&[(&str,f64)])->Result<Value,&'static str>{if args.len()!=3{return Err("ARG");}let x=num(&args[0])?;let from=args[1].as_str().ok_or("TYPE")?;let to=args[2].as_str().ok_or("TYPE")?;let f=table.iter().find(|(u,_)|u.eq_ignore_ascii_case(from)).map(|x|x.1).ok_or("UNIT")?;let t=table.iter().find(|(u,_)|u.eq_ignore_ascii_case(to)).map(|x|x.1).ok_or("UNIT")?;finite(x*f/t)}
-fn temp(args:&[Value])->Result<Value,&'static str>{if args.len()!=3{return Err("ARG");}let x=num(&args[0])?;let from=args[1].as_str().ok_or("TYPE")?;let to=args[2].as_str().ok_or("TYPE")?;let c=match from{"C"|"c"=>x,"F"|"f"=>(x-32.0)*5.0/9.0,"K"|"k"=>x-273.15,_=>return Err("UNIT")};let out=match to{"C"|"c"=>c,"F"|"f"=>c*9.0/5.0+32.0,"K"|"k"=>c+273.15,_=>return Err("UNIT")};if (to.eq_ignore_ascii_case("k")&&out<0.0)||(from.eq_ignore_ascii_case("k")&&x<0.0){Err("DOMAIN")}else{finite(out)}}
+fn convert(args:&[Value],table:&[(&str,f64)])->Result<Value,&'static str>{if args.len()!=3{return Err("ARG");}let x=num(&args[0])?;let from=args[1].as_str().ok_or("TYPE")?;let to=args[2].as_str().ok_or("TYPE")?;let f=unit_factor(table,from)?;let t=unit_factor(table,to)?;let y=x*f/t;if y.is_finite(){return Ok(json!(y));}finite(x*(f/t))} // v2.11: x*f overflowed for 1e308 km -> km
+/// v2.11: the exact name first; otherwise a case-insensitive match only when
+/// it is unambiguous. Folding every name read 1 mW as a megawatt, Mg as a
+/// milligram and kb (kilobit) as a kilobyte; now mW, MW, Mg, mg, kb and KB
+/// are distinct units and a name matching two of them by case alone is UNIT.
+fn unit_factor(table:&[(&str,f64)],name:&str)->Result<f64,&'static str>{
+    if let Some((_,f))=table.iter().find(|(u,_)|*u==name){return Ok(*f);}
+    let mut folded=table.iter().filter(|(u,_)|u.eq_ignore_ascii_case(name));
+    match (folded.next(),folded.next()){(Some((_,f)),None)=>Ok(*f),_=>Err("UNIT")}
+}
+fn temp(args:&[Value])->Result<Value,&'static str>{if args.len()!=3{return Err("ARG");}let x=num(&args[0])?;let from=args[1].as_str().ok_or("TYPE")?;let to=args[2].as_str().ok_or("TYPE")?;let c=match from{"C"|"c"=>x,"F"|"f"=>(x-32.0)*5.0/9.0,"K"|"k"=>x-273.15,_=>return Err("UNIT")};let out=match to{"C"|"c"=>c,"F"|"f"=>c*9.0/5.0+32.0,"K"|"k"=>c+273.15,_=>return Err("UNIT")};if (to.eq_ignore_ascii_case("k")&&out<0.0)||(from.eq_ignore_ascii_case("k")&&x<0.0)||c< -273.15-1e-9{Err("DOMAIN")}else{finite(out)}} // v2.11: below absolute zero in any direction (-500 C -> F was -868)
 
 /// Successive percentage changes, compounded in order. [10, -10] on 100 gives
 /// 99, not 100: the second change applies to the already-changed value.
 fn pct_apply(args:&[Value])->Result<Value,&'static str>{if args.len()!=2{return Err("ARG");}let v=num(&args[0])?;let changes=series(&args[1])?;let mut out=v;for c in changes{out*=1.0+c/100.0;}finite(out)}
 
 /// Net present value with the first cash flow at t=0, undiscounted.
-fn npv_at(rate:f64,flows:&[f64])->f64{flows.iter().enumerate().map(|(t,cf)|cf/(1.0+rate).powi(t as i32)).sum()}
+fn npv_at(rate:f64,flows:&[f64])->f64{flows.iter().enumerate().filter(|(_,cf)|**cf!=0.0).map(|(t,cf)|cf/(1.0+rate).powi(t as i32)).sum()} // v2.11: zero flows skipped (0/0 at far t)
 fn npv_op(args:&[Value])->Result<Value,&'static str>{if args.len()!=2{return Err("ARG");}let r=num(&args[0])?/100.0;let flows=series(&args[1])?;if 1.0+r<=0.0{return Err("DOMAIN");}finite(npv_at(r,&flows))}
 
 /// Internal rate of return by bisection: a fixed bracket and a fixed iteration
@@ -145,26 +156,36 @@ fn irr(args:&[Value])->Result<Value,&'static str>{
     if args.len()!=1{return Err("ARG");}
     let flows=series(&args[0])?;
     if flows.len()<2{return Err("DOMAIN");}
-    let (mut lo,mut hi)=(-0.9999_f64,10.0_f64);
-    let (flo,fhi)=(npv_at(lo,&flows),npv_at(hi,&flows));
-    if !flo.is_finite()||!fhi.is_finite(){return Err("NONFINITE");}
-    // No sign change means no root in the bracket: report it rather than
-    // returning whichever endpoint happens to be closer to zero.
-    if flo*fhi>0.0{return Err("NO_CONVERGE");}
+    // v2.11: all-zero flows have every rate as a root (was -99.99).
+    if flows.iter().all(|cf|*cf==0.0){return Err("DOMAIN");}
+    // v2.11: sign changes on a fixed grid of rates, the bracket nearest the
+    // spreadsheet guess of 10 % (Excel's IRR returns the root near its guess:
+    // 10 % for [-100, 230, -132], whose roots are 10 % and 20 %), then a fixed
+    // bisection. The old single bracket [-99.99 %, 1000 %] overflowed for 78+
+    // flows ((1e-4)^t underflows) and could not split two roots.
+    const GRID:[f64;35]=[-0.999,-0.99,-0.95,-0.9,-0.8,-0.7,-0.6,-0.5,-0.4,-0.3,-0.2,-0.1,-0.05,-0.02,-0.01,0.0,0.0001,0.001,0.002,0.005,0.01,0.02,0.05,0.1,0.15,0.2,0.3,0.5,0.75,1.0,1.5,2.0,3.0,5.0,10.0];
+    let vals:Vec<(f64,f64)>=GRID.iter().map(|r|(*r,npv_at(*r,&flows))).filter(|(_,v)|v.is_finite()).collect();
+    let mut best:Option<(f64,f64,f64,f64)>=None; // (distance, lo, hi, f(lo))
+    for (r,v) in &vals{ if *v==0.0{ let d=(r-0.1).abs(); if best.is_none_or(|b|d<b.0){best=Some((d,*r,*r,0.0));} } }
+    for w in vals.windows(2){
+        let ((a,fa),(b,fb))=(w[0],w[1]);
+        if fa*fb<0.0{ let d=((a+b)/2.0-0.1).abs(); if best.is_none_or(|x|d<x.0){best=Some((d,a,b,fa));} }
+    }
+    let Some((_,mut lo,mut hi,flo))=best else{return Err("NO_CONVERGE")};
+    if lo==hi{return finite(lo*100.0);}
     for _ in 0..200{
         let mid=(lo+hi)/2.0;
         if npv_at(mid,&flows)*flo>0.0{lo=mid;}else{hi=mid;}
     }
     finite((lo+hi)/2.0*100.0)
 }
-
 fn annuity_pv(args:&[Value])->Result<Value,&'static str>{
     if args.len()!=3{return Err("ARG");}
     let pmt=num(&args[0])?;let r=num(&args[1])?/100.0;let n=num(&args[2])?;
     if n<0.0{return Err("DOMAIN");}
     if r==0.0{return finite(pmt*n);}
     if 1.0+r<=0.0{return Err("DOMAIN");}
-    finite(pmt*(1.0-(1.0+r).powf(-n))/r)
+    finite(pmt*(-(-n*r.ln_1p()).exp_m1())/r) // v2.11: 1 - (1+r)^-n = -expm1(-n log1p(r))
 }
 fn annuity_fv(args:&[Value])->Result<Value,&'static str>{
     if args.len()!=3{return Err("ARG");}
@@ -172,7 +193,7 @@ fn annuity_fv(args:&[Value])->Result<Value,&'static str>{
     if n<0.0{return Err("DOMAIN");}
     if r==0.0{return finite(pmt*n);}
     if 1.0+r<=0.0{return Err("DOMAIN");}
-    finite(pmt*((1.0+r).powf(n)-1.0)/r)
+    finite(pmt*(n*r.ln_1p()).exp_m1()/r) // v2.11: (1+r)^n - 1 = expm1(n log1p(r))
 }
 
 /// Level monthly payment for a fully amortising loan.
@@ -181,17 +202,23 @@ fn monthly_payment(principal:f64,annual_percent:f64,months:usize)->Result<f64,&'
     let r=annual_percent/100.0/12.0;
     if 1.0+r<=0.0{return Err("DOMAIN");}
     if r==0.0{return Ok(principal/months as f64);}
-    let q=(1.0+r).powi(months as i32);
-    Ok(principal*r*q/(q-1.0))
+    // v2.11: p r / (1 - (1+r)^-n) with -expm1(-n log1p(r))
+    Ok(principal*r/(-(-(months as f64)*r.ln_1p()).exp_m1()))
 }
 /// Outstanding balance after `paid` payments.
 fn balance_after(principal:f64,annual_percent:f64,months:usize,paid:usize)->Result<f64,&'static str>{
     let pmt=monthly_payment(principal,annual_percent,months)?;
     let r=annual_percent/100.0/12.0;
-    if r==0.0{return Ok(principal-pmt*paid as f64);}
-    let q=(1.0+r).powi(paid as i32);
-    Ok(principal*q-pmt*(q-1.0)/r)
+    let _=pmt;
+    if r==0.0{return Ok(principal*((months-paid) as f64)/months as f64);}
+    // v2.11: B_k = P (1 - (1+r)^-(n-k)) / (1 - (1+r)^-n) for r > 0 (and the
+    // mirrored form for r < 0): no difference of large terms, no overflow.
+    let l=r.ln_1p();let (n,k)=(months as f64,paid as f64);
+    if l>=0.0{Ok(principal*(-(-(n-k)*l).exp_m1())/(-(-n*l).exp_m1()))}
+    else{Ok(principal*(k*l).exp()*((n-k)*l).exp_m1()/(n*l).exp_m1())}
 }
+/// expm1(x) - x without cancellation (series below |x| = 1/2).
+fn expm1_minus_x(x:f64)->f64{if x.abs()>=0.5{return x.exp_m1()-x;}let (mut t,mut s,mut k)=(x*x/2.0,0.0f64,2.0f64);while t!=0.0&&t.abs()>f64::EPSILON*s.abs()*0.25{s+=t;k+=1.0;t*=x/k;}s}
 fn loan_balance(args:&[Value])->Result<Value,&'static str>{
     if args.len()!=4{return Err("ARG");}
     let p=num(&args[0])?;let rate=num(&args[1])?;
@@ -203,7 +230,14 @@ fn loan_total_interest(args:&[Value])->Result<Value,&'static str>{
     if args.len()!=3{return Err("ARG");}
     let p=num(&args[0])?;let rate=num(&args[1])?;let months=count(&args[2])?;
     let pmt=monthly_payment(p,rate,months)?;
-    finite(pmt*months as f64-p)
+    let r=rate/100.0/12.0;
+    if r==0.0||1.0+r<=0.0{return finite(pmt*months as f64-p);}
+    // v2.11: n pmt - p = p (n h(L) + g(x)) / (1 - e^-x), L = log1p(r), x = n L,
+    // h(L) = expm1(L) - L, g(x) = x + expm1(-x): no cancellation for small n r
+    // (an annual 1e-6 % was 55 % wrong) and no overflow for long terms.
+    let l=r.ln_1p();let n=months as f64;let x=n*l;
+    let g=expm1_minus_x(-x); // x + expm1(-x)
+    finite(p*(n*expm1_minus_x(l)+g)/(-(-x).exp_m1()))
 }
 /// Interest or principal portion of one scheduled payment, 1-indexed.
 fn amort(args:&[Value],want_interest:bool)->Result<Value,&'static str>{
@@ -217,7 +251,10 @@ fn amort(args:&[Value],want_interest:bool)->Result<Value,&'static str>{
     finite(if want_interest{interest}else{pmt-interest})
 }
 
-fn dep_straight(args:&[Value])->Result<Value,&'static str>{if args.len()!=3{return Err("ARG");}let cost=num(&args[0])?;let salvage=num(&args[1])?;let life=num(&args[2])?;if life<=0.0||salvage>cost{return Err("DOMAIN");}finite((cost-salvage)/life)}
+/// (new - old) / old * 100, on halves when new - old overflows (v2.11:
+/// -1e308 -> 1e308 was NONFINITE, -200 %).
+fn change_pct(old:f64,new:f64)->Result<Value,&'static str>{let y=(new-old)/old*100.0;if y.is_finite(){return Ok(json!(y));}finite((new/2.0-old/2.0)/old*200.0)}
+fn dep_straight(args:&[Value])->Result<Value,&'static str>{if args.len()!=3{return Err("ARG");}let cost=num(&args[0])?;let salvage=num(&args[1])?;let life=num(&args[2])?;if life<=0.0||salvage>cost{return Err("DOMAIN");}let y=(cost-salvage)/life;if y.is_finite(){return Ok(json!(y));}finite(cost/life-salvage/life)}
 /// Double-declining balance for one period, clamped so book value never falls
 /// below salvage -- the clamp is part of the method, not a guard bolted on.
 fn dep_declining(args:&[Value])->Result<Value,&'static str>{
@@ -250,9 +287,9 @@ fn effective_rate(args:&[Value])->Result<Value,&'static str>{
     let nominal=num(&args[0])?/100.0;let n=num(&args[1])?;
     if n<=0.0{return Err("DOMAIN");}
     if 1.0+nominal/n<=0.0{return Err("DOMAIN");}
-    finite(((1.0+nominal/n).powf(n)-1.0)*100.0)
+    finite((n*(nominal/n).ln_1p()).exp_m1()*100.0) // v2.11: expm1(n log1p(r/n)), no cancellation
 }
-fn nominal_rate(args:&[Value])->Result<Value,&'static str>{if args.len()!=2{return Err("ARG");}let effective=num(&args[0])?/100.0;let n=num(&args[1])?;if n<=0.0||1.0+effective<=0.0{return Err("DOMAIN");}finite(n*((1.0+effective).powf(1.0/n)-1.0)*100.0)}
+fn nominal_rate(args:&[Value])->Result<Value,&'static str>{if args.len()!=2{return Err("ARG");}let effective=num(&args[0])?/100.0;let n=num(&args[1])?;if n<=0.0||1.0+effective<=0.0{return Err("DOMAIN");}finite(n*(effective.ln_1p()/n).exp_m1()*100.0)} // v2.11: n expm1(log1p(e)/n)
 
 /// Periods until cumulative inflow covers the initial outlay, interpolated
 /// linearly inside the period that crosses it.
@@ -282,8 +319,10 @@ fn bond_price(args:&[Value])->Result<Value,&'static str>{
     let periods=num(&args[3])?;
     if periods<0.0||1.0+market<=0.0{return Err("DOMAIN");}
     let c=face*coupon;
-    let discounted_face=face/(1.0+market).powf(periods);
-    let coupons=if market==0.0{c*periods}else{c*(1.0-(1.0+market).powf(-periods))/market};
+    // v2.11: exp(-n log1p(m)) and -expm1(-n log1p(m)) (rel 3e-5 at m = 1e-12)
+    let l=market.ln_1p();
+    let discounted_face=face*(-periods*l).exp();
+    let coupons=if market==0.0{c*periods}else{c*(-(-periods*l).exp_m1())/market};
     finite(coupons+discounted_face)
 }
 
@@ -419,9 +458,10 @@ mod tests {
             ("ILLUMINANCE", ILLUMINANCE),
         ] {
             let mut seen = std::collections::HashSet::new();
-            for (unit, _) in table {
-                assert!(seen.insert(unit.to_ascii_lowercase()),
-                        "{name} has two keys differing only by case: {unit}");
+            for (unit, factor) in table {
+                assert!(seen.insert(*unit), "{name} has a duplicate key: {unit}");
+                // exact-first lookup: every key resolves to its own factor
+                assert_eq!(unit_factor(table, unit), Ok(*factor), "{name} {unit}");
             }
         }
     }
