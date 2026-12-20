@@ -1,6 +1,6 @@
 # CURRENT_STATE.md
 
-> Snapshot for Yekaterina v1.5, as of 2026-12-14.
+> Snapshot for Yekaterina v2.11, as of 2026-12-20.
 
 ## Current milestone
 
@@ -11,7 +11,8 @@ v1.5.0 is the published stable release (2026-12-14), the first under the Apache 
 | Item | State |
 |---|---|
 | Published stable | **v2.11.0** (2026-12-20); previous v2.10.0 (2026-12-20) |
-| Development branch | **`dev/v2`** (v1.5 line: `dev/v1.5`) |
+| Development branch | **`dev/v2`**; theme work on short `feat/*` branches, deleted once merged |
+| `main` | carries the full source since 2026-12-20 (PR #57 merged `dev/v2` into the former distribution-only `main`); a release adds `releases/vX.Y.Z/SOURCE_PROVENANCE.txt` on `main`, which triggers the promote workflow |
 | Package metadata | `2.11.0` |
 | MCP initialize identity | `1.0.0` (hash-pinned, see `CLAUDE.md`) |
 | Operations | **1,593** (1,429 + 57 CAD + 107 v2) |
