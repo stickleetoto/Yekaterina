@@ -1,3 +1,16 @@
+# Yekaterina v2.11.0 (2026-12-20)
+
+Theme v2.11, Units, percentages and finance (`docs/THEME_FINANCE.md`). Release notes: `releases/v2.11.0/RELEASE_NOTES.md`. 1,593 operations (no new ones; this theme is fixes); still 3 MCP tools, schema unchanged.
+
+**Fixed (63)**
+- Units: exact names first, case folding only when unambiguous (1 mW was converted as a megawatt, Mg as a milligram, kb as kilobytes); milli, megagram, tonne, bit and kB units; exact psi; no overflow; temperatures below absolute zero refused in every direction.
+- Percentages: overflow in of / change / difference / ROI / margin / straight-line depreciation.
+- Finance: expm1 / log1p forms for effective / nominal / real rates, CAGR, compound, future value, loan payment / balance / total interest / amortization, annuities and bond price; IRR on 78+ flows and two roots; NPV with far zero flows; sibling guards aligned.
+
+**Changed**
+- `unit.*` names: `b` is a bit (was read as a byte), ambiguous spellings such as `mw` are UNIT; `fin.compound` refuses a base 1 + r/n <= 0.
+- Reference file `verify/themes/units_finance.py`, `finance_fixes.py`; held-out discovery gated (top-1 59.1 %, top-5 59.1 %).
+
 # Yekaterina v2.10.0 (2026-12-20)
 
 Theme v2.10, Data, networks, colour and time (`docs/THEME_DATA.md`). Release notes: `releases/v2.10.0/RELEASE_NOTES.md`. **1,583 -> 1,593** operations; still 3 MCP tools, schema unchanged.

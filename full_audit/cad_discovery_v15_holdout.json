@@ -1,0 +1,236 @@
+{
+ "version": "1.5",
+ "note": "Held-out CAD requests, one per operation, written before the yk.find token matcher was tuned on full_audit/cad_discovery_v15.json and not used to tune it. Measured with scripts/measure_cad_discovery.py --queries. Measured once after tuning: top-1 84.2% / top-5 98.2%.",
+ "floor_top1": 0.84,
+ "floor_top5": 0.98,
+ "queries": [
+  [
+   "compute intersection of line AB and line CD",
+   "geo.line_intersection"
+  ],
+  [
+   "check whether two segments cross each other",
+   "geo.segment_intersection"
+  ],
+  [
+   "points where an infinite line meets a circle",
+   "geo.line_circle_intersection"
+  ],
+  [
+   "overlap points of circle A and circle B",
+   "geo.circle_circle_intersection"
+  ],
+  [
+   "find the center and radius of a circle through three given points",
+   "geo.circle_from_3_points"
+  ],
+  [
+   "tangency points on a circle from an outside point",
+   "geo.tangent_points"
+  ],
+  [
+   "corner fillet arc tangent points",
+   "geo.fillet"
+  ],
+  [
+   "nearest point on segment AB to point P",
+   "geo.closest_point_on_segment"
+  ],
+  [
+   "arc from a dxf polyline bulge",
+   "geo.bulge_to_arc"
+  ],
+  [
+   "rotate vertices counterclockwise about a point",
+   "geo.rotate_points"
+  ],
+  [
+   "uniformly scale vertices about a base point",
+   "geo.scale_points"
+  ],
+  [
+   "mirror image of points over a line",
+   "geo.mirror_points"
+  ],
+  [
+   "shift points by a vector",
+   "geo.translate_points"
+  ],
+  [
+   "hole positions on a bolt circle of 100 mm",
+   "geo.bolt_circle"
+  ],
+  [
+   "linear pattern grid of points",
+   "geo.grid_points"
+  ],
+  [
+   "hull around a point cloud",
+   "geo.convex_hull"
+  ],
+  [
+   "angle formed at a vertex by two points",
+   "geo.vertex_angle"
+  ],
+  [
+   "intersection of a line segment with a circular arc",
+   "geo.segment_arc_intersection"
+  ],
+  [
+   "arc to arc intersection points",
+   "geo.arc_arc_intersection"
+  ],
+  [
+   "arc defined by three points",
+   "geo.arc_from_3_points"
+  ],
+  [
+   "endpoints and midpoint of an arc",
+   "geo.arc_endpoints"
+  ],
+  [
+   "point to arc distance",
+   "geo.point_arc_distance"
+  ],
+  [
+   "chamfer points on two edges of a corner",
+   "geo.chamfer"
+  ],
+  [
+   "grow a polygon outline by a distance",
+   "geo.offset_polygon"
+  ],
+  [
+   "offset a path to the left",
+   "geo.offset_polyline"
+  ],
+  [
+   "perimeter of a dxf polyline with bulge arcs",
+   "geo.bulge_polyline_length"
+  ],
+  [
+   "area enclosed by a bulge polyline",
+   "geo.bulge_polyline_area"
+  ],
+  [
+   "perpendicular distance from point to line segment",
+   "geo.point_segment_distance"
+  ],
+  [
+   "gap between two segments in 2d",
+   "geo.segment_distance"
+  ],
+  [
+   "iso 286 IT grade tolerance in microns",
+   "cad.it_tolerance"
+  ],
+  [
+   "upper and lower deviation of shaft class f7",
+   "cad.shaft_limits"
+  ],
+  [
+   "upper and lower deviation of hole class H8",
+   "cad.hole_limits"
+  ],
+  [
+   "clearance or interference for an iso fit",
+   "cad.fit"
+  ],
+  [
+   "worst case and rss stack of dimensions",
+   "cad.tolerance_stack"
+  ],
+  [
+   "millimetres as a fraction of an inch",
+   "unit.mm_to_inch_fraction"
+  ],
+  [
+   "inch fraction text to millimetres",
+   "unit.inch_fraction_to_mm"
+  ],
+  [
+   "express an angle in degrees minutes and seconds",
+   "unit.deg_to_dms"
+  ],
+  [
+   "convert dms angle to decimal degrees",
+   "unit.dms_to_deg"
+  ],
+  [
+   "neutral axis arc length for a bend",
+   "cad.bend_allowance"
+  ],
+  [
+   "bend deduction for 2 mm steel",
+   "cad.bend_deduction"
+  ],
+  [
+   "developed length of sheet metal flanges",
+   "cad.sheet_flat_length"
+  ],
+  [
+   "k-factor from measured bend allowance",
+   "cad.k_factor"
+  ],
+  [
+   "pitch diameter of an iso metric thread",
+   "cad.metric_thread"
+  ],
+  [
+   "iso 273 clearance hole medium series",
+   "cad.clearance_hole"
+  ],
+  [
+   "torque needed for bolt preload",
+   "cad.bolt_torque"
+  ],
+  [
+   "centroid and second moment of a polygon with holes",
+   "geo.polygon_section"
+  ],
+  [
+   "rectangle area moment of inertia and section modulus",
+   "geo.rect_section"
+  ],
+  [
+   "round bar section modulus",
+   "geo.circle_section"
+  ],
+  [
+   "i-beam second moment of area",
+   "geo.i_section"
+  ],
+  [
+   "plane normal from three points",
+   "geo.plane_from_3_points"
+  ],
+  [
+   "signed distance of a point to a plane",
+   "geo.point_plane_distance"
+  ],
+  [
+   "orthogonal projection of a point onto a plane",
+   "geo.project_point_plane"
+  ],
+  [
+   "intersection of a 3d line with a plane",
+   "geo.line_plane_intersection"
+  ],
+  [
+   "line of intersection between two planes",
+   "geo.plane_plane_intersection"
+  ],
+  [
+   "shortest distance between two segments in 3d",
+   "geo.segment_distance3d"
+  ],
+  [
+   "rotate 3d points about an axis through a point",
+   "geo.rotate_points3d"
+  ],
+  [
+   "triangle mesh volume and surface area",
+   "geo.mesh_properties"
+  ]
+ ]
+}

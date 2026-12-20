@@ -1,0 +1,464 @@
+{
+ "version": "1.5",
+ "note": "Natural-language CAD requests, two per v1.5 CAD operation, written as a user would phrase them and not copied from the yk.find phrase table. Measured by scripts/measure_cad_discovery.py: top-1 and top-5 hit rates of yk.find. Tuning set: measured at top-1 51.8% / top-5 52.6% before the word matcher, 100% / 100% after.",
+ "floor_top1": 1.0,
+ "floor_top5": 1.0,
+ "queries": [
+  [
+   "where do these two lines cross",
+   "geo.line_intersection"
+  ],
+  [
+   "find the crossing point of two infinite lines",
+   "geo.line_intersection"
+  ],
+  [
+   "do these two line segments intersect",
+   "geo.segment_intersection"
+  ],
+  [
+   "intersection of two segments",
+   "geo.segment_intersection"
+  ],
+  [
+   "where does a line cut a circle",
+   "geo.line_circle_intersection"
+  ],
+  [
+   "line and circle intersection points",
+   "geo.line_circle_intersection"
+  ],
+  [
+   "where do two circles intersect",
+   "geo.circle_circle_intersection"
+  ],
+  [
+   "intersection points of two circles",
+   "geo.circle_circle_intersection"
+  ],
+  [
+   "circle passing through 3 points",
+   "geo.circle_from_3_points"
+  ],
+  [
+   "circumscribed circle of a triangle",
+   "geo.circle_from_3_points"
+  ],
+  [
+   "tangent points from a point to a circle",
+   "geo.tangent_points"
+  ],
+  [
+   "tangent line from external point to circle",
+   "geo.tangent_points"
+  ],
+  [
+   "fillet two lines with radius 5",
+   "geo.fillet"
+  ],
+  [
+   "round a corner with an arc",
+   "geo.fillet"
+  ],
+  [
+   "closest point on a segment to a point",
+   "geo.closest_point_on_segment"
+  ],
+  [
+   "project a point onto a line segment",
+   "geo.closest_point_on_segment"
+  ],
+  [
+   "convert dxf bulge to arc center and radius",
+   "geo.bulge_to_arc"
+  ],
+  [
+   "polyline bulge value to arc",
+   "geo.bulge_to_arc"
+  ],
+  [
+   "rotate 2d points by an angle",
+   "geo.rotate_points"
+  ],
+  [
+   "rotate a list of points around a pivot",
+   "geo.rotate_points"
+  ],
+  [
+   "scale points about an origin",
+   "geo.scale_points"
+  ],
+  [
+   "enlarge a shape by a factor",
+   "geo.scale_points"
+  ],
+  [
+   "mirror points across a line",
+   "geo.mirror_points"
+  ],
+  [
+   "reflect a shape about an axis",
+   "geo.mirror_points"
+  ],
+  [
+   "translate points by an offset",
+   "geo.translate_points"
+  ],
+  [
+   "move all points by dx dy",
+   "geo.translate_points"
+  ],
+  [
+   "bolt hole circle positions",
+   "geo.bolt_circle"
+  ],
+  [
+   "evenly spaced holes on a pitch circle diameter",
+   "geo.bolt_circle"
+  ],
+  [
+   "rectangular grid of hole positions",
+   "geo.grid_points"
+  ],
+  [
+   "array of points in rows and columns",
+   "geo.grid_points"
+  ],
+  [
+   "convex hull of points",
+   "geo.convex_hull"
+  ],
+  [
+   "smallest convex polygon around points",
+   "geo.convex_hull"
+  ],
+  [
+   "angle between three points at a vertex",
+   "geo.vertex_angle"
+  ],
+  [
+   "interior angle at a corner",
+   "geo.vertex_angle"
+  ],
+  [
+   "where does a segment hit an arc",
+   "geo.segment_arc_intersection"
+  ],
+  [
+   "line segment and arc intersection",
+   "geo.segment_arc_intersection"
+  ],
+  [
+   "intersection of two arcs",
+   "geo.arc_arc_intersection"
+  ],
+  [
+   "where do two arcs cross",
+   "geo.arc_arc_intersection"
+  ],
+  [
+   "arc through start middle and end point",
+   "geo.arc_from_3_points"
+  ],
+  [
+   "three point arc",
+   "geo.arc_from_3_points"
+  ],
+  [
+   "start and end point of an arc",
+   "geo.arc_endpoints"
+  ],
+  [
+   "arc end points from center radius angles",
+   "geo.arc_endpoints"
+  ],
+  [
+   "distance from a point to an arc",
+   "geo.point_arc_distance"
+  ],
+  [
+   "shortest distance point to arc",
+   "geo.point_arc_distance"
+  ],
+  [
+   "chamfer a corner 2 by 3",
+   "geo.chamfer"
+  ],
+  [
+   "bevel corner distances",
+   "geo.chamfer"
+  ],
+  [
+   "offset a closed polygon outward",
+   "geo.offset_polygon"
+  ],
+  [
+   "inset a polygon by 2 mm",
+   "geo.offset_polygon"
+  ],
+  [
+   "offset an open polyline",
+   "geo.offset_polyline"
+  ],
+  [
+   "parallel offset of a polyline path",
+   "geo.offset_polyline"
+  ],
+  [
+   "length of a polyline with bulges",
+   "geo.bulge_polyline_length"
+  ],
+  [
+   "lwpolyline total length",
+   "geo.bulge_polyline_length"
+  ],
+  [
+   "area of a polyline with arc segments",
+   "geo.bulge_polyline_area"
+  ],
+  [
+   "lwpolyline enclosed area",
+   "geo.bulge_polyline_area"
+  ],
+  [
+   "distance from a point to a line segment",
+   "geo.point_segment_distance"
+  ],
+  [
+   "point to segment distance",
+   "geo.point_segment_distance"
+  ],
+  [
+   "minimum distance between two segments",
+   "geo.segment_distance"
+  ],
+  [
+   "clearance between two line segments",
+   "geo.segment_distance"
+  ],
+  [
+   "IT7 tolerance for 25 mm",
+   "cad.it_tolerance"
+  ],
+  [
+   "standard tolerance grade value",
+   "cad.it_tolerance"
+  ],
+  [
+   "g6 shaft limits for 30 mm",
+   "cad.shaft_limits"
+  ],
+  [
+   "shaft tolerance deviation",
+   "cad.shaft_limits"
+  ],
+  [
+   "H7 hole limits",
+   "cad.hole_limits"
+  ],
+  [
+   "hole tolerance deviation for 40 mm",
+   "cad.hole_limits"
+  ],
+  [
+   "H7/g6 fit clearance",
+   "cad.fit"
+  ],
+  [
+   "is H7 p6 an interference fit",
+   "cad.fit"
+  ],
+  [
+   "tolerance stack up worst case",
+   "cad.tolerance_stack"
+  ],
+  [
+   "rss tolerance stackup",
+   "cad.tolerance_stack"
+  ],
+  [
+   "convert mm to fractional inches",
+   "unit.mm_to_inch_fraction"
+  ],
+  [
+   "nearest 1/16 inch for 30 mm",
+   "unit.mm_to_inch_fraction"
+  ],
+  [
+   "convert 1-3/16 inch to mm",
+   "unit.inch_fraction_to_mm"
+  ],
+  [
+   "fractional inch to millimetres",
+   "unit.inch_fraction_to_mm"
+  ],
+  [
+   "decimal degrees to degrees minutes seconds",
+   "unit.deg_to_dms"
+  ],
+  [
+   "convert angle to dms",
+   "unit.deg_to_dms"
+  ],
+  [
+   "degrees minutes seconds to decimal",
+   "unit.dms_to_deg"
+  ],
+  [
+   "dms to decimal degrees",
+   "unit.dms_to_deg"
+  ],
+  [
+   "bend allowance for sheet metal",
+   "cad.bend_allowance"
+  ],
+  [
+   "sheet metal bend allowance 90 degrees",
+   "cad.bend_allowance"
+  ],
+  [
+   "bend deduction",
+   "cad.bend_deduction"
+  ],
+  [
+   "sheet metal bend deduction value",
+   "cad.bend_deduction"
+  ],
+  [
+   "flat pattern length of a bent part",
+   "cad.sheet_flat_length"
+  ],
+  [
+   "blank length for a sheet metal bracket",
+   "cad.sheet_flat_length"
+  ],
+  [
+   "k factor from bend test",
+   "cad.k_factor"
+  ],
+  [
+   "calculate the k factor",
+   "cad.k_factor"
+  ],
+  [
+   "M8 thread dimensions",
+   "cad.metric_thread"
+  ],
+  [
+   "tap drill size for M10",
+   "cad.metric_thread"
+  ],
+  [
+   "clearance hole for M6 screw",
+   "cad.clearance_hole"
+  ],
+  [
+   "bolt hole size for M12",
+   "cad.clearance_hole"
+  ],
+  [
+   "tightening torque for an M10 bolt",
+   "cad.bolt_torque"
+  ],
+  [
+   "bolt torque from preload",
+   "cad.bolt_torque"
+  ],
+  [
+   "section properties of a polygon",
+   "geo.polygon_section"
+  ],
+  [
+   "moment of inertia of an arbitrary cross section",
+   "geo.polygon_section"
+  ],
+  [
+   "rectangular section moment of inertia",
+   "geo.rect_section"
+  ],
+  [
+   "section modulus of a rectangle",
+   "geo.rect_section"
+  ],
+  [
+   "tube section properties",
+   "geo.circle_section"
+  ],
+  [
+   "moment of inertia of a hollow pipe",
+   "geo.circle_section"
+  ],
+  [
+   "I beam section properties",
+   "geo.i_section"
+  ],
+  [
+   "section modulus of an i beam",
+   "geo.i_section"
+  ],
+  [
+   "plane through three points",
+   "geo.plane_from_3_points"
+  ],
+  [
+   "equation of a plane from 3 points",
+   "geo.plane_from_3_points"
+  ],
+  [
+   "distance from point to plane",
+   "geo.point_plane_distance"
+  ],
+  [
+   "how far is a point from a plane",
+   "geo.point_plane_distance"
+  ],
+  [
+   "project a point onto a plane",
+   "geo.project_point_plane"
+  ],
+  [
+   "foot of perpendicular on a plane",
+   "geo.project_point_plane"
+  ],
+  [
+   "where does a line hit a plane",
+   "geo.line_plane_intersection"
+  ],
+  [
+   "line plane intersection point",
+   "geo.line_plane_intersection"
+  ],
+  [
+   "intersection line of two planes",
+   "geo.plane_plane_intersection"
+  ],
+  [
+   "where do two planes meet",
+   "geo.plane_plane_intersection"
+  ],
+  [
+   "distance between two 3d segments",
+   "geo.segment_distance3d"
+  ],
+  [
+   "closest points between skew lines",
+   "geo.segment_distance3d"
+  ],
+  [
+   "rotate points about an arbitrary axis",
+   "geo.rotate_points3d"
+  ],
+  [
+   "3d rotation around an axis",
+   "geo.rotate_points3d"
+  ],
+  [
+   "volume of an stl mesh",
+   "geo.mesh_properties"
+  ],
+  [
+   "mesh centroid and moment of inertia",
+   "geo.mesh_properties"
+  ]
+ ]
+}

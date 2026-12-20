@@ -1,0 +1,279 @@
+{
+ "version": "2.1",
+ "note": "Held-out requests for theme v2.1 Math, written 2026-12-20 before any discovery tuning for the theme, including requests for the operations the theme adds (math.asinh, math.log1p, math.nth_root, alg.primes_up_to, alg.nth_prime, frac.*). Equivalent operations accepted where both compute the same thing. Never use it to tune yk.find. Measured once for v2.1.0: top-1 74.0%, top-5 86.0%.",
+ "floor_top1": 0.74,
+ "floor_top5": 0.86,
+ "queries": [
+  [
+   "square root of 2",
+   "math.sqrt",
+   "sentence"
+  ],
+  [
+   "cube root of a number",
+   "math.cbrt",
+   "sentence"
+  ],
+  [
+   "natural log of x",
+   "math.ln",
+   "sentence"
+  ],
+  [
+   "logarithm base 2",
+   "math.log2",
+   "sentence"
+  ],
+  [
+   "raise a number to a power",
+   "math.pow",
+   "sentence"
+  ],
+  [
+   "round to the nearest integer",
+   "math.round",
+   "sentence"
+  ],
+  [
+   "round down to an integer",
+   "math.floor",
+   "sentence"
+  ],
+  [
+   "arctangent of y over x with quadrant",
+   "math.atan2",
+   "sentence"
+  ],
+  [
+   "convert radians to degrees",
+   "math.rad2deg",
+   "sentence"
+  ],
+  [
+   "length of the hypotenuse of a right triangle",
+   "math.hypot",
+   "sentence"
+  ],
+  [
+   "clamp a value between min and max",
+   "math.clamp",
+   "sentence"
+  ],
+  [
+   "are two floats approximately equal",
+   "math.approx_eq",
+   "sentence"
+  ],
+  [
+   "inverse hyperbolic sine",
+   "math.asinh",
+   "sentence"
+  ],
+  [
+   "log of one plus x for small x",
+   "math.log1p",
+   "sentence"
+  ],
+  [
+   "fifth root of a number",
+   "math.nth_root",
+   "sentence"
+  ],
+  [
+   "convert a binary string to decimal",
+   [
+    "base.to10",
+    "base.convert"
+   ],
+   "sentence"
+  ],
+  [
+   "count the set bits in an integer",
+   "bit.popcount",
+   "sentence"
+  ],
+  [
+   "shift bits left",
+   [
+    "bit.shl",
+    "int.shl"
+   ],
+   "sentence"
+  ],
+  [
+   "is 97 a prime number",
+   "alg.is_prime",
+   "sentence"
+  ],
+  [
+   "prime factorization of 360",
+   "alg.prime_factors",
+   "sentence"
+  ],
+  [
+   "list all primes below 100",
+   "alg.primes_up_to",
+   "sentence"
+  ],
+  [
+   "the 1000th prime number",
+   "alg.nth_prime",
+   "sentence"
+  ],
+  [
+   "greatest common divisor of several numbers",
+   [
+    "alg.gcd_many",
+    "int.gcd"
+   ],
+   "sentence"
+  ],
+  [
+   "modular multiplicative inverse",
+   [
+    "alg.mod_inverse",
+    "int.mod_inverse"
+   ],
+   "sentence"
+  ],
+  [
+   "number of ways to choose 5 from 20",
+   [
+    "alg.combination_exact",
+    "disc.ncr"
+   ],
+   "sentence"
+  ],
+  [
+   "euler phi function of n",
+   "alg.totient",
+   "sentence"
+  ],
+  [
+   "nth fibonacci number",
+   "alg.fibonacci",
+   "sentence"
+  ],
+  [
+   "roots of ax^2 + bx + c",
+   "alg.quadratic_roots",
+   "sentence"
+  ],
+  [
+   "evaluate a polynomial at x",
+   "alg.poly_eval",
+   "sentence"
+  ],
+  [
+   "number of derangements of n items",
+   "disc.derangements",
+   "sentence"
+  ],
+  [
+   "bell number",
+   "disc.bell",
+   "sentence"
+  ],
+  [
+   "add two fractions exactly",
+   "frac.add",
+   "sentence"
+  ],
+  [
+   "simplify the fraction 42/56",
+   "frac.simplify",
+   "sentence"
+  ],
+  [
+   "closest fraction to 3.14159 with small denominator",
+   "frac.from_float",
+   "sentence"
+  ],
+  [
+   "continued fraction expansion of 415/93",
+   "frac.continued_fraction",
+   "sentence"
+  ],
+  [
+   "exact integer square root of a huge number",
+   "int.sqrt",
+   "sentence"
+  ],
+  [
+   "add big integers exactly",
+   "int.add",
+   "sentence"
+  ],
+  [
+   "round a decimal half to even",
+   "dec.round_even",
+   "sentence"
+  ],
+  [
+   "multiply exact decimals",
+   "dec.mul",
+   "sentence"
+  ],
+  [
+   "factorial",
+   "alg.factorial",
+   "keyword"
+  ],
+  [
+   "lcm",
+   [
+    "alg.lcm_many",
+    "int.lcm"
+   ],
+   "keyword"
+  ],
+  [
+   "hyperbolic tangent",
+   "math.tanh",
+   "keyword"
+  ],
+  [
+   "atanh",
+   "math.atanh",
+   "keyword"
+  ],
+  [
+   "expm1",
+   "math.expm1",
+   "keyword"
+  ],
+  [
+   "prime sieve",
+   "alg.primes_up_to",
+   "keyword"
+  ],
+  [
+   "fraction multiply",
+   "frac.mul",
+   "keyword"
+  ],
+  [
+   "fraction to decimal",
+   "frac.to_decimal",
+   "keyword"
+  ],
+  [
+   "bitwise xor",
+   "bit.xor",
+   "keyword"
+  ],
+  [
+   "catalan number",
+   "alg.catalan",
+   "keyword"
+  ],
+  [
+   "mod pow",
+   [
+    "alg.mod_pow",
+    "int.mod_pow"
+   ],
+   "keyword"
+  ]
+ ]
+}

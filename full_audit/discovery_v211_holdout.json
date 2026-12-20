@@ -1,0 +1,128 @@
+{
+ "version": "2.1.1",
+ "note": "Held-out requests for theme v2.1.1 Math (number theory, fractions, radix), written 2026-12-20 before any discovery measurement or tuning for these operations. Never use it to tune yk.find. First measured at top-1 58.3%, top-5 75.0% while base.convert_fraction's summary contained the example 'binary 101.101 to decimal 5.625', which the request 'convert binary 101.101 to decimal' repeats (same author). That example also made base.convert_fraction outrank base.to10 for an integer request in discovery_v2_math_holdout.json (a regression seen there, so that one request is no longer blind). The released summary has no example; measured once on it before release: top-1 54.2%, top-5 70.8%; gated at this level.",
+ "floor_top1": 0.541,
+ "floor_top5": 0.708,
+ "queries": [
+  [
+   "add two big numbers modulo m",
+   "int.mod_add",
+   "sentence"
+  ],
+  [
+   "(a + b) mod m",
+   "int.mod_add",
+   "sentence"
+  ],
+  [
+   "subtract modulo a large modulus",
+   "int.mod_sub",
+   "sentence"
+  ],
+  [
+   "multiply two huge integers mod p",
+   "int.mod_mul",
+   "sentence"
+  ],
+  [
+   "modular multiplication",
+   "int.mod_mul",
+   "keyword"
+  ],
+  [
+   "square root modulo a prime",
+   "int.mod_sqrt",
+   "sentence"
+  ],
+  [
+   "solve x^2 = a mod p",
+   "int.mod_sqrt",
+   "sentence"
+  ],
+  [
+   "tonelli shanks",
+   "int.mod_sqrt",
+   "keyword"
+  ],
+  [
+   "chinese remainder theorem",
+   "int.crt",
+   "keyword"
+  ],
+  [
+   "find x that leaves remainder 2 mod 3 and 3 mod 5",
+   "int.crt",
+   "sentence"
+  ],
+  [
+   "solve a system of congruences",
+   "int.crt",
+   "sentence"
+  ],
+  [
+   "carmichael function of n",
+   "alg.carmichael",
+   "sentence"
+  ],
+  [
+   "reduced totient",
+   "alg.carmichael",
+   "keyword"
+  ],
+  [
+   "fraction from continued fraction terms",
+   "frac.from_continued_fraction",
+   "sentence"
+  ],
+  [
+   "convergent of a continued fraction [3; 7, 15, 1]",
+   "frac.from_continued_fraction",
+   "sentence"
+  ],
+  [
+   "raise a fraction to a power",
+   "frac.pow",
+   "sentence"
+  ],
+  [
+   "(2/3)^5 exactly",
+   "frac.pow",
+   "sentence"
+  ],
+  [
+   "which fraction is bigger 3/7 or 5/12",
+   "frac.cmp",
+   "sentence"
+  ],
+  [
+   "compare two fractions",
+   "frac.cmp",
+   "keyword"
+  ],
+  [
+   "convert binary 101.101 to decimal",
+   "base.convert_fraction",
+   "sentence"
+  ],
+  [
+   "decimal 0.1 in binary with fractional digits",
+   "base.convert_fraction",
+   "sentence"
+  ],
+  [
+   "is 18446744073709551557 prime",
+   "alg.is_prime",
+   "sentence"
+  ],
+  [
+   "factorize a 19 digit number",
+   "alg.prime_factors",
+   "sentence"
+  ],
+  [
+   "euler phi of a large number",
+   "alg.totient",
+   "sentence"
+  ]
+ ]
+}
