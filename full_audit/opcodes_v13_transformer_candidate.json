@@ -1,0 +1,23 @@
+{
+  "version": "v1.3-transformer-native",
+  "note": "Native transformer surface promoted through the v1.3 aggregate registry while the byte-stable v1.2 registry remains preserved as the 1410-op baseline.",
+  "count": 15,
+  "registry_status": "registered",
+  "opcodes": [
+    "xfmr.bh_field_strength",
+    "xfmr.magnetizing_current_bh",
+    "xfmr.core_loss_specific_interp",
+    "xfmr.core_loss_from_grid",
+    "xfmr.winding_geometry",
+    "xfmr.skin_depth",
+    "xfmr.thermal_two_node",
+    "xfmr.rogowski_factor",
+    "xfmr.effective_leakage_height",
+    "xfmr.leakage_inductance_concentric",
+    "xfmr.leakage_reactance_concentric",
+    "xfmr.dowell_foil_ac_factor",
+    "xfmr.harmonic_copper_loss",
+    "xfmr.candidate_evaluate",
+    "xfmr.candidate_rank"
+  ]
+}

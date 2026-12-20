@@ -1,0 +1,136 @@
+{
+ "version": "2.7",
+ "note": "Held-out requests for theme v2.7 Electrical (elec, eng electrical and the operations v2.7 adds), written 2026-12-20 before any discovery measurement or tuning for the theme. Never use it to tune yk.find. Measured once for v2.7.0: top-1 81.8%, top-5 86.4% (sentences 85.0%).",
+ "floor_top1": 0.818,
+ "floor_top5": 0.863,
+ "queries": [
+  [
+   "impedance of a resistor inductor and capacitor in series at 50 hz",
+   "elec.series_rlc_impedance",
+   "sentence"
+  ],
+  [
+   "equivalent impedance of complex impedances in parallel",
+   "elec.parallel_impedance",
+   "sentence"
+  ],
+  [
+   "real and reactive power from voltage current and phase angle",
+   "elec.ac_power",
+   "sentence"
+  ],
+  [
+   "power of a three phase motor from line voltage current and power factor",
+   "elec.three_phase_power",
+   "sentence"
+  ],
+  [
+   "voltage across a charging capacitor after some time",
+   "elec.rc_transient",
+   "sentence"
+  ],
+  [
+   "current in an inductor after switching on",
+   "elec.rl_transient",
+   "sentence"
+  ],
+  [
+   "is my rlc circuit underdamped or overdamped",
+   "elec.rlc_damping",
+   "sentence"
+  ],
+  [
+   "quality factor of a series resonant circuit",
+   "elec.rlc_damping",
+   "sentence"
+  ],
+  [
+   "diameter of 12 gauge wire",
+   "elec.awg_diameter",
+   "sentence"
+  ],
+  [
+   "which awg is a 2.5 mm2 cable",
+   "elec.mm2_to_awg",
+   "sentence"
+  ],
+  [
+   "nearest standard resistor value",
+   "elec.e_series_nearest",
+   "sentence"
+  ],
+  [
+   "how wide should a pcb trace be for 2 amps",
+   "elec.pcb_trace_width",
+   "sentence"
+  ],
+  [
+   "resistance of two resistors in parallel",
+   [
+    "elec.parallel_two",
+    "eng.resistance_parallel"
+   ],
+   "sentence"
+  ],
+  [
+   "output voltage of a voltage divider",
+   [
+    "elec.voltage_divider",
+    "eng.voltage_divider"
+   ],
+   "sentence"
+  ],
+  [
+   "resonant frequency of an lc circuit",
+   [
+    "elec.resonant_frequency",
+    "elec.rlc_damping"
+   ],
+   "sentence"
+  ],
+  [
+   "capacitive reactance at a frequency",
+   [
+    "elec.xc",
+    "eng.reactance_capacitive"
+   ],
+   "sentence"
+  ],
+  [
+   "energy stored in a capacitor",
+   [
+    "elec.capacitor_energy",
+    "eng.energy_capacitor"
+   ],
+   "sentence"
+  ],
+  [
+   "secondary voltage of a transformer from the turns ratio",
+   "elec.transformer_voltage",
+   "sentence"
+  ],
+  [
+   "time constant of an rc circuit",
+   [
+    "elec.rc_tau",
+    "eng.rc_tau"
+   ],
+   "sentence"
+  ],
+  [
+   "force between two point charges",
+   "elec.coulomb_force",
+   "sentence"
+  ],
+  [
+   "e24 series value",
+   "elec.e_series_nearest",
+   "keyword"
+  ],
+  [
+   "ipc-2221 trace width",
+   "elec.pcb_trace_width",
+   "keyword"
+  ]
+ ]
+}
