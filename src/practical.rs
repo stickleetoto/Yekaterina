@@ -60,7 +60,7 @@ fn run(op: &str, args: &[Value]) -> Result<Value, &'static str> {
         "fin.rule72"=>{let r=one(args)?;if r<=0.0{Err("DOMAIN")}else{finite(72.0/r)}},
         "fin.payback_period"=>payback_period(args),
         "fin.bond_price"=>bond_price(args),
-        "fin.real_rate"=>{let(nominal,inflation)=two(args)?;let i=inflation/100.0;if 1.0+i<=0.0{return Err("DOMAIN");}finite(((1.0+nominal/100.0)/(1.0+i)-1.0)*100.0)},
+        "fin.real_rate"=>{let(nominal,inflation)=two(args)?;let i=inflation/100.0;if 1.0+i<=0.0{return Err("DOMAIN");}finite((nominal/100.0-i)/(1.0+i)*100.0)}, // v2.11: (n - i)/(1 + i), no cancellation
         "unit.length"=>convert(args,LENGTH),
         "unit.mass"=>convert(args,MASS),
         "unit.data"=>convert(args,DATA),
@@ -119,11 +119,14 @@ fn series(v:&Value)->Result<Vec<f64>,&'static str>{
 /// Whole-number count argument. Rejects fractions rather than truncating them:
 /// a period index of 2.5 is a caller mistake, not a request to round.
 fn count(v:&Value)->Result<usize,&'static str>{let x=num(v)?;if x<0.0||x.fract()!=0.0||x>1e9{return Err("DOMAIN");}Ok(x as usize)}
-fn compound(args:&[Value])->Result<Value,&'static str>{if args.len()!=4{return Err("ARG");}let p=num(&args[0])?;let r=num(&args[1])?;let n=num(&args[2])?;let t=num(&args[3])?;if n<=0.0{return Err("DOMAIN");}finite(p*(1.0+r/100.0/n).powf(n*t))}
+fn compound(args:&[Value])->Result<Value,&'static str>{if args.len()!=4{return Err("ARG");}let p=num(&args[0])?;let r=num(&args[1])?;let n=num(&args[2])?;let t=num(&args[3])?;if n<=0.0{return Err("DOMAIN");}if 1.0+r/100.0/n<=0.0{return Err("DOMAIN");}finite(p*((n*t)*(r/100.0/n).ln_1p()).exp())} // v2.11: exp(nt log1p(r/n)); base > 0 as PV/FV require
 fn present_value(args:&[Value])->Result<Value,&'static str>{if args.len()!=3{return Err("ARG");}let fv=num(&args[0])?;let r=num(&args[1])?/100.0;let n=num(&args[2])?;if 1.0+r<=0.0{return Err("DOMAIN");}finite(fv/(1.0+r).powf(n))}
-fn future_value(args:&[Value])->Result<Value,&'static str>{if args.len()!=3{return Err("ARG");}let pv=num(&args[0])?;let r=num(&args[1])?/100.0;let n=num(&args[2])?;if 1.0+r<0.0{return Err("DOMAIN");}finite(pv*(1.0+r).powf(n))}
-fn loan_payment(args:&[Value])->Result<Value,&'static str>{if args.len()!=3{return Err("ARG");}let p=num(&args[0])?;let annual=num(&args[1])?/100.0;let months=args[2].as_u64().ok_or("TYPE")? as usize;if months==0{return Err("DOMAIN");}let r=annual/12.0;if r==0.0{return finite(p/months as f64);}let q=(1.0+r).powf(months as f64);finite(p*r*q/(q-1.0))}
-fn cagr(args:&[Value])->Result<Value,&'static str>{if args.len()!=3{return Err("ARG");}let begin=num(&args[0])?;let end=num(&args[1])?;let years=num(&args[2])?;if begin<=0.0||end<0.0||years<=0.0{return Err("DOMAIN");}finite(((end/begin).powf(1.0/years)-1.0)*100.0)}
+fn future_value(args:&[Value])->Result<Value,&'static str>{if args.len()!=3{return Err("ARG");}let pv=num(&args[0])?;let r=num(&args[1])?/100.0;let n=num(&args[2])?;if 1.0+r<0.0{return Err("DOMAIN");}finite(pv*(n*r.ln_1p()).exp())} // v2.11: exp(n log1p(r))
+fn loan_payment(args:&[Value])->Result<Value,&'static str>{if args.len()!=3{return Err("ARG");}let p=num(&args[0])?;let annual=num(&args[1])?/100.0;let m=args[2].as_f64().ok_or("TYPE")?;if m.fract()!=0.0||m<0.0{return Err("TYPE");}let months=m as usize;if months==0{return Err("DOMAIN");}let r=annual/12.0;if 1.0+r<=0.0{return Err("DOMAIN");}if r==0.0{return finite(p/months as f64);}
+    // v2.11: p r / (1 - (1+r)^-n) with the denominator as -expm1(-n log1p(r)): no
+    // cancellation for small n r, and no overflow of (1+r)^n for long terms
+    finite(p*r/(-(-(months as f64)*r.ln_1p()).exp_m1()))}
+fn cagr(args:&[Value])->Result<Value,&'static str>{if args.len()!=3{return Err("ARG");}let begin=num(&args[0])?;let end=num(&args[1])?;let years=num(&args[2])?;if begin<=0.0||end<0.0||years<=0.0{return Err("DOMAIN");}let ratio=end/begin;let l=if (0.5..2.0).contains(&ratio){((end-begin)/begin).ln_1p()}else{ratio.ln()};finite((l/years).exp_m1()*100.0)} // v2.11: expm1(ln(end/begin)/years)
 fn discount(args:&[Value])->Result<Value,&'static str>{if args.len()!=2{return Err("ARG");}let price=num(&args[0])?;let pct=num(&args[1])?;finite(price*(1.0-pct/100.0))}
 fn convert(args:&[Value],table:&[(&str,f64)])->Result<Value,&'static str>{if args.len()!=3{return Err("ARG");}let x=num(&args[0])?;let from=args[1].as_str().ok_or("TYPE")?;let to=args[2].as_str().ok_or("TYPE")?;let f=unit_factor(table,from)?;let t=unit_factor(table,to)?;let y=x*f/t;if y.is_finite(){return Ok(json!(y));}finite(x*(f/t))} // v2.11: x*f overflowed for 1e308 km -> km
 /// v2.11: the exact name first; otherwise a case-insensitive match only when
@@ -172,7 +175,7 @@ fn annuity_pv(args:&[Value])->Result<Value,&'static str>{
     if n<0.0{return Err("DOMAIN");}
     if r==0.0{return finite(pmt*n);}
     if 1.0+r<=0.0{return Err("DOMAIN");}
-    finite(pmt*(1.0-(1.0+r).powf(-n))/r)
+    finite(pmt*(-(-n*r.ln_1p()).exp_m1())/r) // v2.11: 1 - (1+r)^-n = -expm1(-n log1p(r))
 }
 fn annuity_fv(args:&[Value])->Result<Value,&'static str>{
     if args.len()!=3{return Err("ARG");}
@@ -180,7 +183,7 @@ fn annuity_fv(args:&[Value])->Result<Value,&'static str>{
     if n<0.0{return Err("DOMAIN");}
     if r==0.0{return finite(pmt*n);}
     if 1.0+r<=0.0{return Err("DOMAIN");}
-    finite(pmt*((1.0+r).powf(n)-1.0)/r)
+    finite(pmt*(n*r.ln_1p()).exp_m1()/r) // v2.11: (1+r)^n - 1 = expm1(n log1p(r))
 }
 
 /// Level monthly payment for a fully amortising loan.
@@ -261,9 +264,9 @@ fn effective_rate(args:&[Value])->Result<Value,&'static str>{
     let nominal=num(&args[0])?/100.0;let n=num(&args[1])?;
     if n<=0.0{return Err("DOMAIN");}
     if 1.0+nominal/n<=0.0{return Err("DOMAIN");}
-    finite(((1.0+nominal/n).powf(n)-1.0)*100.0)
+    finite((n*(nominal/n).ln_1p()).exp_m1()*100.0) // v2.11: expm1(n log1p(r/n)), no cancellation
 }
-fn nominal_rate(args:&[Value])->Result<Value,&'static str>{if args.len()!=2{return Err("ARG");}let effective=num(&args[0])?/100.0;let n=num(&args[1])?;if n<=0.0||1.0+effective<=0.0{return Err("DOMAIN");}finite(n*((1.0+effective).powf(1.0/n)-1.0)*100.0)}
+fn nominal_rate(args:&[Value])->Result<Value,&'static str>{if args.len()!=2{return Err("ARG");}let effective=num(&args[0])?/100.0;let n=num(&args[1])?;if n<=0.0||1.0+effective<=0.0{return Err("DOMAIN");}finite(n*(effective.ln_1p()/n).exp_m1()*100.0)} // v2.11: n expm1(log1p(e)/n)
 
 /// Periods until cumulative inflow covers the initial outlay, interpolated
 /// linearly inside the period that crosses it.
