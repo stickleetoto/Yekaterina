@@ -87,7 +87,7 @@ fn run(op: &str, args: &[Value]) -> Result<Value, &'static str> {
 
 const LENGTH:&[(&str,f64)]=&[("m",1.0),("km",1000.0),("cm",0.01),("mm",0.001),("in",0.0254),("ft",0.3048),("yd",0.9144),("mi",1609.344)];
 const MASS:&[(&str,f64)]=&[("kg",1.0),("g",0.001),("mg",0.000001),("Mg",1000.0),("t",1000.0),("lb",0.45359237),("oz",0.028349523125)];
-const DATA:&[(&str,f64)]=&[("B",1.0),("KB",1000.0),("MB",1_000_000.0),("GB",1_000_000_000.0),("TB",1_000_000_000_000.0),("KiB",1024.0),("MiB",1_048_576.0),("GiB",1_073_741_824.0),("TiB",1_099_511_627_776.0),("bit",0.125),("b",0.125),("kb",125.0),("Kb",125.0),("Mb",125_000.0),("Gb",125_000_000.0),("Tb",125_000_000_000.0)];
+const DATA:&[(&str,f64)]=&[("B",1.0),("KB",1000.0),("kB",1000.0),("MB",1_000_000.0),("GB",1_000_000_000.0),("TB",1_000_000_000_000.0),("KiB",1024.0),("MiB",1_048_576.0),("GiB",1_073_741_824.0),("TiB",1_099_511_627_776.0),("bit",0.125),("b",0.125),("kb",125.0),("Kb",125.0),("Mb",125_000.0),("Gb",125_000_000.0),("Tb",125_000_000_000.0)];
 const TIME:&[(&str,f64)]=&[("s",1.0),("ms",0.001),("us",0.000001),("ns",0.000000001),("min",60.0),("h",3600.0),("day",86400.0),("week",604800.0)];
 const AREA:&[(&str,f64)]=&[("m2",1.0),("km2",1_000_000.0),("cm2",0.0001),("mm2",0.000001),("ft2",0.09290304),("acre",4046.8564224),("ha",10000.0)];
 const VOLUME:&[(&str,f64)]=&[("m3",1.0),("L",0.001),("mL",0.000001),("cm3",0.000001),("ft3",0.028316846592),("gal_us",0.003785411784)];
@@ -126,14 +126,14 @@ fn loan_payment(args:&[Value])->Result<Value,&'static str>{if args.len()!=3{retu
 fn cagr(args:&[Value])->Result<Value,&'static str>{if args.len()!=3{return Err("ARG");}let begin=num(&args[0])?;let end=num(&args[1])?;let years=num(&args[2])?;if begin<=0.0||end<0.0||years<=0.0{return Err("DOMAIN");}finite(((end/begin).powf(1.0/years)-1.0)*100.0)}
 fn discount(args:&[Value])->Result<Value,&'static str>{if args.len()!=2{return Err("ARG");}let price=num(&args[0])?;let pct=num(&args[1])?;finite(price*(1.0-pct/100.0))}
 fn convert(args:&[Value],table:&[(&str,f64)])->Result<Value,&'static str>{if args.len()!=3{return Err("ARG");}let x=num(&args[0])?;let from=args[1].as_str().ok_or("TYPE")?;let to=args[2].as_str().ok_or("TYPE")?;let f=unit_factor(table,from)?;let t=unit_factor(table,to)?;let y=x*f/t;if y.is_finite(){return Ok(json!(y));}finite(x*(f/t))} // v2.11: x*f overflowed for 1e308 km -> km
-/// v2.11: the exact name first; a case-insensitive match only when it cannot
-/// change an SI prefix or bits into bytes. Folding every name read 1 mW as a
-/// megawatt, Mg as a milligram and kb (kilobit) as a kilobyte.
+/// v2.11: the exact name first; otherwise a case-insensitive match only when
+/// it is unambiguous. Folding every name read 1 mW as a megawatt, Mg as a
+/// milligram and kb (kilobit) as a kilobyte; now mW, MW, Mg, mg, kb and KB
+/// are distinct units and a name matching two of them by case alone is UNIT.
 fn unit_factor(table:&[(&str,f64)],name:&str)->Result<f64,&'static str>{
     if let Some((_,f))=table.iter().find(|(u,_)|*u==name){return Ok(*f);}
-    let sensitive=|c:char|matches!(c,'m'|'M'|'b'|'B'|'p'|'P'|'g'|'G');
-    table.iter().find(|(u,_)|u.len()==name.len()&&u.chars().zip(name.chars()).all(|(a,b)|a==b||(a.eq_ignore_ascii_case(&b)&&!sensitive(a))))
-        .map(|x|x.1).ok_or("UNIT")
+    let mut folded=table.iter().filter(|(u,_)|u.eq_ignore_ascii_case(name));
+    match (folded.next(),folded.next()){(Some((_,f)),None)=>Ok(*f),_=>Err("UNIT")}
 }
 fn temp(args:&[Value])->Result<Value,&'static str>{if args.len()!=3{return Err("ARG");}let x=num(&args[0])?;let from=args[1].as_str().ok_or("TYPE")?;let to=args[2].as_str().ok_or("TYPE")?;let c=match from{"C"|"c"=>x,"F"|"f"=>(x-32.0)*5.0/9.0,"K"|"k"=>x-273.15,_=>return Err("UNIT")};let out=match to{"C"|"c"=>c,"F"|"f"=>c*9.0/5.0+32.0,"K"|"k"=>c+273.15,_=>return Err("UNIT")};if (to.eq_ignore_ascii_case("k")&&out<0.0)||(from.eq_ignore_ascii_case("k")&&x<0.0)||c< -273.15-1e-9{Err("DOMAIN")}else{finite(out)}} // v2.11: below absolute zero in any direction (-500 C -> F was -868)
 
