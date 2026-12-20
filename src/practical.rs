@@ -135,7 +135,7 @@ fn unit_factor(table:&[(&str,f64)],name:&str)->Result<f64,&'static str>{
     table.iter().find(|(u,_)|u.len()==name.len()&&u.chars().zip(name.chars()).all(|(a,b)|a==b||(a.eq_ignore_ascii_case(&b)&&!sensitive(a))))
         .map(|x|x.1).ok_or("UNIT")
 }
-fn temp(args:&[Value])->Result<Value,&'static str>{if args.len()!=3{return Err("ARG");}let x=num(&args[0])?;let from=args[1].as_str().ok_or("TYPE")?;let to=args[2].as_str().ok_or("TYPE")?;let c=match from{"C"|"c"=>x,"F"|"f"=>(x-32.0)*5.0/9.0,"K"|"k"=>x-273.15,_=>return Err("UNIT")};let out=match to{"C"|"c"=>c,"F"|"f"=>c*9.0/5.0+32.0,"K"|"k"=>c+273.15,_=>return Err("UNIT")};if (to.eq_ignore_ascii_case("k")&&out<0.0)||(from.eq_ignore_ascii_case("k")&&x<0.0){Err("DOMAIN")}else{finite(out)}}
+fn temp(args:&[Value])->Result<Value,&'static str>{if args.len()!=3{return Err("ARG");}let x=num(&args[0])?;let from=args[1].as_str().ok_or("TYPE")?;let to=args[2].as_str().ok_or("TYPE")?;let c=match from{"C"|"c"=>x,"F"|"f"=>(x-32.0)*5.0/9.0,"K"|"k"=>x-273.15,_=>return Err("UNIT")};let out=match to{"C"|"c"=>c,"F"|"f"=>c*9.0/5.0+32.0,"K"|"k"=>c+273.15,_=>return Err("UNIT")};if (to.eq_ignore_ascii_case("k")&&out<0.0)||(from.eq_ignore_ascii_case("k")&&x<0.0)||c< -273.15-1e-9{Err("DOMAIN")}else{finite(out)}} // v2.11: below absolute zero in any direction (-500 C -> F was -868)
 
 /// Successive percentage changes, compounded in order. [10, -10] on 100 gives
 /// 99, not 100: the second change applies to the already-changed value.
