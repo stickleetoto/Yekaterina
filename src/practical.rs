@@ -145,7 +145,7 @@ fn temp(args:&[Value])->Result<Value,&'static str>{if args.len()!=3{return Err("
 fn pct_apply(args:&[Value])->Result<Value,&'static str>{if args.len()!=2{return Err("ARG");}let v=num(&args[0])?;let changes=series(&args[1])?;let mut out=v;for c in changes{out*=1.0+c/100.0;}finite(out)}
 
 /// Net present value with the first cash flow at t=0, undiscounted.
-fn npv_at(rate:f64,flows:&[f64])->f64{flows.iter().enumerate().map(|(t,cf)|cf/(1.0+rate).powi(t as i32)).sum()}
+fn npv_at(rate:f64,flows:&[f64])->f64{flows.iter().enumerate().filter(|(_,cf)|**cf!=0.0).map(|(t,cf)|cf/(1.0+rate).powi(t as i32)).sum()} // v2.11: zero flows skipped (0/0 at far t)
 fn npv_op(args:&[Value])->Result<Value,&'static str>{if args.len()!=2{return Err("ARG");}let r=num(&args[0])?/100.0;let flows=series(&args[1])?;if 1.0+r<=0.0{return Err("DOMAIN");}finite(npv_at(r,&flows))}
 
 /// Internal rate of return by bisection: a fixed bracket and a fixed iteration
@@ -156,19 +156,29 @@ fn irr(args:&[Value])->Result<Value,&'static str>{
     if args.len()!=1{return Err("ARG");}
     let flows=series(&args[0])?;
     if flows.len()<2{return Err("DOMAIN");}
-    let (mut lo,mut hi)=(-0.9999_f64,10.0_f64);
-    let (flo,fhi)=(npv_at(lo,&flows),npv_at(hi,&flows));
-    if !flo.is_finite()||!fhi.is_finite(){return Err("NONFINITE");}
-    // No sign change means no root in the bracket: report it rather than
-    // returning whichever endpoint happens to be closer to zero.
-    if flo*fhi>0.0{return Err("NO_CONVERGE");}
+    // v2.11: all-zero flows have every rate as a root (was -99.99).
+    if flows.iter().all(|cf|*cf==0.0){return Err("DOMAIN");}
+    // v2.11: sign changes on a fixed grid of rates, the bracket nearest the
+    // spreadsheet guess of 10 % (Excel's IRR returns the root near its guess:
+    // 10 % for [-100, 230, -132], whose roots are 10 % and 20 %), then a fixed
+    // bisection. The old single bracket [-99.99 %, 1000 %] overflowed for 78+
+    // flows ((1e-4)^t underflows) and could not split two roots.
+    const GRID:[f64;35]=[-0.999,-0.99,-0.95,-0.9,-0.8,-0.7,-0.6,-0.5,-0.4,-0.3,-0.2,-0.1,-0.05,-0.02,-0.01,0.0,0.0001,0.001,0.002,0.005,0.01,0.02,0.05,0.1,0.15,0.2,0.3,0.5,0.75,1.0,1.5,2.0,3.0,5.0,10.0];
+    let vals:Vec<(f64,f64)>=GRID.iter().map(|r|(*r,npv_at(*r,&flows))).filter(|(_,v)|v.is_finite()).collect();
+    let mut best:Option<(f64,f64,f64,f64)>=None; // (distance, lo, hi, f(lo))
+    for (r,v) in &vals{ if *v==0.0{ let d=(r-0.1).abs(); if best.is_none_or(|b|d<b.0){best=Some((d,*r,*r,0.0));} } }
+    for w in vals.windows(2){
+        let ((a,fa),(b,fb))=(w[0],w[1]);
+        if fa*fb<0.0{ let d=((a+b)/2.0-0.1).abs(); if best.is_none_or(|x|d<x.0){best=Some((d,a,b,fa));} }
+    }
+    let Some((_,mut lo,mut hi,flo))=best else{return Err("NO_CONVERGE")};
+    if lo==hi{return finite(lo*100.0);}
     for _ in 0..200{
         let mid=(lo+hi)/2.0;
         if npv_at(mid,&flows)*flo>0.0{lo=mid;}else{hi=mid;}
     }
     finite((lo+hi)/2.0*100.0)
 }
-
 fn annuity_pv(args:&[Value])->Result<Value,&'static str>{
     if args.len()!=3{return Err("ARG");}
     let pmt=num(&args[0])?;let r=num(&args[1])?/100.0;let n=num(&args[2])?;
