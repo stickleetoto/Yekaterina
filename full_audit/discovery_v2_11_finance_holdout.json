@@ -1,0 +1,121 @@
+{
+ "version": "2.11",
+ "note": "Held-out requests for theme v2.11 Units, percentages and finance (unit, pct, fin), written 2026-12-20 before any discovery measurement or tuning for the theme. Never use it to tune yk.find.",
+ "floor_top1": 0.0,
+ "floor_top5": 0.0,
+ "queries": [
+  [
+   "convert 5 miles to kilometres",
+   "unit.length",
+   "sentence"
+  ],
+  [
+   "how many milliwatts in a watt",
+   "unit.power",
+   "sentence"
+  ],
+  [
+   "convert psi to kilopascal",
+   "unit.pressure",
+   "sentence"
+  ],
+  [
+   "100 fahrenheit in celsius",
+   "unit.temp",
+   "sentence"
+  ],
+  [
+   "convert megabits to megabytes",
+   "unit.data",
+   "sentence"
+  ],
+  [
+   "what is 15 percent of 240",
+   "pct.of",
+   "sentence"
+  ],
+  [
+   "percentage change from 80 to 100",
+   "pct.change",
+   "sentence"
+  ],
+  [
+   "monthly payment on a 30 year mortgage",
+   "fin.loan_payment",
+   "sentence"
+  ],
+  [
+   "total interest paid over the life of a loan",
+   "fin.loan_total_interest",
+   "sentence"
+  ],
+  [
+   "remaining balance after 5 years of payments",
+   "fin.loan_balance",
+   "sentence"
+  ],
+  [
+   "internal rate of return of these cash flows",
+   "fin.irr",
+   "sentence"
+  ],
+  [
+   "net present value at 8 percent",
+   "fin.npv",
+   "sentence"
+  ],
+  [
+   "future value of an investment with compound interest",
+   [
+    "fin.compound",
+    "fin.future_value"
+   ],
+   "sentence"
+  ],
+  [
+   "present value of an annuity",
+   "fin.annuity_pv",
+   "sentence"
+  ],
+  [
+   "effective annual rate from a nominal rate compounded monthly",
+   "fin.effective_rate",
+   "sentence"
+  ],
+  [
+   "compound annual growth rate between two values",
+   "fin.cagr",
+   "sentence"
+  ],
+  [
+   "price of a bond given coupon and yield",
+   "fin.bond_price",
+   "sentence"
+  ],
+  [
+   "real interest rate after inflation",
+   "fin.real_rate",
+   "sentence"
+  ],
+  [
+   "straight line depreciation per year",
+   "fin.depreciation_straight",
+   "sentence"
+  ],
+  [
+   "profit margin from cost and price",
+   "fin.margin",
+   "sentence"
+  ],
+  [
+   "irr",
+   "fin.irr",
+   "keyword"
+  ],
+  [
+   "amortization schedule interest",
+   "fin.amort_interest",
+   "keyword"
+  ]
+ ]
+}
