@@ -4,15 +4,15 @@
 
 ## Current milestone
 
-**v2.10.0 released** (theme: Data, networks, colour and time, `docs/THEME_DATA.md`). Development line `dev/v2`; next theme v2.11 Units, percentages and finance (`docs/ROADMAP.md`).
+**v2.11.0 released** (theme: Units, percentages and finance, `docs/THEME_FINANCE.md`). Development line `dev/v2`; next theme v2.12 Signals and control (`docs/ROADMAP.md`).
 
 v1.5.0 is the published stable release (2026-12-14), the first under the Apache License 2.0. v1.5 is developed openly on public `dev/*` branches of this repository under the Apache License 2.0. The earlier plan to move post-v1.4 development to a private commercial line was dropped on 2026-12-10.
 
 | Item | State |
 |---|---|
-| Published stable | **v2.10.0** (2026-12-20); previous v2.9.0 (2026-12-20) |
+| Published stable | **v2.11.0** (2026-12-20); previous v2.10.0 (2026-12-20) |
 | Development branch | **`dev/v2`** (v1.5 line: `dev/v1.5`) |
-| Package metadata | `2.10.0` |
+| Package metadata | `2.11.0` |
 | MCP initialize identity | `1.0.0` (hash-pinned, see `CLAUDE.md`) |
 | Operations | **1,593** (1,429 + 57 CAD + 107 v2) |
 | MCP tools | **3** — `yk.compute`, `yk.find`, `yk.spec` |
