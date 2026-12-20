@@ -23,9 +23,9 @@ pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> 
 
 fn run(op: &str, args: &[Value]) -> Result<Value, &'static str> {
     match op {
-        "pct.of"=>{let(a,p)=two(args)?;finite(a*p/100.0)},
-        "pct.change"=>{let(old,new)=two(args)?;if old==0.0{Err("DIV0")}else{finite((new-old)/old*100.0)}},
-        "pct.diff"=>{let(a,b)=two(args)?;let avg=(a.abs()+b.abs())/2.0;if avg==0.0{Err("DIV0")}else{finite((a-b).abs()/avg*100.0)}},
+        "pct.of"=>{let(a,p)=two(args)?;let y=a*p/100.0;if y.is_finite(){Ok(json!(y))}else{finite(a*(p/100.0))}},
+        "pct.change"=>{let(old,new)=two(args)?;if old==0.0{Err("DIV0")}else{change_pct(old,new)}},
+        "pct.diff"=>{let(a,b)=two(args)?;let avg=a.abs()/2.0+b.abs()/2.0;if avg==0.0{Err("DIV0")}else{finite((a/2.0-b/2.0).abs()/avg*200.0)}},
         "pct.increase"=>{let(v,p)=two(args)?;finite(v*(1.0+p/100.0))},
         "pct.decrease"=>{let(v,p)=two(args)?;finite(v*(1.0-p/100.0))},
         "pct.ratio"=>{let(part,whole)=two(args)?;if whole==0.0{Err("DIV0")}else{finite(part/whole*100.0)}},
@@ -37,7 +37,7 @@ fn run(op: &str, args: &[Value]) -> Result<Value, &'static str> {
         "fin.present_value"=>present_value(args),
         "fin.future_value"=>future_value(args),
         "fin.loan_payment"=>loan_payment(args),
-        "fin.roi"=>{let(a,b)=two(args)?;if a==0.0{Err("DIV0")}else{finite((b-a)/a*100.0)}},
+        "fin.roi"=>{let(a,b)=two(args)?;if a==0.0{Err("DIV0")}else{change_pct(a,b)}},
         "fin.cagr"=>cagr(args),
         "fin.discount"=>discount(args),
         "fin.npv"=>npv_op(args),
@@ -53,7 +53,7 @@ fn run(op: &str, args: &[Value]) -> Result<Value, &'static str> {
         "fin.depreciation_declining"=>dep_declining(args),
         "fin.depreciation_syd"=>dep_syd(args),
         "fin.break_even_units"=>break_even_units(args),
-        "fin.margin"=>{let(cost,price)=two(args)?;if price==0.0{Err("DIV0")}else{finite((price-cost)/price*100.0)}},
+        "fin.margin"=>{let(cost,price)=two(args)?;if price==0.0{Err("DIV0")}else{change_pct(price,cost).map(|v|json!(-v.as_f64().unwrap_or(f64::NAN)))}},
         "fin.markup"=>{let(cost,price)=two(args)?;if cost==0.0{Err("DIV0")}else{finite((price-cost)/cost*100.0)}},
         "fin.effective_rate"=>effective_rate(args),
         "fin.nominal_rate"=>nominal_rate(args),
@@ -225,7 +225,10 @@ fn amort(args:&[Value],want_interest:bool)->Result<Value,&'static str>{
     finite(if want_interest{interest}else{pmt-interest})
 }
 
-fn dep_straight(args:&[Value])->Result<Value,&'static str>{if args.len()!=3{return Err("ARG");}let cost=num(&args[0])?;let salvage=num(&args[1])?;let life=num(&args[2])?;if life<=0.0||salvage>cost{return Err("DOMAIN");}finite((cost-salvage)/life)}
+/// (new - old) / old * 100, on halves when new - old overflows (v2.11:
+/// -1e308 -> 1e308 was NONFINITE, -200 %).
+fn change_pct(old:f64,new:f64)->Result<Value,&'static str>{let y=(new-old)/old*100.0;if y.is_finite(){return Ok(json!(y));}finite((new/2.0-old/2.0)/old*200.0)}
+fn dep_straight(args:&[Value])->Result<Value,&'static str>{if args.len()!=3{return Err("ARG");}let cost=num(&args[0])?;let salvage=num(&args[1])?;let life=num(&args[2])?;if life<=0.0||salvage>cost{return Err("DOMAIN");}let y=(cost-salvage)/life;if y.is_finite(){return Ok(json!(y));}finite(cost/life-salvage/life)}
 /// Double-declining balance for one period, clamped so book value never falls
 /// below salvage -- the clamp is part of the method, not a guard bolted on.
 fn dep_declining(args:&[Value])->Result<Value,&'static str>{
