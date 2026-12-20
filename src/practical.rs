@@ -60,7 +60,7 @@ fn run(op: &str, args: &[Value]) -> Result<Value, &'static str> {
         "fin.rule72"=>{let r=one(args)?;if r<=0.0{Err("DOMAIN")}else{finite(72.0/r)}},
         "fin.payback_period"=>payback_period(args),
         "fin.bond_price"=>bond_price(args),
-        "fin.real_rate"=>{let(nominal,inflation)=two(args)?;let i=inflation/100.0;if 1.0+i<=0.0{return Err("DOMAIN");}finite((nominal/100.0-i)/(1.0+i)*100.0)}, // v2.11: (n - i)/(1 + i), no cancellation
+        "fin.real_rate"=>{let(nominal,inflation)=two(args)?;let i=inflation/100.0;if 1.0+i<=0.0{return Err("DOMAIN");}finite((nominal-inflation)/(100.0+inflation)*100.0)}, // v2.11: (n - i)/(1 + i) on the percentages (exact difference)
         "unit.length"=>convert(args,LENGTH),
         "unit.mass"=>convert(args,MASS),
         "unit.data"=>convert(args,DATA),
@@ -319,8 +319,10 @@ fn bond_price(args:&[Value])->Result<Value,&'static str>{
     let periods=num(&args[3])?;
     if periods<0.0||1.0+market<=0.0{return Err("DOMAIN");}
     let c=face*coupon;
-    let discounted_face=face/(1.0+market).powf(periods);
-    let coupons=if market==0.0{c*periods}else{c*(1.0-(1.0+market).powf(-periods))/market};
+    // v2.11: exp(-n log1p(m)) and -expm1(-n log1p(m)) (rel 3e-5 at m = 1e-12)
+    let l=market.ln_1p();
+    let discounted_face=face*(-periods*l).exp();
+    let coupons=if market==0.0{c*periods}else{c*(-(-periods*l).exp_m1())/market};
     finite(coupons+discounted_face)
 }
 
