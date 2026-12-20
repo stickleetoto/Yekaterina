@@ -202,17 +202,23 @@ fn monthly_payment(principal:f64,annual_percent:f64,months:usize)->Result<f64,&'
     let r=annual_percent/100.0/12.0;
     if 1.0+r<=0.0{return Err("DOMAIN");}
     if r==0.0{return Ok(principal/months as f64);}
-    let q=(1.0+r).powi(months as i32);
-    Ok(principal*r*q/(q-1.0))
+    // v2.11: p r / (1 - (1+r)^-n) with -expm1(-n log1p(r))
+    Ok(principal*r/(-(-(months as f64)*r.ln_1p()).exp_m1()))
 }
 /// Outstanding balance after `paid` payments.
 fn balance_after(principal:f64,annual_percent:f64,months:usize,paid:usize)->Result<f64,&'static str>{
     let pmt=monthly_payment(principal,annual_percent,months)?;
     let r=annual_percent/100.0/12.0;
-    if r==0.0{return Ok(principal-pmt*paid as f64);}
-    let q=(1.0+r).powi(paid as i32);
-    Ok(principal*q-pmt*(q-1.0)/r)
+    let _=pmt;
+    if r==0.0{return Ok(principal*((months-paid) as f64)/months as f64);}
+    // v2.11: B_k = P (1 - (1+r)^-(n-k)) / (1 - (1+r)^-n) for r > 0 (and the
+    // mirrored form for r < 0): no difference of large terms, no overflow.
+    let l=r.ln_1p();let (n,k)=(months as f64,paid as f64);
+    if l>=0.0{Ok(principal*(-(-(n-k)*l).exp_m1())/(-(-n*l).exp_m1()))}
+    else{Ok(principal*(k*l).exp()*((n-k)*l).exp_m1()/(n*l).exp_m1())}
 }
+/// expm1(x) - x without cancellation (series below |x| = 1/2).
+fn expm1_minus_x(x:f64)->f64{if x.abs()>=0.5{return x.exp_m1()-x;}let (mut t,mut s,mut k)=(x*x/2.0,0.0f64,2.0f64);while t!=0.0&&t.abs()>f64::EPSILON*s.abs()*0.25{s+=t;k+=1.0;t*=x/k;}s}
 fn loan_balance(args:&[Value])->Result<Value,&'static str>{
     if args.len()!=4{return Err("ARG");}
     let p=num(&args[0])?;let rate=num(&args[1])?;
@@ -224,7 +230,14 @@ fn loan_total_interest(args:&[Value])->Result<Value,&'static str>{
     if args.len()!=3{return Err("ARG");}
     let p=num(&args[0])?;let rate=num(&args[1])?;let months=count(&args[2])?;
     let pmt=monthly_payment(p,rate,months)?;
-    finite(pmt*months as f64-p)
+    let r=rate/100.0/12.0;
+    if r==0.0||1.0+r<=0.0{return finite(pmt*months as f64-p);}
+    // v2.11: n pmt - p = p (n h(L) + g(x)) / (1 - e^-x), L = log1p(r), x = n L,
+    // h(L) = expm1(L) - L, g(x) = x + expm1(-x): no cancellation for small n r
+    // (an annual 1e-6 % was 55 % wrong) and no overflow for long terms.
+    let l=r.ln_1p();let n=months as f64;let x=n*l;
+    let g=expm1_minus_x(-x); // x + expm1(-x)
+    finite(p*(n*expm1_minus_x(l)+g)/(-(-x).exp_m1()))
 }
 /// Interest or principal portion of one scheduled payment, 1-indexed.
 fn amort(args:&[Value],want_interest:bool)->Result<Value,&'static str>{
