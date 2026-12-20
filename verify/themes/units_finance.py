@@ -1072,7 +1072,9 @@ _CANCEL = ("cancellation: the closed form computes q = (1+r)^n with powf/powi fr
            "eps / r in q - 1, i.e. it is amplified by q / (q - 1) ~ 1 / (n r) when n r is small. "
            "Fix: q - 1 = expm1(n * log1p(r)) (and 1 - q^-1 = -expm1(-n * log1p(r))).")
 
-KNOWN_DEFECTS = [
+# Found by this file, fixed in v2.11 and now checked by verify/themes/finance_fixes.py.
+# Kept as the record.
+FIXED_IN_V2_11 = [
     # --- unit factors ---------------------------------------------------------------------------------------
     ("unit.pressure", [1, "psi", "Pa"], ("ok", 6894.757293168), float(_PSI),
      "practical.rs PRESSURE: psi = 6894.757293168, a 13-significant-digit truncation of lbf / in^2 = "
@@ -1243,6 +1245,9 @@ KNOWN_DEFECTS = [
 ]
 
 # Cases pinned above are not repeated in CASES / ERRORS (they would fail by construction).
-_KD = {(op, repr(a)) for op, a, *_ in KNOWN_DEFECTS}
+_KD = {(op, repr(a)) for op, a, *_ in FIXED_IN_V2_11}
 CASES[:] = [c for c in CASES if (c[0], repr(c[1])) not in _KD]
 ERRORS[:] = [e for e in ERRORS if (e[0], repr(e[1])) not in _KD]
+
+# All fixed in v2.11.
+KNOWN_DEFECTS = []
