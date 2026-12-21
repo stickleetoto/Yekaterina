@@ -75,6 +75,13 @@ pub fn eval(expr: &str, vars: &HashMap<String, f64>) -> Result<f64, &'static str
     Ok(v)
 }
 
+/// v2.14: every intermediate value must be finite. Before, only the final
+/// value was checked, so an overflow could vanish silently: 1/(1e308*10) was
+/// 0.0. Underflow to zero is not an error (1/(1e-200*1e-200) stays DIV0).
+fn finite(x: f64) -> Result<f64, &'static str> {
+    if x.is_finite() { Ok(x) } else { Err("NONFINITE") }
+}
+
 struct Parser<'a> {
     bytes: &'a [u8],
     pos: usize,
@@ -88,8 +95,8 @@ impl<'a> Parser<'a> {
             let mut v = p.parse_term()?;
             loop {
                 p.skip_ws();
-                if p.eat(b'+') { v += p.parse_term()?; }
-                else if p.eat(b'-') { v -= p.parse_term()?; }
+                if p.eat(b'+') { v = finite(v + p.parse_term()?)?; }
+                else if p.eat(b'-') { v = finite(v - p.parse_term()?)?; }
                 else { break; }
             }
             Ok(v)
@@ -100,11 +107,11 @@ impl<'a> Parser<'a> {
         let mut v = self.parse_power()?;
         loop {
             self.skip_ws();
-            if self.eat(b'*') { v *= self.parse_power()?; }
+            if self.eat(b'*') { v = finite(v * self.parse_power()?)?; }
             else if self.eat(b'/') {
                 let rhs = self.parse_power()?;
                 if rhs == 0.0 { return Err("DIV0"); }
-                v /= rhs;
+                v = finite(v / rhs)?;
             } else if self.eat(b'%') {
                 let rhs = self.parse_power()?;
                 if rhs == 0.0 { return Err("DIV0"); }
@@ -120,7 +127,7 @@ impl<'a> Parser<'a> {
             p.skip_ws();
             if p.eat(b'^') {
                 let right = p.parse_power()?;
-                Ok(left.powf(right))
+                finite(left.powf(right))
             } else {
                 Ok(left)
             }
@@ -165,7 +172,7 @@ impl<'a> Parser<'a> {
             self.pos += 1;
         }
         let s = std::str::from_utf8(&self.bytes[start..self.pos]).map_err(|_| "EXPR")?;
-        s.parse::<f64>().map_err(|_| "EXPR")
+        finite(s.parse::<f64>().map_err(|_| "EXPR")?)
     }
 
     /// Borrows the identifier out of the source expression instead of copying
