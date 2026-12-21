@@ -368,6 +368,13 @@ fn step2(zeta: f64, wn: f64, t: f64) -> f64 {
     if t == 0.0 {
         return 0.0;
     }
+    // near t = 0 the closed form cancels (1 - (1 - x^2/2 ...)); its Taylor
+    // series in x = wn t: x^2/2 - zeta x^3/3 + (4 zeta^2 - 1) x^4/24
+    // + zeta (1 - 2 zeta^2) x^5/30
+    let x = wn * t;
+    if x * zeta.max(1.0) < 1e-4 {
+        return x * x * (0.5 + x * (-zeta / 3.0 + x * ((4.0 * zeta * zeta - 1.0) / 24.0 + x * zeta * (1.0 - 2.0 * zeta * zeta) / 30.0)));
+    }
     if zeta < 1.0 {
         let wd = wn * ((1.0 - zeta) * (1.0 + zeta)).sqrt();
         let u = wd * t;
@@ -376,7 +383,8 @@ fn step2(zeta: f64, wn: f64, t: f64) -> f64 {
     } else if zeta == 1.0 {
         1.0 - (-wn * t).exp() * (1.0 + wn * t)
     } else {
-        let q = ((zeta - 1.0) * (zeta + 1.0)).sqrt();
+        // sqrt(zeta^2 - 1) without squaring zeta (1e200 overflowed)
+        let q = zeta * ((1.0 - 1.0 / zeta) * (1.0 + 1.0 / zeta)).sqrt();
         let u = wn * q * t;
         if u < 1.0 {
             1.0 - (-zeta * wn * t).exp() * (u.cosh() + zeta * wn * t * sinc_t(u, true))
@@ -415,57 +423,68 @@ fn crossing(f: &dyn Fn(f64) -> f64, level: f64, mut lo: f64, mut hi: f64) -> f64
 
 /// {overshoot_pct, peak_time, rise_time, settling_time} of the unit step response:
 /// rise 10 % -> 90 %, settling into +-2 % for good (null when it never settles).
+/// Computed in normalised time x = wn t (every time scales as 1/wn).
 fn second_order_metrics(args: &[Value]) -> Result<Value, &'static str> {
     if args.len() != 2 {
         return Err("ARG");
     }
     let (zeta, wn) = second_order_args(args)?;
-    let y = |t: f64| step2(zeta, wn, t);
-    // an upper bound past the first passage through a level, by doubling
-    let first_above = |level: f64| {
-        let mut hi = 1.0 / wn;
+    let y = |x: f64| step2(zeta, 1.0, x);
+    let s = ((1.0 - zeta) * (1.0 + zeta)).max(0.0).sqrt();
+    let peak = if zeta < 1.0 { PI / s } else { f64::INFINITY };
+    // first passage through a level: bracket by doubling, then bisect on the
+    // increasing part before the first peak
+    let first_above = |level: f64| -> f64 {
+        let mut hi = 1.0f64;
         while y(hi) < level {
             hi *= 2.0;
-            if hi > 1e300 {
+            if !hi.is_finite() {
                 return f64::NAN;
             }
         }
-        // the first crossing lies before the first time y >= level at a doubling
-        // step; refine on [0, hi], where y is increasing up to the first peak
-        let peak = if zeta < 1.0 { PI / (wn * ((1.0 - zeta) * (1.0 + zeta)).sqrt()) } else { f64::INFINITY };
         crossing(&y, level, 0.0, hi.min(peak))
     };
-    let t10 = first_above(0.1);
-    let t90 = first_above(0.9);
+    let per = |x: f64| -> Result<Value, &'static str> {
+        let t = x / wn;
+        if t.is_finite() { Ok(json!(t)) } else { Err("NONFINITE") }
+    };
+    let rise = per(first_above(0.9) - first_above(0.1))?;
     let (overshoot, peak_time) = if zeta < 1.0 {
-        let s = ((1.0 - zeta) * (1.0 + zeta)).sqrt();
-        (json!(100.0 * (-zeta * PI / s).exp()), json!(PI / (wn * s)))
+        (json!(100.0 * (-zeta * PI / s).exp()), per(PI / s)?)
     } else {
         (json!(0.0), Value::Null)
     };
     let settling = if zeta == 0.0 {
         Value::Null
     } else if zeta < 1.0 {
-        // extrema at t_k = k pi / wd with |y - 1| = M^k, M = e^{-zeta pi / s}
-        let s = ((1.0 - zeta) * (1.0 + zeta)).sqrt();
-        let m = (-zeta * PI / s).exp();
-        let wd = wn * s;
-        let k_last = if m >= 0.02 { (0.02f64.ln() / m.ln()).floor() as i64 } else { 0 };
-        if k_last == 0 {
-            json!(first_above(0.98))
+        // extrema at x_k = k pi / s with |y - 1| = M^k, ln M = -zeta pi / s
+        // (formed directly: exp then ln lost digits near zeta = 0)
+        let ln_m = -zeta * PI / s;
+        let k = (0.02f64.ln() / ln_m).floor(); // largest k with M^k >= 0.02 (an f64: k can exceed i64)
+        if k < 1.0 {
+            per(first_above(0.98))?
         } else {
-            let (a, b) = (k_last as f64 * PI / wd, (k_last + 1) as f64 * PI / wd);
-            let above = k_last % 2 == 1; // odd extrema overshoot above 1
-            let level = if above { 1.02 } else { 0.98 };
-            json!(crossing(&y, level, a, b))
+            // within (x_k, x_k+1): y - 1 = -(-1)^k e^{-zeta x} (cos(s d) + zeta/s sin(s d)),
+            // d = x - x_k, with the parity taken exactly instead of cos of a huge phase
+            let xk = k * PI / s;
+            let dev = |d: f64| {
+                let (sn, cs) = (s * d).sin_cos();
+                (-zeta * (xk + d)).exp() * (cs + zeta / s * sn) // |y - 1| up to sign
+            };
+            let (mut lo, mut hi) = (0.0f64, PI / s);
+            for _ in 0..200 {
+                let mid = 0.5 * (lo + hi);
+                if dev(mid).abs() >= 0.02 && dev(mid) > 0.0 { lo = mid } else { hi = mid }
+            }
+            per(xk + 0.5 * (lo + hi))?
         }
     } else {
-        json!(first_above(0.98))
+        per(first_above(0.98))?
     };
     Ok(object(vec![
         ("overshoot_pct", overshoot),
         ("peak_time", peak_time),
-        ("rise_time", json!(finite(t90 - t10)?)),
+        ("rise_time", rise),
         ("settling_time", settling),
     ]))
 }
@@ -498,21 +517,6 @@ fn pid_step(args: &[Value]) -> Result<Value, &'static str> {
     ]))
 }
 
-/// Bode response of num(s)/den(s) at angular frequencies w (rad/s):
-/// {magnitude_db, phase_deg} with the phase unwrapped along w (as scipy.signal.bode).
-fn bode(args: &[Value]) -> Result<Value, &'static str> {
-    if args.len() != 3 {
-        return Err("ARG");
-    }
-    let n = array(&args[0])?;
-    let d = array(&args[1])?;
-    if d.iter().all(|x| *x == 0.0) {
-        return Err("DOMAIN");
-    }
-    let w = array(&args[2])?;
-    let (mut mag, mut ph) = (Vec::new(), Vec::new());
-    let mut prev: Option<f64> = None;
-    for wv in w {
 /// x = m 2^e with |m| in [0.5, 1) (0 for 0).
 fn frexp(x: f64) -> (f64, i32) {
     if x == 0.0 || !x.is_finite() {
@@ -579,9 +583,24 @@ fn poly_jw(c: &[f64], w: f64) -> Scaled {
     acc
 }
 
+/// Bode response of num(s)/den(s) at angular frequencies w (rad/s):
+/// {magnitude_db, phase_deg} with the phase unwrapped along w (as scipy.signal.bode).
+/// Magnitudes in the log domain, so 1/(s + 1) at w = 1e300 is -6000 dB, -90 deg.
+fn bode(args: &[Value]) -> Result<Value, &'static str> {
+    if args.len() != 3 {
+        return Err("ARG");
+    }
+    let n = array(&args[0])?;
+    let d = array(&args[1])?;
+    if d.iter().all(|x| *x == 0.0) {
+        return Err("DOMAIN");
+    }
+    let w = array(&args[2])?;
+    let (mut mag, mut ph) = (Vec::new(), Vec::new());
+    let mut prev: Option<f64> = None;
+    for wv in w {
         if wv < 0.0 {
             return Err("DOMAIN");
-/// Magnitudes in the log domain, so 1/(s + 1) at w = 1e300 is -6000 dB, -90 deg.
         }
         let nn = poly_jw(&n, wv);
         let dd = poly_jw(&d, wv);
