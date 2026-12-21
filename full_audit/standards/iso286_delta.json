@@ -1,0 +1,302 @@
+{
+ "table_id": "iso286_delta",
+ "standard": "IS 919 (Part 1) : 1993",
+ "edition": "1993 (identical adoption of ISO 286-1:1988)",
+ "iso_equivalent": "ISO 286-1:1988",
+ "source_url": "https://law.resource.org/pub/in/bis/S01/is.919.1.1993.pdf",
+ "source_file": "src_pdfs_B/is.919.1.1993.pdf",
+ "table_number": "Table 3 (right-hand columns) - Values for Δ, standard tolerance grades IT3..IT8",
+ "pages": "printed page 15 (PDF page 20)",
+ "units": "micrometres (um)",
+ "rounding_note": "Values as printed (decimal comma converted to point).",
+ "size_step_convention": "over lower up to and including upper, main steps (Δ cells are merged over each main step in the source); first step [0,3]",
+ "columns": [
+  "size_step",
+  "IT3",
+  "IT4",
+  "IT5",
+  "IT6",
+  "IT7",
+  "IT8",
+  "note"
+ ],
+ "rows": [
+  {
+   "size_step": [
+    0,
+    3
+   ],
+   "IT3": 0,
+   "IT4": 0,
+   "IT5": 0,
+   "IT6": 0,
+   "IT7": 0,
+   "IT8": 0,
+   "note": null
+  },
+  {
+   "size_step": [
+    3,
+    6
+   ],
+   "IT3": 1,
+   "IT4": 1.5,
+   "IT5": 1,
+   "IT6": 3,
+   "IT7": 4,
+   "IT8": 6,
+   "note": null
+  },
+  {
+   "size_step": [
+    6,
+    10
+   ],
+   "IT3": 1,
+   "IT4": 1.5,
+   "IT5": 2,
+   "IT6": 3,
+   "IT7": 6,
+   "IT8": 7,
+   "note": null
+  },
+  {
+   "size_step": [
+    10,
+    18
+   ],
+   "IT3": 1,
+   "IT4": 2,
+   "IT5": 3,
+   "IT6": 3,
+   "IT7": 7,
+   "IT8": 9,
+   "note": null
+  },
+  {
+   "size_step": [
+    18,
+    30
+   ],
+   "IT3": 1.5,
+   "IT4": 2,
+   "IT5": 3,
+   "IT6": 4,
+   "IT7": 8,
+   "IT8": 12,
+   "note": null
+  },
+  {
+   "size_step": [
+    30,
+    50
+   ],
+   "IT3": 1.5,
+   "IT4": 3,
+   "IT5": 4,
+   "IT6": 5,
+   "IT7": 9,
+   "IT8": 14,
+   "note": null
+  },
+  {
+   "size_step": [
+    50,
+    80
+   ],
+   "IT3": 2,
+   "IT4": 3,
+   "IT5": 5,
+   "IT6": 6,
+   "IT7": 11,
+   "IT8": 16,
+   "note": null
+  },
+  {
+   "size_step": [
+    80,
+    120
+   ],
+   "IT3": 2,
+   "IT4": 4,
+   "IT5": 5,
+   "IT6": 7,
+   "IT7": 13,
+   "IT8": 19,
+   "note": null
+  },
+  {
+   "size_step": [
+    120,
+    180
+   ],
+   "IT3": 3,
+   "IT4": 4,
+   "IT5": 6,
+   "IT6": 7,
+   "IT7": 15,
+   "IT8": 23,
+   "note": null
+  },
+  {
+   "size_step": [
+    180,
+    250
+   ],
+   "IT3": 3,
+   "IT4": 4,
+   "IT5": 6,
+   "IT6": 9,
+   "IT7": 17,
+   "IT8": 26,
+   "note": null
+  },
+  {
+   "size_step": [
+    250,
+    315
+   ],
+   "IT3": 4,
+   "IT4": 4,
+   "IT5": 7,
+   "IT6": 9,
+   "IT7": 20,
+   "IT8": 29,
+   "note": null
+  },
+  {
+   "size_step": [
+    315,
+    400
+   ],
+   "IT3": 4,
+   "IT4": 5,
+   "IT5": 7,
+   "IT6": 11,
+   "IT7": 21,
+   "IT8": 32,
+   "note": null
+  },
+  {
+   "size_step": [
+    400,
+    500
+   ],
+   "IT3": 5,
+   "IT4": 5,
+   "IT5": 7,
+   "IT6": 13,
+   "IT7": 23,
+   "IT8": 34,
+   "note": null
+  },
+  {
+   "size_step": [
+    500,
+    630
+   ],
+   "IT3": null,
+   "IT4": null,
+   "IT5": null,
+   "IT6": null,
+   "IT7": null,
+   "IT8": null,
+   "note": "blank in source (no Δ printed above 500 mm)"
+  },
+  {
+   "size_step": [
+    630,
+    800
+   ],
+   "IT3": null,
+   "IT4": null,
+   "IT5": null,
+   "IT6": null,
+   "IT7": null,
+   "IT8": null,
+   "note": "blank in source (no Δ printed above 500 mm)"
+  },
+  {
+   "size_step": [
+    800,
+    1000
+   ],
+   "IT3": null,
+   "IT4": null,
+   "IT5": null,
+   "IT6": null,
+   "IT7": null,
+   "IT8": null,
+   "note": "blank in source (no Δ printed above 500 mm)"
+  },
+  {
+   "size_step": [
+    1000,
+    1250
+   ],
+   "IT3": null,
+   "IT4": null,
+   "IT5": null,
+   "IT6": null,
+   "IT7": null,
+   "IT8": null,
+   "note": "blank in source (no Δ printed above 500 mm)"
+  },
+  {
+   "size_step": [
+    1250,
+    1600
+   ],
+   "IT3": null,
+   "IT4": null,
+   "IT5": null,
+   "IT6": null,
+   "IT7": null,
+   "IT8": null,
+   "note": "blank in source (no Δ printed above 500 mm)"
+  },
+  {
+   "size_step": [
+    1600,
+    2000
+   ],
+   "IT3": null,
+   "IT4": null,
+   "IT5": null,
+   "IT6": null,
+   "IT7": null,
+   "IT8": null,
+   "note": "blank in source (no Δ printed above 500 mm)"
+  },
+  {
+   "size_step": [
+    2000,
+    2500
+   ],
+   "IT3": null,
+   "IT4": null,
+   "IT5": null,
+   "IT6": null,
+   "IT7": null,
+   "IT8": null,
+   "note": "blank in source (no Δ printed above 500 mm)"
+  },
+  {
+   "size_step": [
+    2500,
+    3150
+   ],
+   "IT3": null,
+   "IT4": null,
+   "IT5": null,
+   "IT6": null,
+   "IT7": null,
+   "IT8": null,
+   "note": "blank in source (no Δ printed above 500 mm)"
+  }
+ ],
+ "notes": [
+  "Used per footnote 3) of Table 3 for K, M, N up to IT8 (incl.) and P to ZC up to IT7 (incl.)."
+ ],
+ "uncertain": []
+}
