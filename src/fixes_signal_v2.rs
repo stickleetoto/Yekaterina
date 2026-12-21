@@ -32,6 +32,12 @@ pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> 
         "signal.crest_factor" => crest(args),
         "signal.snr" => snr(args),
         "signal.energy" => engine_v14::execute(op, args).map(|v| if v.as_f64() == Some(0.0) { json!(0.0) } else { v }),
+        "signal.window_hann" | "signal.window_hamming" | "signal.window_blackman" | "signal.window_bartlett"
+            if args.len() == 1 && args[0].as_u64() == Some(0) => Err("DOMAIN"),
+        "signal.zero_crossings" => crossings(op, args).map(|(n, _)| json!(n)),
+        "signal.zcr_rate" => crossings(op, args).map(|(n, len)| json!(if len < 2 { 0.0 } else { n as f64 / (len - 1) as f64 })),
+        "signal.from_db10" => from_db(op, args, 10.0),
+        "signal.from_db20" => from_db(op, args, 20.0),
         _ => return None,
     };
     Some(result)
@@ -347,4 +353,66 @@ fn snr(args: &[Value]) -> Result<Value, &'static str> {
     }
     let y = 20.0 * (ms.log10() - mn.log10()) + 10.0 * (a_s / a_n).log10();
     if y.is_finite() { Ok(json!(y)) } else { Err("NONFINITE") }
+}
+
+/// Sign changes between successive non-zero samples: touching zero and
+/// returning ([1, 0, 1]) is not a crossing. Returns (count, length).
+fn crossings(op: &str, args: &[Value]) -> Result<(usize, usize), &'static str> {
+    engine_v14::execute(op, args)?;
+    let x = reals(&args[0]);
+    let mut last: Option<bool> = None;
+    let mut n = 0usize;
+    for v in &x {
+        if *v == 0.0 {
+            continue;
+        }
+        let pos = *v > 0.0;
+        if last.is_some_and(|l| l != pos) {
+            n += 1;
+        }
+        last = Some(pos);
+    }
+    Ok((n, x.len()))
+}
+
+/// 10^(x / d) with the rounding of x / d corrected: hi = x / d,
+/// lo = (x - hi d) / d exactly by fma, result 10^hi * 10^lo.
+fn from_db(op: &str, args: &[Value], d: f64) -> Result<Value, &'static str> {
+    let frozen = engine_v14::execute(op, args);
+    if matches!(frozen, Err(e) if e != "NONFINITE") {
+        return frozen;
+    }
+    let x = args[0].as_f64().ok_or("TYPE")?;
+    let hi = x / d;
+    let lo = (-hi).mul_add(d, x) / d;
+    let p = 10f64.powf(hi);
+    let y = p + p * (lo * LN_10).exp_m1();
+    if y.is_finite() { Ok(json!(y)) } else { Err("NONFINITE") }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn run(op: &str, args: Value) -> Result<Value, &'static str> {
+        execute(op, args.as_array().unwrap()).expect("routed")
+    }
+
+    #[test]
+    fn fixed_values() {
+        assert_eq!(run("signal.moving_avg", json!([[1e16, 1, 1, 1], 2])).unwrap(), json!([5e15, 1.0, 1.0]));
+        assert_eq!(run("signal.moving_avg", json!([[1e308, 1e308], 2])).unwrap(), json!([1e308]));
+        assert_eq!(run("signal.diff", json!([[1e308, -1e308]])), Err("NONFINITE"));
+        let r = run("signal.resample_linear", json!([[0, 1, 2, 3], 188])).unwrap();
+        assert_eq!(r.as_array().unwrap().len(), 188);
+        assert_eq!(r[187], json!(3.0));
+        assert_eq!(run("signal.resample_linear", json!([[-1e308, 1e308], 3])).unwrap()[1], json!(0.0));
+        assert_eq!(run("signal.crest_factor", json!([[1e200, 1e200]])).unwrap(), json!(1.0));
+        assert_eq!(run("signal.snr", json!([[1e200], [1e199]])).unwrap(), json!(20.0));
+        assert_eq!(run("signal.zero_crossings", json!([[1, 0, 1]])).unwrap(), json!(0));
+        assert_eq!(run("signal.zero_crossings", json!([[1, 0, -1, 2]])).unwrap(), json!(2));
+        assert_eq!(run("signal.ifft", json!([[[1e308, 0], [1e308, 0]]])).unwrap(), json!([[1e308, 0.0], [0.0, 0.0]]));
+        assert_eq!(run("signal.window_hann", json!([0])), Err("DOMAIN"));
+        assert_eq!(run("signal.rfft", json!([[]])), Err("EMPTY"));
+    }
 }
