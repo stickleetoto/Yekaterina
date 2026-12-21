@@ -13,7 +13,9 @@
 //! corrected for the rounding of dB / 10.
 
 use serde_json::{json, Value};
+use std::borrow::Cow;
 use std::f64::consts::{LN_10, PI};
+use std::sync::OnceLock;
 
 use crate::engine_v14;
 
@@ -126,7 +128,36 @@ fn dft(x: &[C], inverse: bool) -> Vec<C> {
         .collect()
 }
 
+/// FFT lengths whose twiddle tables are kept: every power of two up to 4096,
+/// the frozen input limit (2 x 8191 entries, 256 KB in all).
+const CACHED_FFT_LOG2_MAX: usize = 12;
+
+/// One table per (direction, log2 n), each built once on first use by
+/// `twiddles`, so a cached table is the same bits `twiddles` returns. OnceLock
+/// makes the first build race-free under the parallel batch workers.
+static FFT_TWIDDLES: [[OnceLock<Vec<C>>; CACHED_FFT_LOG2_MAX + 1]; 2] =
+    [const { [const { OnceLock::new() }; CACHED_FFT_LOG2_MAX + 1] }; 2];
+
+/// The FFT twiddles of length n: from the cache for a power of two up to
+/// 4096, computed otherwise (not reached: the frozen checks admit no other
+/// length). v2.15: recomputing them was n sine / cosine pairs per call.
+fn fft_twiddles(n: usize, inverse: bool) -> Cow<'static, [C]> {
+    let sign = if inverse { 1.0 } else { -1.0 };
+    let log2 = n.trailing_zeros() as usize;
+    if n.is_power_of_two() && log2 <= CACHED_FFT_LOG2_MAX {
+        Cow::Borrowed(FFT_TWIDDLES[usize::from(inverse)][log2].get_or_init(|| twiddles(n, sign)).as_slice())
+    } else {
+        Cow::Owned(twiddles(n, sign))
+    }
+}
+
 fn fft(a: &mut [C], inverse: bool) {
+    let tw = fft_twiddles(a.len(), inverse);
+    fft_with(a, &tw);
+}
+
+/// Radix-2 FFT with the given twiddles (tw[r] = e^{sign 2 pi i r / n}).
+fn fft_with(a: &mut [C], tw: &[C]) {
     let n = a.len();
     let mut j = 0usize;
     for i in 1..n {
@@ -140,7 +171,6 @@ fn fft(a: &mut [C], inverse: bool) {
             a.swap(i, j);
         }
     }
-    let tw = twiddles(n, if inverse { 1.0 } else { -1.0 });
     let mut len = 2;
     while len <= n {
         let step = n / len;
@@ -463,6 +493,28 @@ mod tests {
         assert_eq!(run("signal.ifft", json!([[[1e308, 0], [1e308, 0]]])).unwrap(), json!([[1e308, 0.0], [0.0, 0.0]]));
         assert_eq!(run("signal.window_hann", json!([0])), Err("DOMAIN"));
         assert_eq!(run("signal.rfft", json!([[]])), Err("EMPTY"));
+    }
+
+    /// Cached twiddles are the bits `twiddles` computes, and an FFT with them
+    /// gives the bits of an FFT with freshly computed ones, for every cached n.
+    #[test]
+    fn cached_twiddles_are_bit_identical() {
+        let bits = |v: &[C]| v.iter().map(|c| (c.re.to_bits(), c.im.to_bits())).collect::<Vec<_>>();
+        for log2 in 0..=CACHED_FFT_LOG2_MAX {
+            let n = 1usize << log2;
+            for inverse in [false, true] {
+                let fresh = twiddles(n, if inverse { 1.0 } else { -1.0 });
+                assert_eq!(bits(&fft_twiddles(n, inverse)), bits(&fresh), "n = {n}");
+                assert!(matches!(fft_twiddles(n, inverse), Cow::Borrowed(_)), "n = {n} not cached");
+                let input: Vec<C> = (0..n).map(|i| C { re: ((i * 7919) % 101) as f64 / 7.0 - 3.0, im: (i % 13) as f64 * 0.25 }).collect();
+                let (mut cached, mut uncached) = (input.clone(), input);
+                fft(&mut cached, inverse);
+                fft_with(&mut uncached, &fresh);
+                assert_eq!(bits(&cached), bits(&uncached), "n = {n}, inverse {inverse}");
+            }
+        }
+        assert!(matches!(fft_twiddles(8192, false), Cow::Owned(_)));
+        assert!(matches!(fft_twiddles(6, false), Cow::Owned(_)));
     }
 
     /// `frozen_check` must answer exactly what the frozen transform answers
