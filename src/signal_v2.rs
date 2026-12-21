@@ -237,6 +237,9 @@ fn fir_design(args: &[Value]) -> Result<Value, &'static str> {
     if args.len() != 5 {
         return Err("ARG");
     }
+    if args[0].as_i64().is_some_and(|v| v < 0) {
+        return Err("DOMAIN");
+    }
     let taps = args[0].as_u64().ok_or("TYPE")? as usize;
     if taps == 0 {
         return Err("DOMAIN");
@@ -306,6 +309,9 @@ fn bessel_i0(x: f64) -> f64 {
 fn window_kaiser(args: &[Value]) -> Result<Value, &'static str> {
     if args.len() != 2 {
         return Err("ARG");
+    }
+    if args[0].as_i64().is_some_and(|v| v < 0) {
+        return Err("DOMAIN");
     }
     let n = args[0].as_u64().ok_or("TYPE")? as usize;
     if n == 0 {
