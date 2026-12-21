@@ -1,0 +1,118 @@
+{
+ "version": "2.12",
+ "note": "Held-out requests for theme v2.12 Signals and control (signal, control), written 2026-12-21 before any discovery measurement or tuning for the theme. Never use it to tune yk.find.",
+ "floor_top1": 0.0,
+ "floor_top5": 0.0,
+ "queries": [
+  [
+   "design a lowpass biquad filter at 1 kHz",
+   "signal.biquad_design",
+   "sentence"
+  ],
+  [
+   "coefficients for a notch filter to remove 50 hz hum",
+   "signal.biquad_design",
+   "sentence"
+  ],
+  [
+   "apply a digital filter to my samples",
+   "signal.iir_filter",
+   "sentence"
+  ],
+  [
+   "frequency response of a filter in decibels",
+   "signal.freq_response",
+   "sentence"
+  ],
+  [
+   "design a 31 tap fir bandpass filter",
+   "signal.fir_design",
+   "sentence"
+  ],
+  [
+   "kaiser window with beta 8.6",
+   "signal.window_kaiser",
+   "sentence"
+  ],
+  [
+   "step response of a first order system with time constant",
+   "control.first_order_step",
+   "sentence"
+  ],
+  [
+   "response of an underdamped second order system to a step",
+   "control.second_order_step",
+   "sentence"
+  ],
+  [
+   "percent overshoot and settling time for a damping ratio of 0.3",
+   "control.second_order_metrics",
+   "sentence"
+  ],
+  [
+   "compute the next output of a pid controller",
+   "control.pid_step",
+   "sentence"
+  ],
+  [
+   "bode plot magnitude and phase of a transfer function",
+   "control.bode",
+   "sentence"
+  ],
+  [
+   "fast fourier transform of a signal",
+   "signal.fft",
+   "sentence"
+  ],
+  [
+   "inverse fft back to the time domain",
+   "signal.ifft",
+   "sentence"
+  ],
+  [
+   "power spectrum of a recording",
+   "signal.power_spectrum",
+   "sentence"
+  ],
+  [
+   "apply a hann window to the samples",
+   "signal.apply_hann",
+   "sentence"
+  ],
+  [
+   "convolve two sequences",
+   "signal.convolve",
+   "sentence"
+  ],
+  [
+   "moving average smoothing",
+   "signal.moving_avg",
+   "sentence"
+  ],
+  [
+   "signal to noise ratio in db",
+   "signal.snr",
+   "sentence"
+  ],
+  [
+   "count zero crossings of a waveform",
+   "signal.zero_crossings",
+   "sentence"
+  ],
+  [
+   "downsample a signal by a factor of 4",
+   "signal.decimate",
+   "sentence"
+  ],
+  [
+   "biquad",
+   "signal.biquad_design",
+   "keyword"
+  ],
+  [
+   "firwin",
+   "signal.fir_design",
+   "keyword"
+  ]
+ ]
+}
