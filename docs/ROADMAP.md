@@ -277,7 +277,49 @@ all hole classes up to 3,150 mm with the ISO 286-2 reference; ISO metric
 fine-thread tolerance classes (6g/6H limits); keys and keyways (ISO 773/DIN
 6885), O-ring grooves (ISO 3601), bearing fits, gear geometry (module, pitch
 diameter, centre distance); each table transcribed and double-checked like ISO
-286.
+286. Carry-over: the material property table (v2.6) and ampacity / via current
+tables (v2.7), each with a cited source.
+
+**v2.14 Expressions and stateful operations** (`expr`, `udo`, pipelines).
+Value and contract references for `expr.eval` (precedence, the `-2^2`
+convention, functions, limits) and the 7 `udo` operations (define, call,
+list, delete, limits, persistence across restarts, concurrency); pipeline
+limits (`MAX_PIPE`) and error propagation. Brings value coverage to every
+visible operation except signals.
+
+**v2.15 Performance: fix-layer routing** (no new operations). Route the
+`fixes_*_v2` layers by opcode family as `engine_v15` already does for theme
+modules; remove the per-call drift measured since v2.6. Gate: paired A/B
+against v2.5.0 within +/-2 % on every bench case, including
+`batch.scalar_10000_chunked`; results byte-identical on golden, full audit
+and every theme file.
+
+**v2.16 Discovery: tuning set for the weak themes.** A tuning request set
+(separate from every held-out set) for units (59 %), numerical methods
+(47.7 %) and geometry (54.5 %); better summaries and aliases only where the
+tuning set shows a miss; then a fresh held-out set per theme measured once.
+Gate: no held-out gate drops; target top-1 >= 70 % on the three themes.
+
+**v2.17 Finance 2** (`fin`). XNPV and XIRR on dated cash flows (Actual/365, as
+spreadsheets), day-count conventions (30/360 US and European, Actual/360,
+Actual/365 fixed, Actual/Actual ISDA) with ISDA examples, annuity due (payment
+at period start), bond yield to maturity and accrued interest; references
+from the spreadsheet definitions and the ISDA document.
+
+**v2.18 Geodesy 2 and colour 2** (`geod`, `color`). Karney's geodesic
+algorithm (no NO_CONVERGE at the antipode) checked against the published
+GeodTest lines when available, MGRS and UPS for the polar caps, LCh and
+CIELUV, ΔE CMC; all against independent references.
+
+**v2.19 Thermodynamics 2** (`thermo`, `fluid`). Unit-explicit ideal gas (any
+consistent units through `unit.*`), latent heat and Clausius-Clapeyron,
+Antoine vapour pressure with cited constants, psychrometrics (humidity
+ratio, dew point by the Magnus form with its stated range).
+
+**v2.20 Hardening.** A property fuzz over every visible operation (random
+arguments of every JSON type and magnitude: no panic, no NaN or infinity in
+a success, every error code documented), the Windows theme-file CI job
+(H1), and the long-standing timing-sensitive server test (F2). Closes v2.
 
 ### v3 - new capability
 | Version | Theme | Deliverables |
