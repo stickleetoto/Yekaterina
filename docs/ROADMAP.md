@@ -37,13 +37,14 @@
 | v2.10.0 | 2026-12-20 | Data, networks, colour and time |
 | v2.11.0 | 2026-12-20 | Units, percentages and finance |
 | v2.12.0 | 2026-12-21 | Signals and control |
+| v2.13.0 | 2026-12-21 | CAD standards and mechanical design |
 
 ## Where it stands (2026-12-21, after v2.11.0)
 
 | Area | Measure | Now |
 |---|---|---|
-| Operations | registered | 1,603 (1,429 + 57 CAD + 117 v2) |
-| Correctness | visible operations value-checked (`value_coverage.py`) | 1,472 of 1,490 = 98.8 % after v2.12 (v2.0: 726 of 1,373) |
+| Operations | registered | 1,613 (1,429 + 57 CAD + 127 v2) |
+| Correctness | visible operations value-checked (`value_coverage.py`) | 1,482 of 1,500 = 98.8 % after v2.13 (v2.0: 726 of 1,373) |
 | Correctness | defects found and fixed by the theme references | 584 across v2.1 - v2.11 |
 | Discovery, general held-out | sentence / keyword top-1 | 73.9 % / 78.3 % (v1.5.0: 13.0 % / 65.2 %) |
 | Discovery, theme held-out sets | top-1 (v2.1 - v2.11) | math 74.0, numeric 47.7, stats 76.1, linalg 72.2, geometry 54.5, mechanics 72.7, electrical 81.8, thermofluids 68.2, waves/geodesy 77.3, data 77.3, finance 59.1 % |
@@ -60,8 +61,9 @@ Operations still without a value reference: `signal` 23 of 39, `udo` 7 of 7
 
 | From | Item | Planned in |
 |---|---|---|
-| v2.6 Mechanics | material property table (sourced values, transcribed twice) | v2.13 |
-| v2.7 Electrical | ampacity tables and via current (sourced tables) | v2.13 |
+| v2.6 Mechanics | material property table (sourced values, transcribed twice) | v2.13 found no legally public official source (MIL-HDBK-5J only as a third-party copy); open, needs a source |
+| v2.7 Electrical | ampacity tables and via current (sourced tables) | ampacity shipped in v2.13 (IS 3961 Part V); via current open: IPC-2221/2152 are not public |
+| v2.13 CAD standards | O-ring housing dimensions (ISO 3601-2) | open: no legally public copy or adoption found |
 | v2.8 Thermofluids | unit-explicit ideal gas, phase change | v2.19 |
 | v2.9 Geodesy | Karney geodesics (antipode-robust), MGRS / UPS | v2.18 |
 | v2.10 Data | LCh colour, ISO week dates, Julian day numbers, time zones | v2.10 colour items in v2.18, dates in v3.1 |
@@ -301,6 +303,11 @@ fine-thread tolerance classes (6g/6H limits); keys and keyways (ISO 773/DIN
 diameter, centre distance); each table transcribed and double-checked like ISO
 286. Carry-over: the material property table (v2.6) and ampacity / via current
 tables (v2.7), each with a cited source.
+*Shipped in v2.13.0:* ISO 286 for every defined class to 3,150 mm, ISO 965-1
+thread limits, ISO 261 pitches, IS 2048 keys, ISO 492 bearings and fits, gear
+geometry and ISO 54 modules, IS 3961 cable ratings (`docs/THEME_CAD_STANDARDS.md`).
+O-ring housings, material properties and PCB via current carried over: no legally
+public source was found.
 
 **v2.14 Expressions and stateful operations** (`expr`, `udo`, pipelines).
 Value and contract references for `expr.eval` (precedence, the `-2^2`

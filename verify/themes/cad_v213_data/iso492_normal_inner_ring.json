@@ -1,0 +1,459 @@
+{
+ "table_id": "iso492_normal_inner_ring",
+ "standard": "IS 5692 : 1988 Tolerances for radial rolling bearings (First Revision)",
+ "edition": "1988; explanatory note: 'in full conformity with ISO 492-1986'",
+ "iso_equivalent": "ISO 492:1986 (stated full conformity; not dual-numbered identical adoption)",
+ "source_url": "https://law.resource.org/pub/in/bis/S01/is.5692.1988.pdf",
+ "source_file": "src_pdfs_A/is.5692.1988.pdf",
+ "units": {
+  "size": "mm",
+  "tolerances": "micrometre"
+ },
+ "rounding_note": "As printed; '—' recorded as null.",
+ "size_step_convention": "over lower including upper; the first lower bound (marked *) is included in the group",
+ "table_number": "Table 1 Inner ring (4.1.1 Normal tolerance class)",
+ "pages": "printed page 3 (PDF page 6)",
+ "columns": [
+  "d",
+  "delta_dmp [high, low]",
+  "Vdp_max by diameter series",
+  "Vdmp_max",
+  "Kia_max",
+  "delta_Bs high/low normal/low modified",
+  "VBs_max"
+ ],
+ "rows": [
+  {
+   "d": [
+    0.6,
+    2.5
+   ],
+   "delta_dmp": [
+    0,
+    -8
+   ],
+   "Vdp_max": {
+    "series_7_8_9": 10,
+    "series_0_1": 8,
+    "series_2_3_4": 6
+   },
+   "Vdmp_max": 6,
+   "Kia_max": 10,
+   "delta_Bs": {
+    "high": 0,
+    "low_normal": -40,
+    "low_modified": null
+   },
+   "VBs_max": 12
+  },
+  {
+   "d": [
+    2.5,
+    10
+   ],
+   "delta_dmp": [
+    0,
+    -8
+   ],
+   "Vdp_max": {
+    "series_7_8_9": 10,
+    "series_0_1": 8,
+    "series_2_3_4": 6
+   },
+   "Vdmp_max": 6,
+   "Kia_max": 10,
+   "delta_Bs": {
+    "high": 0,
+    "low_normal": -120,
+    "low_modified": -250
+   },
+   "VBs_max": 15
+  },
+  {
+   "d": [
+    10,
+    18
+   ],
+   "delta_dmp": [
+    0,
+    -8
+   ],
+   "Vdp_max": {
+    "series_7_8_9": 10,
+    "series_0_1": 8,
+    "series_2_3_4": 6
+   },
+   "Vdmp_max": 6,
+   "Kia_max": 10,
+   "delta_Bs": {
+    "high": 0,
+    "low_normal": -120,
+    "low_modified": -250
+   },
+   "VBs_max": 20
+  },
+  {
+   "d": [
+    18,
+    30
+   ],
+   "delta_dmp": [
+    0,
+    -10
+   ],
+   "Vdp_max": {
+    "series_7_8_9": 13,
+    "series_0_1": 10,
+    "series_2_3_4": 8
+   },
+   "Vdmp_max": 8,
+   "Kia_max": 13,
+   "delta_Bs": {
+    "high": 0,
+    "low_normal": -120,
+    "low_modified": -250
+   },
+   "VBs_max": 20
+  },
+  {
+   "d": [
+    30,
+    50
+   ],
+   "delta_dmp": [
+    0,
+    -12
+   ],
+   "Vdp_max": {
+    "series_7_8_9": 15,
+    "series_0_1": 12,
+    "series_2_3_4": 9
+   },
+   "Vdmp_max": 9,
+   "Kia_max": 15,
+   "delta_Bs": {
+    "high": 0,
+    "low_normal": -120,
+    "low_modified": -250
+   },
+   "VBs_max": 20
+  },
+  {
+   "d": [
+    50,
+    80
+   ],
+   "delta_dmp": [
+    0,
+    -15
+   ],
+   "Vdp_max": {
+    "series_7_8_9": 19,
+    "series_0_1": 19,
+    "series_2_3_4": 11
+   },
+   "Vdmp_max": 11,
+   "Kia_max": 20,
+   "delta_Bs": {
+    "high": 0,
+    "low_normal": -150,
+    "low_modified": -380
+   },
+   "VBs_max": 25
+  },
+  {
+   "d": [
+    80,
+    120
+   ],
+   "delta_dmp": [
+    0,
+    -20
+   ],
+   "Vdp_max": {
+    "series_7_8_9": 25,
+    "series_0_1": 25,
+    "series_2_3_4": 15
+   },
+   "Vdmp_max": 15,
+   "Kia_max": 25,
+   "delta_Bs": {
+    "high": 0,
+    "low_normal": -200,
+    "low_modified": -380
+   },
+   "VBs_max": 25
+  },
+  {
+   "d": [
+    120,
+    180
+   ],
+   "delta_dmp": [
+    0,
+    -25
+   ],
+   "Vdp_max": {
+    "series_7_8_9": 31,
+    "series_0_1": 31,
+    "series_2_3_4": 19
+   },
+   "Vdmp_max": 19,
+   "Kia_max": 30,
+   "delta_Bs": {
+    "high": 0,
+    "low_normal": -250,
+    "low_modified": -500
+   },
+   "VBs_max": 30
+  },
+  {
+   "d": [
+    180,
+    250
+   ],
+   "delta_dmp": [
+    0,
+    -30
+   ],
+   "Vdp_max": {
+    "series_7_8_9": 38,
+    "series_0_1": 38,
+    "series_2_3_4": 23
+   },
+   "Vdmp_max": 23,
+   "Kia_max": 40,
+   "delta_Bs": {
+    "high": 0,
+    "low_normal": -300,
+    "low_modified": -500
+   },
+   "VBs_max": 30
+  },
+  {
+   "d": [
+    250,
+    315
+   ],
+   "delta_dmp": [
+    0,
+    -35
+   ],
+   "Vdp_max": {
+    "series_7_8_9": 44,
+    "series_0_1": 44,
+    "series_2_3_4": 26
+   },
+   "Vdmp_max": 26,
+   "Kia_max": 50,
+   "delta_Bs": {
+    "high": 0,
+    "low_normal": -350,
+    "low_modified": -500
+   },
+   "VBs_max": 35
+  },
+  {
+   "d": [
+    315,
+    400
+   ],
+   "delta_dmp": [
+    0,
+    -40
+   ],
+   "Vdp_max": {
+    "series_7_8_9": 50,
+    "series_0_1": 50,
+    "series_2_3_4": 30
+   },
+   "Vdmp_max": 30,
+   "Kia_max": 60,
+   "delta_Bs": {
+    "high": 0,
+    "low_normal": -400,
+    "low_modified": -630
+   },
+   "VBs_max": 40
+  },
+  {
+   "d": [
+    400,
+    500
+   ],
+   "delta_dmp": [
+    0,
+    -45
+   ],
+   "Vdp_max": {
+    "series_7_8_9": 56,
+    "series_0_1": 56,
+    "series_2_3_4": 34
+   },
+   "Vdmp_max": 34,
+   "Kia_max": 65,
+   "delta_Bs": {
+    "high": 0,
+    "low_normal": -450,
+    "low_modified": null
+   },
+   "VBs_max": 50
+  },
+  {
+   "d": [
+    500,
+    630
+   ],
+   "delta_dmp": [
+    0,
+    -50
+   ],
+   "Vdp_max": {
+    "series_7_8_9": 63,
+    "series_0_1": 63,
+    "series_2_3_4": 38
+   },
+   "Vdmp_max": 38,
+   "Kia_max": 70,
+   "delta_Bs": {
+    "high": 0,
+    "low_normal": -500,
+    "low_modified": null
+   },
+   "VBs_max": 60
+  },
+  {
+   "d": [
+    630,
+    800
+   ],
+   "delta_dmp": [
+    0,
+    -75
+   ],
+   "Vdp_max": {
+    "series_7_8_9": null,
+    "series_0_1": null,
+    "series_2_3_4": null
+   },
+   "Vdmp_max": null,
+   "Kia_max": 80,
+   "delta_Bs": {
+    "high": 0,
+    "low_normal": -750,
+    "low_modified": null
+   },
+   "VBs_max": 70
+  },
+  {
+   "d": [
+    800,
+    1000
+   ],
+   "delta_dmp": [
+    0,
+    -100
+   ],
+   "Vdp_max": {
+    "series_7_8_9": null,
+    "series_0_1": null,
+    "series_2_3_4": null
+   },
+   "Vdmp_max": null,
+   "Kia_max": 90,
+   "delta_Bs": {
+    "high": 0,
+    "low_normal": -1000,
+    "low_modified": null
+   },
+   "VBs_max": 80
+  },
+  {
+   "d": [
+    1000,
+    1250
+   ],
+   "delta_dmp": [
+    0,
+    -125
+   ],
+   "Vdp_max": {
+    "series_7_8_9": null,
+    "series_0_1": null,
+    "series_2_3_4": null
+   },
+   "Vdmp_max": null,
+   "Kia_max": 100,
+   "delta_Bs": {
+    "high": 0,
+    "low_normal": -1250,
+    "low_modified": null
+   },
+   "VBs_max": 100
+  },
+  {
+   "d": [
+    1250,
+    1600
+   ],
+   "delta_dmp": [
+    0,
+    -160
+   ],
+   "Vdp_max": {
+    "series_7_8_9": null,
+    "series_0_1": null,
+    "series_2_3_4": null
+   },
+   "Vdmp_max": null,
+   "Kia_max": 120,
+   "delta_Bs": {
+    "high": 0,
+    "low_normal": -1600,
+    "low_modified": null
+   },
+   "VBs_max": 120
+  },
+  {
+   "d": [
+    1600,
+    2000
+   ],
+   "delta_dmp": [
+    0,
+    -200
+   ],
+   "Vdp_max": {
+    "series_7_8_9": null,
+    "series_0_1": null,
+    "series_2_3_4": null
+   },
+   "Vdmp_max": null,
+   "Kia_max": 140,
+   "delta_Bs": {
+    "high": 0,
+    "low_normal": -2000,
+    "low_modified": null
+   },
+   "VBs_max": 140
+  }
+ ],
+ "notes": [
+  "* 0,6 mm: 'This diameter is included in the group.'",
+  "† Modified: 'This refers to the rings of single bearings made for paired or stack mounting.'",
+  "Clause 4.1: diameter series as defined in IS 5669-1985; bore tolerances apply to basically cylindrical bores (tapered bores in 4.2, not transcribed).",
+  "Shaft/housing fit recommendations are NOT printed in this standard; none transcribed."
+ ],
+ "uncertain": [
+  {
+   "where": "d 50-80, delta_Bs low_modified",
+   "reading": "-380",
+   "reason": "last digit printed with a stroke through it ('-38θ'); read as 0"
+  },
+  {
+   "where": "d 2.5-10, Kia",
+   "reading": "10",
+   "reason": "stray mark after the value"
+  }
+ ]
+}

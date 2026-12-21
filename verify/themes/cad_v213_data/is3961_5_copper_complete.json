@@ -1,0 +1,573 @@
+{
+ "table_id": "is3961_5_copper_complete",
+ "standard": "IS 3961 (Part V) : 1968 Recommended current ratings for cables, Part V PVC insulated light duty cables (Reaffirmed 1996, Tenth Reprint April 1997)",
+ "edition": "1968",
+ "iso_equivalent": "none",
+ "source_url": "https://law.resource.org/pub/in/bis/S05/is.3961.5.1968.pdf",
+ "source_file": "src_pdfs_A/is.3961.5.1968.pdf",
+ "units": {
+  "area": "mm2",
+  "wires": "number/diameter in mm",
+  "current": "A"
+ },
+ "rounding_note": "As printed (raised decimal points converted to '.'). Printed '—' recorded as null.",
+ "size_step_convention": "discrete nominal cross-sectional areas",
+ "basic_assumptions_clause_2_1": {
+  "ambient_air_temperature_C": 40,
+  "maximum_conductor_temperature_C": 70,
+  "thermal_resistivity_of_PVC": "650 degC cm/W",
+  "applies_to": "Tables 1 to 7"
+ },
+ "tables": {
+  "table1": {
+   "title": "Table 1 Single circuit current ratings for single-core PVC insulated sheathed and unsheathed copper conductored cables of size 1 to 50 mm2 according to IS 694 (Part I)-1964",
+   "protection_class": "COARSE excess-current protection (table note: for close protection see rating factor in Table 8)",
+   "page": "printed p.7 (PDF p.11)",
+   "columns": [
+    "(3) bunched and enclosed in conduit or trunking: 2 cables, single-phase ac or dc [A]",
+    "(4) bunched and enclosed in conduit or trunking: 3 or 4 cables, 3-phase ac [A]",
+    "(5) clipped direct to a surface or on a cable tray, bunched and unenclosed: 2 cables, single-phase ac or dc [A]",
+    "(6) clipped direct to a surface or on a cable tray, bunched and unenclosed: 3 or 4 cables, 3-phase ac [A]"
+   ],
+   "rows": [
+    {
+     "nominal_cross_sectional_area_mm2": 1,
+     "number_and_diameter_of_wires_mm": "1/1.12",
+     "(3) bunched and enclosed in conduit or trunking: 2 cables, single-phase ac or dc [A]": 11,
+     "(4) bunched and enclosed in conduit or trunking: 3 or 4 cables, 3-phase ac [A]": 9,
+     "(5) clipped direct to a surface or on a cable tray, bunched and unenclosed: 2 cables, single-phase ac or dc [A]": 12,
+     "(6) clipped direct to a surface or on a cable tray, bunched and unenclosed: 3 or 4 cables, 3-phase ac [A]": 12
+    },
+    {
+     "nominal_cross_sectional_area_mm2": 1.5,
+     "number_and_diameter_of_wires_mm": "1/1.40",
+     "(3) bunched and enclosed in conduit or trunking: 2 cables, single-phase ac or dc [A]": 13,
+     "(4) bunched and enclosed in conduit or trunking: 3 or 4 cables, 3-phase ac [A]": 11,
+     "(5) clipped direct to a surface or on a cable tray, bunched and unenclosed: 2 cables, single-phase ac or dc [A]": 16,
+     "(6) clipped direct to a surface or on a cable tray, bunched and unenclosed: 3 or 4 cables, 3-phase ac [A]": 15
+    },
+    {
+     "nominal_cross_sectional_area_mm2": 2.5,
+     "number_and_diameter_of_wires_mm": "1/1.80",
+     "(3) bunched and enclosed in conduit or trunking: 2 cables, single-phase ac or dc [A]": 18,
+     "(4) bunched and enclosed in conduit or trunking: 3 or 4 cables, 3-phase ac [A]": 16,
+     "(5) clipped direct to a surface or on a cable tray, bunched and unenclosed: 2 cables, single-phase ac or dc [A]": 22,
+     "(6) clipped direct to a surface or on a cable tray, bunched and unenclosed: 3 or 4 cables, 3-phase ac [A]": 20
+    },
+    {
+     "nominal_cross_sectional_area_mm2": 4,
+     "number_and_diameter_of_wires_mm": "1/2.24",
+     "(3) bunched and enclosed in conduit or trunking: 2 cables, single-phase ac or dc [A]": 24,
+     "(4) bunched and enclosed in conduit or trunking: 3 or 4 cables, 3-phase ac [A]": 20,
+     "(5) clipped direct to a surface or on a cable tray, bunched and unenclosed: 2 cables, single-phase ac or dc [A]": 29,
+     "(6) clipped direct to a surface or on a cable tray, bunched and unenclosed: 3 or 4 cables, 3-phase ac [A]": 26
+    },
+    {
+     "nominal_cross_sectional_area_mm2": 6,
+     "number_and_diameter_of_wires_mm": "1/2.80",
+     "(3) bunched and enclosed in conduit or trunking: 2 cables, single-phase ac or dc [A]": 31,
+     "(4) bunched and enclosed in conduit or trunking: 3 or 4 cables, 3-phase ac [A]": 25,
+     "(5) clipped direct to a surface or on a cable tray, bunched and unenclosed: 2 cables, single-phase ac or dc [A]": 37,
+     "(6) clipped direct to a surface or on a cable tray, bunched and unenclosed: 3 or 4 cables, 3-phase ac [A]": 33
+    },
+    {
+     "nominal_cross_sectional_area_mm2": 10,
+     "number_and_diameter_of_wires_mm": "7/1.40",
+     "(3) bunched and enclosed in conduit or trunking: 2 cables, single-phase ac or dc [A]": 42,
+     "(4) bunched and enclosed in conduit or trunking: 3 or 4 cables, 3-phase ac [A]": 35,
+     "(5) clipped direct to a surface or on a cable tray, bunched and unenclosed: 2 cables, single-phase ac or dc [A]": 51,
+     "(6) clipped direct to a surface or on a cable tray, bunched and unenclosed: 3 or 4 cables, 3-phase ac [A]": 45
+    },
+    {
+     "nominal_cross_sectional_area_mm2": 16,
+     "number_and_diameter_of_wires_mm": "7/1.70",
+     "(3) bunched and enclosed in conduit or trunking: 2 cables, single-phase ac or dc [A]": 57,
+     "(4) bunched and enclosed in conduit or trunking: 3 or 4 cables, 3-phase ac [A]": 48,
+     "(5) clipped direct to a surface or on a cable tray, bunched and unenclosed: 2 cables, single-phase ac or dc [A]": 68,
+     "(6) clipped direct to a surface or on a cable tray, bunched and unenclosed: 3 or 4 cables, 3-phase ac [A]": 61
+    },
+    {
+     "nominal_cross_sectional_area_mm2": 25,
+     "number_and_diameter_of_wires_mm": "7/2.24",
+     "(3) bunched and enclosed in conduit or trunking: 2 cables, single-phase ac or dc [A]": 71,
+     "(4) bunched and enclosed in conduit or trunking: 3 or 4 cables, 3-phase ac [A]": 60,
+     "(5) clipped direct to a surface or on a cable tray, bunched and unenclosed: 2 cables, single-phase ac or dc [A]": 86,
+     "(6) clipped direct to a surface or on a cable tray, bunched and unenclosed: 3 or 4 cables, 3-phase ac [A]": 78
+    },
+    {
+     "nominal_cross_sectional_area_mm2": 35,
+     "number_and_diameter_of_wires_mm": "7/2.50",
+     "(3) bunched and enclosed in conduit or trunking: 2 cables, single-phase ac or dc [A]": 91,
+     "(4) bunched and enclosed in conduit or trunking: 3 or 4 cables, 3-phase ac [A]": 77,
+     "(5) clipped direct to a surface or on a cable tray, bunched and unenclosed: 2 cables, single-phase ac or dc [A]": 110,
+     "(6) clipped direct to a surface or on a cable tray, bunched and unenclosed: 3 or 4 cables, 3-phase ac [A]": 99
+    },
+    {
+     "nominal_cross_sectional_area_mm2": 50,
+     "number_and_diameter_of_wires_mm": "19/1.80",
+     "(3) bunched and enclosed in conduit or trunking: 2 cables, single-phase ac or dc [A]": 120,
+     "(4) bunched and enclosed in conduit or trunking: 3 or 4 cables, 3-phase ac [A]": 100,
+     "(5) clipped direct to a surface or on a cable tray, bunched and unenclosed: 2 cables, single-phase ac or dc [A]": 145,
+     "(6) clipped direct to a surface or on a cable tray, bunched and unenclosed: 3 or 4 cables, 3-phase ac [A]": 135
+    }
+   ]
+  },
+  "table2": {
+   "title": "Table 2 Single circuit current ratings for single-core PVC insulated sheathed and unsheathed copper conductored cables of size 70 to 400 mm2 according to IS 694 (Part I)-1964",
+   "protection_class": "CLOSE excess-current protection (table note: for coarse protection see rating factor in Table 8)",
+   "page": "printed p.8 (PDF p.12)",
+   "columns": [
+    "(3) bunched and enclosed in conduit or trunking: 2 cables, single-phase ac or dc [A]",
+    "(4) bunched and enclosed in conduit or trunking: 3 or 4 cables, 3-phase ac [A]",
+    "(5) clipped direct to a surface or on a cable tray, bunched and unenclosed: 2 cables, single-phase ac or dc [A]",
+    "(6) clipped direct to a surface or on a cable tray, bunched and unenclosed: 3 or 4 cables, 3-phase ac [A]",
+    "(7) defined conditions: flat or vertical (2 cables, single-phase ac or dc, or 3 or 4 cables, three-phase) [A]",
+    "(8) defined conditions: trefoil (3 cables, three-phase) [A]"
+   ],
+   "rows": [
+    {
+     "nominal_cross_sectional_area_mm2": 70,
+     "number_and_diameter_of_wires_mm": "19/2.24",
+     "(3) bunched and enclosed in conduit or trunking: 2 cables, single-phase ac or dc [A]": 165,
+     "(4) bunched and enclosed in conduit or trunking: 3 or 4 cables, 3-phase ac [A]": 145,
+     "(5) clipped direct to a surface or on a cable tray, bunched and unenclosed: 2 cables, single-phase ac or dc [A]": 200,
+     "(6) clipped direct to a surface or on a cable tray, bunched and unenclosed: 3 or 4 cables, 3-phase ac [A]": 180,
+     "(7) defined conditions: flat or vertical (2 cables, single-phase ac or dc, or 3 or 4 cables, three-phase) [A]": 215,
+     "(8) defined conditions: trefoil (3 cables, three-phase) [A]": 185
+    },
+    {
+     "nominal_cross_sectional_area_mm2": 95,
+     "number_and_diameter_of_wires_mm": "19/2.50",
+     "(3) bunched and enclosed in conduit or trunking: 2 cables, single-phase ac or dc [A]": 200,
+     "(4) bunched and enclosed in conduit or trunking: 3 or 4 cables, 3-phase ac [A]": 165,
+     "(5) clipped direct to a surface or on a cable tray, bunched and unenclosed: 2 cables, single-phase ac or dc [A]": 235,
+     "(6) clipped direct to a surface or on a cable tray, bunched and unenclosed: 3 or 4 cables, 3-phase ac [A]": 215,
+     "(7) defined conditions: flat or vertical (2 cables, single-phase ac or dc, or 3 or 4 cables, three-phase) [A]": 260,
+     "(8) defined conditions: trefoil (3 cables, three-phase) [A]": 230
+    },
+    {
+     "nominal_cross_sectional_area_mm2": 120,
+     "number_and_diameter_of_wires_mm": "37/2.06",
+     "(3) bunched and enclosed in conduit or trunking: 2 cables, single-phase ac or dc [A]": 225,
+     "(4) bunched and enclosed in conduit or trunking: 3 or 4 cables, 3-phase ac [A]": 195,
+     "(5) clipped direct to a surface or on a cable tray, bunched and unenclosed: 2 cables, single-phase ac or dc [A]": 270,
+     "(6) clipped direct to a surface or on a cable tray, bunched and unenclosed: 3 or 4 cables, 3-phase ac [A]": 240,
+     "(7) defined conditions: flat or vertical (2 cables, single-phase ac or dc, or 3 or 4 cables, three-phase) [A]": 305,
+     "(8) defined conditions: trefoil (3 cables, three-phase) [A]": 267
+    },
+    {
+     "nominal_cross_sectional_area_mm2": 150,
+     "number_and_diameter_of_wires_mm": "37/2.24",
+     "(3) bunched and enclosed in conduit or trunking: 2 cables, single-phase ac or dc [A]": null,
+     "(4) bunched and enclosed in conduit or trunking: 3 or 4 cables, 3-phase ac [A]": null,
+     "(5) clipped direct to a surface or on a cable tray, bunched and unenclosed: 2 cables, single-phase ac or dc [A]": 310,
+     "(6) clipped direct to a surface or on a cable tray, bunched and unenclosed: 3 or 4 cables, 3-phase ac [A]": 280,
+     "(7) defined conditions: flat or vertical (2 cables, single-phase ac or dc, or 3 or 4 cables, three-phase) [A]": 355,
+     "(8) defined conditions: trefoil (3 cables, three-phase) [A]": 305
+    },
+    {
+     "nominal_cross_sectional_area_mm2": 185,
+     "number_and_diameter_of_wires_mm": "37/2.50",
+     "(3) bunched and enclosed in conduit or trunking: 2 cables, single-phase ac or dc [A]": null,
+     "(4) bunched and enclosed in conduit or trunking: 3 or 4 cables, 3-phase ac [A]": null,
+     "(5) clipped direct to a surface or on a cable tray, bunched and unenclosed: 2 cables, single-phase ac or dc [A]": 360,
+     "(6) clipped direct to a surface or on a cable tray, bunched and unenclosed: 3 or 4 cables, 3-phase ac [A]": 320,
+     "(7) defined conditions: flat or vertical (2 cables, single-phase ac or dc, or 3 or 4 cables, three-phase) [A]": 415,
+     "(8) defined conditions: trefoil (3 cables, three-phase) [A]": 350
+    },
+    {
+     "nominal_cross_sectional_area_mm2": 240,
+     "number_and_diameter_of_wires_mm": "61/2.24",
+     "(3) bunched and enclosed in conduit or trunking: 2 cables, single-phase ac or dc [A]": null,
+     "(4) bunched and enclosed in conduit or trunking: 3 or 4 cables, 3-phase ac [A]": null,
+     "(5) clipped direct to a surface or on a cable tray, bunched and unenclosed: 2 cables, single-phase ac or dc [A]": 425,
+     "(6) clipped direct to a surface or on a cable tray, bunched and unenclosed: 3 or 4 cables, 3-phase ac [A]": 385,
+     "(7) defined conditions: flat or vertical (2 cables, single-phase ac or dc, or 3 or 4 cables, three-phase) [A]": 500,
+     "(8) defined conditions: trefoil (3 cables, three-phase) [A]": 420
+    },
+    {
+     "nominal_cross_sectional_area_mm2": 300,
+     "number_and_diameter_of_wires_mm": "61/2.50",
+     "(3) bunched and enclosed in conduit or trunking: 2 cables, single-phase ac or dc [A]": null,
+     "(4) bunched and enclosed in conduit or trunking: 3 or 4 cables, 3-phase ac [A]": null,
+     "(5) clipped direct to a surface or on a cable tray, bunched and unenclosed: 2 cables, single-phase ac or dc [A]": 490,
+     "(6) clipped direct to a surface or on a cable tray, bunched and unenclosed: 3 or 4 cables, 3-phase ac [A]": 440,
+     "(7) defined conditions: flat or vertical (2 cables, single-phase ac or dc, or 3 or 4 cables, three-phase) [A]": 585,
+     "(8) defined conditions: trefoil (3 cables, three-phase) [A]": 490
+    },
+    {
+     "nominal_cross_sectional_area_mm2": 400,
+     "number_and_diameter_of_wires_mm": "61/3.00",
+     "(3) bunched and enclosed in conduit or trunking: 2 cables, single-phase ac or dc [A]": null,
+     "(4) bunched and enclosed in conduit or trunking: 3 or 4 cables, 3-phase ac [A]": null,
+     "(5) clipped direct to a surface or on a cable tray, bunched and unenclosed: 2 cables, single-phase ac or dc [A]": 590,
+     "(6) clipped direct to a surface or on a cable tray, bunched and unenclosed: 3 or 4 cables, 3-phase ac [A]": 535,
+     "(7) defined conditions: flat or vertical (2 cables, single-phase ac or dc, or 3 or 4 cables, three-phase) [A]": 695,
+     "(8) defined conditions: trefoil (3 cables, three-phase) [A]": 590
+    }
+   ]
+  },
+  "table3": {
+   "title": "Table 3 Single circuit current rating for twin and multi-core PVC insulated sheathed and unsheathed copper conductored cables of size 1 to 50 mm2 according to IS 694 (Part I)-1964",
+   "protection_class": "COARSE excess-current protection (table note: for close protection see rating factor in Table 8)",
+   "page": "printed p.9 (PDF p.13)",
+   "columns": [
+    "(3) enclosed in conduit or trunking: one twin cable with or without earth continuity conductor, single-phase ac or dc [A]",
+    "(4) enclosed in conduit or trunking: one three- or four-core cable, three-phase [A]",
+    "(5) clipped direct to a surface or on a cable tray and unenclosed: one twin cable with or without earth continuity conductor, single-phase ac or dc [A]",
+    "(6) clipped direct to a surface or on a cable tray and unenclosed: one three- or four-core cable, three-phase [A]",
+    "(7) defined conditions: one twin cable with or without earth continuity conductor, single-phase ac or dc [A]",
+    "(8) defined conditions: one three- or four-core cable, three-phase [A]"
+   ],
+   "rows": [
+    {
+     "nominal_cross_sectional_area_mm2": 1,
+     "number_and_diameter_of_wires_mm": "1/1.12",
+     "(3) enclosed in conduit or trunking: one twin cable with or without earth continuity conductor, single-phase ac or dc [A]": 10,
+     "(4) enclosed in conduit or trunking: one three- or four-core cable, three-phase [A]": 9,
+     "(5) clipped direct to a surface or on a cable tray and unenclosed: one twin cable with or without earth continuity conductor, single-phase ac or dc [A]": 12,
+     "(6) clipped direct to a surface or on a cable tray and unenclosed: one three- or four-core cable, three-phase [A]": 10,
+     "(7) defined conditions: one twin cable with or without earth continuity conductor, single-phase ac or dc [A]": null,
+     "(8) defined conditions: one three- or four-core cable, three-phase [A]": null
+    },
+    {
+     "nominal_cross_sectional_area_mm2": 1.5,
+     "number_and_diameter_of_wires_mm": "1/1.40",
+     "(3) enclosed in conduit or trunking: one twin cable with or without earth continuity conductor, single-phase ac or dc [A]": 13,
+     "(4) enclosed in conduit or trunking: one three- or four-core cable, three-phase [A]": 11,
+     "(5) clipped direct to a surface or on a cable tray and unenclosed: one twin cable with or without earth continuity conductor, single-phase ac or dc [A]": 16,
+     "(6) clipped direct to a surface or on a cable tray and unenclosed: one three- or four-core cable, three-phase [A]": 14,
+     "(7) defined conditions: one twin cable with or without earth continuity conductor, single-phase ac or dc [A]": null,
+     "(8) defined conditions: one three- or four-core cable, three-phase [A]": null
+    },
+    {
+     "nominal_cross_sectional_area_mm2": 2.5,
+     "number_and_diameter_of_wires_mm": "1/1.80",
+     "(3) enclosed in conduit or trunking: one twin cable with or without earth continuity conductor, single-phase ac or dc [A]": 17,
+     "(4) enclosed in conduit or trunking: one three- or four-core cable, three-phase [A]": 15,
+     "(5) clipped direct to a surface or on a cable tray and unenclosed: one twin cable with or without earth continuity conductor, single-phase ac or dc [A]": 20,
+     "(6) clipped direct to a surface or on a cable tray and unenclosed: one three- or four-core cable, three-phase [A]": 18,
+     "(7) defined conditions: one twin cable with or without earth continuity conductor, single-phase ac or dc [A]": null,
+     "(8) defined conditions: one three- or four-core cable, three-phase [A]": null
+    },
+    {
+     "nominal_cross_sectional_area_mm2": 4,
+     "number_and_diameter_of_wires_mm": "1/2.24",
+     "(3) enclosed in conduit or trunking: one twin cable with or without earth continuity conductor, single-phase ac or dc [A]": 22,
+     "(4) enclosed in conduit or trunking: one three- or four-core cable, three-phase [A]": 20,
+     "(5) clipped direct to a surface or on a cable tray and unenclosed: one twin cable with or without earth continuity conductor, single-phase ac or dc [A]": 27,
+     "(6) clipped direct to a surface or on a cable tray and unenclosed: one three- or four-core cable, three-phase [A]": 24,
+     "(7) defined conditions: one twin cable with or without earth continuity conductor, single-phase ac or dc [A]": null,
+     "(8) defined conditions: one three- or four-core cable, three-phase [A]": null
+    },
+    {
+     "nominal_cross_sectional_area_mm2": 6,
+     "number_and_diameter_of_wires_mm": "1/2.80",
+     "(3) enclosed in conduit or trunking: one twin cable with or without earth continuity conductor, single-phase ac or dc [A]": 28,
+     "(4) enclosed in conduit or trunking: one three- or four-core cable, three-phase [A]": 25,
+     "(5) clipped direct to a surface or on a cable tray and unenclosed: one twin cable with or without earth continuity conductor, single-phase ac or dc [A]": 34,
+     "(6) clipped direct to a surface or on a cable tray and unenclosed: one three- or four-core cable, three-phase [A]": 30,
+     "(7) defined conditions: one twin cable with or without earth continuity conductor, single-phase ac or dc [A]": null,
+     "(8) defined conditions: one three- or four-core cable, three-phase [A]": null
+    },
+    {
+     "nominal_cross_sectional_area_mm2": 10,
+     "number_and_diameter_of_wires_mm": "7/1.40",
+     "(3) enclosed in conduit or trunking: one twin cable with or without earth continuity conductor, single-phase ac or dc [A]": 39,
+     "(4) enclosed in conduit or trunking: one three- or four-core cable, three-phase [A]": 34,
+     "(5) clipped direct to a surface or on a cable tray and unenclosed: one twin cable with or without earth continuity conductor, single-phase ac or dc [A]": 44,
+     "(6) clipped direct to a surface or on a cable tray and unenclosed: one three- or four-core cable, three-phase [A]": 39,
+     "(7) defined conditions: one twin cable with or without earth continuity conductor, single-phase ac or dc [A]": null,
+     "(8) defined conditions: one three- or four-core cable, three-phase [A]": null
+    },
+    {
+     "nominal_cross_sectional_area_mm2": 16,
+     "number_and_diameter_of_wires_mm": "7/1.70",
+     "(3) enclosed in conduit or trunking: one twin cable with or without earth continuity conductor, single-phase ac or dc [A]": 53,
+     "(4) enclosed in conduit or trunking: one three- or four-core cable, three-phase [A]": 46,
+     "(5) clipped direct to a surface or on a cable tray and unenclosed: one twin cable with or without earth continuity conductor, single-phase ac or dc [A]": 61,
+     "(6) clipped direct to a surface or on a cable tray and unenclosed: one three- or four-core cable, three-phase [A]": 55,
+     "(7) defined conditions: one twin cable with or without earth continuity conductor, single-phase ac or dc [A]": null,
+     "(8) defined conditions: one three- or four-core cable, three-phase [A]": null
+    },
+    {
+     "nominal_cross_sectional_area_mm2": 25,
+     "number_and_diameter_of_wires_mm": "7/2.24",
+     "(3) enclosed in conduit or trunking: one twin cable with or without earth continuity conductor, single-phase ac or dc [A]": 59,
+     "(4) enclosed in conduit or trunking: one three- or four-core cable, three-phase [A]": 51,
+     "(5) clipped direct to a surface or on a cable tray and unenclosed: one twin cable with or without earth continuity conductor, single-phase ac or dc [A]": 69,
+     "(6) clipped direct to a surface or on a cable tray and unenclosed: one three- or four-core cable, three-phase [A]": 60,
+     "(7) defined conditions: one twin cable with or without earth continuity conductor, single-phase ac or dc [A]": 82,
+     "(8) defined conditions: one three- or four-core cable, three-phase [A]": 71
+    },
+    {
+     "nominal_cross_sectional_area_mm2": 35,
+     "number_and_diameter_of_wires_mm": "7/2.50",
+     "(3) enclosed in conduit or trunking: one twin cable with or without earth continuity conductor, single-phase ac or dc [A]": 72,
+     "(4) enclosed in conduit or trunking: one three- or four-core cable, three-phase [A]": 63,
+     "(5) clipped direct to a surface or on a cable tray and unenclosed: one twin cable with or without earth continuity conductor, single-phase ac or dc [A]": 88,
+     "(6) clipped direct to a surface or on a cable tray and unenclosed: one three- or four-core cable, three-phase [A]": 77,
+     "(7) defined conditions: one twin cable with or without earth continuity conductor, single-phase ac or dc [A]": 101,
+     "(8) defined conditions: one three- or four-core cable, three-phase [A]": 87
+    },
+    {
+     "nominal_cross_sectional_area_mm2": 50,
+     "number_and_diameter_of_wires_mm": "19/1.80",
+     "(3) enclosed in conduit or trunking: one twin cable with or without earth continuity conductor, single-phase ac or dc [A]": 91,
+     "(4) enclosed in conduit or trunking: one three- or four-core cable, three-phase [A]": 82,
+     "(5) clipped direct to a surface or on a cable tray and unenclosed: one twin cable with or without earth continuity conductor, single-phase ac or dc [A]": 116,
+     "(6) clipped direct to a surface or on a cable tray and unenclosed: one three- or four-core cable, three-phase [A]": 102,
+     "(7) defined conditions: one twin cable with or without earth continuity conductor, single-phase ac or dc [A]": 122,
+     "(8) defined conditions: one three- or four-core cable, three-phase [A]": 111
+    }
+   ]
+  },
+  "table4": {
+   "title": "Table 4 Single circuit current rating for twin and multi-core PVC insulated sheathed and unsheathed copper conductored cables of size 70 to 400 mm2 according to IS 694 (Part I)-1964",
+   "protection_class": "CLOSE excess-current protection (table note: for coarse protection see rating factor in Table 8)",
+   "page": "printed p.10 (PDF p.14)",
+   "columns": [
+    "(3) clipped direct to a surface or on a cable tray, and unenclosed: one twin cable, single-phase ac or dc [A]",
+    "(4) clipped direct to a surface or on a cable tray, and unenclosed: one three- or four-core cable, three-phase [A]",
+    "(5) defined conditions: one twin cable, single-phase ac or dc [A]",
+    "(6) defined conditions: one three- or four-core cable, three-phase [A]"
+   ],
+   "rows": [
+    {
+     "nominal_cross_sectional_area_mm2": 70,
+     "number_and_diameter_of_wires_mm": "19/2.24",
+     "(3) clipped direct to a surface or on a cable tray, and unenclosed: one twin cable, single-phase ac or dc [A]": 155,
+     "(4) clipped direct to a surface or on a cable tray, and unenclosed: one three- or four-core cable, three-phase [A]": 140,
+     "(5) defined conditions: one twin cable, single-phase ac or dc [A]": 190,
+     "(6) defined conditions: one three- or four-core cable, three-phase [A]": 170
+    },
+    {
+     "nominal_cross_sectional_area_mm2": 95,
+     "number_and_diameter_of_wires_mm": "19/2.50",
+     "(3) clipped direct to a surface or on a cable tray, and unenclosed: one twin cable, single-phase ac or dc [A]": 190,
+     "(4) clipped direct to a surface or on a cable tray, and unenclosed: one three- or four-core cable, three-phase [A]": 165,
+     "(5) defined conditions: one twin cable, single-phase ac or dc [A]": 230,
+     "(6) defined conditions: one three- or four-core cable, three-phase [A]": 200
+    },
+    {
+     "nominal_cross_sectional_area_mm2": 120,
+     "number_and_diameter_of_wires_mm": "37/2.06",
+     "(3) clipped direct to a surface or on a cable tray, and unenclosed: one twin cable, single-phase ac or dc [A]": 220,
+     "(4) clipped direct to a surface or on a cable tray, and unenclosed: one three- or four-core cable, three-phase [A]": 190,
+     "(5) defined conditions: one twin cable, single-phase ac or dc [A]": 260,
+     "(6) defined conditions: one three- or four-core cable, three-phase [A]": 235
+    },
+    {
+     "nominal_cross_sectional_area_mm2": 150,
+     "number_and_diameter_of_wires_mm": "37/2.24",
+     "(3) clipped direct to a surface or on a cable tray, and unenclosed: one twin cable, single-phase ac or dc [A]": 250,
+     "(4) clipped direct to a surface or on a cable tray, and unenclosed: one three- or four-core cable, three-phase [A]": 215,
+     "(5) defined conditions: one twin cable, single-phase ac or dc [A]": 295,
+     "(6) defined conditions: one three- or four-core cable, three-phase [A]": 265
+    },
+    {
+     "nominal_cross_sectional_area_mm2": 185,
+     "number_and_diameter_of_wires_mm": "37/2.50",
+     "(3) clipped direct to a surface or on a cable tray, and unenclosed: one twin cable, single-phase ac or dc [A]": 290,
+     "(4) clipped direct to a surface or on a cable tray, and unenclosed: one three- or four-core cable, three-phase [A]": 250,
+     "(5) defined conditions: one twin cable, single-phase ac or dc [A]": 340,
+     "(6) defined conditions: one three- or four-core cable, three-phase [A]": 300
+    },
+    {
+     "nominal_cross_sectional_area_mm2": 240,
+     "number_and_diameter_of_wires_mm": "61/2.24",
+     "(3) clipped direct to a surface or on a cable tray, and unenclosed: one twin cable, single-phase ac or dc [A]": 340,
+     "(4) clipped direct to a surface or on a cable tray, and unenclosed: one three- or four-core cable, three-phase [A]": 295,
+     "(5) defined conditions: one twin cable, single-phase ac or dc [A]": 390,
+     "(6) defined conditions: one three- or four-core cable, three-phase [A]": 350
+    },
+    {
+     "nominal_cross_sectional_area_mm2": 300,
+     "number_and_diameter_of_wires_mm": "61/2.50",
+     "(3) clipped direct to a surface or on a cable tray, and unenclosed: one twin cable, single-phase ac or dc [A]": 390,
+     "(4) clipped direct to a surface or on a cable tray, and unenclosed: one three- or four-core cable, three-phase [A]": 345,
+     "(5) defined conditions: one twin cable, single-phase ac or dc [A]": 455,
+     "(6) defined conditions: one three- or four-core cable, three-phase [A]": 405
+    },
+    {
+     "nominal_cross_sectional_area_mm2": 400,
+     "number_and_diameter_of_wires_mm": "61/3.00",
+     "(3) clipped direct to a surface or on a cable tray, and unenclosed: one twin cable, single-phase ac or dc [A]": 475,
+     "(4) clipped direct to a surface or on a cable tray, and unenclosed: one three- or four-core cable, three-phase [A]": 425,
+     "(5) defined conditions: one twin cable, single-phase ac or dc [A]": 550,
+     "(6) defined conditions: one three- or four-core cable, three-phase [A]": 480
+    }
+   ],
+   "note": "Table 4 prints no 'enclosed in conduit or trunking' columns."
+  },
+  "table5": {
+   "title": "Table 5 Current ratings for copper conductored flexible cords insulated with PVC according to IS 694 (Part I)-1964",
+   "protection_class": "not stated in the table heading",
+   "page": "printed p.10 (PDF p.14)",
+   "columns": [
+    "(3) current rating dc or single-phase ac, or three-phase ac [A]"
+   ],
+   "rows": [
+    {
+     "nominal_cross_sectional_area_mm2": 0.5,
+     "number_and_diameter_of_wires_mm": "16/0.20",
+     "(3) current rating dc or single-phase ac, or three-phase ac [A]": 4
+    },
+    {
+     "nominal_cross_sectional_area_mm2": 0.75,
+     "number_and_diameter_of_wires_mm": "24/0.20",
+     "(3) current rating dc or single-phase ac, or three-phase ac [A]": 7
+    },
+    {
+     "nominal_cross_sectional_area_mm2": 1.0,
+     "number_and_diameter_of_wires_mm": "32/0.20",
+     "(3) current rating dc or single-phase ac, or three-phase ac [A]": 11
+    },
+    {
+     "nominal_cross_sectional_area_mm2": 1.5,
+     "number_and_diameter_of_wires_mm": "48/0.20",
+     "(3) current rating dc or single-phase ac, or three-phase ac [A]": 14
+    },
+    {
+     "nominal_cross_sectional_area_mm2": 2.5,
+     "number_and_diameter_of_wires_mm": "80/0.20",
+     "(3) current rating dc or single-phase ac, or three-phase ac [A]": 19
+    },
+    {
+     "nominal_cross_sectional_area_mm2": 4.0,
+     "number_and_diameter_of_wires_mm": "128/0.20",
+     "(3) current rating dc or single-phase ac, or three-phase ac [A]": 26
+    }
+   ]
+  }
+ },
+ "table8": {
+  "title": "Table 8 Rating factors for excess-current protection, ambient temperature and grouping of cables (clauses 4.1, 4.2.2 and 4.3)",
+  "page": "printed p.13 (PDF p.17)",
+  "a_class_of_excess_current_protection": {
+   "rating factor close excess-current protection": 1.23,
+   "rating factor coarse excess-current protection": 0.81
+  },
+  "b_ambient_temperature": {
+   "ambient_temperature_C": [
+    25,
+    30,
+    35,
+    40,
+    45,
+    50,
+    55,
+    60,
+    65
+   ],
+   "rating factor for cables: cables having coarse excess-current protection": [
+    1.09,
+    1.06,
+    1.03,
+    1.0,
+    0.97,
+    0.94,
+    0.82,
+    0.67,
+    0.46
+   ],
+   "rating factor for cables: cables having close excess-current protection": [
+    1.22,
+    1.15,
+    1.08,
+    1.0,
+    0.91,
+    0.82,
+    0.7,
+    0.57,
+    0.4
+   ],
+   "rating factor flexible cords": [
+    null,
+    1.09,
+    1.04,
+    1.0,
+    0.95,
+    0.77,
+    0.54,
+    null,
+    null
+   ],
+   "note_1": "The rating factor for close protection is derived from the formula Q = sqrt((70 - A)/30), where Q is the rating factor and A is the ambient temperature.",
+   "note_2": "The rating factor for coarse protection is derived from the formula Q = sqrt((Te - A)/Re), where Te is the limiting excess-current temperature, Re is the limiting temperature-rise under excess-current conditions, and A is the ambient temperature (for PVC cables, Re is assumed to be 90 C)."
+  },
+  "c_groups": {
+   "conditions_text": "For groups of circuits unenclosed, the single-circuit ratings apply provided that: 1) the horizontal clearance between circuits is i) not less than 6 times the overall diameter of an individual cable, and ii) not less than overall width of an individual circuit, except that the horizontal clearance need not in any case exceed 150 mm; 2) the vertical clearance between circuits is not less than 150 mm; and 3) if the number of circuits exceeds 4, they are installed in a horizontal plane. In all other cases, unless a more precise evaluation of current rating has been made based on experimental work or calculated data, the following factors are applicable:",
+   "number_of_circuits": "pairs of cables, single-phase ac or dc; 3 cables per circuit, or 4 where one is the neutral, 3-phase ac",
+   "circuits": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    10,
+    12,
+    14,
+    16,
+    18,
+    20
+   ],
+   "rating factor: single-core cables": [
+    0.8,
+    0.69,
+    0.62,
+    0.59,
+    0.55,
+    0.51,
+    0.48,
+    0.43,
+    0.41,
+    0.39,
+    0.38,
+    0.36
+   ],
+   "rating factor: twin and multi-core": [
+    0.8,
+    0.7,
+    0.65,
+    0.6,
+    0.57,
+    0.52,
+    0.48,
+    0.45,
+    0.43,
+    0.41,
+    0.39,
+    0.38
+   ],
+   "footnote": "* (16, 18, 20) In case of single-core cables, not applicable to 3 phase."
+  }
+ },
+ "notes": [
+  "All values re-read from page images rendered at 230-400 dpi for this file (phase 3); not copied from is3961_5_copper_pvc_ampacity.json.",
+  "Tables 6 and 7 (aluminium) not transcribed (copper only requested)."
+ ],
+ "uncertain": [
+  {
+   "where": "Table 2, 70 mm2, column (8) trefoil",
+   "reading": "185",
+   "reason": "middle digit malformed in scan ('1θ5'); reads 185"
+  },
+  {
+   "where": "Table 2, 120 mm2, column (8) trefoil",
+   "reading": "267",
+   "reason": "legible but unusual (other trefoil values end in 0 or 5); recorded as printed"
+  },
+  {
+   "where": "Table 2, 70 mm2, column (5)",
+   "reading": "200",
+   "reason": "stray dot before the value ('.200')"
+  },
+  {
+   "where": "Table 8 b) coarse protection at 30 C",
+   "reading": "1.06",
+   "reason": "first digit printed as a small 'i'-like glyph"
+  }
+ ]
+}

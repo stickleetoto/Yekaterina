@@ -1,0 +1,98 @@
+{
+ "version": "2.13",
+ "note": "Held-out requests for theme v2.13 CAD standards and mechanical design (cad, mech.material, elec ampacity), written 2026-12-21 before any discovery measurement or tuning for the theme and before the operations are finished. Requests for operations that do not ship in v2.13 are removed before the single measurement, with the removal recorded here. Never use it to tune yk.find. Before the single measurement, 5 requests for operations that do not ship in v2.13 were removed (cad.oring_groove, mech.material, elec.via_current: no legally public source; docs/THEME_CAD_STANDARDS.md). Measured once for v2.13.0: top-1 83.3%, top-5 94.4% (sentences 87.5%).",
+ "floor_top1": 0.833,
+ "floor_top5": 0.944,
+ "queries": [
+  [
+   "spur gear tip and root diameter for module 2 and 30 teeth",
+   "cad.gear_geometry",
+   "sentence"
+  ],
+  [
+   "pitch diameter of a gear with 40 teeth module 1.5",
+   "cad.gear_geometry",
+   "sentence"
+  ],
+  [
+   "will a 12 tooth pinion undercut",
+   "cad.gear_geometry",
+   "sentence"
+  ],
+  [
+   "centre distance between two meshing gears with profile shift",
+   "cad.gear_center_distance",
+   "sentence"
+  ],
+  [
+   "gear pair center distance",
+   "cad.gear_center_distance",
+   "phrase"
+  ],
+  [
+   "nearest standard gear module to 2.3",
+   "cad.gear_module",
+   "sentence"
+  ],
+  [
+   "limits of an M12x1.25 6g external thread",
+   "cad.thread_limits",
+   "sentence"
+  ],
+  [
+   "pitch diameter tolerance for a 6H internal thread",
+   "cad.thread_limits",
+   "sentence"
+  ],
+  [
+   "which fine pitches are standard for a 20 mm thread",
+   "cad.thread_pitches",
+   "sentence"
+  ],
+  [
+   "metric fine thread pitch series",
+   "cad.thread_pitches",
+   "phrase"
+  ],
+  [
+   "parallel key size for a 35 mm shaft",
+   "cad.parallel_key",
+   "sentence"
+  ],
+  [
+   "keyway depth in the hub and shaft for a 50 mm shaft",
+   "cad.parallel_key",
+   "sentence"
+  ],
+  [
+   "keyway width tolerance for a normal fit",
+   "cad.keyway_limits",
+   "sentence"
+  ],
+  [
+   "bore tolerance of a normal class ball bearing with 40 mm bore",
+   "cad.bearing_tolerance",
+   "sentence"
+  ],
+  [
+   "interference between a bearing inner ring and a k5 shaft",
+   "cad.bearing_fit",
+   "sentence"
+  ],
+  [
+   "hole tolerance K7 for a 800 mm bore",
+   "cad.hole_limits",
+   "sentence"
+  ],
+  [
+   "shaft limits for u6 at 120 mm",
+   "cad.shaft_limits",
+   "sentence"
+  ],
+  [
+   "current rating of a 2.5 mm2 copper cable",
+   "elec.ampacity",
+   "sentence"
+  ]
+ ]
+}

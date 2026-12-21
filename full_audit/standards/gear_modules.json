@@ -1,0 +1,243 @@
+{
+ "table_id": "gear_modules",
+ "standard": "IS 2535 (Part 2) : 2004 Cylindrical gears for general and heavy engineering, Part 2 Module (Third Revision)",
+ "edition": "2004 (identical adoption of ISO 54:1996)",
+ "iso_equivalent": "ISO 54:1996",
+ "source_url": "https://law.resource.org/pub/in/bis/S01/is.2535.2.2004.pdf",
+ "source_file": "src_pdfs_B/is.2535.2.2004.pdf",
+ "table_number": "Table 1 - Modules, m",
+ "pages": "printed page 2 (PDF page 7); clause 3 on printed page 1 (PDF page 6)",
+ "units": "millimetres (normal module)",
+ "rounding_note": "As printed.",
+ "size_step_convention": "discrete values",
+ "columns": [
+  "module_mm",
+  "series",
+  "in_parentheses",
+  "note"
+ ],
+ "rows": [
+  {
+   "module_mm": 1,
+   "series": "I",
+   "in_parentheses": false,
+   "note": null
+  },
+  {
+   "module_mm": 1.125,
+   "series": "II",
+   "in_parentheses": false,
+   "note": null
+  },
+  {
+   "module_mm": 1.25,
+   "series": "I",
+   "in_parentheses": false,
+   "note": null
+  },
+  {
+   "module_mm": 1.375,
+   "series": "II",
+   "in_parentheses": false,
+   "note": null
+  },
+  {
+   "module_mm": 1.5,
+   "series": "I",
+   "in_parentheses": false,
+   "note": null
+  },
+  {
+   "module_mm": 1.75,
+   "series": "II",
+   "in_parentheses": false,
+   "note": null
+  },
+  {
+   "module_mm": 2,
+   "series": "I",
+   "in_parentheses": false,
+   "note": null
+  },
+  {
+   "module_mm": 2.25,
+   "series": "II",
+   "in_parentheses": false,
+   "note": null
+  },
+  {
+   "module_mm": 2.5,
+   "series": "I",
+   "in_parentheses": false,
+   "note": null
+  },
+  {
+   "module_mm": 2.75,
+   "series": "II",
+   "in_parentheses": false,
+   "note": null
+  },
+  {
+   "module_mm": 3,
+   "series": "I",
+   "in_parentheses": false,
+   "note": null
+  },
+  {
+   "module_mm": 3.5,
+   "series": "II",
+   "in_parentheses": false,
+   "note": null
+  },
+  {
+   "module_mm": 4,
+   "series": "I",
+   "in_parentheses": false,
+   "note": null
+  },
+  {
+   "module_mm": 4.5,
+   "series": "II",
+   "in_parentheses": false,
+   "note": null
+  },
+  {
+   "module_mm": 5,
+   "series": "I",
+   "in_parentheses": false,
+   "note": null
+  },
+  {
+   "module_mm": 5.5,
+   "series": "II",
+   "in_parentheses": false,
+   "note": null
+  },
+  {
+   "module_mm": 6,
+   "series": "I",
+   "in_parentheses": false,
+   "note": null
+  },
+  {
+   "module_mm": 6.5,
+   "series": "II",
+   "in_parentheses": true,
+   "note": "printed in parentheses; clause 3: module 6,5 of series II should be avoided"
+  },
+  {
+   "module_mm": 7,
+   "series": "II",
+   "in_parentheses": false,
+   "note": null
+  },
+  {
+   "module_mm": 8,
+   "series": "I",
+   "in_parentheses": false,
+   "note": null
+  },
+  {
+   "module_mm": 9,
+   "series": "II",
+   "in_parentheses": false,
+   "note": null
+  },
+  {
+   "module_mm": 10,
+   "series": "I",
+   "in_parentheses": false,
+   "note": null
+  },
+  {
+   "module_mm": 11,
+   "series": "II",
+   "in_parentheses": false,
+   "note": null
+  },
+  {
+   "module_mm": 12,
+   "series": "I",
+   "in_parentheses": false,
+   "note": null
+  },
+  {
+   "module_mm": 14,
+   "series": "II",
+   "in_parentheses": false,
+   "note": null
+  },
+  {
+   "module_mm": 16,
+   "series": "I",
+   "in_parentheses": false,
+   "note": null
+  },
+  {
+   "module_mm": 18,
+   "series": "II",
+   "in_parentheses": false,
+   "note": null
+  },
+  {
+   "module_mm": 20,
+   "series": "I",
+   "in_parentheses": false,
+   "note": null
+  },
+  {
+   "module_mm": 22,
+   "series": "II",
+   "in_parentheses": false,
+   "note": null
+  },
+  {
+   "module_mm": 25,
+   "series": "I",
+   "in_parentheses": false,
+   "note": null
+  },
+  {
+   "module_mm": 28,
+   "series": "II",
+   "in_parentheses": false,
+   "note": null
+  },
+  {
+   "module_mm": 32,
+   "series": "I",
+   "in_parentheses": false,
+   "note": null
+  },
+  {
+   "module_mm": 36,
+   "series": "II",
+   "in_parentheses": false,
+   "note": null
+  },
+  {
+   "module_mm": 40,
+   "series": "I",
+   "in_parentheses": false,
+   "note": null
+  },
+  {
+   "module_mm": 45,
+   "series": "II",
+   "in_parentheses": false,
+   "note": null
+  },
+  {
+   "module_mm": 50,
+   "series": "I",
+   "in_parentheses": false,
+   "note": null
+  }
+ ],
+ "notes": [
+  "Clause 3: Preference should be given to the normal modules in series I. The module 6,5 of series II should be avoided.",
+  "Scope: normal modules for straight and helical gears for general and heavy engineering; not applicable to gears used in the automotive field.",
+  "Definition 2.1: module = pitch (mm) / pi, or reference diameter (mm) / number of teeth. The normal module is defined in the normal section of the basic rack."
+ ],
+ "uncertain": []
+}
