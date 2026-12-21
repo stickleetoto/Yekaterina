@@ -39,13 +39,14 @@
 | v2.12.0 | 2026-12-21 | Signals and control |
 | v2.13.0 | 2026-12-21 | CAD standards and mechanical design |
 | v2.14.0 | 2026-12-21 | Expressions and stateful operations |
+| v2.15.0 | 2026-12-21 | Performance: fix-layer routing |
 
 ## Where it stands (2026-12-21, after v2.11.0)
 
 | Area | Measure | Now |
 |---|---|---|
 | Operations | registered | 1,613 (1,429 + 57 CAD + 127 v2) |
-| Correctness | visible operations value-checked (`value_coverage.py`) | 1,490 of 1,500 = 99.3 % after v2.14 (v2.0: 726 of 1,373) |
+| Correctness | visible operations value-checked (`value_coverage.py`) | 1,490 of 1,500 = 99.3 % after v2.15 (v2.0: 726 of 1,373) |
 | Correctness | defects found and fixed by the theme references | 584 across v2.1 - v2.11 |
 | Discovery, general held-out | sentence / keyword top-1 | 73.9 % / 78.3 % (v1.5.0: 13.0 % / 65.2 %) |
 | Discovery, theme held-out sets | top-1 (v2.1 - v2.11) | math 74.0, numeric 47.7, stats 76.1, linalg 72.2, geometry 54.5, mechanics 72.7, electrical 81.8, thermofluids 68.2, waves/geodesy 77.3, data 77.3, finance 59.1 % |

@@ -6,9 +6,9 @@ Yekaterina is a deterministic compute engine for LLM agents over MCP. It keeps t
 
 ## Stable release
 
-**Yekaterina v2.14.0** is the expressions and stateful operations theme of the verified-core line: `expr.eval`, the seven `udo` operations and pipelines checked against an independent reference (store persistence, concurrency, store failure and limits included), with four defects fixed: overflow inside an expression no longer vanishes into a silent result, over-deep composite chains are refused when defined, wrong-typed fields answer TYPE, and no-op removals no longer rotate the snapshot store. v2.13.0 covered CAD standards.
+**Yekaterina v2.15.0** is the performance release of the verified-core line: one family match now routes every operation straight to the modules that own it, removing the per-call cost the fix layers had added since v2.6 (QUIET_RESULT), with every response byte-identical to v2.14.0 on 194,208 requests. v2.14.0 covered expressions and stateful operations.
 
-| Metric | v2.14.0 |
+| Metric | v2.15.0 |
 |---|---:|
 | Operations | **1,613** (1,429 + 57 CAD + 127 v2) |
 | MCP tools | **3** |
@@ -19,7 +19,7 @@ Yekaterina is a deterministic compute engine for LLM agents over MCP. It keeps t
 | Discovery from a sentence, held-out requests | **73.9 %** top-1, **91.3 %** top-5 (v1.5.0: 13.0 %) |
 | CAD discovery, held-out requests | **84.2 %** top-1, **98.2 %** top-5 |
 | Default workers | **1** |
-| Package version | **2.14.0** |
+| Package version | **2.15.0** |
 | MCP advertised version | **1.0.0** (compatibility-gated) |
 
 The three MCP tools remain:
@@ -45,7 +45,7 @@ Standards tables are transcribed from the standards and checked in CI against a 
 
 v1.5.1 adds word matching over all operations and 983 descriptive summaries, so `yk.find` finds general operations from ordinary sentences, with every earlier result in its place.
 
-See [v2.14.0 release notes](releases/v2.14.0/RELEASE_NOTES.md), [v2.13.0 release notes](releases/v2.13.0/RELEASE_NOTES.md), [v2.12.0 release notes](releases/v2.12.0/RELEASE_NOTES.md), [v2.11.0 release notes](releases/v2.11.0/RELEASE_NOTES.md), [v2.10.0 release notes](releases/v2.10.0/RELEASE_NOTES.md), [v2.9.0 release notes](releases/v2.9.0/RELEASE_NOTES.md), [v2.8.0 release notes](releases/v2.8.0/RELEASE_NOTES.md), [v2.7.0 release notes](releases/v2.7.0/RELEASE_NOTES.md), [v2.6.0 release notes](releases/v2.6.0/RELEASE_NOTES.md), [v2.5.0 release notes](releases/v2.5.0/RELEASE_NOTES.md), [v2.4.1 release notes](releases/v2.4.1/RELEASE_NOTES.md), [v2.4.0 release notes](releases/v2.4.0/RELEASE_NOTES.md), [v2.3.0 release notes](releases/v2.3.0/RELEASE_NOTES.md), [v2.2.0 release notes](releases/v2.2.0/RELEASE_NOTES.md), [v2.1.1 release notes](releases/v2.1.1/RELEASE_NOTES.md), [v2.1.0 release notes](releases/v2.1.0/RELEASE_NOTES.md), [v2.0.0 release notes](releases/v2.0.0/RELEASE_NOTES.md), [v1.5.1 release notes](releases/v1.5.1/RELEASE_NOTES.md) and [v1.5.0 release notes](releases/v1.5.0/RELEASE_NOTES.md).
+See [v2.15.0 release notes](releases/v2.15.0/RELEASE_NOTES.md), [v2.14.0 release notes](releases/v2.14.0/RELEASE_NOTES.md), [v2.13.0 release notes](releases/v2.13.0/RELEASE_NOTES.md), [v2.12.0 release notes](releases/v2.12.0/RELEASE_NOTES.md), [v2.11.0 release notes](releases/v2.11.0/RELEASE_NOTES.md), [v2.10.0 release notes](releases/v2.10.0/RELEASE_NOTES.md), [v2.9.0 release notes](releases/v2.9.0/RELEASE_NOTES.md), [v2.8.0 release notes](releases/v2.8.0/RELEASE_NOTES.md), [v2.7.0 release notes](releases/v2.7.0/RELEASE_NOTES.md), [v2.6.0 release notes](releases/v2.6.0/RELEASE_NOTES.md), [v2.5.0 release notes](releases/v2.5.0/RELEASE_NOTES.md), [v2.4.1 release notes](releases/v2.4.1/RELEASE_NOTES.md), [v2.4.0 release notes](releases/v2.4.0/RELEASE_NOTES.md), [v2.3.0 release notes](releases/v2.3.0/RELEASE_NOTES.md), [v2.2.0 release notes](releases/v2.2.0/RELEASE_NOTES.md), [v2.1.1 release notes](releases/v2.1.1/RELEASE_NOTES.md), [v2.1.0 release notes](releases/v2.1.0/RELEASE_NOTES.md), [v2.0.0 release notes](releases/v2.0.0/RELEASE_NOTES.md), [v1.5.1 release notes](releases/v1.5.1/RELEASE_NOTES.md) and [v1.5.0 release notes](releases/v1.5.0/RELEASE_NOTES.md).
 
 ## Development
 

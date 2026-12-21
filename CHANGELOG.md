@@ -1,3 +1,13 @@
+# Yekaterina v2.15.0 (2026-12-21)
+
+Theme v2.15, Performance: fix-layer routing (`docs/THEME_PERF_ROUTING.md`). Release notes: `releases/v2.15.0/RELEASE_NOTES.md`. 1,613 operations (no new ones); still 3 MCP tools, schema unchanged.
+
+**Changed**
+- `src/engine_v15.rs`: one family match calls only the modules that own an opcode's family, in the previous priority order, instead of passing every request through every fix layer and theme module (about 400 string compares for `math.add` before). Hidden aliases skip work no layer can claim.
+- Results byte-identical to v2.14.0 on 194,208 requests (`scripts/identity_ab.py`: golden, full audit, every theme case, error probes, hidden aliases, `yk.spec`, udo); a test keeps the unrouted chain and requires every operation to answer identically.
+
+**Speed** (`bench/ab_gate.py`, protocol `bench/GATE_PROTOCOL_V215.md`, fixed before measuring): QUIET_CHANGELOG
+
 # Yekaterina v2.14.0 (2026-12-21)
 
 Theme v2.14, Expressions and stateful operations (`docs/THEME_EXPR_UDO.md`). Release notes: `releases/v2.14.0/RELEASE_NOTES.md`. 1,613 operations (no new ones); still 3 MCP tools, schema unchanged.
