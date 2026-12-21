@@ -1,7 +1,8 @@
 # Yekaterina roadmap and optimization plan
 
 > Written 2026-12-20 on `dev/v1.5` after v1.5.0 (CAD release) and the search
-> work of PR #23-#26. Navigation: `CURRENT_STATE.md` for what is true now,
+> work of PR #23-#26; extended 2026-12-21 after v2.11.0 with v2.12 - v2.20, a
+> fuller v3 plan, the carry-over list and the release process. Navigation: `CURRENT_STATE.md` for what is true now,
 > `KNOWN_ISSUES.md` for defects, `DECISIONS.md` for why. This file says where
 > the project goes next and how progress is measured.
 
@@ -36,25 +37,37 @@
 | v2.10.0 | 2026-12-20 | Data, networks, colour and time |
 | v2.11.0 | 2026-12-20 | Units, percentages and finance |
 
-## Where it stands (2026-12-20)
+## Where it stands (2026-12-21, after v2.11.0)
 
 | Area | Measure | Now |
 |---|---|---|
-| Operations | registered | 1,593 (57 CAD, 107 v2) |
-| Correctness | visible operations value-checked (`value_coverage.py`) | 1,442 of 1,480 after v2.1 (v2.0: 726 of 1,373) |
+| Operations | registered | 1,593 (1,429 + 57 CAD + 107 v2) |
+| Correctness | visible operations value-checked (`value_coverage.py`) | 1,442 of 1,480 = 97.4 % (v2.0: 726 of 1,373) |
+| Correctness | defects found and fixed by the theme references | 584 across v2.1 - v2.11 |
 | Discovery, general held-out | sentence / keyword top-1 | 73.9 % / 78.3 % (v1.5.0: 13.0 % / 65.2 %) |
-| Discovery, CAD held-out | top-1 | 84.2 % |
-| Discovery, math held-out (v2.1) | top-1 / top-5 | 74.0 % / 86.0 % |
-| Discovery, numeric held-out (v2.2) | top-1 / top-5 | 47.7 % / 77.3 % |
-| Discovery, statistics held-out (v2.3) | top-1 / top-5 | 76.1 % / 80.4 % |
-| Discovery, linear algebra held-out (v2.4) | top-1 / top-5 | 72.2 % / 86.1 % |
-| Speed | per call vs v1.4.0, paired A/B | within +/-2 % |
+| Discovery, theme held-out sets | top-1 (v2.1 - v2.11) | math 74.0, numeric 47.7, stats 76.1, linalg 72.2, geometry 54.5, mechanics 72.7, electrical 81.8, thermofluids 68.2, waves/geodesy 77.3, data 77.3, finance 59.1 % |
+| Speed | per call, paired A/B vs the previous release | each release within +/-2 %; cumulative drift since v2.6 on `batch.scalar_10000` +4 to +9 % (open, O6) |
 | Speed | `yk.find` per MCP call | about 2.2 ms |
 | Distribution | platforms / installer | Windows x64 ZIP only, manual MCP config |
+| Repository | branches | `main` carries the source since PR #57; `dev/v2` is the development line |
 
-Weakest value coverage by family: `elec` 4/38, `wave` 4/34, `geod`, `thermo`,
-`mech` 5/40, `fluid`, `optics` 5/35, `time` 3/22, `phys` 3/13, `eng` 1/10,
-`data` 5/21, `cplx` 10/34.
+Operations still without a value reference: `signal` 23 of 39, `udo` 7 of 7
+(stateful user-defined operations), `expr` 1 of 1, and a few in `chem`,
+`optics`, `thermo`.
+
+### Carry-over: what the theme documents left for later
+
+| From | Item | Planned in |
+|---|---|---|
+| v2.6 Mechanics | material property table (sourced values, transcribed twice) | v2.13 |
+| v2.7 Electrical | ampacity tables and via current (sourced tables) | v2.13 |
+| v2.8 Thermofluids | unit-explicit ideal gas, phase change | v2.19 |
+| v2.9 Geodesy | Karney geodesics (antipode-robust), MGRS / UPS | v2.18 |
+| v2.10 Data | LCh colour, ISO week dates, Julian day numbers, time zones | v2.10 colour items in v2.18, dates in v3.1 |
+| v2.11 Finance | XIRR / XNPV, day-count conventions, annuity due | v2.17 |
+| v2.11 Finance | unit-conversion discovery at 59 % | v2.16 |
+| v2.6 - v2.10 | per-call cost drift of the fix layers | v2.15 |
+| v2.8 (CI) | results that depend on the platform's libm (hx_ntu on Linux) | v2.20 |
 
 ## Long-term tracks
 
