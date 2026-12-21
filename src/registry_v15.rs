@@ -28,7 +28,7 @@ pub const V15_SIGNATURE_COUNT: usize = 320;
 
 pub const V14_BUILTIN_COUNT: usize = 1429;
 pub const V15_CAD_COUNT: usize = 57;
-pub const V2_COUNT: usize = 107;
+pub const V2_COUNT: usize = 112;
 pub const BUILTIN_COUNT: usize = V14_BUILTIN_COUNT + V15_CAD_COUNT + V2_COUNT;
 
 /// v1.5 2D CAD geometry, implemented in `src/cad_v15.rs`. Points are `[x, y]`,
@@ -213,7 +213,7 @@ pub const V15_CAD_OPERATIONS: &[OperationSpec] = &[
 
 /// v2 theme operations, implemented by the theme modules (`src/math_v2.rs` and
 /// `src/numtheory_v2.rs` for v2.1 Math, `src/numeric_v2.rs` for v2.2,
-/// `src/stats_v2.rs` for v2.3, `src/rotation_v2.rs` for v2.4.1, `src/geometry_v2.rs` (v2.5), `src/mech_v2.rs` (v2.6), `src/elec_v2.rs` (v2.7), `src/thermo_v2.rs` (v2.8), `src/geo_v2.rs` (v2.9), `src/data_v2.rs` (v2.10)
+/// `src/stats_v2.rs` for v2.3, `src/rotation_v2.rs` for v2.4.1, `src/geometry_v2.rs` (v2.5), `src/mech_v2.rs` (v2.6), `src/elec_v2.rs` (v2.7), `src/thermo_v2.rs` (v2.8), `src/geo_v2.rs` (v2.9), `src/data_v2.rs` (v2.10), `src/signal_v2.rs` (v2.12)
 /// for v2.5). Same conventions as the rest of the registry; listed in the
 /// order of the theme that added them.
 pub const V2_OPERATIONS: &[OperationSpec] = &[
@@ -443,6 +443,17 @@ pub const V2_OPERATIONS: &[OperationSpec] = &[
         "OKLab perceptual colour coordinates of an sRGB colour with channels 0-255"),
     op("color.delta_e_2000", &["ciede2000", "color_difference"], &["lab1", "lab2"], "number",
         "CIEDE2000 colour difference between two CIE L*a*b* colours"),
+    // v2.12 Signals and control (src/signal_v2.rs)
+    op("signal.biquad_design", &["biquad", "rbj_filter"], &["type", "fs", "f0", "q", "gain_db"], "object",
+        "biquad IIR filter coefficients (RBJ cookbook): lowpass, highpass, bandpass, notch, allpass, peaking, lowshelf, highshelf"),
+    op("signal.iir_filter", &["lfilter", "apply_filter"], &["b", "a", "x"], "number[]",
+        "apply an IIR or FIR digital filter with coefficients b and a to a signal (like scipy lfilter, zero initial state)"),
+    op("signal.freq_response", &["freqz", "filter_response"], &["b", "a", "frequencies", "fs"], "object",
+        "frequency response of a digital filter: magnitude, magnitude in dB and phase at frequencies in Hz"),
+    op("signal.fir_design", &["firwin", "fir_filter_design"], &["numtaps", "cutoff", "fs", "window", "type"], "number[]",
+        "design FIR filter taps by the window method: lowpass, highpass, bandpass, bandstop (like scipy firwin)"),
+    op("signal.window_kaiser", &["kaiser", "kaiser_window"], &["n", "beta"], "number[]",
+        "Kaiser window of n points with shape parameter beta"),
 ];
 
 const fn op(
@@ -858,6 +869,8 @@ pub fn cost_code(opcode: &str) -> &'static str {
         "chem.molar_mass" | "chem.balance_check" => "n",
         "geod.vincenty_inverse" | "geod.vincenty_direct" | "astro.kepler_equation" => "h",
         "data.crc" | "data.internet_checksum" | "data.luhn_valid" | "data.luhn_digit" | "net.cidr_split" | "net.cidr_merge" => "n",
+        "signal.iir_filter" | "signal.freq_response" | "signal.fir_design" | "signal.window_kaiser" | "control.bode" => "n",
+        "control.second_order_metrics" => "h",
         _ if cad_spec(opcode).is_some() || v2_spec(opcode).is_some() => "1",
         _ => legacy::cost_code(opcode),
     }
@@ -2597,8 +2610,8 @@ mod tests {
         assert_eq!(legacy::OPERATIONS.len(), V14_BUILTIN_COUNT);
         assert_eq!(V15_CAD_OPERATIONS.len(), V15_CAD_COUNT);
         assert_eq!(V2_OPERATIONS.len(), V2_COUNT);
-        assert_eq!(OPERATIONS.len(), 1593);
-        assert_eq!(OPERATIONS.iter().count(), 1593);
+        assert_eq!(OPERATIONS.len(), 1598);
+        assert_eq!(OPERATIONS.iter().count(), 1598);
         let left: Vec<&str> = OPERATIONS
             .iter()
             .filter(|spec| spec.args == UNNAMED_ARGS)
