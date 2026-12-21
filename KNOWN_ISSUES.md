@@ -68,7 +68,26 @@ diag(1e100, 1e-100) and similar: one power-of-two scale cannot bring every
 entry near 1, so the frozen pivot tests (now relative to the largest entry)
 still reject them. Recorded in `docs/THEME_LINALG.md`.
 
+### `expr.eval` answers ARG for a non-string `e` (theme v2.14)
+
+`expr.eval` with `e` as a number, null or a list answers ARG where the rule for a wrong
+JSON type is TYPE (user operations answer TYPE since v2.14). The check is in
+`src/server.rs`, a frozen v1.2 artifact; the v3 dispatcher is the place to fix it.
+
+### Several processes on one UDO store lose definitions (theme v2.14)
+
+Unsupported, as documented: three processes defining 20 operations each on one
+`YEKATERINA_HOME` all answered success, and 20 of the 60 survived a reload. Run one
+server per home. A lock file would make the misuse visible (v3).
+
 ## Resolved since the last snapshot
+
+### Expressions and user operations (theme v2.14) — fixed
+
+Non-finite intermediate values in expressions, composite chains deeper than 32,
+wrong-typed `op` / `expr` / `pipe` fields and snapshot writes by no-op mutations
+(`docs/THEME_EXPR_UDO.md`).
+
 
 ### SVD, singularity thresholds and vector overflow (theme v2.4) — fixed
 
