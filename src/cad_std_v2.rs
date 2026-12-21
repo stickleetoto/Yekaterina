@@ -5,8 +5,251 @@
 //! operations read `crate::cad_tables_v2`, generated from the reconciled,
 //! cited transcriptions in `full_audit/standards/` (see docs/THEME_CAD_STANDARDS.md).
 
+use crate::cad_tables_v2::{DELTA, FD_UPPER, HOLE_FD, IT_UM, IT_UPPER, SHAFT_FD};
 use serde_json::{json, Map, Value};
 use std::f64::consts::PI;
+
+// ---------------------------------------------------------------- ISO 286-1, full tables
+
+/// The v1.5 layer (`cad_std_v15`) answers first and its answers are kept
+/// byte for byte; only requests it rejects with DOMAIN or TYPE (letters,
+/// grades or sizes it does not cover) are answered from the full ISO 286-1
+/// tables. When those cannot answer either, the v1.5 error stands.
+fn iso286(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> {
+    let frozen = crate::cad_std_v15::execute(op, args)?;
+    match frozen {
+        Err(code @ ("DOMAIN" | "TYPE")) => Some(iso286_full(op, args).map_err(|_| code)),
+        other => Some(other),
+    }
+}
+
+fn iso286_full(op: &str, args: &[Value]) -> Result<Value, &'static str> {
+    match op {
+        "cad.it_tolerance" => {
+            if args.len() != 2 {
+                return Err("ARG");
+            }
+            let size = size_arg(&args[0])?;
+            Ok(json!(it_um(size, it_grade(&args[1])?)?))
+        }
+        "cad.shaft_limits" | "cad.hole_limits" => {
+            if args.len() != 2 {
+                return Err("ARG");
+            }
+            let size = size_arg(&args[0])?;
+            let (es, ei) = if op == "cad.shaft_limits" { shaft_side(size, &args[1])? } else { hole_side(size, &args[1])? };
+            Ok(json!([es + 0.0, ei + 0.0]))
+        }
+        _ => {
+            if args.len() != 3 {
+                return Err("ARG");
+            }
+            let size = size_arg(&args[0])?;
+            let (hes, hei) = hole_side(size, &args[1])?;
+            let (ses, sei) = shaft_side(size, &args[2])?;
+            let (hes, hei, ses, sei) = (hes + 0.0, hei + 0.0, ses + 0.0, sei + 0.0);
+            let max_clearance = hes - sei + 0.0;
+            let min_clearance = hei - ses + 0.0;
+            let kind = if min_clearance >= 0.0 {
+                "clearance"
+            } else if max_clearance <= 0.0 {
+                "interference"
+            } else {
+                "transition"
+            };
+            Ok(json!({
+                "hole_um": [hes, hei],
+                "shaft_um": [ses, sei],
+                "max_clearance_um": max_clearance,
+                "min_clearance_um": min_clearance,
+                "fit": kind,
+            }))
+        }
+    }
+}
+
+/// One side of a fit: the v1.5 answer when it has one, else the full tables.
+fn shaft_side(size: f64, class: &Value) -> Result<(f64, f64), &'static str> {
+    if let Some(Ok(v)) = crate::cad_std_v15::execute("cad.shaft_limits", &[json!(size), class.clone()]) {
+        return Ok((v[0].as_f64().ok_or("INTERNAL")?, v[1].as_f64().ok_or("INTERNAL")?));
+    }
+    let (letters, grade) = parse_class(class, false)?;
+    shaft_full(size, &letters, grade)
+}
+
+fn hole_side(size: f64, class: &Value) -> Result<(f64, f64), &'static str> {
+    if let Some(Ok(v)) = crate::cad_std_v15::execute("cad.hole_limits", &[json!(size), class.clone()]) {
+        return Ok((v[0].as_f64().ok_or("INTERNAL")?, v[1].as_f64().ok_or("INTERNAL")?));
+    }
+    let (letters, grade) = parse_class(class, true)?;
+    hole_full(size, &letters, grade)
+}
+
+fn size_arg(v: &Value) -> Result<f64, &'static str> {
+    let s = num(v)?;
+    if s > 0.0 && s <= 3150.0 { Ok(s) } else { Err("DOMAIN") }
+}
+
+/// Grade index into IT_UM: IT01 -> 0, IT0 -> 1, ITn -> n + 1. Accepts a
+/// whole number 0..18 or a string "IT01", "IT0", "IT7", "01", "7".
+fn it_grade(v: &Value) -> Result<usize, &'static str> {
+    if let Some(g) = v.as_f64() {
+        if !g.is_finite() {
+            return Err("NONFINITE");
+        }
+        if g.fract() != 0.0 || !(0.0..=18.0).contains(&g) {
+            return Err("DOMAIN");
+        }
+        return Ok(g as usize + 1);
+    }
+    let s = v.as_str().ok_or("TYPE")?.trim();
+    let digits = s.strip_prefix("IT").or_else(|| s.strip_prefix("it")).unwrap_or(s);
+    match digits {
+        "01" => Ok(0),
+        "0" => Ok(1),
+        d if !d.is_empty() && !d.starts_with('0') && d.chars().all(|c| c.is_ascii_digit()) => {
+            let n: usize = d.parse().map_err(|_| "DOMAIN")?;
+            if (1..=18).contains(&n) { Ok(n + 1) } else { Err("DOMAIN") }
+        }
+        _ => Err("DOMAIN"),
+    }
+}
+
+fn step(upper: &[f64], size: f64) -> Result<usize, &'static str> {
+    upper.iter().position(|&u| size <= u).ok_or("DOMAIN")
+}
+
+/// IT value in micrometres for a grade index (see it_grade).
+fn it_um(size: f64, gi: usize) -> Result<f64, &'static str> {
+    // ISO 286-1 table 1 note: IT14..IT18 are not used up to 1 mm.
+    if gi >= 15 && size <= 1.0 {
+        return Err("DOMAIN");
+    }
+    let v = IT_UM[step(&IT_UPPER, size)?][gi];
+    if v.is_nan() { Err("DOMAIN") } else { Ok(v) }
+}
+
+/// A class such as g6, H7, js6, ZA9 (grades 1..18); `hole` selects upper case.
+fn parse_class(v: &Value, hole: bool) -> Result<(String, u32), &'static str> {
+    let s = v.as_str().ok_or("TYPE")?.trim();
+    let split = s.find(|c: char| c.is_ascii_digit()).ok_or("DOMAIN")?;
+    let (letters, digits) = s.split_at(split);
+    let case_ok = if hole { letters.chars().all(|c| c.is_ascii_uppercase()) } else { letters.chars().all(|c| c.is_ascii_lowercase()) };
+    if letters.is_empty() || !case_ok || digits.starts_with('0') || !digits.chars().all(|c| c.is_ascii_digit()) {
+        return Err("DOMAIN");
+    }
+    let grade: u32 = digits.parse().map_err(|_| "DOMAIN")?;
+    if !(1..=18).contains(&grade) {
+        return Err("DOMAIN");
+    }
+    Ok((letters.to_string(), grade))
+}
+
+fn shaft_col(name: &str, row: usize) -> Result<i32, &'static str> {
+    let col = SHAFT_FD.iter().find(|(n, _)| *n == name).ok_or("DOMAIN")?;
+    col.1[row].ok_or("DOMAIN")
+}
+
+fn hole_col(name: &str, row: usize) -> Result<(i32, bool), &'static str> {
+    let col = HOLE_FD.iter().find(|(n, _)| *n == name).ok_or("DOMAIN")?;
+    col.1[row].ok_or("DOMAIN")
+}
+
+/// Shaft (es, ei) in micrometres from ISO 286-1 table 2.
+fn shaft_full(size: f64, letters: &str, grade: u32) -> Result<(f64, f64), &'static str> {
+    let it = it_um(size, grade as usize + 1)?;
+    let row = step(&FD_UPPER, size)?;
+    match letters {
+        // footnote 1: a and b are not used up to 1 mm
+        "a" | "b" if size <= 1.0 => Err("DOMAIN"),
+        "a" | "b" | "c" | "cd" | "d" | "e" | "ef" | "f" | "fg" | "g" | "h" => {
+            let es = shaft_col(letters, row)? as f64;
+            Ok((es, es - it))
+        }
+        "js" => Ok((it / 2.0, -it / 2.0)),
+        "j" => {
+            let col = match grade {
+                5 | 6 => "j_IT5_IT6",
+                7 => "j_IT7",
+                8 => "j_IT8",
+                _ => return Err("DOMAIN"),
+            };
+            let ei = shaft_col(col, row)? as f64;
+            Ok((ei + it, ei))
+        }
+        "k" => {
+            let col = if (4..=7).contains(&grade) { "k_IT4_to_IT7" } else { "k_upto_IT3_and_above_IT7" };
+            let ei = shaft_col(col, row)? as f64;
+            Ok((ei + it, ei))
+        }
+        "m" | "n" | "p" | "r" | "s" | "t" | "u" | "v" | "x" | "y" | "z" | "za" | "zb" | "zc" => {
+            let ei = shaft_col(letters, row)? as f64;
+            Ok((ei + it, ei))
+        }
+        _ => Err("DOMAIN"),
+    }
+}
+
+/// Hole (ES, EI) in micrometres from ISO 286-1 table 3 and its delta columns.
+fn hole_full(size: f64, letters: &str, grade: u32) -> Result<(f64, f64), &'static str> {
+    let it = it_um(size, grade as usize + 1)?;
+    let row = step(&FD_UPPER, size)?;
+    let with_delta = |(v, adds): (i32, bool)| -> Result<f64, &'static str> {
+        if !adds {
+            return Ok(v as f64);
+        }
+        // the delta columns cover IT3..IT8 only
+        if !(3..=8).contains(&grade) {
+            return Err("DOMAIN");
+        }
+        let delta = DELTA[row][grade as usize - 3];
+        // no delta is printed above 500 mm: those classes are not defined here
+        if delta.is_nan() {
+            return Err("DOMAIN");
+        }
+        Ok(v as f64 + delta)
+    };
+    match letters {
+        "A" | "B" if size <= 1.0 => Err("DOMAIN"),
+        "A" | "B" | "C" | "CD" | "D" | "E" | "EF" | "F" | "FG" | "G" | "H" => {
+            let ei = hole_col(letters, row)?.0 as f64;
+            Ok((ei + it, ei))
+        }
+        "JS" => Ok((it / 2.0, -it / 2.0)),
+        "J" => {
+            let col = match grade {
+                6 => "J_IT6",
+                7 => "J_IT7",
+                8 => "J_IT8",
+                _ => return Err("DOMAIN"),
+            };
+            let es = hole_col(col, row)?.0 as f64;
+            Ok((es, es - it))
+        }
+        "K" | "M" | "N" => {
+            // footnote 5: N above IT8 is not used up to 1 mm
+            if letters == "N" && grade > 8 && size <= 1.0 {
+                return Err("DOMAIN");
+            }
+            // footnote 4: M6 from 250 to 315 mm has ES = -9
+            if letters == "M" && grade == 6 && size > 250.0 && size <= 315.0 {
+                return Ok((-9.0, -9.0 - it));
+            }
+            let col = format!("{letters}_{}", if grade <= 8 { "upto_IT8" } else { "above_IT8" });
+            let es = with_delta(hole_col(&col, row)?)?;
+            Ok((es, es - it))
+        }
+        "P" | "R" | "S" | "T" | "U" | "V" | "X" | "Y" | "Z" | "ZA" | "ZB" | "ZC" => {
+            let (v, _) = hole_col(letters, row)?;
+            // up to IT7 the table prints "values above IT7 increased by delta"
+            let es = if grade <= 7 { with_delta((v, true))? } else { v as f64 };
+            Ok((es, es - it))
+        }
+        _ => Err("DOMAIN"),
+    }
+}
+
+// ---------------------------------------------------------------- gears
 
 /// ISO 53 basic rack profile A, in multiples of the module.
 const RACK_ADDENDUM: f64 = 1.0;
@@ -15,6 +258,7 @@ const MAX_TEETH: f64 = 100_000.0;
 
 pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> {
     let result = match op {
+        "cad.it_tolerance" | "cad.shaft_limits" | "cad.hole_limits" | "cad.fit" => return iso286(op, args),
         "cad.gear_geometry" => gear_geometry(args),
         "cad.gear_center_distance" => gear_center_distance(args),
         _ => return None,
@@ -175,6 +419,44 @@ mod tests {
 
     fn run(op: &str, args: Value) -> Result<Value, &'static str> {
         execute(op, args.as_array().unwrap()).unwrap()
+    }
+
+    /// Wherever v1.5 answers, the full tables give the same limits (they are
+    /// the same standard; v1.5 derives delta as IT(n) - IT(n-1), the tables print it).
+    #[test]
+    fn full_tables_agree_with_v15_wherever_it_answers() {
+        let shafts = ["a", "b", "c", "cd", "d", "e", "ef", "f", "fg", "g", "h", "js", "j", "k", "m", "n", "p", "r", "s", "t", "u", "v", "x", "y", "z", "za", "zb", "zc"];
+        let mut sizes = vec![0.5, 1.0, 2.0];
+        let mut lo = 0.0;
+        for &u in FD_UPPER.iter() {
+            sizes.push((lo + u) / 2.0);
+            sizes.push(u);
+            lo = u;
+        }
+        let (mut compared, mut beyond, mut differ) = (0, 0, Vec::new());
+        for &size in &sizes {
+            for l in shafts {
+                for g in 1..=18u32 {
+                    for (letters, hole) in [(l.to_string(), false), (l.to_ascii_uppercase(), true)] {
+                        let class = json!(format!("{letters}{g}"));
+                        let op = if hole { "cad.hole_limits" } else { "cad.shaft_limits" };
+                        let Some(Ok(v)) = crate::cad_std_v15::execute(op, &[json!(size), class]) else { continue };
+                        let full = if hole { hole_full(size, &letters, g) } else { shaft_full(size, &letters, g) };
+                        let frozen = (v[0].as_f64().unwrap(), v[1].as_f64().unwrap());
+                        // v1.5 also answers a few classes the printed table leaves
+                        // undefined (grades 1-2 with delta, N above IT8 up to 1 mm);
+                        // those answers are kept, so only values both give are compared
+                        let Ok(full) = full else { beyond += 1; continue };
+                        compared += 1;
+                        if full != frozen {
+                            differ.push(format!("{size} {letters}{g}: v1.5 {frozen:?} tables {full:?}"));
+                        }
+                    }
+                }
+            }
+        }
+        assert!(compared > 10_000 && beyond < 2_000, "{compared} {beyond}");
+        assert!(differ.is_empty(), "{} of {compared} differ:\n{}", differ.len(), differ[..differ.len().min(40)].join("\n"));
     }
 
     #[test]

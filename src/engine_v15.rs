@@ -47,6 +47,10 @@ fn execute_unguarded(opcode: &str, args: &[Value]) -> Result<Value, &'static str
     if let Some(result) = fixes_signal_v2::execute(spec.opcode, args) {
         return result;
     }
+    // v2.13: the full ISO 286-1 tables answer what cad_std_v15 rejects; it runs first
+    if let Some(result) = cad_std_v2::execute(spec.opcode, args) {
+        return result;
+    }
     if let Some(result) = cad_v15::execute(spec.opcode, args) {
         return result;
     }
@@ -57,9 +61,6 @@ fn execute_unguarded(opcode: &str, args: &[Value]) -> Result<Value, &'static str
         return result;
     }
     if let Some(result) = cad_3d_v15::execute(spec.opcode, args) {
-        return result;
-    }
-    if let Some(result) = cad_std_v2::execute(spec.opcode, args) {
         return result;
     }
     if let Some(result) = math_v2::execute(spec.opcode, args) {
