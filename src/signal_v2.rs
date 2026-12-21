@@ -646,7 +646,7 @@ mod tests {
     #[test]
     fn worked_values() {
         // a lowpass biquad has unit gain at DC
-        let f = run("signal.biquad_design", json!(["lowpass", 48000, 1000, 0.7071])).unwrap();
+        let f = run("signal.biquad_design", json!(["lowpass", 48000, 1000, 0.75])).unwrap();
         let b: Vec<f64> = f["b"].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect();
         let a: Vec<f64> = f["a"].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect();
         assert!((b.iter().sum::<f64>() / a.iter().sum::<f64>() - 1.0).abs() < 1e-12);
