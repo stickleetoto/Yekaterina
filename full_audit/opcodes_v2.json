@@ -1,6 +1,6 @@
 {
  "version": "2",
- "count": 112,
+ "count": 117,
  "registry_status": "registered",
  "note": "Operations added by the v2 themes (docs/ROADMAP.md), registered in src/registry_v15.rs V2_OPERATIONS in this order. modules names the file that dispatches each theme's operations; values are checked by verify/themes/.",
  "themes": {
@@ -178,7 +178,12 @@
     "signal.iir_filter",
     "signal.freq_response",
     "signal.fir_design",
-    "signal.window_kaiser"
+    "signal.window_kaiser",
+    "control.first_order_step",
+    "control.second_order_step",
+    "control.second_order_metrics",
+    "control.pid_step",
+    "control.bode"
    ]
   }
  },
@@ -294,6 +299,11 @@
   "signal.iir_filter",
   "signal.freq_response",
   "signal.fir_design",
-  "signal.window_kaiser"
+  "signal.window_kaiser",
+  "control.first_order_step",
+  "control.second_order_step",
+  "control.second_order_metrics",
+  "control.pid_step",
+  "control.bode"
  ]
 }

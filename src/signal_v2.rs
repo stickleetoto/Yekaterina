@@ -28,6 +28,11 @@ pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> 
         "signal.freq_response" => freq_response(args),
         "signal.fir_design" => fir_design(args),
         "signal.window_kaiser" => window_kaiser(args),
+        "control.first_order_step" => first_order_step(args),
+        "control.second_order_step" => second_order_step(args),
+        "control.second_order_metrics" => second_order_metrics(args),
+        "control.pid_step" => pid_step(args),
+        "control.bode" => bode(args),
         _ => return None,
     };
     Some(result)
@@ -327,6 +332,218 @@ fn window_kaiser(args: &[Value]) -> Result<Value, &'static str> {
     Ok(json!(w))
 }
 
+// ---------------------------------------------------------------- control
+
+/// K (1 - e^{-t/tau}) for a unit step at t = 0.
+fn first_order_step(args: &[Value]) -> Result<Value, &'static str> {
+    if args.len() != 3 {
+        return Err("ARG");
+    }
+    let k = num(&args[0])?;
+    let tau = positive(&args[1])?;
+    let t = nonneg(&args[2])?;
+    Ok(json!(finite(-k * (-t / tau).exp_m1())?))
+}
+
+/// sin(u)/u, sinh(u)/u by series near 0.
+fn sinc_t(u: f64, hyperbolic: bool) -> f64 {
+    if u.abs() < 1e-4 {
+        let u2 = u * u;
+        if hyperbolic { 1.0 + u2 / 6.0 + u2 * u2 / 120.0 } else { 1.0 - u2 / 6.0 + u2 * u2 / 120.0 }
+    } else if hyperbolic {
+        u.sinh() / u
+    } else {
+        u.sin() / u
+    }
+}
+
+/// Unit step response of wn^2 / (s^2 + 2 zeta wn s + wn^2).
+fn step2(zeta: f64, wn: f64, t: f64) -> f64 {
+    if t == 0.0 {
+        return 0.0;
+    }
+    if zeta < 1.0 {
+        let wd = wn * ((1.0 - zeta) * (1.0 + zeta)).sqrt();
+        let u = wd * t;
+        // 1 - e^{-zeta wn t} (cos u + zeta wn t sin(u)/u)
+        1.0 - (-zeta * wn * t).exp() * (u.cos() + zeta * wn * t * sinc_t(u, false))
+    } else if zeta == 1.0 {
+        1.0 - (-wn * t).exp() * (1.0 + wn * t)
+    } else {
+        let q = ((zeta - 1.0) * (zeta + 1.0)).sqrt();
+        let u = wn * q * t;
+        if u < 1.0 {
+            1.0 - (-zeta * wn * t).exp() * (u.cosh() + zeta * wn * t * sinc_t(u, true))
+        } else {
+            // e^{-zeta wn t} cosh, sinh as sums of decaying exponentials (no overflow);
+            // slow pole -wn / (zeta + q) without cancellation
+            let slow = (-wn * t / (zeta + q)).exp();
+            let fast = (-wn * (zeta + q) * t).exp();
+            1.0 - 0.5 * (slow + fast) - 0.5 * zeta / q * (slow - fast)
+        }
+    }
+}
+
+fn second_order_args(args: &[Value]) -> Result<(f64, f64), &'static str> {
+    Ok((nonneg(&args[0])?, positive(&args[1])?))
+}
+
+fn second_order_step(args: &[Value]) -> Result<Value, &'static str> {
+    if args.len() != 3 {
+        return Err("ARG");
+    }
+    let (zeta, wn) = second_order_args(args)?;
+    let t = nonneg(&args[2])?;
+    Ok(json!(finite(step2(zeta, wn, t))?))
+}
+
+/// First t in [lo, hi] with f(t) = level, f increasing through it (bisection).
+fn crossing(f: &dyn Fn(f64) -> f64, level: f64, mut lo: f64, mut hi: f64) -> f64 {
+    let rising = f(hi) > f(lo);
+    for _ in 0..200 {
+        let mid = 0.5 * (lo + hi);
+        if (f(mid) < level) == rising { lo = mid } else { hi = mid }
+    }
+    0.5 * (lo + hi)
+}
+
+/// {overshoot_pct, peak_time, rise_time, settling_time} of the unit step response:
+/// rise 10 % -> 90 %, settling into +-2 % for good (null when it never settles).
+fn second_order_metrics(args: &[Value]) -> Result<Value, &'static str> {
+    if args.len() != 2 {
+        return Err("ARG");
+    }
+    let (zeta, wn) = second_order_args(args)?;
+    let y = |t: f64| step2(zeta, wn, t);
+    // an upper bound past the first passage through a level, by doubling
+    let first_above = |level: f64| {
+        let mut hi = 1.0 / wn;
+        while y(hi) < level {
+            hi *= 2.0;
+            if hi > 1e300 {
+                return f64::NAN;
+            }
+        }
+        // the first crossing lies before the first time y >= level at a doubling
+        // step; refine on [0, hi], where y is increasing up to the first peak
+        let peak = if zeta < 1.0 { PI / (wn * ((1.0 - zeta) * (1.0 + zeta)).sqrt()) } else { f64::INFINITY };
+        crossing(&y, level, 0.0, hi.min(peak))
+    };
+    let t10 = first_above(0.1);
+    let t90 = first_above(0.9);
+    let (overshoot, peak_time) = if zeta < 1.0 {
+        let s = ((1.0 - zeta) * (1.0 + zeta)).sqrt();
+        (json!(100.0 * (-zeta * PI / s).exp()), json!(PI / (wn * s)))
+    } else {
+        (json!(0.0), Value::Null)
+    };
+    let settling = if zeta == 0.0 {
+        Value::Null
+    } else if zeta < 1.0 {
+        // extrema at t_k = k pi / wd with |y - 1| = M^k, M = e^{-zeta pi / s}
+        let s = ((1.0 - zeta) * (1.0 + zeta)).sqrt();
+        let m = (-zeta * PI / s).exp();
+        let wd = wn * s;
+        let k_last = if m >= 0.02 { (0.02f64.ln() / m.ln()).floor() as i64 } else { 0 };
+        if k_last == 0 {
+            json!(first_above(0.98))
+        } else {
+            let (a, b) = (k_last as f64 * PI / wd, (k_last + 1) as f64 * PI / wd);
+            let above = k_last % 2 == 1; // odd extrema overshoot above 1
+            let level = if above { 1.02 } else { 0.98 };
+            json!(crossing(&y, level, a, b))
+        }
+    } else {
+        json!(first_above(0.98))
+    };
+    Ok(object(vec![
+        ("overshoot_pct", overshoot),
+        ("peak_time", peak_time),
+        ("rise_time", json!(finite(t90 - t10)?)),
+        ("settling_time", settling),
+    ]))
+}
+
+/// One step of a discrete PID (parallel form): integral += e dt; output =
+/// kp e + ki integral + kd (e - prev_e) / dt (derivative 0 on the first step,
+/// when state is null). Returns {output, state: {integral, prev_error}}.
+fn pid_step(args: &[Value]) -> Result<Value, &'static str> {
+    if args.len() != 6 {
+        return Err("ARG");
+    }
+    let (kp, ki, kd) = (num(&args[0])?, num(&args[1])?, num(&args[2])?);
+    let dt = positive(&args[3])?;
+    let e = num(&args[4])?;
+    let (integral, prev) = match &args[5] {
+        Value::Null => (0.0, None),
+        Value::Object(o) => {
+            let i = num(o.get("integral").ok_or("ARG")?)?;
+            let p = num(o.get("prev_error").ok_or("ARG")?)?;
+            (i, Some(p))
+        }
+        _ => return Err("TYPE"),
+    };
+    let integral = integral + e * dt;
+    let derivative = prev.map_or(0.0, |p| (e - p) / dt);
+    let out = finite(kp * e + ki * integral + kd * derivative)?;
+    Ok(object(vec![
+        ("output", json!(out)),
+        ("state", object(vec![("integral", json!(finite(integral)?)), ("prev_error", json!(e))])),
+    ]))
+}
+
+/// Bode response of num(s)/den(s) at angular frequencies w (rad/s):
+/// {magnitude_db, phase_deg} with the phase unwrapped along w (as scipy.signal.bode).
+fn bode(args: &[Value]) -> Result<Value, &'static str> {
+    if args.len() != 3 {
+        return Err("ARG");
+    }
+    let n = array(&args[0])?;
+    let d = array(&args[1])?;
+    if d.iter().all(|x| *x == 0.0) {
+        return Err("DOMAIN");
+    }
+    let w = array(&args[2])?;
+    let horner = |c: &[f64], wv: f64| {
+        // evaluate at s = j w
+        let (mut re, mut im) = (0.0f64, 0.0f64);
+        for &v in c {
+            let (r2, i2) = (-im * wv, re * wv);
+            re = r2 + v;
+            im = i2;
+        }
+        (re, im)
+    };
+    let (mut mag, mut ph) = (Vec::new(), Vec::new());
+    let mut prev: Option<f64> = None;
+    for wv in w {
+        if wv < 0.0 {
+            return Err("DOMAIN");
+        }
+        let (nr, ni) = horner(&n, wv);
+        let (dr, di) = horner(&d, wv);
+        let den = dr * dr + di * di;
+        if den == 0.0 {
+            return Err("NONFINITE"); // a pole on the imaginary axis
+        }
+        let (hr, hi) = ((nr * dr + ni * di) / den, (ni * dr - nr * di) / den);
+        let m = hr.hypot(hi);
+        mag.push(db(m));
+        let mut p = hi.atan2(hr);
+        if let Some(q) = prev {
+            while p - q > PI {
+                p -= 2.0 * PI;
+            }
+            while p - q < -PI {
+                p += 2.0 * PI;
+            }
+        }
+        prev = Some(p);
+        ph.push(json!(p.to_degrees()));
+    }
+    Ok(object(vec![("magnitude_db", json!(mag)), ("phase_deg", json!(ph))]))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -349,5 +566,14 @@ mod tests {
         let h = run("signal.fir_design", json!([31, 1000, 8000, "hamming", "lowpass"])).unwrap();
         let h: Vec<f64> = h.as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect();
         assert!((h.iter().sum::<f64>() - 1.0).abs() < 1e-12 && (h[0] - h[30]).abs() < 1e-15);
+        // second-order metrics: zeta 0.5 overshoot 16.3 %
+        let m = run("control.second_order_metrics", json!([0.5, 1])).unwrap();
+        assert!((m["overshoot_pct"].as_f64().unwrap() - 16.303353482158716).abs() < 1e-9);
+        assert!(run("control.second_order_step", json!([2, 1, 1e6])).unwrap().as_f64().unwrap() <= 1.0);
+        let p = run("control.pid_step", json!([1, 0.5, 0.1, 0.1, 2, null])).unwrap();
+        assert!((p["output"].as_f64().unwrap() - 2.1).abs() < 1e-15);
+        let bd = run("control.bode", json!([[1], [1, 1], [1]])).unwrap();
+        assert!((bd["magnitude_db"][0].as_f64().unwrap() + 3.010299956639812).abs() < 1e-12);
+        assert!((bd["phase_deg"][0].as_f64().unwrap() + 45.0).abs() < 1e-12);
     }
 }

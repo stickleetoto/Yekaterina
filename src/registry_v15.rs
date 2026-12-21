@@ -28,7 +28,7 @@ pub const V15_SIGNATURE_COUNT: usize = 320;
 
 pub const V14_BUILTIN_COUNT: usize = 1429;
 pub const V15_CAD_COUNT: usize = 57;
-pub const V2_COUNT: usize = 112;
+pub const V2_COUNT: usize = 117;
 pub const BUILTIN_COUNT: usize = V14_BUILTIN_COUNT + V15_CAD_COUNT + V2_COUNT;
 
 /// v1.5 2D CAD geometry, implemented in `src/cad_v15.rs`. Points are `[x, y]`,
@@ -454,6 +454,16 @@ pub const V2_OPERATIONS: &[OperationSpec] = &[
         "design FIR filter taps by the window method: lowpass, highpass, bandpass, bandstop (like scipy firwin)"),
     op("signal.window_kaiser", &["kaiser", "kaiser_window"], &["n", "beta"], "number[]",
         "Kaiser window of n points with shape parameter beta"),
+    op("control.first_order_step", &["first_order_response", "rc_step_response"], &["gain", "tau", "t"], "number",
+        "step response of a first-order system with gain and time constant tau at time t"),
+    op("control.second_order_step", &["second_order_response", "damped_step_response"], &["zeta", "wn", "t"], "number",
+        "step response of a second-order system with damping ratio zeta and natural frequency wn at time t"),
+    op("control.second_order_metrics", &["overshoot", "settling_time"], &["zeta", "wn"], "object",
+        "percent overshoot, peak time, rise time and settling time of a second-order system step response"),
+    op("control.pid_step", &["pid", "pid_controller"], &["kp", "ki", "kd", "dt", "error", "state"], "object",
+        "one step of a discrete PID controller: output and the new integral and previous-error state"),
+    op("control.bode", &["bode", "bode_plot"], &["num", "den", "w"], "object",
+        "Bode magnitude in dB and phase in degrees of a continuous transfer function at angular frequencies"),
 ];
 
 const fn op(
@@ -2610,8 +2620,8 @@ mod tests {
         assert_eq!(legacy::OPERATIONS.len(), V14_BUILTIN_COUNT);
         assert_eq!(V15_CAD_OPERATIONS.len(), V15_CAD_COUNT);
         assert_eq!(V2_OPERATIONS.len(), V2_COUNT);
-        assert_eq!(OPERATIONS.len(), 1598);
-        assert_eq!(OPERATIONS.iter().count(), 1598);
+        assert_eq!(OPERATIONS.len(), 1603);
+        assert_eq!(OPERATIONS.iter().count(), 1603);
         let left: Vec<&str> = OPERATIONS
             .iter()
             .filter(|spec| spec.args == UNNAMED_ARGS)
