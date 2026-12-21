@@ -13,10 +13,13 @@ use serde_json::{json, Value};
 use crate::engine_v14;
 
 pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> {
-    if !matches!(op.split('.').next(), Some("data" | "net" | "color" | "time")) {
+    if !is_fixed_family(op) {
         return None;
     }
-    if let Some((canonical, extra)) = crate::fixes_physics_v2::hidden_alias(op) {
+    // `execute_canonical` claims opcodes of these four families only, so an
+    // alias of another family's operation (data.* of unit.* and bit.*, time.*
+    // of unit.* and wave.*) skips copying its arguments (v2.15).
+    if let Some((canonical, extra)) = crate::fixes_physics_v2::hidden_alias(op).filter(|(c, _)| is_fixed_family(c)) {
         let mut full = args.to_vec();
         full.extend(extra.iter().map(|x| json!(x)));
         if let Some(result) = execute_canonical(canonical, &full) {
@@ -24,6 +27,10 @@ pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> 
         }
     }
     execute_canonical(op, args)
+}
+
+fn is_fixed_family(op: &str) -> bool {
+    matches!(op.split('.').next(), Some("data" | "net" | "color" | "time"))
 }
 
 fn execute_canonical(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> {
@@ -236,4 +243,32 @@ fn hex_to_rgb(args: &[Value]) -> Result<Value, &'static str> {
         }
     }
     engine_v14::execute("color.hex_to_rgb", args)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// `execute` skips `execute_canonical` for alias targets outside the four
+    /// families, so it must claim nothing there.
+    #[test]
+    fn fixes_claim_their_four_families_only() {
+        let probes: [Vec<Value>; 8] = [
+            vec![],
+            vec![json!(0)],
+            vec![json!(-1.0)],
+            vec![json!(2.0), json!(3.0)],
+            vec![json!(2.0), json!(3.0), json!(4.0), json!(5.0)],
+            vec![json!([1.0, 2.0, 4.0])],
+            vec![json!("::1/128")],
+            vec![json!("10.0.0.0/+8"), json!(1)],
+        ];
+        for spec in crate::registry::OPERATIONS.iter() {
+            for args in &probes {
+                if execute_canonical(spec.opcode, args).is_some() {
+                    assert!(is_fixed_family(spec.opcode), "{}", spec.opcode);
+                }
+            }
+        }
+    }
 }
