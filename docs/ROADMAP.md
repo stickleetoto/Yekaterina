@@ -106,6 +106,23 @@ Operations still without a value reference: `signal` 23 of 39, `udo` 7 of 7
   sensitive.
 - F3. `docs/DLC.md` on `main` describes paid packs; remove it.
 
+### G. Release process (since 2026-12-20)
+- G1. One theme branch (`feat/vX.Y-name`) per release, small commits pushed as
+  they go; reference files written by a separate agent that does not read the
+  new code; PR to `dev/v2` merged when CI passes; the branch is deleted.
+- G2. `dev/v2` is merged into `main` by an ordinary PR; a release is a PR that
+  adds only `releases/vX.Y.Z/SOURCE_PROVENANCE.txt` on `main`, which triggers
+  `promote`. Assets and selftest are verified on the published release.
+- G3. `SOURCE_INTEGRITY_V12.txt` is checked in CI (`static_audit_v15.py`);
+  line endings stay as committed.
+
+### H. Cross-platform determinism
+- H1. CI runs on Linux, releases are built on Windows; a value that depends on
+  the platform's `log1p` / `exp` / `pow` must not reach a gate by luck. Add a
+  CI job that runs the theme files on Windows too (v2.20).
+- H2. Prefer formulations whose error does not depend on the last bits of a
+  library function (the v2.8 `hx_ntu` fix).
+
 ## Quality bar (every theme release)
 
 A theme is released only when all of these hold; otherwise it waits.
@@ -366,6 +383,7 @@ if it wins outside noise and changes no result; record the numbers.
 | O3 | Every `yk.compute` | the remaining layer overhead after the name table | `bench/paired_ab.py` vs v1.4.0 source |
 | O4 | Cold start | process start to `initialize` | 40 alternating pairs |
 | O5 | Release binary size | 5.2 MB | file size |
+| O6 | Every `yk.compute` since v2.6 | the `fixes_*_v2` layers each match the opcode before the frozen engine; theme modules were routed by family in v2.10, the fix layers are not | `batch.scalar_10000_chunked` and `cheap.*`, paired against v2.5.0 (v2.15) |
 
 ### Results so far
 
@@ -375,9 +393,17 @@ if it wins outside noise and changes no result; record the numbers.
 | O2 | CAD phrases split into words on every query | split once | no measurable change per query (3 us of 1.06 ms); kept because it is free |
 | O2b | per `yk.find` in process 1.06 ms, of which the frozen v1.4 search is 0.94 ms (its fallback re-tokenizes all 1,429 summaries for every multi-word query) | deferred | the frozen search cannot change in place; a faster equivalent belongs to v3.0, where search is rebuilt behind an equivalence test |
 
-## Tonight (2026-12-20, 02:00-10:00)
+## How a theme is worked (2026-12-21)
 
-Branch per theme, small commits, pushed as they go, merged when CI passes and
-released when the theme gate is met: v1.5.1, then v2.0 and as many v2 themes
-as meet the gate by 10:00. A theme that does not meet the gate is not
-released.
+1. Branch `feat/vX.Y-name` from `dev/v2`; measure coverage and discovery.
+2. A separate agent writes the reference file from the definitions; it may
+   read the frozen code for conventions but not the theme's new code.
+3. Fix each defect in its own commit (family by family), push as you go;
+   the reference's findings move to `FIXED_IN_VX_Y` and a `*_fixes.py` file.
+4. New operations in small commits, then an independent reference for them.
+5. A held-out discovery set written and committed before it is measured once;
+   floors rounded down and gated.
+6. Theme document, KNOWN_ISSUES, version bump (`scripts`), local CI, paired A/B
+   against the previous release.
+7. PR to `dev/v2`, merge on green CI, PR `dev/v2` -> `main`, then the release
+   PR with only the provenance file; verify the published assets.
