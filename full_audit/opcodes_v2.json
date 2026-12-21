@@ -1,6 +1,6 @@
 {
  "version": "2",
- "count": 107,
+ "count": 117,
  "registry_status": "registered",
  "note": "Operations added by the v2 themes (docs/ROADMAP.md), registered in src/registry_v15.rs V2_OPERATIONS in this order. modules names the file that dispatches each theme's operations; values are checked by verify/themes/.",
  "themes": {
@@ -170,6 +170,21 @@
     "color.rgb_to_oklab",
     "color.delta_e_2000"
    ]
+  },
+  "v2.12 Signals and control": {
+   "module": "src/signal_v2.rs",
+   "opcodes": [
+    "signal.biquad_design",
+    "signal.iir_filter",
+    "signal.freq_response",
+    "signal.fir_design",
+    "signal.window_kaiser",
+    "control.first_order_step",
+    "control.second_order_step",
+    "control.second_order_metrics",
+    "control.pid_step",
+    "control.bode"
+   ]
   }
  },
  "opcodes": [
@@ -279,6 +294,16 @@
   "color.rgb_to_lab",
   "color.lab_to_rgb",
   "color.rgb_to_oklab",
-  "color.delta_e_2000"
+  "color.delta_e_2000",
+  "signal.biquad_design",
+  "signal.iir_filter",
+  "signal.freq_response",
+  "signal.fir_design",
+  "signal.window_kaiser",
+  "control.first_order_step",
+  "control.second_order_step",
+  "control.second_order_metrics",
+  "control.pid_step",
+  "control.bode"
  ]
 }
