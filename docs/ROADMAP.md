@@ -322,21 +322,36 @@ a success, every error code documented), the Windows theme-file CI job
 (H1), and the long-standing timing-sensitive server test (F2). Closes v2.
 
 ### v3 - new capability
-| Version | Theme | Deliverables |
+
+v3 starts when v2.20 closes. Every v3 theme follows the same quality bar; the
+"builds on" column names what it reuses, so a theme does not start before
+its base is verified.
+
+| Version | Theme | Deliverables | Builds on |
+|---|---|---|---|
+| v3.0 | Engine | One flattened registry and dispatcher behind the same opcodes; every previous result byte-identical on golden, full audit and all theme files; the frozen v1.4 search rebuilt behind an equivalence test (O2b); per-call cost lower than v2 in a paired A/B | v2.15 routing, v2.20 fuzz |
+| v3.1 | Dates and durations | Calendar arithmetic, ISO 8601 parse/format, weekdays, ISO weeks, Julian day numbers, business days, durations, fixed-offset time zones; checked against Python `datetime` | `time` (v2.10) |
+| v3.2 | Hashes and encodings | SHA-1/2/3, BLAKE2/3, HMAC, the CRC catalogue extended; base16/32/64/58, URL and percent encoding, UTF-8/16 code points; standard test vectors | `data.crc` (v2.10) |
+| v3.3 | Strings and text | Length in bytes / code points / graphemes, case folding, normalization (NFC/NFKC), edit distance, slug, word counts; Unicode test data | - |
+| v3.4 | Identifiers and versions | Semantic version parse / compare / range, UUID v4/v7 parse and validate, ISBN / IBAN checks | Luhn (v2.10) |
+| v3.5 | Tables and aggregation | Group-by, pivot, joins on small JSON tables, descriptive statistics per column, CSV parse with limits | `stat` (v2.3) |
+| v3.6 | CAD 3D | Mesh repair checks, volume of revolution, swept areas, 4x4 transforms, AABB and OBB, STL ASCII parse with limits | v2.5 predicates, v2.4.1 rotations |
+| v3.7 | Units-aware quantities | Values with units through `yk.compute`, dimensional-analysis errors, conversions checked against NIST | v2.11 unit names |
+| v3.8 | Engineering economics | Depreciation methods, break-even, life-cycle cost, inflation and real rates | v2.11, v2.17 finance |
+| v3.9 | Electronics design pack | Dividers to E-series, LED resistor, op-amp gain, filters from components, PCB impedance (microstrip, stripline) with formula sources | v2.7, v2.12 |
+| v3.10 | Robotics and kinematics | 2D/3D forward kinematics, DH parameters, 2-link inverse kinematics, differential-drive odometry | v2.4.1 rotations |
+| v3.11 | Distribution | `yekaterina install` for Claude Desktop, Claude Code and Codex with backup; macOS and Linux builds in the release workflow | v2.20 H1 |
+| v3.12 | Discovery 2 | One ranking for all operations, refreshed held-out sets per theme, Korean queries measured | v2.16 |
+
+### Milestones
+
+| Milestone | Reached when | Target |
 |---|---|---|
-| v3.0 | Engine | One flattened registry and dispatcher behind the same opcodes; every previous result byte-identical on golden, full audit and all verifiers; per-call cost lower than v2 in a paired A/B |
-| v3.1 | Dates and durations | Calendar arithmetic, ISO 8601 parse/format, weekdays, ISO weeks, business days, durations, time zones by fixed offset; checked against Python `datetime` |
-| v3.2 | Hashes and encodings | SHA-1/2/3, BLAKE2/3, CRC family, HMAC; base16/32/64/58, URL and percent encoding, UTF-8/16 code points; standard test vectors |
-| v3.3 | Strings and text | Length in bytes/code points/graphemes, case folding, normalization (NFC/NFKC), edit distance, slug, word counts; Unicode test data |
-| v3.4 | Identifiers and versions | Semantic version parse/compare/range, UUID v4/v7 parse and validate, ISBN/IBAN/Luhn checks |
-| v3.5 | Tables and aggregation | Group-by, pivot, joins on small JSON tables, descriptive statistics per column, CSV parse with limits |
-| v3.6 | CAD 3D | Mesh repair checks, volume of revolution, swept areas, transformations as 4x4 matrices, bounding boxes and OBB, STL ASCII parse with limits |
-| v3.7 | Units-aware quantities | Values with units through `yk.compute`, dimensional analysis errors, conversions checked against NIST |
-| v3.8 | Engineering economics | Depreciation methods, break-even, life-cycle cost, inflation/real rates |
-| v3.9 | Electronics design pack | Resistor dividers to E-series, LED resistor, op-amp gain, filters from components, PCB impedance (microstrip, stripline) with stated formula sources |
-| v3.10 | Robotics and kinematics | 2D/3D forward kinematics, DH parameters, inverse kinematics for 2-link arms, differential-drive odometry |
-| v3.11 | Distribution | `yekaterina install` for Claude Desktop, Claude Code and Codex with backup; macOS and Linux builds in the release workflow |
-| v3.12 | Discovery 2 | One ranking for all operations, refreshed held-out sets per theme, multilingual queries (Korean) measured |
+| M-v2 complete | v2.20 released | every visible operation value-checked; no open correctness item in KNOWN_ISSUES except recorded conventions |
+| M-speed | v2.15 released | per call within +/-2 % of v2.5.0 on every bench case |
+| M-discovery | v2.16 released | theme held-out top-1 >= 70 % everywhere |
+| M-v3 engine | v3.0 released | one registry, byte-identical results, faster than v2 |
+| M-install | v3.11 released | one-command install on three hosts, three platforms |
 
 ## Optimization plan
 
