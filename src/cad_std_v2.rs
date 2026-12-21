@@ -702,7 +702,8 @@ fn gear_geometry(args: &[Value]) -> Result<Value, &'static str> {
     let ha = m * (RACK_ADDENDUM + x);
     let hf = m * (RACK_DEDENDUM - x);
     let df = d - 2.0 * hf;
-    if df <= 0.0 || ha <= 0.0 {
+    // tip at or inside the pitch circle, or root at or outside it: no gear
+    if df <= 0.0 || ha <= 0.0 || hf <= 0.0 {
         return Err("DOMAIN");
     }
     let (sa, ca) = alpha.sin_cos();
@@ -781,8 +782,8 @@ mod tests {
                 for g in 1..=18u32 {
                     for (letters, hole) in [(l.to_string(), false), (l.to_ascii_uppercase(), true)] {
                         let class = json!(format!("{letters}{g}"));
-                        let op = if hole { "cad.hole_limits" } else { "cad.shaft_limits" };
                         let class = &class;
+                        let op = if hole { "cad.hole_limits" } else { "cad.shaft_limits" };
                         let Some(Ok(v)) = crate::cad_std_v15::execute(op, &[json!(size), class.clone()]) else { continue };
                         let full = if hole { hole_full(size, &letters, g) } else { shaft_full(size, &letters, g) };
                         let frozen = (v[0].as_f64().unwrap(), v[1].as_f64().unwrap());
