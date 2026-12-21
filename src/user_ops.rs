@@ -9,6 +9,11 @@ use crate::{formula, registry};
 pub const MAX_USER_OPS: usize = 4096;
 pub const MAX_COMPOSITE_STEPS: usize = 256;
 pub const MAX_PACK_OPS: usize = 1024;
+/// Composites nested deeper than this can never run: the server refuses calls
+/// past its MAX_UDO_DEPTH (32). v2.14 rejects such a chain when it is defined
+/// or imported (LIMIT) instead of accepting it; loading a stored snapshot is
+/// unchanged.
+pub const MAX_COMPOSITE_DEPTH: usize = 32;
 pub const SNAPSHOT_VERSION: u32 = 1;
 pub const PACK_VERSION: u32 = 1;
 
@@ -87,6 +92,7 @@ impl UserRegistry {
         candidate.formulas.remove(&opcode);
         candidate.composites.insert(opcode.clone(), op);
         candidate.validate_no_cycles()?;
+        candidate.validate_depth()?;
         *self = candidate;
         Ok(json!(opcode))
     }
@@ -257,6 +263,7 @@ impl UserRegistry {
         for f in formulas { candidate.formulas.insert(f.opcode.clone(), f); }
         for c in composites { candidate.composites.insert(c.opcode.clone(), c); }
         candidate.validate_no_cycles()?;
+        candidate.validate_depth()?;
         *self = candidate;
         Ok(json!(count))
     }
@@ -298,6 +305,30 @@ impl UserRegistry {
         let mut done = HashSet::new();
         for name in self.composites.keys() {
             visit(name, self, &mut visiting, &mut done)?;
+        }
+        Ok(())
+    }
+
+    /// Longest chain of nested composites, counting each composite once; it must
+    /// not exceed MAX_COMPOSITE_DEPTH. Assumes no cycles (checked first).
+    fn validate_depth(&self) -> Result<(), &'static str> {
+        fn depth<'r>(name: &'r str, registry: &'r UserRegistry, memo: &mut HashMap<&'r str, usize>) -> Result<usize, &'static str> {
+            if let Some(&d) = memo.get(name) { return Ok(d); }
+            let mut deepest = 0;
+            if let Some(op) = registry.composites.get(name) {
+                for item in &op.pipe {
+                    let (child, _) = parse_step_ref(item)?;
+                    if let Some((key, _)) = registry.composites.get_key_value(child.as_ref()) {
+                        deepest = deepest.max(depth(key, registry, memo)?);
+                    }
+                }
+            }
+            memo.insert(name, deepest + 1);
+            Ok(deepest + 1)
+        }
+        let mut memo = HashMap::new();
+        for name in self.composites.keys() {
+            if depth(name, self, &mut memo)? > MAX_COMPOSITE_DEPTH { return Err("LIMIT"); }
         }
         Ok(())
     }
