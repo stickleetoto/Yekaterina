@@ -1,6 +1,8 @@
 {
  "version": "2.13",
- "note": "Held-out requests for theme v2.13 CAD standards and mechanical design (cad, mech.material, elec ampacity), written 2026-12-21 before any discovery measurement or tuning for the theme and before the operations are finished. Requests for operations that do not ship in v2.13 are removed before the single measurement, with the removal recorded here. Never use it to tune yk.find.",
+ "note": "Held-out requests for theme v2.13 CAD standards and mechanical design (cad, mech.material, elec ampacity), written 2026-12-21 before any discovery measurement or tuning for the theme and before the operations are finished. Requests for operations that do not ship in v2.13 are removed before the single measurement, with the removal recorded here. Never use it to tune yk.find. Before the single measurement, 5 requests for operations that do not ship in v2.13 were removed (cad.oring_groove, mech.material, elec.via_current: no legally public source; docs/THEME_CAD_STANDARDS.md). Measured once for v2.13.0: top-1 83.3%, top-5 94.4% (sentences 87.5%).",
+ "floor_top1": 0.833,
+ "floor_top5": 0.944,
  "queries": [
   [
    "spur gear tip and root diameter for module 2 and 30 teeth",
@@ -68,16 +70,6 @@
    "sentence"
   ],
   [
-   "o-ring groove depth and width for a 3.53 mm cross section",
-   "cad.oring_groove",
-   "sentence"
-  ],
-  [
-   "static radial o ring gland dimensions",
-   "cad.oring_groove",
-   "phrase"
-  ],
-  [
    "bore tolerance of a normal class ball bearing with 40 mm bore",
    "cad.bearing_tolerance",
    "sentence"
@@ -98,23 +90,8 @@
    "sentence"
   ],
   [
-   "young's modulus and density of 6061-T6 aluminium",
-   "mech.material",
-   "sentence"
-  ],
-  [
-   "material properties of 304 stainless steel",
-   "mech.material",
-   "sentence"
-  ],
-  [
    "current rating of a 2.5 mm2 copper cable",
    "elec.ampacity",
-   "sentence"
-  ],
-  [
-   "how much current can a pcb via carry",
-   "elec.via_current",
    "sentence"
   ]
  ]
