@@ -36,6 +36,7 @@ pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> 
         "elec.mm2_to_awg" => mm2_to_awg(args),
         "elec.e_series_nearest" => e_series_nearest(args),
         "elec.pcb_trace_width" => pcb_trace_width(args),
+        "elec.ampacity" => ampacity(args),
         _ => return None,
     };
     Some(result)
@@ -368,4 +369,105 @@ mod tests {
         let d = run("elec.rlc_damping", json!([2, 1e-3, 1e-3, "series"])).unwrap();
         assert_eq!(d["regime"], json!("critically_damped"));
     }
+}
+
+/// elec.ampacity(size_mm2, arrangement, [ambient_c = 40], [protection], [circuits = 1]):
+/// current rating in A of copper PVC cables from IS 3961 (Part V):1968, tables 1-5,
+/// with the table 8 rating factors. Arrangements are the printed columns:
+/// single-core "conduit_2" (2 cables, single-phase or dc), "conduit_3" (3 or 4
+/// cables, 3-phase), "clipped_2", "clipped_3", "flat" (defined, flat or
+/// vertical), "trefoil"; "twin_conduit", "twin_clipped", "twin_defined";
+/// "multi_conduit", "multi_clipped", "multi_defined" (three- or four-core);
+/// "flexible_cord" (table 5). Only printed sizes, ambients (25-65 C in steps of 5)
+/// and circuit counts are accepted: nothing is interpolated.
+fn ampacity(args: &[Value]) -> Result<Value, &'static str> {
+    use crate::cad_tables_v2::{
+        AMPACITY, AMPACITY_AMBIENT, AMPACITY_CLOSE_FACTOR, AMPACITY_COARSE_FACTOR, AMPACITY_FLEX, AMPACITY_GROUPING,
+    };
+    if args.len() < 2 || args.len() > 5 {
+        return Err("ARG");
+    }
+    let size = num(&args[0])?;
+    let arrangement = args[1].as_str().ok_or("TYPE")?.trim().to_ascii_lowercase();
+    let opt = |i: usize| args.get(i).filter(|v| !v.is_null());
+    let ambient = match opt(2) {
+        Some(v) => num(v)?,
+        None => 40.0,
+    };
+    let circuits = match opt(4) {
+        Some(v) => {
+            let c = num(v)?;
+            if c.fract() != 0.0 || c < 1.0 {
+                return Err("DOMAIN");
+            }
+            c as u32
+        }
+        None => 1,
+    };
+    let amb = AMPACITY_AMBIENT.iter().find(|r| r.0 == ambient).ok_or("DOMAIN")?;
+    if arrangement == "flexible_cord" {
+        if opt(3).is_some() || circuits != 1 {
+            return Err("DOMAIN"); // table 5 states no protection class or grouping
+        }
+        let base = AMPACITY_FLEX.iter().find(|r| r.0 == size).ok_or("DOMAIN")?.1 as f64;
+        if amb.3.is_nan() {
+            return Err("DOMAIN");
+        }
+        return Ok(json!({
+            "rating_a": base * amb.3,
+            "base_a": base,
+            "table": "5",
+            "factors": {"ambient": amb.3},
+            "standard": "IS 3961 (Part V):1968",
+        }));
+    }
+    let col = [
+        "conduit_2", "conduit_3", "clipped_2", "clipped_3", "flat", "trefoil", "twin_conduit", "multi_conduit",
+        "twin_clipped", "multi_clipped", "twin_defined", "multi_defined",
+    ]
+    .iter()
+    .position(|c| *c == arrangement)
+    .ok_or("DOMAIN")?;
+    let row = AMPACITY.iter().find(|r| r.0 == size).ok_or("DOMAIN")?;
+    let base = row.2[col].ok_or("DOMAIN")? as f64; // "-" in the table
+    let table_close = row.1;
+    let close = match opt(3) {
+        None => table_close,
+        Some(v) => match v.as_str().ok_or("TYPE")?.trim().to_ascii_lowercase().as_str() {
+            "close" => true,
+            "coarse" => false,
+            _ => return Err("DOMAIN"),
+        },
+    };
+    let protection = match (table_close, close) {
+        (false, true) => AMPACITY_CLOSE_FACTOR,
+        (true, false) => AMPACITY_COARSE_FACTOR,
+        _ => 1.0,
+    };
+    let ambient_factor = if close { amb.2 } else { amb.1 };
+    let single_core = col < 6;
+    let grouping = if circuits == 1 {
+        1.0
+    } else {
+        // footnote: 16, 18 and 20 circuits do not apply to single-core 3-phase
+        if single_core && circuits >= 16 && matches!(col, 1 | 3 | 5) {
+            return Err("DOMAIN");
+        }
+        let g = AMPACITY_GROUPING.iter().find(|r| r.0 == circuits).ok_or("DOMAIN")?;
+        if single_core { g.1 } else { g.2 }
+    };
+    let table = match (single_core, table_close) {
+        (true, false) => "1",
+        (true, true) => "2",
+        (false, false) => "3",
+        (false, true) => "4",
+    };
+    Ok(json!({
+        "rating_a": base * protection * ambient_factor * grouping,
+        "base_a": base,
+        "table": table,
+        "protection": if close { "close" } else { "coarse" },
+        "factors": {"protection": protection, "ambient": ambient_factor, "grouping": grouping},
+        "standard": "IS 3961 (Part V):1968",
+    }))
 }

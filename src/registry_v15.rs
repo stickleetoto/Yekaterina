@@ -28,7 +28,7 @@ pub const V15_SIGNATURE_COUNT: usize = 320;
 
 pub const V14_BUILTIN_COUNT: usize = 1429;
 pub const V15_CAD_COUNT: usize = 57;
-pub const V2_COUNT: usize = 126;
+pub const V2_COUNT: usize = 127;
 pub const BUILTIN_COUNT: usize = V14_BUILTIN_COUNT + V15_CAD_COUNT + V2_COUNT;
 
 /// v1.5 2D CAD geometry, implemented in `src/cad_v15.rs`. Points are `[x, y]`,
@@ -483,6 +483,8 @@ pub const V2_OPERATIONS: &[OperationSpec] = &[
         "clearance or interference between a bearing ring and a shaft or housing tolerance class such as k5 or H7"),
     op("cad.gear_module", &["standard_module", "iso54_module"], &["module"], "object",
         "nearest standard gear module (ISO 54 series I and II) and whether a module is standard"),
+    op("elec.ampacity", &["cable_current_rating", "ampacity"], &["size_mm2", "arrangement", "ambient_c", "protection", "circuits"], "object",
+        "current rating in amperes of a copper PVC cable by cross-section and installation, with ambient and grouping factors (IS 3961)"),
 ];
 
 const fn op(
@@ -2639,8 +2641,8 @@ mod tests {
         assert_eq!(legacy::OPERATIONS.len(), V14_BUILTIN_COUNT);
         assert_eq!(V15_CAD_OPERATIONS.len(), V15_CAD_COUNT);
         assert_eq!(V2_OPERATIONS.len(), V2_COUNT);
-        assert_eq!(OPERATIONS.len(), 1612);
-        assert_eq!(OPERATIONS.iter().count(), 1612);
+        assert_eq!(OPERATIONS.len(), 1613);
+        assert_eq!(OPERATIONS.iter().count(), 1613);
         let left: Vec<&str> = OPERATIONS
             .iter()
             .filter(|spec| spec.args == UNNAMED_ARGS)
