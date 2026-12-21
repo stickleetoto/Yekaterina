@@ -1,0 +1,76 @@
+{
+ "version": "2.14",
+ "note": "Held-out requests for theme v2.14 Expressions and stateful operations (expr, udo), written 2026-12-21 before any discovery measurement or tuning for the theme. Never use it to tune yk.find.",
+ "queries": [
+  [
+   "evaluate the expression 3*(2+5)^2",
+   "expr.eval",
+   "sentence"
+  ],
+  [
+   "calculate 2^10 - 1 from a formula string",
+   "expr.eval",
+   "sentence"
+  ],
+  [
+   "evaluate x*y+1 with x=3 and y=4",
+   "expr.eval",
+   "sentence"
+  ],
+  [
+   "safe arithmetic expression",
+   "expr.eval",
+   "phrase"
+  ],
+  [
+   "define my own formula operation for the area of a circle",
+   "udo.formula",
+   "sentence"
+  ],
+  [
+   "save a reusable formula with parameters a and b",
+   "udo.formula",
+   "sentence"
+  ],
+  [
+   "create a custom operation that chains two existing operations",
+   "udo.composite",
+   "sentence"
+  ],
+  [
+   "define a pipeline of operations as a new operation",
+   "udo.composite",
+   "sentence"
+  ],
+  [
+   "delete the user operation I defined",
+   "udo.remove",
+   "sentence"
+  ],
+  [
+   "which custom operations have I defined",
+   "udo.list",
+   "sentence"
+  ],
+  [
+   "list user operations",
+   "udo.list",
+   "phrase"
+  ],
+  [
+   "export my operations as a pack to share",
+   "udo.export",
+   "sentence"
+  ],
+  [
+   "install an operation pack",
+   "udo.import",
+   "sentence"
+  ],
+  [
+   "uninstall a pack of operations",
+   "udo.uninstall",
+   "sentence"
+  ]
+ ]
+}
