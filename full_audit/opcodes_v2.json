@@ -1,6 +1,6 @@
 {
  "version": "2",
- "count": 119,
+ "count": 121,
  "registry_status": "registered",
  "note": "Operations added by the v2 themes (docs/ROADMAP.md), registered in src/registry_v15.rs V2_OPERATIONS in this order. modules names the file that dispatches each theme's operations; values are checked by verify/themes/.",
  "themes": {
@@ -190,7 +190,9 @@
    "module": "src/cad_std_v2.rs",
    "opcodes": [
     "cad.gear_geometry",
-    "cad.gear_center_distance"
+    "cad.gear_center_distance",
+    "cad.thread_limits",
+    "cad.thread_pitches"
    ]
   }
  },
@@ -313,6 +315,8 @@
   "control.pid_step",
   "control.bode",
   "cad.gear_geometry",
-  "cad.gear_center_distance"
+  "cad.gear_center_distance",
+  "cad.thread_limits",
+  "cad.thread_pitches"
  ]
 }

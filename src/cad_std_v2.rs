@@ -5,7 +5,7 @@
 //! operations read `crate::cad_tables_v2`, generated from the reconciled,
 //! cited transcriptions in `full_audit/standards/` (see docs/THEME_CAD_STANDARDS.md).
 
-use crate::cad_tables_v2::{DELTA, FD_UPPER, HOLE_FD, IT_UM, IT_UPPER, SHAFT_FD};
+use crate::cad_tables_v2::{DELTA, FD_UPPER, HOLE_FD, IT_UM, IT_UPPER, SHAFT_FD, THREAD_FD, THREAD_PITCHES, THREAD_TD, THREAD_TD1, THREAD_TD2_EXTERNAL, THREAD_TD2_INTERNAL};
 use serde_json::{json, Map, Value};
 use std::f64::consts::PI;
 
@@ -253,6 +253,144 @@ fn hole_full(size: f64, letters: &str, grade: u32) -> Result<(f64, f64), &'stati
     }
 }
 
+// ---------------------------------------------------------------- ISO 965-1 / ISO 261 threads
+
+/// Micrometres to millimetres, formed once from a micrometre total.
+fn mm(um: f64) -> f64 {
+    um / 1000.0
+}
+
+/// "M12" or "M12x1.25" (x or X, optional spaces): (d, pitch, given pitch?).
+fn designation(v: &Value) -> Result<(f64, f64), &'static str> {
+    let s = v.as_str().ok_or("TYPE")?.trim();
+    let body = s.strip_prefix('M').or_else(|| s.strip_prefix('m')).ok_or("DOMAIN")?;
+    let mut parts = body.splitn(2, ['x', 'X', '×']);
+    let d: f64 = parts.next().unwrap_or("").trim().parse().map_err(|_| "DOMAIN")?;
+    if !(d.is_finite() && d > 0.0) {
+        return Err("DOMAIN");
+    }
+    let pitch = match parts.next() {
+        Some(p) => p.trim().parse::<f64>().map_err(|_| "DOMAIN")?,
+        None => {
+            let row = THREAD_PITCHES.iter().find(|r| r.0 == d).ok_or("DOMAIN")?;
+            if row.2.is_nan() {
+                return Err("DOMAIN"); // no coarse pitch printed for this diameter
+            }
+            row.2
+        }
+    };
+    if !(pitch.is_finite() && pitch > 0.0) {
+        return Err("DOMAIN");
+    }
+    Ok((d, pitch))
+}
+
+/// "6g", "6H", or pitch-diameter class then crest class, "5g6g" / "5H6H".
+fn thread_class(v: &Value) -> Result<(u32, char, u32, char), &'static str> {
+    let s = v.as_str().ok_or("TYPE")?.trim();
+    let b = s.as_bytes();
+    let one = |i: usize| -> Option<(u32, char)> {
+        let g = (*b.get(i)? as char).to_digit(10)?;
+        let pos = *b.get(i + 1)? as char;
+        Some((g, pos))
+    };
+    let (pg, pp) = one(0).ok_or("DOMAIN")?;
+    let (cg, cp) = match s.len() {
+        2 => (pg, pp),
+        4 => one(2).ok_or("DOMAIN")?,
+        _ => return Err("DOMAIN"),
+    };
+    if !"efghGH".contains(pp) || pp.is_ascii_uppercase() != cp.is_ascii_uppercase() || !"efghGH".contains(cp) {
+        return Err("DOMAIN");
+    }
+    Ok((pg, pp, cg, cp))
+}
+
+fn by_pitch<const N: usize>(table: &[(f64, [Option<i32>; N])], pitch: f64) -> Result<[Option<i32>; N], &'static str> {
+    table.iter().find(|r| r.0 == pitch).map(|r| r.1).ok_or("DOMAIN")
+}
+
+fn pick(row: &[Option<i32>], index: Option<usize>) -> Result<f64, &'static str> {
+    index.and_then(|i| row.get(i).copied().flatten()).map(|v| v as f64).ok_or("DOMAIN")
+}
+
+/// Pitch diameter tolerance from table 5 or 6: the step containing d, then the pitch.
+fn td2(table: &[(f64, f64, f64, [Option<i32>; 7])], d: f64, pitch: f64, index: Option<usize>) -> Result<f64, &'static str> {
+    let row = table.iter().find(|r| d > r.0 && d <= r.1 && r.2 == pitch).ok_or("DOMAIN")?;
+    pick(&row.3, index)
+}
+
+fn td2_internal(d: f64, pitch: f64, grade: u32) -> Result<f64, &'static str> {
+    let row = THREAD_TD2_INTERNAL.iter().find(|r| d > r.0 && d <= r.1 && r.2 == pitch).ok_or("DOMAIN")?;
+    pick(&row.3, (4..=8).contains(&grade).then(|| grade as usize - 4))
+}
+
+/// cad.thread_limits(designation, class): ISO 965-1 limits in mm of an ISO
+/// general purpose metric thread (basic profile ISO 68-1 / ISO 724: H = sqrt(3)/2 P,
+/// d2 = d - 3/4 H, d1 = d - 5/4 H). External classes (e, f, g, h) give major and
+/// pitch diameter limits; internal (G, H) give minor and pitch diameter limits
+/// and the minimum major diameter.
+fn thread_limits(args: &[Value]) -> Result<Value, &'static str> {
+    if args.len() != 2 {
+        return Err("ARG");
+    }
+    let (d, p) = designation(&args[0])?;
+    let (pg, pp, cg, cp) = thread_class(&args[1])?;
+    if pp != cp {
+        return Err("DOMAIN"); // one tolerance position per thread
+    }
+    let fd = by_pitch(&THREAD_FD, p)?;
+    let h = 3f64.sqrt() / 2.0 * p;
+    let d2 = d - 0.75 * h;
+    let d1 = d - 1.25 * h;
+    let pos = "efghGH".find(pp).unwrap();
+    let dev = pick(&fd, Some(pos))?; // es (external) or EI (internal), um
+    let basic = json!({"major": d, "pitch_diameter": d2, "minor": d1});
+    if pp.is_ascii_lowercase() {
+        let td2v = td2(&THREAD_TD2_EXTERNAL, d, p, (3..=9).contains(&pg).then(|| pg as usize - 3))?;
+        let tdv = pick(&by_pitch(&THREAD_TD, p)?, match cg { 4 => Some(0), 6 => Some(1), 8 => Some(2), _ => None })?;
+        Ok(json!({
+            "pitch": p,
+            "basic": basic,
+            "es_um": dev,
+            "major_diameter": [mm(d * 1000.0 + dev), mm(d * 1000.0 + dev - tdv)],
+            "pitch_diameter": [d2 + mm(dev), d2 + mm(dev - td2v)],
+            "td_um": tdv,
+            "td2_um": td2v,
+        }))
+    } else {
+        let td2v = td2_internal(d, p, pg)?;
+        let td1v = pick(&by_pitch(&THREAD_TD1, p)?, (4..=8).contains(&cg).then(|| cg as usize - 4))?;
+        Ok(json!({
+            "pitch": p,
+            "basic": basic,
+            "ei_um": dev,
+            "minor_diameter": [d1 + mm(dev + td1v), d1 + mm(dev)],
+            "pitch_diameter": [d2 + mm(dev + td2v), d2 + mm(dev)],
+            "major_diameter_min": mm(d * 1000.0 + dev),
+            "td1_um": td1v,
+            "td2_um": td2v,
+        }))
+    }
+}
+
+/// cad.thread_pitches(diameter): the ISO 261 coarse and fine pitches printed for a
+/// nominal diameter, its choice column (1st, 2nd, 3rd) and pitches to be avoided.
+fn thread_pitches(args: &[Value]) -> Result<Value, &'static str> {
+    if args.len() != 1 {
+        return Err("ARG");
+    }
+    let d = num(&args[0])?;
+    let row = THREAD_PITCHES.iter().find(|r| r.0 == d).ok_or("DOMAIN")?;
+    Ok(json!({
+        "diameter": d,
+        "choice": row.1,
+        "coarse": if row.2.is_nan() { Value::Null } else { json!(row.2) },
+        "fine": row.3,
+        "avoid": row.4,
+    }))
+}
+
 // ---------------------------------------------------------------- gears
 
 /// ISO 53 basic rack profile A, in multiples of the module.
@@ -263,6 +401,8 @@ const MAX_TEETH: f64 = 100_000.0;
 pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> {
     let result = match op {
         "cad.it_tolerance" | "cad.shaft_limits" | "cad.hole_limits" | "cad.fit" => return iso286(op, args),
+        "cad.thread_limits" => thread_limits(args),
+        "cad.thread_pitches" => thread_pitches(args),
         "cad.gear_geometry" => gear_geometry(args),
         "cad.gear_center_distance" => gear_center_distance(args),
         _ => return None,
