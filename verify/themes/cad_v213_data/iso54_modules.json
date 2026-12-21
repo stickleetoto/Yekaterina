@@ -1,0 +1,172 @@
+{
+ "table_id": "iso54_modules",
+ "standard": "IS 2535 (Part 2) : 2004 Cylindrical gears for general and heavy engineering, Part 2 Module (Third Revision)",
+ "edition": "2004, identical with ISO 54:1996",
+ "iso_equivalent": "ISO 54:1996",
+ "source_url": "https://law.resource.org/pub/in/bis/S01/is.2535.2.2004.pdf",
+ "source_file": "src_pdfs_A/is.2535.2.2004.pdf",
+ "table_number": "Table 1 - Modules, m",
+ "pages": "printed pages 1-2 (PDF pages 6-7)",
+ "units": "mm",
+ "rounding_note": "As printed (decimal commas to points).",
+ "size_step_convention": "n/a (discrete values)",
+ "columns": [
+  "series",
+  "module",
+  "note"
+ ],
+ "rows": [
+  {
+   "series": "I",
+   "module": 1
+  },
+  {
+   "series": "I",
+   "module": 1.25
+  },
+  {
+   "series": "I",
+   "module": 1.5
+  },
+  {
+   "series": "I",
+   "module": 2
+  },
+  {
+   "series": "I",
+   "module": 2.5
+  },
+  {
+   "series": "I",
+   "module": 3
+  },
+  {
+   "series": "I",
+   "module": 4
+  },
+  {
+   "series": "I",
+   "module": 5
+  },
+  {
+   "series": "I",
+   "module": 6
+  },
+  {
+   "series": "I",
+   "module": 8
+  },
+  {
+   "series": "I",
+   "module": 10
+  },
+  {
+   "series": "I",
+   "module": 12
+  },
+  {
+   "series": "I",
+   "module": 16
+  },
+  {
+   "series": "I",
+   "module": 20
+  },
+  {
+   "series": "I",
+   "module": 25
+  },
+  {
+   "series": "I",
+   "module": 32
+  },
+  {
+   "series": "I",
+   "module": 40
+  },
+  {
+   "series": "I",
+   "module": 50
+  },
+  {
+   "series": "II",
+   "module": 1.125
+  },
+  {
+   "series": "II",
+   "module": 1.375
+  },
+  {
+   "series": "II",
+   "module": 1.75
+  },
+  {
+   "series": "II",
+   "module": 2.25
+  },
+  {
+   "series": "II",
+   "module": 2.75
+  },
+  {
+   "series": "II",
+   "module": 3.5
+  },
+  {
+   "series": "II",
+   "module": 4.5
+  },
+  {
+   "series": "II",
+   "module": 5.5
+  },
+  {
+   "series": "II",
+   "module": 6.5,
+   "note": "printed in parentheses '(6,5)'; clause 3: the module 6,5 of series II should be avoided"
+  },
+  {
+   "series": "II",
+   "module": 7
+  },
+  {
+   "series": "II",
+   "module": 9
+  },
+  {
+   "series": "II",
+   "module": 11
+  },
+  {
+   "series": "II",
+   "module": 14
+  },
+  {
+   "series": "II",
+   "module": 18
+  },
+  {
+   "series": "II",
+   "module": 22
+  },
+  {
+   "series": "II",
+   "module": 28
+  },
+  {
+   "series": "II",
+   "module": 36
+  },
+  {
+   "series": "II",
+   "module": 45
+  }
+ ],
+ "notes": [
+  "Clause 1: normal modules for straight and helical gears for general and heavy engineering; not applicable to gears used in the automotive field.",
+  "Clause 2.1: module = pitch in mm / pi, or reference diameter in mm / number of teeth; normal module defined in the normal section of the basic rack.",
+  "Clause 3: preference should be given to series I; module 6,5 of series II should be avoided.",
+  "Series I = first choice, series II = second choice (task wording)."
+ ],
+ "uncertain": []
+}

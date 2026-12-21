@@ -1,0 +1,1421 @@
+{
+ "table_id": "is2048_table3_keyways",
+ "standard": "IS 2048 : 1983 (Second Revision), Reaffirmed 1999, Second Reprint March 1993, with Amendment No. 1 (Sept 1986) and No. 2 (Oct 2005)",
+ "edition": "1983",
+ "iso_equivalent": "none declared in the document (IS 2048 does not state identity with ISO 773 / DIN 6885; the main agent should treat it as the Indian standard, not an ISO adoption)",
+ "source_url": "https://law.resource.org/pub/in/bis/S01/is.2048.1983.pdf",
+ "source_file": "src_pdfs_A/is.2048.1983.pdf",
+ "units": "mm",
+ "rounding_note": "As printed (decimal points printed as raised dots). Tolerances recorded as [upper, lower] deviations in mm.",
+ "table_number": "Table 3 - Dimensions for keyways (clause 3.2)",
+ "pages": "printed page 5 (PDF page 8, landscape)",
+ "size_step_convention": "shaft diameter d: 'Above' lower 'Up to' upper (columns headed Above / Up to; inclusivity of upper bound not otherwise stated)",
+ "columns": [
+  "d",
+  "key_bxh",
+  "b",
+  "tol_b_running_fit_shaft_H9",
+  "tol_b_running_fit_hub_D10",
+  "tol_b_light_drive_fit_shaft_N9",
+  "tol_b_light_drive_fit_hub_Js9",
+  "tol_b_force_fit_shaft_and_hub_P9",
+  "t1",
+  "tol_t1",
+  "t2",
+  "tol_t2",
+  "r_min",
+  "r_max",
+  "machine_tools_t1",
+  "machine_tools_tol_t1",
+  "machine_tools_t2",
+  "machine_tools_tol_t2"
+ ],
+ "rows": [
+  {
+   "d": [
+    6,
+    8
+   ],
+   "key_bxh": "2×2",
+   "b": 2,
+   "tol_b_running_fit_shaft_H9": [
+    0.025,
+    0
+   ],
+   "tol_b_running_fit_hub_D10": [
+    0.06,
+    0.02
+   ],
+   "tol_b_light_drive_fit_shaft_N9": [
+    -0.004,
+    -0.029
+   ],
+   "tol_b_light_drive_fit_hub_Js9": [
+    0.0125,
+    -0.0125
+   ],
+   "tol_b_force_fit_shaft_and_hub_P9": [
+    -0.006,
+    -0.031
+   ],
+   "t1": 1.2,
+   "tol_t1": [
+    0.1,
+    0
+   ],
+   "t2": 1.0,
+   "tol_t2": [
+    0.1,
+    0
+   ],
+   "r_min": 0.08,
+   "r_max": 0.16,
+   "machine_tools_t1": null,
+   "machine_tools_tol_t1": null,
+   "machine_tools_t2": null,
+   "machine_tools_tol_t2": null
+  },
+  {
+   "d": [
+    8,
+    10
+   ],
+   "key_bxh": "3×3",
+   "b": 3,
+   "tol_b_running_fit_shaft_H9": [
+    0.025,
+    0
+   ],
+   "tol_b_running_fit_hub_D10": [
+    0.06,
+    0.02
+   ],
+   "tol_b_light_drive_fit_shaft_N9": [
+    -0.004,
+    -0.029
+   ],
+   "tol_b_light_drive_fit_hub_Js9": [
+    0.0125,
+    -0.0125
+   ],
+   "tol_b_force_fit_shaft_and_hub_P9": [
+    -0.006,
+    -0.031
+   ],
+   "t1": 1.8,
+   "tol_t1": [
+    0.1,
+    0
+   ],
+   "t2": 1.4,
+   "tol_t2": [
+    0.1,
+    0
+   ],
+   "r_min": 0.08,
+   "r_max": 0.16,
+   "machine_tools_t1": null,
+   "machine_tools_tol_t1": null,
+   "machine_tools_t2": null,
+   "machine_tools_tol_t2": null
+  },
+  {
+   "d": [
+    10,
+    12
+   ],
+   "key_bxh": "4×4",
+   "b": 4,
+   "tol_b_running_fit_shaft_H9": [
+    0.03,
+    0
+   ],
+   "tol_b_running_fit_hub_D10": [
+    0.078,
+    0.03
+   ],
+   "tol_b_light_drive_fit_shaft_N9": [
+    0,
+    -0.03
+   ],
+   "tol_b_light_drive_fit_hub_Js9": [
+    0.015,
+    -0.015
+   ],
+   "tol_b_force_fit_shaft_and_hub_P9": [
+    -0.012,
+    -0.042
+   ],
+   "t1": 2.5,
+   "tol_t1": [
+    0.1,
+    0
+   ],
+   "t2": 1.8,
+   "tol_t2": [
+    0.1,
+    0
+   ],
+   "r_min": 0.08,
+   "r_max": 0.16,
+   "machine_tools_t1": 3,
+   "machine_tools_tol_t1": [
+    0.1,
+    0
+   ],
+   "machine_tools_t2": 1.1,
+   "machine_tools_tol_t2": [
+    0.1,
+    0
+   ]
+  },
+  {
+   "d": [
+    12,
+    17
+   ],
+   "key_bxh": "5×5",
+   "b": 5,
+   "tol_b_running_fit_shaft_H9": [
+    0.03,
+    0
+   ],
+   "tol_b_running_fit_hub_D10": [
+    0.078,
+    0.03
+   ],
+   "tol_b_light_drive_fit_shaft_N9": [
+    0,
+    -0.03
+   ],
+   "tol_b_light_drive_fit_hub_Js9": [
+    0.015,
+    -0.015
+   ],
+   "tol_b_force_fit_shaft_and_hub_P9": [
+    -0.012,
+    -0.042
+   ],
+   "t1": 3.0,
+   "tol_t1": [
+    0.1,
+    0
+   ],
+   "t2": 2.3,
+   "tol_t2": [
+    0.1,
+    0
+   ],
+   "r_min": 0.16,
+   "r_max": 0.25,
+   "machine_tools_t1": 3.8,
+   "machine_tools_tol_t1": [
+    0.1,
+    0
+   ],
+   "machine_tools_t2": 1.3,
+   "machine_tools_tol_t2": [
+    0.1,
+    0
+   ]
+  },
+  {
+   "d": [
+    17,
+    22
+   ],
+   "key_bxh": "6×6",
+   "b": 6,
+   "tol_b_running_fit_shaft_H9": [
+    0.03,
+    0
+   ],
+   "tol_b_running_fit_hub_D10": [
+    0.078,
+    0.03
+   ],
+   "tol_b_light_drive_fit_shaft_N9": [
+    0,
+    -0.03
+   ],
+   "tol_b_light_drive_fit_hub_Js9": [
+    0.015,
+    -0.015
+   ],
+   "tol_b_force_fit_shaft_and_hub_P9": [
+    -0.012,
+    -0.042
+   ],
+   "t1": 3.5,
+   "tol_t1": [
+    0.1,
+    0
+   ],
+   "t2": 2.8,
+   "tol_t2": [
+    0.1,
+    0
+   ],
+   "r_min": 0.16,
+   "r_max": 0.25,
+   "machine_tools_t1": 4.4,
+   "machine_tools_tol_t1": [
+    0.1,
+    0
+   ],
+   "machine_tools_t2": 1.7,
+   "machine_tools_tol_t2": [
+    0.1,
+    0
+   ]
+  },
+  {
+   "d": [
+    22,
+    30
+   ],
+   "key_bxh": "8×7",
+   "b": 8,
+   "tol_b_running_fit_shaft_H9": [
+    0.036,
+    0
+   ],
+   "tol_b_running_fit_hub_D10": [
+    0.098,
+    0.04
+   ],
+   "tol_b_light_drive_fit_shaft_N9": [
+    0,
+    -0.036
+   ],
+   "tol_b_light_drive_fit_hub_Js9": [
+    0.018,
+    -0.018
+   ],
+   "tol_b_force_fit_shaft_and_hub_P9": [
+    -0.015,
+    -0.051
+   ],
+   "t1": 4.0,
+   "tol_t1": [
+    0.2,
+    0
+   ],
+   "t2": 3.3,
+   "tol_t2": [
+    0.2,
+    0
+   ],
+   "r_min": 0.16,
+   "r_max": 0.25,
+   "machine_tools_t1": 5.4,
+   "machine_tools_tol_t1": [
+    0.2,
+    0
+   ],
+   "machine_tools_t2": 1.7,
+   "machine_tools_tol_t2": [
+    0.2,
+    0
+   ]
+  },
+  {
+   "d": [
+    30,
+    38
+   ],
+   "key_bxh": "10×8",
+   "b": 10,
+   "tol_b_running_fit_shaft_H9": [
+    0.036,
+    0
+   ],
+   "tol_b_running_fit_hub_D10": [
+    0.098,
+    0.04
+   ],
+   "tol_b_light_drive_fit_shaft_N9": [
+    0,
+    -0.036
+   ],
+   "tol_b_light_drive_fit_hub_Js9": [
+    0.018,
+    -0.018
+   ],
+   "tol_b_force_fit_shaft_and_hub_P9": [
+    -0.015,
+    -0.051
+   ],
+   "t1": 5.0,
+   "tol_t1": [
+    0.2,
+    0
+   ],
+   "t2": 3.3,
+   "tol_t2": [
+    0.2,
+    0
+   ],
+   "r_min": 0.25,
+   "r_max": 0.4,
+   "machine_tools_t1": 6,
+   "machine_tools_tol_t1": [
+    0.2,
+    0
+   ],
+   "machine_tools_t2": 2.1,
+   "machine_tools_tol_t2": [
+    0.2,
+    0
+   ]
+  },
+  {
+   "d": [
+    38,
+    44
+   ],
+   "key_bxh": "12×8",
+   "b": 12,
+   "tol_b_running_fit_shaft_H9": [
+    0.043,
+    0
+   ],
+   "tol_b_running_fit_hub_D10": [
+    0.12,
+    0.05
+   ],
+   "tol_b_light_drive_fit_shaft_N9": [
+    0,
+    -0.043
+   ],
+   "tol_b_light_drive_fit_hub_Js9": [
+    0.0215,
+    -0.0215
+   ],
+   "tol_b_force_fit_shaft_and_hub_P9": [
+    -0.018,
+    -0.061
+   ],
+   "t1": 5.0,
+   "tol_t1": [
+    0.2,
+    0
+   ],
+   "t2": 3.3,
+   "tol_t2": [
+    0.2,
+    0
+   ],
+   "r_min": 0.25,
+   "r_max": 0.4,
+   "machine_tools_t1": 6,
+   "machine_tools_tol_t1": [
+    0.2,
+    0
+   ],
+   "machine_tools_t2": 2.1,
+   "machine_tools_tol_t2": [
+    0.2,
+    0
+   ]
+  },
+  {
+   "d": [
+    44,
+    50
+   ],
+   "key_bxh": "14×9",
+   "b": 14,
+   "tol_b_running_fit_shaft_H9": [
+    0.043,
+    0
+   ],
+   "tol_b_running_fit_hub_D10": [
+    0.12,
+    0.05
+   ],
+   "tol_b_light_drive_fit_shaft_N9": [
+    0,
+    -0.043
+   ],
+   "tol_b_light_drive_fit_hub_Js9": [
+    0.0215,
+    -0.0215
+   ],
+   "tol_b_force_fit_shaft_and_hub_P9": [
+    -0.018,
+    -0.061
+   ],
+   "t1": 5.5,
+   "tol_t1": [
+    0.2,
+    0
+   ],
+   "t2": 3.8,
+   "tol_t2": [
+    0.2,
+    0
+   ],
+   "r_min": 0.25,
+   "r_max": 0.4,
+   "machine_tools_t1": 6.5,
+   "machine_tools_tol_t1": [
+    0.2,
+    0
+   ],
+   "machine_tools_t2": 2.6,
+   "machine_tools_tol_t2": [
+    0.2,
+    0
+   ]
+  },
+  {
+   "d": [
+    50,
+    58
+   ],
+   "key_bxh": "16×10",
+   "b": 16,
+   "tol_b_running_fit_shaft_H9": [
+    0.043,
+    0
+   ],
+   "tol_b_running_fit_hub_D10": [
+    0.12,
+    0.05
+   ],
+   "tol_b_light_drive_fit_shaft_N9": [
+    0,
+    -0.043
+   ],
+   "tol_b_light_drive_fit_hub_Js9": [
+    0.0215,
+    -0.0215
+   ],
+   "tol_b_force_fit_shaft_and_hub_P9": [
+    -0.018,
+    -0.061
+   ],
+   "t1": 6.0,
+   "tol_t1": [
+    0.2,
+    0
+   ],
+   "t2": 4.3,
+   "tol_t2": [
+    0.2,
+    0
+   ],
+   "r_min": 0.25,
+   "r_max": 0.4,
+   "machine_tools_t1": 7.5,
+   "machine_tools_tol_t1": [
+    0.2,
+    0
+   ],
+   "machine_tools_t2": 2.6,
+   "machine_tools_tol_t2": [
+    0.2,
+    0
+   ]
+  },
+  {
+   "d": [
+    58,
+    65
+   ],
+   "key_bxh": "18×11",
+   "b": 18,
+   "tol_b_running_fit_shaft_H9": [
+    0.043,
+    0
+   ],
+   "tol_b_running_fit_hub_D10": [
+    0.12,
+    0.05
+   ],
+   "tol_b_light_drive_fit_shaft_N9": [
+    0,
+    -0.043
+   ],
+   "tol_b_light_drive_fit_hub_Js9": [
+    0.0215,
+    -0.0215
+   ],
+   "tol_b_force_fit_shaft_and_hub_P9": [
+    -0.018,
+    -0.061
+   ],
+   "t1": 7.0,
+   "tol_t1": [
+    0.2,
+    0
+   ],
+   "t2": 4.4,
+   "tol_t2": [
+    0.2,
+    0
+   ],
+   "r_min": 0.25,
+   "r_max": 0.4,
+   "machine_tools_t1": 8,
+   "machine_tools_tol_t1": [
+    0.2,
+    0
+   ],
+   "machine_tools_t2": 3.1,
+   "machine_tools_tol_t2": [
+    0.2,
+    0
+   ]
+  },
+  {
+   "d": [
+    65,
+    75
+   ],
+   "key_bxh": "20×12",
+   "b": 20,
+   "tol_b_running_fit_shaft_H9": [
+    0.052,
+    0
+   ],
+   "tol_b_running_fit_hub_D10": [
+    0.149,
+    0.065
+   ],
+   "tol_b_light_drive_fit_shaft_N9": [
+    0,
+    -0.052
+   ],
+   "tol_b_light_drive_fit_hub_Js9": [
+    0.026,
+    -0.026
+   ],
+   "tol_b_force_fit_shaft_and_hub_P9": [
+    -0.022,
+    -0.074
+   ],
+   "t1": 7.5,
+   "tol_t1": [
+    0.2,
+    0
+   ],
+   "t2": 4.9,
+   "tol_t2": [
+    0.2,
+    0
+   ],
+   "r_min": 0.4,
+   "r_max": 0.6,
+   "machine_tools_t1": 8,
+   "machine_tools_tol_t1": [
+    0.2,
+    0
+   ],
+   "machine_tools_t2": 4.1,
+   "machine_tools_tol_t2": [
+    0.2,
+    0
+   ]
+  },
+  {
+   "d": [
+    75,
+    85
+   ],
+   "key_bxh": "22×14",
+   "b": 22,
+   "tol_b_running_fit_shaft_H9": [
+    0.052,
+    0
+   ],
+   "tol_b_running_fit_hub_D10": [
+    0.149,
+    0.065
+   ],
+   "tol_b_light_drive_fit_shaft_N9": [
+    0,
+    -0.052
+   ],
+   "tol_b_light_drive_fit_hub_Js9": [
+    0.026,
+    -0.026
+   ],
+   "tol_b_force_fit_shaft_and_hub_P9": [
+    -0.022,
+    -0.074
+   ],
+   "t1": 9.0,
+   "tol_t1": [
+    0.2,
+    0
+   ],
+   "t2": 5.4,
+   "tol_t2": [
+    0.2,
+    0
+   ],
+   "r_min": 0.4,
+   "r_max": 0.6,
+   "machine_tools_t1": 10,
+   "machine_tools_tol_t1": [
+    0.2,
+    0
+   ],
+   "machine_tools_t2": 4.1,
+   "machine_tools_tol_t2": [
+    0.2,
+    0
+   ]
+  },
+  {
+   "d": [
+    85,
+    95
+   ],
+   "key_bxh": "25×14",
+   "b": 25,
+   "tol_b_running_fit_shaft_H9": [
+    0.052,
+    0
+   ],
+   "tol_b_running_fit_hub_D10": [
+    0.149,
+    0.065
+   ],
+   "tol_b_light_drive_fit_shaft_N9": [
+    0,
+    -0.052
+   ],
+   "tol_b_light_drive_fit_hub_Js9": [
+    0.026,
+    -0.026
+   ],
+   "tol_b_force_fit_shaft_and_hub_P9": [
+    -0.022,
+    -0.074
+   ],
+   "t1": 9.0,
+   "tol_t1": [
+    0.2,
+    0
+   ],
+   "t2": 5.4,
+   "tol_t2": [
+    0.2,
+    0
+   ],
+   "r_min": 0.4,
+   "r_max": 0.6,
+   "machine_tools_t1": 10,
+   "machine_tools_tol_t1": [
+    0.2,
+    0
+   ],
+   "machine_tools_t2": 4.1,
+   "machine_tools_tol_t2": [
+    0.2,
+    0
+   ]
+  },
+  {
+   "d": [
+    95,
+    110
+   ],
+   "key_bxh": "28×16",
+   "b": 28,
+   "tol_b_running_fit_shaft_H9": [
+    0.052,
+    0
+   ],
+   "tol_b_running_fit_hub_D10": [
+    0.149,
+    0.065
+   ],
+   "tol_b_light_drive_fit_shaft_N9": [
+    0,
+    -0.052
+   ],
+   "tol_b_light_drive_fit_hub_Js9": [
+    0.026,
+    -0.026
+   ],
+   "tol_b_force_fit_shaft_and_hub_P9": [
+    -0.022,
+    -0.074
+   ],
+   "t1": 10.0,
+   "tol_t1": [
+    0.2,
+    0
+   ],
+   "t2": 6.4,
+   "tol_t2": [
+    0.2,
+    0
+   ],
+   "r_min": 0.4,
+   "r_max": 0.6,
+   "machine_tools_t1": 11,
+   "machine_tools_tol_t1": [
+    0.2,
+    0
+   ],
+   "machine_tools_t2": 5.1,
+   "machine_tools_tol_t2": [
+    0.2,
+    0
+   ]
+  },
+  {
+   "d": [
+    110,
+    130
+   ],
+   "key_bxh": "32×18",
+   "b": 32,
+   "tol_b_running_fit_shaft_H9": [
+    0.062,
+    0
+   ],
+   "tol_b_running_fit_hub_D10": [
+    0.18,
+    0.08
+   ],
+   "tol_b_light_drive_fit_shaft_N9": [
+    0,
+    -0.062
+   ],
+   "tol_b_light_drive_fit_hub_Js9": [
+    0.031,
+    -0.031
+   ],
+   "tol_b_force_fit_shaft_and_hub_P9": [
+    -0.026,
+    -0.088
+   ],
+   "t1": 11.0,
+   "tol_t1": [
+    0.2,
+    0
+   ],
+   "t2": 7.4,
+   "tol_t2": [
+    0.2,
+    0
+   ],
+   "r_min": 0.4,
+   "r_max": 0.6,
+   "machine_tools_t1": 13,
+   "machine_tools_tol_t1": [
+    0.2,
+    0
+   ],
+   "machine_tools_t2": 5.2,
+   "machine_tools_tol_t2": [
+    0.2,
+    0
+   ]
+  },
+  {
+   "d": [
+    130,
+    150
+   ],
+   "key_bxh": "36×20",
+   "b": 36,
+   "tol_b_running_fit_shaft_H9": [
+    0.062,
+    0
+   ],
+   "tol_b_running_fit_hub_D10": [
+    0.18,
+    0.08
+   ],
+   "tol_b_light_drive_fit_shaft_N9": [
+    0,
+    -0.062
+   ],
+   "tol_b_light_drive_fit_hub_Js9": [
+    0.031,
+    -0.031
+   ],
+   "tol_b_force_fit_shaft_and_hub_P9": [
+    -0.026,
+    -0.088
+   ],
+   "t1": 12.0,
+   "tol_t1": [
+    0.3,
+    0
+   ],
+   "t2": 8.4,
+   "tol_t2": [
+    0.3,
+    0
+   ],
+   "r_min": 0.7,
+   "r_max": 1.0,
+   "machine_tools_t1": 13.7,
+   "machine_tools_tol_t1": [
+    0.2,
+    0
+   ],
+   "machine_tools_t2": 6.5,
+   "machine_tools_tol_t2": [
+    0.2,
+    0
+   ]
+  },
+  {
+   "d": [
+    150,
+    170
+   ],
+   "key_bxh": "40×22",
+   "b": 40,
+   "tol_b_running_fit_shaft_H9": [
+    0.062,
+    0
+   ],
+   "tol_b_running_fit_hub_D10": [
+    0.18,
+    0.08
+   ],
+   "tol_b_light_drive_fit_shaft_N9": [
+    0,
+    -0.062
+   ],
+   "tol_b_light_drive_fit_hub_Js9": [
+    0.031,
+    -0.031
+   ],
+   "tol_b_force_fit_shaft_and_hub_P9": [
+    -0.026,
+    -0.088
+   ],
+   "t1": 13.0,
+   "tol_t1": [
+    0.3,
+    0
+   ],
+   "t2": 9.4,
+   "tol_t2": [
+    0.3,
+    0
+   ],
+   "r_min": 0.7,
+   "r_max": 1.0,
+   "machine_tools_t1": 14,
+   "machine_tools_tol_t1": [
+    0.2,
+    0
+   ],
+   "machine_tools_t2": 8.2,
+   "machine_tools_tol_t2": [
+    0.2,
+    0
+   ]
+  },
+  {
+   "d": [
+    170,
+    200
+   ],
+   "key_bxh": "45×25",
+   "b": 45,
+   "tol_b_running_fit_shaft_H9": [
+    0.062,
+    0
+   ],
+   "tol_b_running_fit_hub_D10": [
+    0.18,
+    0.08
+   ],
+   "tol_b_light_drive_fit_shaft_N9": [
+    0,
+    -0.062
+   ],
+   "tol_b_light_drive_fit_hub_Js9": [
+    0.031,
+    -0.031
+   ],
+   "tol_b_force_fit_shaft_and_hub_P9": [
+    -0.026,
+    -0.088
+   ],
+   "t1": 15.0,
+   "tol_t1": [
+    0.3,
+    0
+   ],
+   "t2": 10.4,
+   "tol_t2": [
+    0.3,
+    0
+   ],
+   "r_min": 0.7,
+   "r_max": 1.0,
+   "machine_tools_t1": null,
+   "machine_tools_tol_t1": null,
+   "machine_tools_t2": null,
+   "machine_tools_tol_t2": null
+  },
+  {
+   "d": [
+    200,
+    230
+   ],
+   "key_bxh": "50×28",
+   "b": 50,
+   "tol_b_running_fit_shaft_H9": [
+    0.062,
+    0
+   ],
+   "tol_b_running_fit_hub_D10": [
+    0.18,
+    0.08
+   ],
+   "tol_b_light_drive_fit_shaft_N9": [
+    0,
+    -0.062
+   ],
+   "tol_b_light_drive_fit_hub_Js9": [
+    0.031,
+    -0.031
+   ],
+   "tol_b_force_fit_shaft_and_hub_P9": [
+    -0.026,
+    -0.088
+   ],
+   "t1": 17.0,
+   "tol_t1": [
+    0.3,
+    0
+   ],
+   "t2": 11.4,
+   "tol_t2": [
+    0.3,
+    0
+   ],
+   "r_min": 0.7,
+   "r_max": 1.0,
+   "machine_tools_t1": null,
+   "machine_tools_tol_t1": null,
+   "machine_tools_t2": null,
+   "machine_tools_tol_t2": null
+  },
+  {
+   "d": [
+    230,
+    260
+   ],
+   "key_bxh": "56×32",
+   "b": 56,
+   "tol_b_running_fit_shaft_H9": [
+    0.074,
+    0
+   ],
+   "tol_b_running_fit_hub_D10": [
+    0.22,
+    0.1
+   ],
+   "tol_b_light_drive_fit_shaft_N9": [
+    0,
+    -0.074
+   ],
+   "tol_b_light_drive_fit_hub_Js9": [
+    0.037,
+    -0.037
+   ],
+   "tol_b_force_fit_shaft_and_hub_P9": [
+    -0.032,
+    -0.106
+   ],
+   "t1": 20.0,
+   "tol_t1": [
+    0.3,
+    0
+   ],
+   "t2": 12.4,
+   "tol_t2": [
+    0.3,
+    0
+   ],
+   "r_min": 1.2,
+   "r_max": 1.6,
+   "machine_tools_t1": null,
+   "machine_tools_tol_t1": null,
+   "machine_tools_t2": null,
+   "machine_tools_tol_t2": null
+  },
+  {
+   "d": [
+    260,
+    290
+   ],
+   "key_bxh": "63×32",
+   "b": 63,
+   "tol_b_running_fit_shaft_H9": [
+    0.074,
+    0
+   ],
+   "tol_b_running_fit_hub_D10": [
+    0.22,
+    0.1
+   ],
+   "tol_b_light_drive_fit_shaft_N9": [
+    0,
+    -0.074
+   ],
+   "tol_b_light_drive_fit_hub_Js9": [
+    0.037,
+    -0.037
+   ],
+   "tol_b_force_fit_shaft_and_hub_P9": [
+    -0.032,
+    -0.106
+   ],
+   "t1": 20.0,
+   "tol_t1": [
+    0.3,
+    0
+   ],
+   "t2": 12.4,
+   "tol_t2": [
+    0.3,
+    0
+   ],
+   "r_min": 1.2,
+   "r_max": 1.6,
+   "machine_tools_t1": null,
+   "machine_tools_tol_t1": null,
+   "machine_tools_t2": null,
+   "machine_tools_tol_t2": null
+  },
+  {
+   "d": [
+    290,
+    330
+   ],
+   "key_bxh": "70×36",
+   "b": 70,
+   "tol_b_running_fit_shaft_H9": [
+    0.074,
+    0
+   ],
+   "tol_b_running_fit_hub_D10": [
+    0.22,
+    0.1
+   ],
+   "tol_b_light_drive_fit_shaft_N9": [
+    0,
+    -0.074
+   ],
+   "tol_b_light_drive_fit_hub_Js9": [
+    0.037,
+    -0.037
+   ],
+   "tol_b_force_fit_shaft_and_hub_P9": [
+    -0.032,
+    -0.106
+   ],
+   "t1": 22.0,
+   "tol_t1": [
+    0.3,
+    0
+   ],
+   "t2": 14.4,
+   "tol_t2": [
+    0.3,
+    0
+   ],
+   "r_min": 1.2,
+   "r_max": 1.6,
+   "machine_tools_t1": null,
+   "machine_tools_tol_t1": null,
+   "machine_tools_t2": null,
+   "machine_tools_tol_t2": null
+  },
+  {
+   "d": [
+    330,
+    380
+   ],
+   "key_bxh": "80×40",
+   "b": 80,
+   "tol_b_running_fit_shaft_H9": [
+    0.074,
+    0
+   ],
+   "tol_b_running_fit_hub_D10": [
+    0.22,
+    0.1
+   ],
+   "tol_b_light_drive_fit_shaft_N9": [
+    0,
+    -0.074
+   ],
+   "tol_b_light_drive_fit_hub_Js9": [
+    0.037,
+    -0.037
+   ],
+   "tol_b_force_fit_shaft_and_hub_P9": [
+    -0.032,
+    -0.106
+   ],
+   "t1": 25.0,
+   "tol_t1": [
+    0.3,
+    0
+   ],
+   "t2": 15.4,
+   "tol_t2": [
+    0.3,
+    0
+   ],
+   "r_min": 2.0,
+   "r_max": 2.5,
+   "machine_tools_t1": null,
+   "machine_tools_tol_t1": null,
+   "machine_tools_t2": null,
+   "machine_tools_tol_t2": null
+  },
+  {
+   "d": [
+    380,
+    440
+   ],
+   "key_bxh": "90×45",
+   "b": 90,
+   "tol_b_running_fit_shaft_H9": [
+    0.087,
+    0
+   ],
+   "tol_b_running_fit_hub_D10": [
+    0.26,
+    0.12
+   ],
+   "tol_b_light_drive_fit_shaft_N9": [
+    0,
+    -0.087
+   ],
+   "tol_b_light_drive_fit_hub_Js9": [
+    0.0435,
+    -0.0435
+   ],
+   "tol_b_force_fit_shaft_and_hub_P9": [
+    -0.037,
+    -0.124
+   ],
+   "t1": 28.0,
+   "tol_t1": [
+    0.3,
+    0
+   ],
+   "t2": 17.4,
+   "tol_t2": [
+    0.3,
+    0
+   ],
+   "r_min": 2.0,
+   "r_max": 2.5,
+   "machine_tools_t1": null,
+   "machine_tools_tol_t1": null,
+   "machine_tools_t2": null,
+   "machine_tools_tol_t2": null
+  },
+  {
+   "d": [
+    440,
+    500
+   ],
+   "key_bxh": "100×50",
+   "b": 100,
+   "tol_b_running_fit_shaft_H9": [
+    0.087,
+    0
+   ],
+   "tol_b_running_fit_hub_D10": [
+    0.26,
+    0.12
+   ],
+   "tol_b_light_drive_fit_shaft_N9": [
+    0,
+    -0.087
+   ],
+   "tol_b_light_drive_fit_hub_Js9": [
+    0.0435,
+    -0.0435
+   ],
+   "tol_b_force_fit_shaft_and_hub_P9": [
+    -0.037,
+    -0.124
+   ],
+   "t1": 31.0,
+   "tol_t1": [
+    0.3,
+    0
+   ],
+   "t2": 19.5,
+   "tol_t2": [
+    0.3,
+    0
+   ],
+   "r_min": 2.0,
+   "r_max": 2.5,
+   "machine_tools_t1": null,
+   "machine_tools_tol_t1": null,
+   "machine_tools_t2": null,
+   "machine_tools_tol_t2": null
+  }
+ ],
+ "notes": [
+  "Fit names as printed: Running fit (shaft H9, hub D10); Light drive fit (shaft N9, hub Js9); Force fit (shaft and hub P9). These correspond to the 'free / normal / close' terminology of other standards only by analogy; the printed names are recorded.",
+  "t1 = shaft keyway depth, t2 = hub keyway depth (figure: d - t1, d + t2); r = keyway bottom radius (Detail at A), min/max.",
+  "Tolerance cells are merged across row groups in print and expanded to each row here: tol on b groups b=2-3, 4-6, 8-10, 12-18, 20-28, 32-50, 56-80, 90-100; tol on t1 and t2: +0.1/0 for b 2-6, +0.2/0 for b 8-32, +0.3/0 for b 36-100.",
+  "Keyway for Machine Tools Application columns are printed only for keys 4x4 to 40x22; tolerance +0.1/0 for 4x4-6x6 and +0.2/0 for 8x7-40x22.",
+  "Amendment No. 1 (1986) deleted clause 6 and its informal table; Amendment No. 2 (Oct 2005, last PDF page) inserts new clause 6 Error of symmetry and parallelism (transcribed in amendment2_clause6 below). Neither amendment changes Table 3 values."
+ ],
+ "uncertain": [
+  {
+   "where": "tol_b_running_fit_hub_D10 for b = 8-10",
+   "reading": "+0.098 / +0.040",
+   "reason": "last digit of the upper value is a broken glyph that could be read as 3 or 8 ('+0·093'/'+0·098'); recorded as 0.098"
+  },
+  {
+   "where": "amendment2_clause6 parallelism value",
+   "reading": "0.04/100",
+   "reason": "printed '0 04/100' with the decimal point not visible"
+  }
+ ],
+ "amendment2_clause6": {
+  "title": "6 Error of symmetry and parallelism (Amendment No. 2, October 2005)",
+  "parallelism": "0.04/100 relative to datum A (shaft axis), as printed in the figure feature control frame (printed '0 04/100')",
+  "symmetry_X": [
+   {
+    "d": [
+     10,
+     12
+    ],
+    "b": 4,
+    "X": 0.1
+   },
+   {
+    "d": [
+     12,
+     17
+    ],
+    "b": 5,
+    "X": 0.1
+   },
+   {
+    "d": [
+     17,
+     22
+    ],
+    "b": 6,
+    "X": 0.1
+   },
+   {
+    "d": [
+     22,
+     30
+    ],
+    "b": 8,
+    "X": 0.16
+   },
+   {
+    "d": [
+     30,
+     38
+    ],
+    "b": 10,
+    "X": 0.16
+   },
+   {
+    "d": [
+     38,
+     44
+    ],
+    "b": 12,
+    "X": 0.2
+   },
+   {
+    "d": [
+     44,
+     50
+    ],
+    "b": 14,
+    "X": 0.2
+   },
+   {
+    "d": [
+     50,
+     58
+    ],
+    "b": 16,
+    "X": 0.2
+   },
+   {
+    "d": [
+     58,
+     65
+    ],
+    "b": 18,
+    "X": 0.2
+   },
+   {
+    "d": [
+     65,
+     75
+    ],
+    "b": 20,
+    "X": 0.3
+   },
+   {
+    "d": [
+     75,
+     85
+    ],
+    "b": 22,
+    "X": 0.3
+   },
+   {
+    "d": [
+     85,
+     95
+    ],
+    "b": 25,
+    "X": 0.3
+   },
+   {
+    "d": [
+     95,
+     110
+    ],
+    "b": 28,
+    "X": 0.3
+   },
+   {
+    "d": [
+     110,
+     130
+    ],
+    "b": 32,
+    "X": 0.4
+   },
+   {
+    "d": [
+     130,
+     150
+    ],
+    "b": 36,
+    "X": 0.4
+   }
+  ],
+  "note": "X cells merged in print across b groups 4-6, 8-10, 12-18, 20-28, 32-36; expanded per column."
+ }
+}
