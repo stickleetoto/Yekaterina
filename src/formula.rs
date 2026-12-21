@@ -67,11 +67,11 @@ impl Env {
 
 pub fn eval(expr: &str, vars: &HashMap<String, f64>) -> Result<f64, &'static str> {
     if expr.len() > MAX_EXPR_LEN { return Err("LIMIT"); }
-    let mut p = Parser { bytes: expr.as_bytes(), pos: 0, vars, depth: 0 };
+    let mut p = Parser { bytes: expr.as_bytes(), pos: 0, vars, depth: 0, overflowed: false };
     let v = p.parse_expr()?;
     p.skip_ws();
     if p.pos != p.bytes.len() { return Err("EXPR"); }
-    if !v.is_finite() { return Err("NONFINITE"); }
+    if p.overflowed || !v.is_finite() { return Err("NONFINITE"); }
     Ok(v)
 }
 
@@ -80,6 +80,13 @@ struct Parser<'a> {
     pos: usize,
     vars: &'a HashMap<String, f64>,
     depth: usize,
+    /// v2.14: set when any intermediate value (a sum, difference, product,
+    /// quotient, power or literal) is not finite. Only the final value used to
+    /// be checked, so an overflow could vanish silently: 1/(1e308*10) was 0.0.
+    /// It is reported as NONFINITE after parsing, so every other error keeps
+    /// its v1 precedence (tests/formula_bit_identity.rs). Underflow to zero is
+    /// not an error: 1/(1e-200*1e-200) stays DIV0.
+    overflowed: bool,
 }
 
 impl<'a> Parser<'a> {
@@ -88,8 +95,8 @@ impl<'a> Parser<'a> {
             let mut v = p.parse_term()?;
             loop {
                 p.skip_ws();
-                if p.eat(b'+') { v += p.parse_term()?; }
-                else if p.eat(b'-') { v -= p.parse_term()?; }
+                if p.eat(b'+') { let t = p.parse_term()?; v = p.note(v + t); }
+                else if p.eat(b'-') { let t = p.parse_term()?; v = p.note(v - t); }
                 else { break; }
             }
             Ok(v)
@@ -100,11 +107,11 @@ impl<'a> Parser<'a> {
         let mut v = self.parse_power()?;
         loop {
             self.skip_ws();
-            if self.eat(b'*') { v *= self.parse_power()?; }
+            if self.eat(b'*') { let r = self.parse_power()?; v = self.note(v * r); }
             else if self.eat(b'/') {
                 let rhs = self.parse_power()?;
                 if rhs == 0.0 { return Err("DIV0"); }
-                v /= rhs;
+                v = self.note(v / rhs);
             } else if self.eat(b'%') {
                 let rhs = self.parse_power()?;
                 if rhs == 0.0 { return Err("DIV0"); }
@@ -120,7 +127,7 @@ impl<'a> Parser<'a> {
             p.skip_ws();
             if p.eat(b'^') {
                 let right = p.parse_power()?;
-                Ok(left.powf(right))
+                Ok(p.note(left.powf(right)))
             } else {
                 Ok(left)
             }
@@ -165,7 +172,8 @@ impl<'a> Parser<'a> {
             self.pos += 1;
         }
         let s = std::str::from_utf8(&self.bytes[start..self.pos]).map_err(|_| "EXPR")?;
-        s.parse::<f64>().map_err(|_| "EXPR")
+        let v = s.parse::<f64>().map_err(|_| "EXPR")?;
+        Ok(self.note(v))
     }
 
     /// Borrows the identifier out of the source expression instead of copying
@@ -187,6 +195,11 @@ impl<'a> Parser<'a> {
         let out = f(self);
         self.depth -= 1;
         out
+    }
+
+    fn note(&mut self, x: f64) -> f64 {
+        if !x.is_finite() { self.overflowed = true; }
+        x
     }
 
     fn skip_ws(&mut self) { while self.peek().is_some_and(|b| b.is_ascii_whitespace()) { self.pos += 1; } }

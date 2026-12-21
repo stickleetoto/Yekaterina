@@ -1,3 +1,19 @@
+# Yekaterina v2.14.0 (2026-12-21)
+
+Theme v2.14, Expressions and stateful operations (`docs/THEME_EXPR_UDO.md`). Release notes: `releases/v2.14.0/RELEASE_NOTES.md`. 1,613 operations (no new ones); still 3 MCP tools, schema unchanged.
+
+**Fixed**
+- Expressions: a non-finite intermediate value is NONFINITE (`1/(1e308*10)` was 0.0); underflow to zero is not an error (`src/formula.rs`).
+- `udo.composite` / `udo.import`: a composite chain deeper than 32 is refused with LIMIT when defined (it was accepted and answered CYCLE when called) (`src/user_ops.rs`).
+- `udo.formula` / `udo.composite`: a wrong JSON type for `op`, `expr` or `pipe` is TYPE (was ARG).
+- A mutation that changes nothing (removing an absent op, uninstalling an absent pack) writes no snapshot generation; an empty registry is never written where no store exists (`src/storage.rs`).
+
+**Verification**
+- Reference files `verify/themes/expr_v214.py`, `udo_v214.py`, `pipeline_v214.py` (written without reading the implementation, reviewed by a second agent) and `scripts/verify_udo_state_v214.py` (restarts, concurrency, store failure, no-op writes), in CI.
+- Value coverage 1,490 / 1,500 (99.3 %). Held-out discovery gated (top-1 64.3 %; sentence discovery for expr/udo carried to v2.16).
+
+**Known** (frozen `src/server.rs`): `expr.eval` with a non-string `e` still answers ARG.
+
 # Yekaterina v2.13.0 (2026-12-21)
 
 Theme v2.13, CAD standards and mechanical design (`docs/THEME_CAD_STANDARDS.md`). Release notes: `releases/v2.13.0/RELEASE_NOTES.md`. **1,603 -> 1,613** operations; still 3 MCP tools, schema unchanged.
