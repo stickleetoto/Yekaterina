@@ -56,8 +56,10 @@ DOMAIN (IT01 at 600 mm, K9 at 60 mm); a malformed one keeps the v1.5 error.
 
 Changed in v2.13: v1.5 also answered classes the printed tables leave undefined, and
 those are now DOMAIN: K above IT8 over 3 mm (table 3 blank; ISO 286-2 footnote: not
-defined), N above IT8 up to 1 mm (footnote 5), and K, M, N, P, R, S at IT1 and IT2 (no
-delta printed for them). Every other v1.5 answer is unchanged.
+defined), N above IT8 up to 1 mm (footnote 5), K, M, N at IT1 and IT2 over 3 mm, and P,
+R, S at IT1 and IT2 at every size (they need a delta, and none is printed for IT1 or IT2;
+up to 3 mm table 3 prints K, M, N as plain values, so K1..N2 stay defined there). Every
+other v1.5 answer is unchanged.
 
 ### `cad.thread_limits(designation, class)`
 
