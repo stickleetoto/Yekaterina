@@ -2,8 +2,9 @@
 //!
 //! v1.5 input guards run first (`guards_v15`: physically impossible negative
 //! inputs give `DOMAIN`), then the v2 defect fixes for frozen operations
-//! (`fixes_v2`). Then v1.5 CAD geometry and v2 theme operations dispatch here.
-//! Every other operation continues through the frozen v1.4 engine shim.
+//! (`fixes_*_v2`), the CAD modules and the v2 operations, each called only
+//! for the opcode families it owns (v2.15). Every other operation continues
+//! through the frozen v1.4 engine shim.
 
 use serde_json::Value;
 
@@ -22,79 +23,79 @@ fn guarded(f: impl FnOnce() -> Result<Value, &'static str>) -> Result<Value, &'s
     std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)).unwrap_or(Err("INTERNAL"))
 }
 
+/// Every module above the frozen v1.4 engine claims opcodes of a few families
+/// only (by name; none claims an opcode of another family), so each is called
+/// only for its own families. Until v2.14 every fix layer (`fixes_*_v2`), CAD
+/// module and v2 math module was matched against every opcode, the per-call
+/// drift measured since v2.6 (roadmap O6); theme modules have been routed
+/// this way since v2.10. Within a family the modules keep their v2.14 order,
+/// so where two claim one opcode (`int.mod_*`: fixes_v2, then numtheory_v2;
+/// the ISO 286 `cad.*`: cad_std_v2, then cad_std_v15) the earlier one
+/// answers, as before:
+///
+/// fixes_v2, fixes_numeric_v2, fixes_stats_v2, fixes_linalg_v2,
+/// fixes_physics_v2, fixes_data_v2, fixes_signal_v2, cad_std_v2, cad_v15,
+/// cad_std_v15, cad_mech_v15, cad_3d_v15, math_v2, numtheory_v2, numeric_v2,
+/// stats_v2, rotation_v2, geometry_v2, then the theme module of the family.
+///
+/// The family is the registered opcode's text before the first '.', so a
+/// hidden alias is routed by its own family (as the v2.12 checks inside
+/// `fixes_physics_v2` and `fixes_data_v2` did) and those two layers still
+/// resolve it to its canonical operation themselves. A module that gains a
+/// family must gain the arm here too; the test
+/// `routing_answers_every_operation_as_the_unrouted_chain` checks every
+/// registered operation against the unrouted chain.
 fn execute_unguarded(opcode: &str, args: &[Value]) -> Result<Value, &'static str> {
     let spec = registry::resolve(opcode).ok_or("OP")?;
     guards_v15::check(spec.opcode, args)?;
-    // Fixes for frozen operations found by the v2 theme references. Each fix
-    // layer claims opcodes of its own families only, so it is called only for
-    // those (v2.15; matching every layer against every opcode was the per-call
-    // drift measured since v2.6). Within a family the layers keep their v2.12
-    // order: the first to claim an opcode answers it. The family is taken from
-    // the registered opcode, so a hidden alias is routed by its own family, as
-    // the checks inside fixes_physics_v2 and fixes_data_v2 did.
-    let family = spec.opcode.split('.').next().unwrap_or("");
-    let fixed = match family {
-        "math" | "base" | "alg" | "disc" | "int" | "dec" => fixes_v2::execute(spec.opcode, args),
-        "num" | "cplx" | "series" | "optimize" => fixes_numeric_v2::execute(spec.opcode, args),
-        "stat" | "prob" | "test" | "reg" | "info" => fixes_stats_v2::execute(spec.opcode, args),
-        "mat" | "linalg" | "frame" => fixes_linalg_v2::execute(spec.opcode, args),
-        "mech" | "phys" | "eng" | "elec" | "xfmr" | "thermo" | "fluid" | "chem" | "wave" | "optics" | "astro"
-        | "geod" | "unit" => fixes_physics_v2::execute(spec.opcode, args),
-        "data" | "time" => fixes_physics_v2::execute(spec.opcode, args).or_else(|| fixes_data_v2::execute(spec.opcode, args)),
-        "net" | "color" => fixes_data_v2::execute(spec.opcode, args),
-        "signal" => fixes_signal_v2::execute(spec.opcode, args),
+    let routed = match spec.opcode.split('.').next().unwrap_or("") {
+        "math" | "base" => fixes_v2::execute(spec.opcode, args).or_else(|| math_v2::execute(spec.opcode, args)),
+        "alg" => fixes_v2::execute(spec.opcode, args)
+            .or_else(|| math_v2::execute(spec.opcode, args))
+            .or_else(|| numtheory_v2::execute(spec.opcode, args))
+            .or_else(|| numeric_v2::execute(spec.opcode, args)),
+        "int" => fixes_v2::execute(spec.opcode, args).or_else(|| numtheory_v2::execute(spec.opcode, args)),
+        "disc" | "dec" => fixes_v2::execute(spec.opcode, args),
+        "num" | "cplx" => {
+            fixes_numeric_v2::execute(spec.opcode, args).or_else(|| numeric_v2::execute(spec.opcode, args))
+        }
+        "series" | "optimize" => fixes_numeric_v2::execute(spec.opcode, args),
+        "stat" | "prob" | "test" => {
+            fixes_stats_v2::execute(spec.opcode, args).or_else(|| stats_v2::execute(spec.opcode, args))
+        }
+        "reg" | "info" => fixes_stats_v2::execute(spec.opcode, args),
+        "mat" => fixes_linalg_v2::execute(spec.opcode, args).or_else(|| rotation_v2::execute(spec.opcode, args)),
+        "linalg" | "frame" => fixes_linalg_v2::execute(spec.opcode, args),
+        "phys" | "eng" | "wave" | "xfmr" => fixes_physics_v2::execute(spec.opcode, args),
+        "mech" => fixes_physics_v2::execute(spec.opcode, args).or_else(|| mech_v2::execute(spec.opcode, args)),
+        "elec" => fixes_physics_v2::execute(spec.opcode, args).or_else(|| elec_v2::execute(spec.opcode, args)),
+        "fluid" | "thermo" | "chem" => {
+            fixes_physics_v2::execute(spec.opcode, args).or_else(|| thermo_v2::execute(spec.opcode, args))
+        }
+        "geod" | "optics" | "astro" => {
+            fixes_physics_v2::execute(spec.opcode, args).or_else(|| geo_v2::execute(spec.opcode, args))
+        }
+        "unit" => fixes_physics_v2::execute(spec.opcode, args).or_else(|| cad_std_v15::execute(spec.opcode, args)),
+        "time" => fixes_physics_v2::execute(spec.opcode, args).or_else(|| fixes_data_v2::execute(spec.opcode, args)),
+        "data" => fixes_physics_v2::execute(spec.opcode, args)
+            .or_else(|| fixes_data_v2::execute(spec.opcode, args))
+            .or_else(|| data_v2::execute(spec.opcode, args)),
+        "net" | "color" => fixes_data_v2::execute(spec.opcode, args).or_else(|| data_v2::execute(spec.opcode, args)),
+        "signal" => fixes_signal_v2::execute(spec.opcode, args).or_else(|| signal_v2::execute(spec.opcode, args)),
+        "control" => signal_v2::execute(spec.opcode, args),
+        "geo" => cad_v15::execute(spec.opcode, args)
+            .or_else(|| cad_mech_v15::execute(spec.opcode, args))
+            .or_else(|| cad_3d_v15::execute(spec.opcode, args))
+            .or_else(|| geometry_v2::execute(spec.opcode, args)),
+        "cad" => cad_std_v2::execute(spec.opcode, args)
+            .or_else(|| cad_std_v15::execute(spec.opcode, args))
+            .or_else(|| cad_mech_v15::execute(spec.opcode, args)),
+        "frac" => math_v2::execute(spec.opcode, args),
+        "rot" => rotation_v2::execute(spec.opcode, args),
+        "predicate" => geometry_v2::execute(spec.opcode, args),
         _ => None,
     };
-    if let Some(result) = fixed {
-        return result;
-    }
-    // v2.13: the full ISO 286-1 tables answer what cad_std_v15 rejects; it runs first
-    if let Some(result) = cad_std_v2::execute(spec.opcode, args) {
-        return result;
-    }
-    if let Some(result) = cad_v15::execute(spec.opcode, args) {
-        return result;
-    }
-    if let Some(result) = cad_std_v15::execute(spec.opcode, args) {
-        return result;
-    }
-    if let Some(result) = cad_mech_v15::execute(spec.opcode, args) {
-        return result;
-    }
-    if let Some(result) = cad_3d_v15::execute(spec.opcode, args) {
-        return result;
-    }
-    if let Some(result) = math_v2::execute(spec.opcode, args) {
-        return result;
-    }
-    if let Some(result) = numtheory_v2::execute(spec.opcode, args) {
-        return result;
-    }
-    if let Some(result) = numeric_v2::execute(spec.opcode, args) {
-        return result;
-    }
-    if let Some(result) = stats_v2::execute(spec.opcode, args) {
-        return result;
-    }
-    if let Some(result) = rotation_v2::execute(spec.opcode, args) {
-        return result;
-    }
-    if let Some(result) = geometry_v2::execute(spec.opcode, args) {
-        return result;
-    }
-    // The v2.6+ theme modules each own a few families; calling one only for its
-    // families keeps every other operation at a prefix check (v2.10 measured
-    // +6 % per call when all of them matched every opcode).
-    let themed = match family {
-        "mech" => mech_v2::execute(spec.opcode, args),
-        "elec" => elec_v2::execute(spec.opcode, args),
-        "fluid" | "thermo" | "chem" => thermo_v2::execute(spec.opcode, args),
-        "geod" | "optics" | "astro" => geo_v2::execute(spec.opcode, args),
-        "data" | "net" | "color" => data_v2::execute(spec.opcode, args),
-        "signal" | "control" => signal_v2::execute(spec.opcode, args),
-        _ => None,
-    };
-    if let Some(result) = themed {
+    if let Some(result) = routed {
         return result;
     }
     engine_v14::execute(spec.opcode, args)
