@@ -1,0 +1,77 @@
+{
+ "table_id": "gear_basic_rack",
+ "standard": "IS 2535 (Part 1) : 2004 Cylindrical gears for general and heavy engineering, Part 1 Standard basic rack tooth profile (Third Revision)",
+ "edition": "2004 (identical adoption of ISO 53:1998)",
+ "iso_equivalent": "ISO 53:1998",
+ "source_url": "https://law.resource.org/pub/in/bis/S01/is.2535.1.2004.pdf",
+ "source_file": "src_pdfs_B/is.2535.1.2004.pdf",
+ "table_number": "Table 2 - Standard basic rack proportions; Annex A Table A.1 - Basic rack tooth profiles",
+ "pages": "Table 2: printed page 3 (PDF page 8); Table A.1: printed page 5 (PDF page 10); clauses 5.4-5.10: printed pages 3-4",
+ "units": "alpha_P in degrees; other values as multiples of module m (printed as '1 m', '0,25 m', etc.)",
+ "rounding_note": "As printed.",
+ "size_step_convention": "n/a",
+ "columns": [
+  "profile",
+  "alpha_P_deg",
+  "h_aP_over_m",
+  "c_P_over_m",
+  "h_fP_over_m",
+  "rho_fP_over_m",
+  "note"
+ ],
+ "rows": [
+  {
+   "profile": "standard (Table 2)",
+   "alpha_P_deg": 20,
+   "h_aP_over_m": 1,
+   "c_P_over_m": 0.25,
+   "h_fP_over_m": 1.25,
+   "rho_fP_over_m": 0.38,
+   "note": "Table 2 - Standard basic rack proportions"
+  },
+  {
+   "profile": "A",
+   "alpha_P_deg": 20,
+   "h_aP_over_m": 1,
+   "c_P_over_m": 0.25,
+   "h_fP_over_m": 1.25,
+   "rho_fP_over_m": 0.38,
+   "note": "Annex A (informative) Table A.1; recommended for gears transmitting high torques"
+  },
+  {
+   "profile": "B",
+   "alpha_P_deg": 20,
+   "h_aP_over_m": 1,
+   "c_P_over_m": 0.25,
+   "h_fP_over_m": 1.25,
+   "rho_fP_over_m": 0.3,
+   "note": "Annex A Table A.1; normal service"
+  },
+  {
+   "profile": "C",
+   "alpha_P_deg": 20,
+   "h_aP_over_m": 1,
+   "c_P_over_m": 0.25,
+   "h_fP_over_m": 1.25,
+   "rho_fP_over_m": 0.25,
+   "note": "Annex A Table A.1; normal service; may be applied for manufacturing with some standard hobs"
+  },
+  {
+   "profile": "D",
+   "alpha_P_deg": 20,
+   "h_aP_over_m": 1,
+   "c_P_over_m": 0.4,
+   "h_fP_over_m": 1.4,
+   "rho_fP_over_m": 0.39,
+   "note": "Annex A Table A.1; equivalent to a full radius fillet; for high-precision gears transmitting high torques with ground or shaved flanks"
+  }
+ ],
+ "notes": [
+  "Symbols (Table 1): alpha_P pressure angle; h_aP addendum; c_P bottom clearance; h_fP dedendum; rho_fP fillet radius of the basic rack.",
+  "5.2 pitch p = pi m. 5.4 on line P-P tooth thickness = space width = p/2 = pi m/2. 5.7 active (common) tooth depth h_wP = 2 h_aP.",
+  "5.9 For alpha_P = 20 (degree sign missing in print), c_P <= 0,295 m and h_FfP = 1 m: rho_fP max = c_P / (1 - sin alpha_P) (eq. 2). For alpha_P = 20 deg and 0,295 m < c_P <= 0,396 m: rho_fP max = [(pi m)/4 - h_fP tan alpha_P] / tan[(90 deg - alpha_P)/2] (eq. 3). The centre of rho_fP max is on the centre of the rack space.",
+  "5.10 dimensions may be quoted as multiples of m identified by an asterisk, e.g. h_fP = h_fP* . m.",
+  "A.2 profiles with undercut U_FP and angle alpha_FP: specific values not specified in the standard."
+ ],
+ "uncertain": []
+}

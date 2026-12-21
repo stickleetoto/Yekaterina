@@ -56,6 +56,8 @@ pub mod thermo_v2;
 pub mod geo_v2;
 pub mod data_v2;
 pub mod signal_v2;
+pub mod cad_std_v2;
+pub mod cad_tables_v2;
 pub mod guards_v15;
 pub mod inference;
 pub mod information;

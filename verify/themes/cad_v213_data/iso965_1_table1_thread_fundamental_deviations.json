@@ -1,0 +1,264 @@
+{
+ "table_id": "iso965_1_table1_thread_fundamental_deviations",
+ "standard": "IS 14962 (Part 1) : 2001 (with Amendment No. 1, March 2013)",
+ "edition": "2001, identical with ISO 965-1:1998",
+ "iso_equivalent": "ISO 965-1:1998",
+ "source_url": "https://law.resource.org/pub/in/bis/S01/is.14962.1.2001.pdf",
+ "source_file": "src_pdfs_A/is.14962.1.2001.pdf",
+ "table_number": "Table 1 - Fundamental deviations for internal threads and external threads",
+ "pages": "printed page 8 (PDF page 12)",
+ "units": {
+  "pitch": "mm",
+  "deviations": "micrometre"
+ },
+ "rounding_note": "As printed. Internal thread deviations apply to D2, D1; external to d, d2.",
+ "size_step_convention": "keyed by pitch P (no size steps)",
+ "columns": [
+  "pitch",
+  "EI_G",
+  "EI_H",
+  "es_e",
+  "es_f",
+  "es_g",
+  "es_h"
+ ],
+ "rows": [
+  {
+   "pitch": 0.2,
+   "EI_G": 17,
+   "EI_H": 0,
+   "es_e": null,
+   "es_f": null,
+   "es_g": -17,
+   "es_h": 0
+  },
+  {
+   "pitch": 0.25,
+   "EI_G": 18,
+   "EI_H": 0,
+   "es_e": null,
+   "es_f": null,
+   "es_g": -18,
+   "es_h": 0
+  },
+  {
+   "pitch": 0.3,
+   "EI_G": 18,
+   "EI_H": 0,
+   "es_e": null,
+   "es_f": null,
+   "es_g": -18,
+   "es_h": 0
+  },
+  {
+   "pitch": 0.35,
+   "EI_G": 19,
+   "EI_H": 0,
+   "es_e": null,
+   "es_f": -34,
+   "es_g": -19,
+   "es_h": 0
+  },
+  {
+   "pitch": 0.4,
+   "EI_G": 19,
+   "EI_H": 0,
+   "es_e": null,
+   "es_f": -34,
+   "es_g": -19,
+   "es_h": 0
+  },
+  {
+   "pitch": 0.45,
+   "EI_G": 20,
+   "EI_H": 0,
+   "es_e": null,
+   "es_f": -35,
+   "es_g": -20,
+   "es_h": 0
+  },
+  {
+   "pitch": 0.5,
+   "EI_G": 20,
+   "EI_H": 0,
+   "es_e": -50,
+   "es_f": -36,
+   "es_g": -20,
+   "es_h": 0
+  },
+  {
+   "pitch": 0.6,
+   "EI_G": 21,
+   "EI_H": 0,
+   "es_e": -53,
+   "es_f": -36,
+   "es_g": -21,
+   "es_h": 0
+  },
+  {
+   "pitch": 0.7,
+   "EI_G": 22,
+   "EI_H": 0,
+   "es_e": -56,
+   "es_f": -38,
+   "es_g": -22,
+   "es_h": 0
+  },
+  {
+   "pitch": 0.75,
+   "EI_G": 22,
+   "EI_H": 0,
+   "es_e": -56,
+   "es_f": -38,
+   "es_g": -22,
+   "es_h": 0
+  },
+  {
+   "pitch": 0.8,
+   "EI_G": 24,
+   "EI_H": 0,
+   "es_e": -60,
+   "es_f": -38,
+   "es_g": -24,
+   "es_h": 0
+  },
+  {
+   "pitch": 1,
+   "EI_G": 26,
+   "EI_H": 0,
+   "es_e": -60,
+   "es_f": -40,
+   "es_g": -26,
+   "es_h": 0
+  },
+  {
+   "pitch": 1.25,
+   "EI_G": 28,
+   "EI_H": 0,
+   "es_e": -63,
+   "es_f": -42,
+   "es_g": -28,
+   "es_h": 0
+  },
+  {
+   "pitch": 1.5,
+   "EI_G": 32,
+   "EI_H": 0,
+   "es_e": -67,
+   "es_f": -45,
+   "es_g": -32,
+   "es_h": 0
+  },
+  {
+   "pitch": 1.75,
+   "EI_G": 34,
+   "EI_H": 0,
+   "es_e": -71,
+   "es_f": -48,
+   "es_g": -34,
+   "es_h": 0
+  },
+  {
+   "pitch": 2,
+   "EI_G": 38,
+   "EI_H": 0,
+   "es_e": -71,
+   "es_f": -52,
+   "es_g": -38,
+   "es_h": 0
+  },
+  {
+   "pitch": 2.5,
+   "EI_G": 42,
+   "EI_H": 0,
+   "es_e": -80,
+   "es_f": -58,
+   "es_g": -42,
+   "es_h": 0
+  },
+  {
+   "pitch": 3,
+   "EI_G": 48,
+   "EI_H": 0,
+   "es_e": -85,
+   "es_f": -63,
+   "es_g": -48,
+   "es_h": 0
+  },
+  {
+   "pitch": 3.5,
+   "EI_G": 53,
+   "EI_H": 0,
+   "es_e": -90,
+   "es_f": -70,
+   "es_g": -53,
+   "es_h": 0
+  },
+  {
+   "pitch": 4,
+   "EI_G": 60,
+   "EI_H": 0,
+   "es_e": -95,
+   "es_f": -75,
+   "es_g": -60,
+   "es_h": 0
+  },
+  {
+   "pitch": 4.5,
+   "EI_G": 63,
+   "EI_H": 0,
+   "es_e": -100,
+   "es_f": -80,
+   "es_g": -63,
+   "es_h": 0
+  },
+  {
+   "pitch": 5,
+   "EI_G": 71,
+   "EI_H": 0,
+   "es_e": -106,
+   "es_f": -85,
+   "es_g": -71,
+   "es_h": 0
+  },
+  {
+   "pitch": 5.5,
+   "EI_G": 75,
+   "EI_H": 0,
+   "es_e": -112,
+   "es_f": -90,
+   "es_g": -75,
+   "es_h": 0
+  },
+  {
+   "pitch": 6,
+   "EI_G": 80,
+   "EI_H": 0,
+   "es_e": -118,
+   "es_f": -95,
+   "es_g": -80,
+   "es_h": 0
+  },
+  {
+   "pitch": 8,
+   "EI_G": 100,
+   "EI_H": 0,
+   "es_e": -140,
+   "es_f": -118,
+   "es_g": -100,
+   "es_h": 0
+  }
+ ],
+ "notes": [
+  "Printed '—' (dash) cells recorded as null: e for P <= 0,45 and the fourth external column for P <= 0,3.",
+  "Amendment No. 1 (March 2013, included at end of the PDF) changes scope wording, references, a symbol in 3.2 and adds a bibliography; it does not change Table 1.",
+  "Positive EI values printed with explicit '+' sign."
+ ],
+ "uncertain": [
+  {
+   "where": "column header of the fourth external-thread column (between e and g)",
+   "reading": "f",
+   "reason": "the letter in this header cell is not printed/visible in this scan (only 'es' appears); the column is recorded as es_f because ISO 965-1 defines positions e, f, g, h for external threads and this is the only unlabeled position; main agent should confirm against B's reading or ISO 965-1 clause 7 text"
+  }
+ ]
+}

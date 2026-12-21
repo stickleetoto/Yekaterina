@@ -1,0 +1,2007 @@
+{
+ "standard": "IS 14962 (Part 2) : 2001",
+ "edition": "identical with ISO 965-2:1998 (superseding IS 4218 (Part 6))",
+ "iso_equivalent": "ISO 965-2:1998",
+ "title": "ISO general purpose metric screw threads - Tolerances - Part 2: Limits of sizes for general purpose external and internal screw threads - Medium quality",
+ "source_url": "https://law.resource.org/pub/in/bis/S01/is.14962.2.2001.pdf",
+ "source_file": "src_pdfs_A/is.14962.2.2001.pdf",
+ "units": "mm",
+ "rounding_note": "Printed to 3 decimals (decimal commas converted). Comparison tolerance +/-0.0005 mm reflects this rounding.",
+ "tolerance_quality": "medium",
+ "engagement_group": "normal",
+ "table1_internal_coarse": [
+  {
+   "thread": "M1",
+   "class": "5H",
+   "engagement_normal": [
+    0.6,
+    1.7
+   ],
+   "pitch_diameter": [
+    0.894,
+    0.838
+   ],
+   "minor_diameter": [
+    0.785,
+    0.729
+   ]
+  },
+  {
+   "thread": "M1.2",
+   "class": "5H",
+   "engagement_normal": [
+    0.6,
+    1.7
+   ],
+   "pitch_diameter": [
+    1.094,
+    1.038
+   ],
+   "minor_diameter": [
+    0.985,
+    0.929
+   ]
+  },
+  {
+   "thread": "M1.4",
+   "class": "5H",
+   "engagement_normal": [
+    0.7,
+    2.0
+   ],
+   "pitch_diameter": [
+    1.265,
+    1.205
+   ],
+   "minor_diameter": [
+    1.142,
+    1.075
+   ]
+  },
+  {
+   "thread": "M1.6",
+   "class": "6H",
+   "engagement_normal": [
+    0.8,
+    2.6
+   ],
+   "pitch_diameter": [
+    1.458,
+    1.373
+   ],
+   "minor_diameter": [
+    1.321,
+    1.221
+   ]
+  },
+  {
+   "thread": "M1.8",
+   "class": "6H",
+   "engagement_normal": [
+    0.8,
+    2.6
+   ],
+   "pitch_diameter": [
+    1.658,
+    1.573
+   ],
+   "minor_diameter": [
+    1.521,
+    1.421
+   ]
+  },
+  {
+   "thread": "M2",
+   "class": "6H",
+   "engagement_normal": [
+    1.0,
+    3.0
+   ],
+   "pitch_diameter": [
+    1.83,
+    1.74
+   ],
+   "minor_diameter": [
+    1.679,
+    1.567
+   ]
+  },
+  {
+   "thread": "M2.5",
+   "class": "6H",
+   "engagement_normal": [
+    1.3,
+    3.8
+   ],
+   "pitch_diameter": [
+    2.303,
+    2.208
+   ],
+   "minor_diameter": [
+    2.138,
+    2.013
+   ]
+  },
+  {
+   "thread": "M3",
+   "class": "6H",
+   "engagement_normal": [
+    1.5,
+    4.5
+   ],
+   "pitch_diameter": [
+    2.775,
+    2.675
+   ],
+   "minor_diameter": [
+    2.599,
+    2.459
+   ]
+  },
+  {
+   "thread": "M3.5",
+   "class": "6H",
+   "engagement_normal": [
+    1.7,
+    5.0
+   ],
+   "pitch_diameter": [
+    3.222,
+    3.11
+   ],
+   "minor_diameter": [
+    3.01,
+    2.85
+   ]
+  },
+  {
+   "thread": "M4",
+   "class": "6H",
+   "engagement_normal": [
+    2.0,
+    6.0
+   ],
+   "pitch_diameter": [
+    3.663,
+    3.545
+   ],
+   "minor_diameter": [
+    3.422,
+    3.242
+   ]
+  },
+  {
+   "thread": "M5",
+   "class": "6H",
+   "engagement_normal": [
+    2.5,
+    7.5
+   ],
+   "pitch_diameter": [
+    4.605,
+    4.48
+   ],
+   "minor_diameter": [
+    4.334,
+    4.134
+   ]
+  },
+  {
+   "thread": "M6",
+   "class": "6H",
+   "engagement_normal": [
+    3.0,
+    9.0
+   ],
+   "pitch_diameter": [
+    5.5,
+    5.35
+   ],
+   "minor_diameter": [
+    5.153,
+    4.917
+   ]
+  },
+  {
+   "thread": "M7",
+   "class": "6H",
+   "engagement_normal": [
+    3.0,
+    9.0
+   ],
+   "pitch_diameter": [
+    6.5,
+    6.35
+   ],
+   "minor_diameter": [
+    6.153,
+    5.917
+   ]
+  },
+  {
+   "thread": "M8",
+   "class": "6H",
+   "engagement_normal": [
+    4.0,
+    12.0
+   ],
+   "pitch_diameter": [
+    7.348,
+    7.188
+   ],
+   "minor_diameter": [
+    6.912,
+    6.647
+   ]
+  },
+  {
+   "thread": "M10",
+   "class": "6H",
+   "engagement_normal": [
+    5.0,
+    15.0
+   ],
+   "pitch_diameter": [
+    9.206,
+    9.026
+   ],
+   "minor_diameter": [
+    8.676,
+    8.376
+   ]
+  },
+  {
+   "thread": "M12",
+   "class": "6H",
+   "engagement_normal": [
+    6.0,
+    18.0
+   ],
+   "pitch_diameter": [
+    11.063,
+    10.863
+   ],
+   "minor_diameter": [
+    10.441,
+    10.106
+   ]
+  },
+  {
+   "thread": "M14",
+   "class": "6H",
+   "engagement_normal": [
+    8.0,
+    24.0
+   ],
+   "pitch_diameter": [
+    12.913,
+    12.701
+   ],
+   "minor_diameter": [
+    12.21,
+    11.835
+   ]
+  },
+  {
+   "thread": "M16",
+   "class": "6H",
+   "engagement_normal": [
+    8.0,
+    24.0
+   ],
+   "pitch_diameter": [
+    14.913,
+    14.701
+   ],
+   "minor_diameter": [
+    14.21,
+    13.835
+   ]
+  },
+  {
+   "thread": "M18",
+   "class": "6H",
+   "engagement_normal": [
+    10.0,
+    30.0
+   ],
+   "pitch_diameter": [
+    16.6,
+    16.376
+   ],
+   "minor_diameter": [
+    15.744,
+    15.294
+   ]
+  },
+  {
+   "thread": "M20",
+   "class": "6H",
+   "engagement_normal": [
+    10.0,
+    30.0
+   ],
+   "pitch_diameter": [
+    18.6,
+    18.376
+   ],
+   "minor_diameter": [
+    17.744,
+    17.294
+   ]
+  },
+  {
+   "thread": "M22",
+   "class": "6H",
+   "engagement_normal": [
+    10.0,
+    30.0
+   ],
+   "pitch_diameter": [
+    20.6,
+    20.376
+   ],
+   "minor_diameter": [
+    19.744,
+    19.294
+   ]
+  },
+  {
+   "thread": "M24",
+   "class": "6H",
+   "engagement_normal": [
+    12.0,
+    36.0
+   ],
+   "pitch_diameter": [
+    22.316,
+    22.051
+   ],
+   "minor_diameter": [
+    21.252,
+    20.752
+   ]
+  },
+  {
+   "thread": "M27",
+   "class": "6H",
+   "engagement_normal": [
+    12.0,
+    36.0
+   ],
+   "pitch_diameter": [
+    25.316,
+    25.051
+   ],
+   "minor_diameter": [
+    24.252,
+    23.752
+   ]
+  },
+  {
+   "thread": "M30",
+   "class": "6H",
+   "engagement_normal": [
+    15.0,
+    45.0
+   ],
+   "pitch_diameter": [
+    28.007,
+    27.727
+   ],
+   "minor_diameter": [
+    26.771,
+    26.211
+   ]
+  },
+  {
+   "thread": "M33",
+   "class": "6H",
+   "engagement_normal": [
+    15.0,
+    45.0
+   ],
+   "pitch_diameter": [
+    31.007,
+    30.727
+   ],
+   "minor_diameter": [
+    29.771,
+    29.211
+   ]
+  },
+  {
+   "thread": "M36",
+   "class": "6H",
+   "engagement_normal": [
+    18.0,
+    53.0
+   ],
+   "pitch_diameter": [
+    33.702,
+    33.402
+   ],
+   "minor_diameter": [
+    32.27,
+    31.67
+   ]
+  },
+  {
+   "thread": "M39",
+   "class": "6H",
+   "engagement_normal": [
+    18.0,
+    53.0
+   ],
+   "pitch_diameter": [
+    36.702,
+    36.402
+   ],
+   "minor_diameter": [
+    35.27,
+    34.67
+   ]
+  },
+  {
+   "thread": "M42",
+   "class": "6H",
+   "engagement_normal": [
+    21.0,
+    63.0
+   ],
+   "pitch_diameter": [
+    39.392,
+    39.077
+   ],
+   "minor_diameter": [
+    37.799,
+    37.129
+   ]
+  },
+  {
+   "thread": "M45",
+   "class": "6H",
+   "engagement_normal": [
+    21.0,
+    63.0
+   ],
+   "pitch_diameter": [
+    42.392,
+    42.077
+   ],
+   "minor_diameter": [
+    40.799,
+    40.129
+   ]
+  },
+  {
+   "thread": "M48",
+   "class": "6H",
+   "engagement_normal": [
+    24.0,
+    71.0
+   ],
+   "pitch_diameter": [
+    45.087,
+    44.752
+   ],
+   "minor_diameter": [
+    43.297,
+    42.587
+   ]
+  },
+  {
+   "thread": "M52",
+   "class": "6H",
+   "engagement_normal": [
+    24.0,
+    71.0
+   ],
+   "pitch_diameter": [
+    49.087,
+    48.752
+   ],
+   "minor_diameter": [
+    47.297,
+    46.587
+   ]
+  },
+  {
+   "thread": "M56",
+   "class": "6H",
+   "engagement_normal": [
+    28.0,
+    85.0
+   ],
+   "pitch_diameter": [
+    52.783,
+    52.428
+   ],
+   "minor_diameter": [
+    50.796,
+    50.046
+   ]
+  },
+  {
+   "thread": "M60",
+   "class": "6H",
+   "engagement_normal": [
+    28.0,
+    85.0
+   ],
+   "pitch_diameter": [
+    56.783,
+    56.428
+   ],
+   "minor_diameter": [
+    54.796,
+    54.046
+   ]
+  },
+  {
+   "thread": "M64",
+   "class": "6H",
+   "engagement_normal": [
+    32.0,
+    95.0
+   ],
+   "pitch_diameter": [
+    60.478,
+    60.103
+   ],
+   "minor_diameter": [
+    58.305,
+    57.505
+   ]
+  }
+ ],
+ "table2_external_coarse": [
+  {
+   "thread": "M1",
+   "class": "6h",
+   "engagement_normal": [
+    0.6,
+    1.7
+   ],
+   "major_diameter": [
+    1.0,
+    0.933
+   ],
+   "pitch_diameter": [
+    0.838,
+    0.785
+   ],
+   "root_radius_min": 0.031
+  },
+  {
+   "thread": "M1.2",
+   "class": "6h",
+   "engagement_normal": [
+    0.6,
+    1.7
+   ],
+   "major_diameter": [
+    1.2,
+    1.133
+   ],
+   "pitch_diameter": [
+    1.038,
+    0.985
+   ],
+   "root_radius_min": 0.031
+  },
+  {
+   "thread": "M1.4",
+   "class": "6h",
+   "engagement_normal": [
+    0.7,
+    2.0
+   ],
+   "major_diameter": [
+    1.4,
+    1.325
+   ],
+   "pitch_diameter": [
+    1.205,
+    1.149
+   ],
+   "root_radius_min": 0.038
+  },
+  {
+   "thread": "M1.6",
+   "class": "6g",
+   "engagement_normal": [
+    0.8,
+    2.6
+   ],
+   "major_diameter": [
+    1.581,
+    1.496
+   ],
+   "pitch_diameter": [
+    1.354,
+    1.291
+   ],
+   "root_radius_min": 0.044
+  },
+  {
+   "thread": "M1.8",
+   "class": "6g",
+   "engagement_normal": [
+    0.8,
+    2.6
+   ],
+   "major_diameter": [
+    1.781,
+    1.696
+   ],
+   "pitch_diameter": [
+    1.554,
+    1.491
+   ],
+   "root_radius_min": 0.044
+  },
+  {
+   "thread": "M2",
+   "class": "6g",
+   "engagement_normal": [
+    1.0,
+    3.0
+   ],
+   "major_diameter": [
+    1.981,
+    1.886
+   ],
+   "pitch_diameter": [
+    1.721,
+    1.654
+   ],
+   "root_radius_min": 0.05
+  },
+  {
+   "thread": "M2.5",
+   "class": "6g",
+   "engagement_normal": [
+    1.3,
+    3.8
+   ],
+   "major_diameter": [
+    2.48,
+    2.38
+   ],
+   "pitch_diameter": [
+    2.188,
+    2.117
+   ],
+   "root_radius_min": 0.056
+  },
+  {
+   "thread": "M3",
+   "class": "6g",
+   "engagement_normal": [
+    1.5,
+    4.5
+   ],
+   "major_diameter": [
+    2.98,
+    2.874
+   ],
+   "pitch_diameter": [
+    2.655,
+    2.58
+   ],
+   "root_radius_min": 0.063
+  },
+  {
+   "thread": "M3.5",
+   "class": "6g",
+   "engagement_normal": [
+    1.7,
+    5.0
+   ],
+   "major_diameter": [
+    3.479,
+    3.354
+   ],
+   "pitch_diameter": [
+    3.089,
+    3.004
+   ],
+   "root_radius_min": 0.075
+  },
+  {
+   "thread": "M4",
+   "class": "6g",
+   "engagement_normal": [
+    2.0,
+    6.0
+   ],
+   "major_diameter": [
+    3.978,
+    3.838
+   ],
+   "pitch_diameter": [
+    3.523,
+    3.433
+   ],
+   "root_radius_min": 0.088
+  },
+  {
+   "thread": "M5",
+   "class": "6g",
+   "engagement_normal": [
+    2.5,
+    7.5
+   ],
+   "major_diameter": [
+    4.976,
+    4.826
+   ],
+   "pitch_diameter": [
+    4.456,
+    4.361
+   ],
+   "root_radius_min": 0.1
+  },
+  {
+   "thread": "M6",
+   "class": "6g",
+   "engagement_normal": [
+    3.0,
+    9.0
+   ],
+   "major_diameter": [
+    5.974,
+    5.794
+   ],
+   "pitch_diameter": [
+    5.324,
+    5.212
+   ],
+   "root_radius_min": 0.125
+  },
+  {
+   "thread": "M7",
+   "class": "6g",
+   "engagement_normal": [
+    3.0,
+    9.0
+   ],
+   "major_diameter": [
+    6.974,
+    6.794
+   ],
+   "pitch_diameter": [
+    6.324,
+    6.212
+   ],
+   "root_radius_min": 0.125
+  },
+  {
+   "thread": "M8",
+   "class": "6g",
+   "engagement_normal": [
+    4.0,
+    12.0
+   ],
+   "major_diameter": [
+    7.972,
+    7.76
+   ],
+   "pitch_diameter": [
+    7.16,
+    7.042
+   ],
+   "root_radius_min": 0.156
+  },
+  {
+   "thread": "M10",
+   "class": "6g",
+   "engagement_normal": [
+    5.0,
+    15.0
+   ],
+   "major_diameter": [
+    9.968,
+    9.732
+   ],
+   "pitch_diameter": [
+    8.994,
+    8.862
+   ],
+   "root_radius_min": 0.188
+  },
+  {
+   "thread": "M12",
+   "class": "6g",
+   "engagement_normal": [
+    6.0,
+    18.0
+   ],
+   "major_diameter": [
+    11.966,
+    11.701
+   ],
+   "pitch_diameter": [
+    10.829,
+    10.679
+   ],
+   "root_radius_min": 0.219
+  },
+  {
+   "thread": "M14",
+   "class": "6g",
+   "engagement_normal": [
+    8.0,
+    24.0
+   ],
+   "major_diameter": [
+    13.962,
+    13.682
+   ],
+   "pitch_diameter": [
+    12.663,
+    12.503
+   ],
+   "root_radius_min": 0.25
+  },
+  {
+   "thread": "M16",
+   "class": "6g",
+   "engagement_normal": [
+    8.0,
+    24.0
+   ],
+   "major_diameter": [
+    15.962,
+    15.682
+   ],
+   "pitch_diameter": [
+    14.663,
+    14.503
+   ],
+   "root_radius_min": 0.25
+  },
+  {
+   "thread": "M18",
+   "class": "6g",
+   "engagement_normal": [
+    10.0,
+    30.0
+   ],
+   "major_diameter": [
+    17.958,
+    17.623
+   ],
+   "pitch_diameter": [
+    16.334,
+    16.164
+   ],
+   "root_radius_min": 0.313
+  },
+  {
+   "thread": "M20",
+   "class": "6g",
+   "engagement_normal": [
+    10.0,
+    30.0
+   ],
+   "major_diameter": [
+    19.958,
+    19.623
+   ],
+   "pitch_diameter": [
+    18.334,
+    18.164
+   ],
+   "root_radius_min": 0.313
+  },
+  {
+   "thread": "M22",
+   "class": "6g",
+   "engagement_normal": [
+    10.0,
+    30.0
+   ],
+   "major_diameter": [
+    21.958,
+    21.623
+   ],
+   "pitch_diameter": [
+    20.334,
+    20.164
+   ],
+   "root_radius_min": 0.313
+  },
+  {
+   "thread": "M24",
+   "class": "6g",
+   "engagement_normal": [
+    12.0,
+    36.0
+   ],
+   "major_diameter": [
+    23.952,
+    23.577
+   ],
+   "pitch_diameter": [
+    22.003,
+    21.803
+   ],
+   "root_radius_min": 0.375
+  },
+  {
+   "thread": "M27",
+   "class": "6g",
+   "engagement_normal": [
+    12.0,
+    36.0
+   ],
+   "major_diameter": [
+    26.952,
+    26.577
+   ],
+   "pitch_diameter": [
+    25.003,
+    24.803
+   ],
+   "root_radius_min": 0.375
+  },
+  {
+   "thread": "M30",
+   "class": "6g",
+   "engagement_normal": [
+    15.0,
+    45.0
+   ],
+   "major_diameter": [
+    29.947,
+    29.522
+   ],
+   "pitch_diameter": [
+    27.674,
+    27.462
+   ],
+   "root_radius_min": 0.438
+  },
+  {
+   "thread": "M33",
+   "class": "6g",
+   "engagement_normal": [
+    15.0,
+    45.0
+   ],
+   "major_diameter": [
+    32.947,
+    32.522
+   ],
+   "pitch_diameter": [
+    30.674,
+    30.462
+   ],
+   "root_radius_min": 0.438
+  },
+  {
+   "thread": "M36",
+   "class": "6g",
+   "engagement_normal": [
+    18.0,
+    53.0
+   ],
+   "major_diameter": [
+    35.94,
+    35.465
+   ],
+   "pitch_diameter": [
+    33.342,
+    33.118
+   ],
+   "root_radius_min": 0.5
+  },
+  {
+   "thread": "M39",
+   "class": "6g",
+   "engagement_normal": [
+    18.0,
+    53.0
+   ],
+   "major_diameter": [
+    38.94,
+    38.465
+   ],
+   "pitch_diameter": [
+    36.342,
+    36.118
+   ],
+   "root_radius_min": 0.5
+  },
+  {
+   "thread": "M42",
+   "class": "6g",
+   "engagement_normal": [
+    21.0,
+    63.0
+   ],
+   "major_diameter": [
+    41.937,
+    41.437
+   ],
+   "pitch_diameter": [
+    39.014,
+    38.778
+   ],
+   "root_radius_min": 0.563
+  },
+  {
+   "thread": "M45",
+   "class": "6g",
+   "engagement_normal": [
+    21.0,
+    63.0
+   ],
+   "major_diameter": [
+    44.937,
+    44.437
+   ],
+   "pitch_diameter": [
+    42.014,
+    41.778
+   ],
+   "root_radius_min": 0.563
+  },
+  {
+   "thread": "M48",
+   "class": "6g",
+   "engagement_normal": [
+    24.0,
+    71.0
+   ],
+   "major_diameter": [
+    47.929,
+    47.399
+   ],
+   "pitch_diameter": [
+    44.681,
+    44.431
+   ],
+   "root_radius_min": 0.625
+  },
+  {
+   "thread": "M52",
+   "class": "6g",
+   "engagement_normal": [
+    24.0,
+    71.0
+   ],
+   "major_diameter": [
+    51.929,
+    51.399
+   ],
+   "pitch_diameter": [
+    48.681,
+    48.431
+   ],
+   "root_radius_min": 0.625
+  },
+  {
+   "thread": "M56",
+   "class": "6g",
+   "engagement_normal": [
+    28.0,
+    85.0
+   ],
+   "major_diameter": [
+    55.925,
+    55.365
+   ],
+   "pitch_diameter": [
+    52.353,
+    52.088
+   ],
+   "root_radius_min": 0.688
+  },
+  {
+   "thread": "M60",
+   "class": "6g",
+   "engagement_normal": [
+    28.0,
+    85.0
+   ],
+   "major_diameter": [
+    59.925,
+    59.365
+   ],
+   "pitch_diameter": [
+    56.353,
+    56.088
+   ],
+   "root_radius_min": 0.688
+  },
+  {
+   "thread": "M64",
+   "class": "6g",
+   "engagement_normal": [
+    32.0,
+    95.0
+   ],
+   "major_diameter": [
+    63.92,
+    63.32
+   ],
+   "pitch_diameter": [
+    60.023,
+    59.743
+   ],
+   "root_radius_min": 0.75
+  }
+ ],
+ "table3_internal_fine": [
+  {
+   "thread": "M8x1",
+   "class": "6H",
+   "engagement_normal": [
+    3.0,
+    9.0
+   ],
+   "pitch_diameter": [
+    7.5,
+    7.35
+   ],
+   "minor_diameter": [
+    7.153,
+    6.917
+   ]
+  },
+  {
+   "thread": "M10x1",
+   "class": "6H",
+   "engagement_normal": [
+    4.0,
+    12.0
+   ],
+   "pitch_diameter": [
+    9.5,
+    9.35
+   ],
+   "minor_diameter": [
+    9.153,
+    8.917
+   ]
+  },
+  {
+   "thread": "M10x1.25",
+   "class": "6H",
+   "engagement_normal": [
+    4.0,
+    12.0
+   ],
+   "pitch_diameter": [
+    9.348,
+    9.188
+   ],
+   "minor_diameter": [
+    8.912,
+    8.647
+   ]
+  },
+  {
+   "thread": "M12x1.25",
+   "class": "6H",
+   "engagement_normal": [
+    4.5,
+    13.0
+   ],
+   "pitch_diameter": [
+    11.368,
+    11.188
+   ],
+   "minor_diameter": [
+    10.912,
+    10.647
+   ]
+  },
+  {
+   "thread": "M12x1.5",
+   "class": "6H",
+   "engagement_normal": [
+    4.5,
+    13.0
+   ],
+   "pitch_diameter": [
+    11.216,
+    11.026
+   ],
+   "minor_diameter": [
+    10.676,
+    10.376
+   ]
+  },
+  {
+   "thread": "M14x1.5",
+   "class": "6H",
+   "engagement_normal": [
+    5.6,
+    16.0
+   ],
+   "pitch_diameter": [
+    13.216,
+    13.026
+   ],
+   "minor_diameter": [
+    12.676,
+    12.376
+   ]
+  },
+  {
+   "thread": "M16x1.5",
+   "class": "6H",
+   "engagement_normal": [
+    5.6,
+    16.0
+   ],
+   "pitch_diameter": [
+    15.216,
+    15.026
+   ],
+   "minor_diameter": [
+    14.676,
+    14.376
+   ]
+  },
+  {
+   "thread": "M18x1.5",
+   "class": "6H",
+   "engagement_normal": [
+    5.6,
+    16.0
+   ],
+   "pitch_diameter": [
+    17.216,
+    17.026
+   ],
+   "minor_diameter": [
+    16.676,
+    16.376
+   ]
+  },
+  {
+   "thread": "M18x2",
+   "class": "6H",
+   "engagement_normal": [
+    5.6,
+    16.0
+   ],
+   "pitch_diameter": [
+    16.913,
+    16.701
+   ],
+   "minor_diameter": [
+    16.21,
+    15.835
+   ]
+  },
+  {
+   "thread": "M20x1.5",
+   "class": "6H",
+   "engagement_normal": [
+    5.6,
+    16.0
+   ],
+   "pitch_diameter": [
+    19.216,
+    19.026
+   ],
+   "minor_diameter": [
+    18.676,
+    18.376
+   ]
+  },
+  {
+   "thread": "M20x2",
+   "class": "6H",
+   "engagement_normal": [
+    5.6,
+    16.0
+   ],
+   "pitch_diameter": [
+    18.913,
+    18.701
+   ],
+   "minor_diameter": [
+    18.21,
+    17.835
+   ]
+  },
+  {
+   "thread": "M22x1.5",
+   "class": "6H",
+   "engagement_normal": [
+    5.6,
+    16.0
+   ],
+   "pitch_diameter": [
+    21.216,
+    21.026
+   ],
+   "minor_diameter": [
+    20.676,
+    20.376
+   ]
+  },
+  {
+   "thread": "M22x2",
+   "class": "6H",
+   "engagement_normal": [
+    5.6,
+    16.0
+   ],
+   "pitch_diameter": [
+    20.913,
+    20.701
+   ],
+   "minor_diameter": [
+    20.21,
+    19.835
+   ]
+  },
+  {
+   "thread": "M24x2",
+   "class": "6H",
+   "engagement_normal": [
+    8.5,
+    25.0
+   ],
+   "pitch_diameter": [
+    22.925,
+    22.701
+   ],
+   "minor_diameter": [
+    22.21,
+    21.835
+   ]
+  },
+  {
+   "thread": "M27x2",
+   "class": "6H",
+   "engagement_normal": [
+    8.5,
+    25.0
+   ],
+   "pitch_diameter": [
+    25.925,
+    25.701
+   ],
+   "minor_diameter": [
+    25.21,
+    24.835
+   ]
+  },
+  {
+   "thread": "M30x2",
+   "class": "6H",
+   "engagement_normal": [
+    8.5,
+    25.0
+   ],
+   "pitch_diameter": [
+    28.925,
+    28.701
+   ],
+   "minor_diameter": [
+    28.21,
+    27.835
+   ]
+  },
+  {
+   "thread": "M33x2",
+   "class": "6H",
+   "engagement_normal": [
+    8.5,
+    25.0
+   ],
+   "pitch_diameter": [
+    31.925,
+    31.701
+   ],
+   "minor_diameter": [
+    31.21,
+    30.835
+   ]
+  },
+  {
+   "thread": "M36x3",
+   "class": "6H",
+   "engagement_normal": [
+    12.0,
+    36.0
+   ],
+   "pitch_diameter": [
+    34.316,
+    34.051
+   ],
+   "minor_diameter": [
+    33.252,
+    32.752
+   ]
+  },
+  {
+   "thread": "M39x3",
+   "class": "6H",
+   "engagement_normal": [
+    12.0,
+    36.0
+   ],
+   "pitch_diameter": [
+    37.316,
+    37.051
+   ],
+   "minor_diameter": [
+    36.252,
+    35.752
+   ]
+  },
+  {
+   "thread": "M42x3",
+   "class": "6H",
+   "engagement_normal": [
+    12.0,
+    36.0
+   ],
+   "pitch_diameter": [
+    40.316,
+    40.051
+   ],
+   "minor_diameter": [
+    39.252,
+    38.752
+   ]
+  },
+  {
+   "thread": "M45x3",
+   "class": "6H",
+   "engagement_normal": [
+    12.0,
+    36.0
+   ],
+   "pitch_diameter": [
+    43.316,
+    43.051
+   ],
+   "minor_diameter": [
+    42.252,
+    41.752
+   ]
+  },
+  {
+   "thread": "M48x3",
+   "class": "6H",
+   "engagement_normal": [
+    15.0,
+    45.0
+   ],
+   "pitch_diameter": [
+    46.331,
+    46.051
+   ],
+   "minor_diameter": [
+    45.252,
+    44.752
+   ]
+  },
+  {
+   "thread": "M52x4",
+   "class": "6H",
+   "engagement_normal": [
+    19.0,
+    56.0
+   ],
+   "pitch_diameter": [
+    49.717,
+    49.402
+   ],
+   "minor_diameter": [
+    48.27,
+    47.67
+   ]
+  },
+  {
+   "thread": "M56x4",
+   "class": "6H",
+   "engagement_normal": [
+    19.0,
+    56.0
+   ],
+   "pitch_diameter": [
+    53.717,
+    53.402
+   ],
+   "minor_diameter": [
+    52.27,
+    51.67
+   ]
+  },
+  {
+   "thread": "M60x4",
+   "class": "6H",
+   "engagement_normal": [
+    19.0,
+    56.0
+   ],
+   "pitch_diameter": [
+    57.717,
+    57.402
+   ],
+   "minor_diameter": [
+    56.27,
+    55.67
+   ]
+  },
+  {
+   "thread": "M64x4",
+   "class": "6H",
+   "engagement_normal": [
+    19.0,
+    56.0
+   ],
+   "pitch_diameter": [
+    61.717,
+    61.402
+   ],
+   "minor_diameter": [
+    60.27,
+    59.67
+   ]
+  }
+ ],
+ "table4_external_fine": [
+  {
+   "thread": "M8x1",
+   "class": "6g",
+   "engagement_normal": [
+    3.0,
+    9.0
+   ],
+   "major_diameter": [
+    7.974,
+    7.794
+   ],
+   "pitch_diameter": [
+    7.324,
+    7.212
+   ],
+   "root_radius_min": 0.125
+  },
+  {
+   "thread": "M10x1",
+   "class": "6g",
+   "engagement_normal": [
+    4.0,
+    12.0
+   ],
+   "major_diameter": [
+    9.974,
+    9.794
+   ],
+   "pitch_diameter": [
+    9.324,
+    9.212
+   ],
+   "root_radius_min": 0.125
+  },
+  {
+   "thread": "M10x1.25",
+   "class": "6g",
+   "engagement_normal": [
+    4.0,
+    12.0
+   ],
+   "major_diameter": [
+    9.972,
+    9.76
+   ],
+   "pitch_diameter": [
+    9.16,
+    9.042
+   ],
+   "root_radius_min": 0.156
+  },
+  {
+   "thread": "M12x1.25",
+   "class": "6g",
+   "engagement_normal": [
+    4.5,
+    13.0
+   ],
+   "major_diameter": [
+    11.972,
+    11.76
+   ],
+   "pitch_diameter": [
+    11.16,
+    11.028
+   ],
+   "root_radius_min": 0.156
+  },
+  {
+   "thread": "M12x1.5",
+   "class": "6g",
+   "engagement_normal": [
+    4.5,
+    13.0
+   ],
+   "major_diameter": [
+    11.968,
+    11.732
+   ],
+   "pitch_diameter": [
+    10.994,
+    10.854
+   ],
+   "root_radius_min": 0.188
+  },
+  {
+   "thread": "M14x1.5",
+   "class": "6g",
+   "engagement_normal": [
+    5.6,
+    16.0
+   ],
+   "major_diameter": [
+    13.968,
+    13.732
+   ],
+   "pitch_diameter": [
+    12.994,
+    12.854
+   ],
+   "root_radius_min": 0.188
+  },
+  {
+   "thread": "M16x1.5",
+   "class": "6g",
+   "engagement_normal": [
+    5.6,
+    16.0
+   ],
+   "major_diameter": [
+    15.968,
+    15.732
+   ],
+   "pitch_diameter": [
+    14.994,
+    14.854
+   ],
+   "root_radius_min": 0.188
+  },
+  {
+   "thread": "M18x1.5",
+   "class": "6g",
+   "engagement_normal": [
+    5.6,
+    16.0
+   ],
+   "major_diameter": [
+    17.968,
+    17.732
+   ],
+   "pitch_diameter": [
+    16.994,
+    16.854
+   ],
+   "root_radius_min": 0.188
+  },
+  {
+   "thread": "M18x2",
+   "class": "6g",
+   "engagement_normal": [
+    5.6,
+    16.0
+   ],
+   "major_diameter": [
+    17.962,
+    17.682
+   ],
+   "pitch_diameter": [
+    16.663,
+    16.503
+   ],
+   "root_radius_min": 0.25
+  },
+  {
+   "thread": "M20x1.5",
+   "class": "6g",
+   "engagement_normal": [
+    5.6,
+    16.0
+   ],
+   "major_diameter": [
+    19.968,
+    19.732
+   ],
+   "pitch_diameter": [
+    18.994,
+    18.854
+   ],
+   "root_radius_min": 0.188
+  },
+  {
+   "thread": "M20x2",
+   "class": "6g",
+   "engagement_normal": [
+    5.6,
+    16.0
+   ],
+   "major_diameter": [
+    19.962,
+    19.682
+   ],
+   "pitch_diameter": [
+    18.663,
+    18.503
+   ],
+   "root_radius_min": 0.25
+  },
+  {
+   "thread": "M22x1.5",
+   "class": "6g",
+   "engagement_normal": [
+    5.6,
+    16.0
+   ],
+   "major_diameter": [
+    21.968,
+    21.732
+   ],
+   "pitch_diameter": [
+    20.994,
+    20.854
+   ],
+   "root_radius_min": 0.188
+  },
+  {
+   "thread": "M22x2",
+   "class": "6g",
+   "engagement_normal": [
+    5.6,
+    16.0
+   ],
+   "major_diameter": [
+    21.962,
+    21.682
+   ],
+   "pitch_diameter": [
+    20.663,
+    20.503
+   ],
+   "root_radius_min": 0.25
+  },
+  {
+   "thread": "M24x2",
+   "class": "6g",
+   "engagement_normal": [
+    8.5,
+    25.0
+   ],
+   "major_diameter": [
+    23.962,
+    23.682
+   ],
+   "pitch_diameter": [
+    22.663,
+    22.493
+   ],
+   "root_radius_min": 0.25
+  },
+  {
+   "thread": "M27x2",
+   "class": "6g",
+   "engagement_normal": [
+    8.5,
+    25.0
+   ],
+   "major_diameter": [
+    26.962,
+    26.682
+   ],
+   "pitch_diameter": [
+    25.663,
+    25.493
+   ],
+   "root_radius_min": 0.25
+  },
+  {
+   "thread": "M30x2",
+   "class": "6g",
+   "engagement_normal": [
+    8.5,
+    25.0
+   ],
+   "major_diameter": [
+    29.962,
+    29.682
+   ],
+   "pitch_diameter": [
+    28.663,
+    28.493
+   ],
+   "root_radius_min": 0.25
+  },
+  {
+   "thread": "M33x2",
+   "class": "6g",
+   "engagement_normal": [
+    8.5,
+    25.0
+   ],
+   "major_diameter": [
+    32.962,
+    32.682
+   ],
+   "pitch_diameter": [
+    31.663,
+    31.493
+   ],
+   "root_radius_min": 0.25
+  },
+  {
+   "thread": "M36x3",
+   "class": "6g",
+   "engagement_normal": [
+    12.0,
+    36.0
+   ],
+   "major_diameter": [
+    35.952,
+    35.577
+   ],
+   "pitch_diameter": [
+    34.003,
+    33.803
+   ],
+   "root_radius_min": 0.375
+  },
+  {
+   "thread": "M39x3",
+   "class": "6g",
+   "engagement_normal": [
+    12.0,
+    36.0
+   ],
+   "major_diameter": [
+    38.952,
+    38.577
+   ],
+   "pitch_diameter": [
+    37.003,
+    36.803
+   ],
+   "root_radius_min": 0.375
+  },
+  {
+   "thread": "M42x3",
+   "class": "6g",
+   "engagement_normal": [
+    12.0,
+    36.0
+   ],
+   "major_diameter": [
+    41.952,
+    41.577
+   ],
+   "pitch_diameter": [
+    40.003,
+    39.803
+   ],
+   "root_radius_min": 0.375
+  },
+  {
+   "thread": "M45x3",
+   "class": "6g",
+   "engagement_normal": [
+    12.0,
+    36.0
+   ],
+   "major_diameter": [
+    44.952,
+    44.577
+   ],
+   "pitch_diameter": [
+    43.003,
+    42.803
+   ],
+   "root_radius_min": 0.375
+  },
+  {
+   "thread": "M48x3",
+   "class": "6g",
+   "engagement_normal": [
+    15.0,
+    45.0
+   ],
+   "major_diameter": [
+    47.952,
+    47.577
+   ],
+   "pitch_diameter": [
+    46.003,
+    45.791
+   ],
+   "root_radius_min": 0.375
+  },
+  {
+   "thread": "M52x4",
+   "class": "6g",
+   "engagement_normal": [
+    19.0,
+    56.0
+   ],
+   "major_diameter": [
+    51.94,
+    51.465
+   ],
+   "pitch_diameter": [
+    49.342,
+    49.106
+   ],
+   "root_radius_min": 0.5
+  },
+  {
+   "thread": "M56x4",
+   "class": "6g",
+   "engagement_normal": [
+    19.0,
+    56.0
+   ],
+   "major_diameter": [
+    55.94,
+    55.465
+   ],
+   "pitch_diameter": [
+    53.342,
+    53.106
+   ],
+   "root_radius_min": 0.5
+  },
+  {
+   "thread": "M60x4",
+   "class": "6g",
+   "engagement_normal": [
+    19.0,
+    56.0
+   ],
+   "major_diameter": [
+    59.94,
+    59.465
+   ],
+   "pitch_diameter": [
+    57.342,
+    57.106
+   ],
+   "root_radius_min": 0.5
+  },
+  {
+   "thread": "M64x4",
+   "class": "6g",
+   "engagement_normal": [
+    19.0,
+    56.0
+   ],
+   "major_diameter": [
+    63.94,
+    63.465
+   ],
+   "pitch_diameter": [
+    61.342,
+    61.106
+   ],
+   "root_radius_min": 0.5
+  }
+ ],
+ "notes": [
+  "Table 1: tolerance class 5H for threads up to and including M1,4, 6H over M1,4. Table 2: 6h up to and including M1,4, 6g over M1,4. Tables 3 and 4: 6H and 6g.",
+  "Pages: table 1 p.2, table 2 p.3, table 3 p.4, table 4 p.5 (PDF pages 7-10).",
+  "Root radius footnote a: see ISO 965-1.",
+  "Coarse-series rows carry no explicit pitch; designations as printed ('M12'). Fine rows printed 'M8 x 1' recorded 'M8x1'."
+ ],
+ "uncertain": []
+}

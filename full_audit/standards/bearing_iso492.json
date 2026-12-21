@@ -1,0 +1,797 @@
+{
+ "table_id": "bearing_iso492",
+ "standard": "IS 5692 : 1988 Tolerances for radial rolling bearings (First Revision)",
+ "edition": "1988; explanatory note says revised 'to align the standard with the latest revision of ISO 492-1986'",
+ "iso_equivalent": "ISO 492:1986 (aligned per explanatory note; not declared identical)",
+ "source_url": "https://law.resource.org/pub/in/bis/S01/is.5692.1988.pdf",
+ "source_file": "src_pdfs_B/is.5692.1988.pdf",
+ "table_number": "Clause 4.1.1 Normal tolerance class: Table 1 Inner ring; Table 2 Outer ring",
+ "pages": "printed pages 3-4 (PDF pages 6-7)",
+ "units": "d, D in mm; tolerance values in micrometres",
+ "rounding_note": "As printed; '—' = null.",
+ "size_step_convention": "'Over' lower 'Including' upper; footnote * on the first lower bound: 'This diameter is included in the group' (0,6 for inner, 2,5 for outer)",
+ "columns": [
+  "ring",
+  "size_step",
+  "dmp_high",
+  "dmp_low",
+  "Vp_max_series_789",
+  "Vp_max_series_01",
+  "Vp_max_series_234",
+  "Vp_max_capped_series_234",
+  "Vmp_max",
+  "K_max",
+  "width_dev_high",
+  "width_dev_low_normal",
+  "width_dev_low_modified",
+  "width_var_max",
+  "note"
+ ],
+ "rows": [
+  {
+   "ring": "inner",
+   "size_step": [
+    0.6,
+    2.5
+   ],
+   "dmp_high": 0,
+   "dmp_low": -8,
+   "Vp_max_series_789": 10,
+   "Vp_max_series_01": 8,
+   "Vp_max_series_234": 6,
+   "Vp_max_capped_series_234": null,
+   "Vmp_max": 6,
+   "K_max": 10,
+   "width_dev_high": 0,
+   "width_dev_low_normal": -40,
+   "width_dev_low_modified": null,
+   "width_var_max": 12,
+   "note": "* 0,6 is included in the group"
+  },
+  {
+   "ring": "inner",
+   "size_step": [
+    2.5,
+    10
+   ],
+   "dmp_high": 0,
+   "dmp_low": -8,
+   "Vp_max_series_789": 10,
+   "Vp_max_series_01": 8,
+   "Vp_max_series_234": 6,
+   "Vp_max_capped_series_234": null,
+   "Vmp_max": 6,
+   "K_max": 10,
+   "width_dev_high": 0,
+   "width_dev_low_normal": -120,
+   "width_dev_low_modified": -250,
+   "width_var_max": 15,
+   "note": null
+  },
+  {
+   "ring": "inner",
+   "size_step": [
+    10,
+    18
+   ],
+   "dmp_high": 0,
+   "dmp_low": -8,
+   "Vp_max_series_789": 10,
+   "Vp_max_series_01": 8,
+   "Vp_max_series_234": 6,
+   "Vp_max_capped_series_234": null,
+   "Vmp_max": 6,
+   "K_max": 10,
+   "width_dev_high": 0,
+   "width_dev_low_normal": -120,
+   "width_dev_low_modified": -250,
+   "width_var_max": 20,
+   "note": null
+  },
+  {
+   "ring": "inner",
+   "size_step": [
+    18,
+    30
+   ],
+   "dmp_high": 0,
+   "dmp_low": -10,
+   "Vp_max_series_789": 13,
+   "Vp_max_series_01": 10,
+   "Vp_max_series_234": 8,
+   "Vp_max_capped_series_234": null,
+   "Vmp_max": 8,
+   "K_max": 13,
+   "width_dev_high": 0,
+   "width_dev_low_normal": -120,
+   "width_dev_low_modified": -250,
+   "width_var_max": 20,
+   "note": null
+  },
+  {
+   "ring": "inner",
+   "size_step": [
+    30,
+    50
+   ],
+   "dmp_high": 0,
+   "dmp_low": -12,
+   "Vp_max_series_789": 15,
+   "Vp_max_series_01": 12,
+   "Vp_max_series_234": 9,
+   "Vp_max_capped_series_234": null,
+   "Vmp_max": 9,
+   "K_max": 15,
+   "width_dev_high": 0,
+   "width_dev_low_normal": -120,
+   "width_dev_low_modified": -250,
+   "width_var_max": 20,
+   "note": null
+  },
+  {
+   "ring": "inner",
+   "size_step": [
+    50,
+    80
+   ],
+   "dmp_high": 0,
+   "dmp_low": -15,
+   "Vp_max_series_789": 19,
+   "Vp_max_series_01": 19,
+   "Vp_max_series_234": 11,
+   "Vp_max_capped_series_234": null,
+   "Vmp_max": 11,
+   "K_max": 20,
+   "width_dev_high": 0,
+   "width_dev_low_normal": -150,
+   "width_dev_low_modified": -380,
+   "width_var_max": 25,
+   "note": null
+  },
+  {
+   "ring": "inner",
+   "size_step": [
+    80,
+    120
+   ],
+   "dmp_high": 0,
+   "dmp_low": -20,
+   "Vp_max_series_789": 25,
+   "Vp_max_series_01": 25,
+   "Vp_max_series_234": 15,
+   "Vp_max_capped_series_234": null,
+   "Vmp_max": 15,
+   "K_max": 25,
+   "width_dev_high": 0,
+   "width_dev_low_normal": -200,
+   "width_dev_low_modified": -380,
+   "width_var_max": 25,
+   "note": null
+  },
+  {
+   "ring": "inner",
+   "size_step": [
+    120,
+    180
+   ],
+   "dmp_high": 0,
+   "dmp_low": -25,
+   "Vp_max_series_789": 31,
+   "Vp_max_series_01": 31,
+   "Vp_max_series_234": 19,
+   "Vp_max_capped_series_234": null,
+   "Vmp_max": 19,
+   "K_max": 30,
+   "width_dev_high": 0,
+   "width_dev_low_normal": -250,
+   "width_dev_low_modified": -500,
+   "width_var_max": 30,
+   "note": null
+  },
+  {
+   "ring": "inner",
+   "size_step": [
+    180,
+    250
+   ],
+   "dmp_high": 0,
+   "dmp_low": -30,
+   "Vp_max_series_789": 38,
+   "Vp_max_series_01": 38,
+   "Vp_max_series_234": 23,
+   "Vp_max_capped_series_234": null,
+   "Vmp_max": 23,
+   "K_max": 40,
+   "width_dev_high": 0,
+   "width_dev_low_normal": -300,
+   "width_dev_low_modified": -500,
+   "width_var_max": 30,
+   "note": null
+  },
+  {
+   "ring": "inner",
+   "size_step": [
+    250,
+    315
+   ],
+   "dmp_high": 0,
+   "dmp_low": -35,
+   "Vp_max_series_789": 44,
+   "Vp_max_series_01": 44,
+   "Vp_max_series_234": 26,
+   "Vp_max_capped_series_234": null,
+   "Vmp_max": 26,
+   "K_max": 50,
+   "width_dev_high": 0,
+   "width_dev_low_normal": -350,
+   "width_dev_low_modified": -500,
+   "width_var_max": 35,
+   "note": null
+  },
+  {
+   "ring": "inner",
+   "size_step": [
+    315,
+    400
+   ],
+   "dmp_high": 0,
+   "dmp_low": -40,
+   "Vp_max_series_789": 50,
+   "Vp_max_series_01": 50,
+   "Vp_max_series_234": 30,
+   "Vp_max_capped_series_234": null,
+   "Vmp_max": 30,
+   "K_max": 60,
+   "width_dev_high": 0,
+   "width_dev_low_normal": -400,
+   "width_dev_low_modified": -630,
+   "width_var_max": 40,
+   "note": null
+  },
+  {
+   "ring": "inner",
+   "size_step": [
+    400,
+    500
+   ],
+   "dmp_high": 0,
+   "dmp_low": -45,
+   "Vp_max_series_789": 56,
+   "Vp_max_series_01": 56,
+   "Vp_max_series_234": 34,
+   "Vp_max_capped_series_234": null,
+   "Vmp_max": 34,
+   "K_max": 65,
+   "width_dev_high": 0,
+   "width_dev_low_normal": -450,
+   "width_dev_low_modified": null,
+   "width_var_max": 50,
+   "note": null
+  },
+  {
+   "ring": "inner",
+   "size_step": [
+    500,
+    630
+   ],
+   "dmp_high": 0,
+   "dmp_low": -50,
+   "Vp_max_series_789": 63,
+   "Vp_max_series_01": 63,
+   "Vp_max_series_234": 38,
+   "Vp_max_capped_series_234": null,
+   "Vmp_max": 38,
+   "K_max": 70,
+   "width_dev_high": 0,
+   "width_dev_low_normal": -500,
+   "width_dev_low_modified": null,
+   "width_var_max": 60,
+   "note": null
+  },
+  {
+   "ring": "inner",
+   "size_step": [
+    630,
+    800
+   ],
+   "dmp_high": 0,
+   "dmp_low": -75,
+   "Vp_max_series_789": null,
+   "Vp_max_series_01": null,
+   "Vp_max_series_234": null,
+   "Vp_max_capped_series_234": null,
+   "Vmp_max": null,
+   "K_max": 80,
+   "width_dev_high": 0,
+   "width_dev_low_normal": -750,
+   "width_dev_low_modified": null,
+   "width_var_max": 70,
+   "note": null
+  },
+  {
+   "ring": "inner",
+   "size_step": [
+    800,
+    1000
+   ],
+   "dmp_high": 0,
+   "dmp_low": -100,
+   "Vp_max_series_789": null,
+   "Vp_max_series_01": null,
+   "Vp_max_series_234": null,
+   "Vp_max_capped_series_234": null,
+   "Vmp_max": null,
+   "K_max": 90,
+   "width_dev_high": 0,
+   "width_dev_low_normal": -1000,
+   "width_dev_low_modified": null,
+   "width_var_max": 80,
+   "note": null
+  },
+  {
+   "ring": "inner",
+   "size_step": [
+    1000,
+    1250
+   ],
+   "dmp_high": 0,
+   "dmp_low": -125,
+   "Vp_max_series_789": null,
+   "Vp_max_series_01": null,
+   "Vp_max_series_234": null,
+   "Vp_max_capped_series_234": null,
+   "Vmp_max": null,
+   "K_max": 100,
+   "width_dev_high": 0,
+   "width_dev_low_normal": -1250,
+   "width_dev_low_modified": null,
+   "width_var_max": 100,
+   "note": null
+  },
+  {
+   "ring": "inner",
+   "size_step": [
+    1250,
+    1600
+   ],
+   "dmp_high": 0,
+   "dmp_low": -160,
+   "Vp_max_series_789": null,
+   "Vp_max_series_01": null,
+   "Vp_max_series_234": null,
+   "Vp_max_capped_series_234": null,
+   "Vmp_max": null,
+   "K_max": 120,
+   "width_dev_high": 0,
+   "width_dev_low_normal": -1600,
+   "width_dev_low_modified": null,
+   "width_var_max": 120,
+   "note": null
+  },
+  {
+   "ring": "inner",
+   "size_step": [
+    1600,
+    2000
+   ],
+   "dmp_high": 0,
+   "dmp_low": -200,
+   "Vp_max_series_789": null,
+   "Vp_max_series_01": null,
+   "Vp_max_series_234": null,
+   "Vp_max_capped_series_234": null,
+   "Vmp_max": null,
+   "K_max": 140,
+   "width_dev_high": 0,
+   "width_dev_low_normal": -2000,
+   "width_dev_low_modified": null,
+   "width_var_max": 140,
+   "note": null
+  },
+  {
+   "ring": "outer",
+   "size_step": [
+    2.5,
+    6
+   ],
+   "dmp_high": 0,
+   "dmp_low": -8,
+   "Vp_max_series_789": 10,
+   "Vp_max_series_01": 8,
+   "Vp_max_series_234": 6,
+   "Vp_max_capped_series_234": 10,
+   "Vmp_max": 6,
+   "K_max": 15,
+   "width_dev_high": null,
+   "width_dev_low_normal": null,
+   "width_dev_low_modified": null,
+   "width_var_max": null,
+   "note": "* 2,5 is included in the group"
+  },
+  {
+   "ring": "outer",
+   "size_step": [
+    6,
+    18
+   ],
+   "dmp_high": 0,
+   "dmp_low": -8,
+   "Vp_max_series_789": 10,
+   "Vp_max_series_01": 8,
+   "Vp_max_series_234": 6,
+   "Vp_max_capped_series_234": 10,
+   "Vmp_max": 6,
+   "K_max": 15,
+   "width_dev_high": null,
+   "width_dev_low_normal": null,
+   "width_dev_low_modified": null,
+   "width_var_max": null,
+   "note": null
+  },
+  {
+   "ring": "outer",
+   "size_step": [
+    18,
+    30
+   ],
+   "dmp_high": 0,
+   "dmp_low": -9,
+   "Vp_max_series_789": 12,
+   "Vp_max_series_01": 9,
+   "Vp_max_series_234": 7,
+   "Vp_max_capped_series_234": 12,
+   "Vmp_max": 7,
+   "K_max": 15,
+   "width_dev_high": null,
+   "width_dev_low_normal": null,
+   "width_dev_low_modified": null,
+   "width_var_max": null,
+   "note": null
+  },
+  {
+   "ring": "outer",
+   "size_step": [
+    30,
+    50
+   ],
+   "dmp_high": 0,
+   "dmp_low": -11,
+   "Vp_max_series_789": 14,
+   "Vp_max_series_01": 11,
+   "Vp_max_series_234": 8,
+   "Vp_max_capped_series_234": 16,
+   "Vmp_max": 8,
+   "K_max": 20,
+   "width_dev_high": null,
+   "width_dev_low_normal": null,
+   "width_dev_low_modified": null,
+   "width_var_max": null,
+   "note": null
+  },
+  {
+   "ring": "outer",
+   "size_step": [
+    50,
+    80
+   ],
+   "dmp_high": 0,
+   "dmp_low": -13,
+   "Vp_max_series_789": 16,
+   "Vp_max_series_01": 13,
+   "Vp_max_series_234": 10,
+   "Vp_max_capped_series_234": 20,
+   "Vmp_max": 10,
+   "K_max": 25,
+   "width_dev_high": null,
+   "width_dev_low_normal": null,
+   "width_dev_low_modified": null,
+   "width_var_max": null,
+   "note": null
+  },
+  {
+   "ring": "outer",
+   "size_step": [
+    80,
+    120
+   ],
+   "dmp_high": 0,
+   "dmp_low": -15,
+   "Vp_max_series_789": 19,
+   "Vp_max_series_01": 19,
+   "Vp_max_series_234": 11,
+   "Vp_max_capped_series_234": 26,
+   "Vmp_max": 11,
+   "K_max": 35,
+   "width_dev_high": null,
+   "width_dev_low_normal": null,
+   "width_dev_low_modified": null,
+   "width_var_max": null,
+   "note": null
+  },
+  {
+   "ring": "outer",
+   "size_step": [
+    120,
+    150
+   ],
+   "dmp_high": 0,
+   "dmp_low": -18,
+   "Vp_max_series_789": 23,
+   "Vp_max_series_01": 23,
+   "Vp_max_series_234": 14,
+   "Vp_max_capped_series_234": 30,
+   "Vmp_max": 14,
+   "K_max": 40,
+   "width_dev_high": null,
+   "width_dev_low_normal": null,
+   "width_dev_low_modified": null,
+   "width_var_max": null,
+   "note": null
+  },
+  {
+   "ring": "outer",
+   "size_step": [
+    150,
+    180
+   ],
+   "dmp_high": 0,
+   "dmp_low": -25,
+   "Vp_max_series_789": 31,
+   "Vp_max_series_01": 31,
+   "Vp_max_series_234": 19,
+   "Vp_max_capped_series_234": 38,
+   "Vmp_max": 19,
+   "K_max": 45,
+   "width_dev_high": null,
+   "width_dev_low_normal": null,
+   "width_dev_low_modified": null,
+   "width_var_max": null,
+   "note": null
+  },
+  {
+   "ring": "outer",
+   "size_step": [
+    180,
+    250
+   ],
+   "dmp_high": 0,
+   "dmp_low": -30,
+   "Vp_max_series_789": 38,
+   "Vp_max_series_01": 38,
+   "Vp_max_series_234": 23,
+   "Vp_max_capped_series_234": null,
+   "Vmp_max": 23,
+   "K_max": 50,
+   "width_dev_high": null,
+   "width_dev_low_normal": null,
+   "width_dev_low_modified": null,
+   "width_var_max": null,
+   "note": null
+  },
+  {
+   "ring": "outer",
+   "size_step": [
+    250,
+    315
+   ],
+   "dmp_high": 0,
+   "dmp_low": -35,
+   "Vp_max_series_789": 44,
+   "Vp_max_series_01": 44,
+   "Vp_max_series_234": 26,
+   "Vp_max_capped_series_234": null,
+   "Vmp_max": 26,
+   "K_max": 60,
+   "width_dev_high": null,
+   "width_dev_low_normal": null,
+   "width_dev_low_modified": null,
+   "width_var_max": null,
+   "note": null
+  },
+  {
+   "ring": "outer",
+   "size_step": [
+    315,
+    400
+   ],
+   "dmp_high": 0,
+   "dmp_low": -40,
+   "Vp_max_series_789": 50,
+   "Vp_max_series_01": 50,
+   "Vp_max_series_234": 30,
+   "Vp_max_capped_series_234": null,
+   "Vmp_max": 30,
+   "K_max": 70,
+   "width_dev_high": null,
+   "width_dev_low_normal": null,
+   "width_dev_low_modified": null,
+   "width_var_max": null,
+   "note": null
+  },
+  {
+   "ring": "outer",
+   "size_step": [
+    400,
+    500
+   ],
+   "dmp_high": 0,
+   "dmp_low": -45,
+   "Vp_max_series_789": 56,
+   "Vp_max_series_01": 56,
+   "Vp_max_series_234": 34,
+   "Vp_max_capped_series_234": null,
+   "Vmp_max": 34,
+   "K_max": 80,
+   "width_dev_high": null,
+   "width_dev_low_normal": null,
+   "width_dev_low_modified": null,
+   "width_var_max": null,
+   "note": null
+  },
+  {
+   "ring": "outer",
+   "size_step": [
+    500,
+    630
+   ],
+   "dmp_high": 0,
+   "dmp_low": -50,
+   "Vp_max_series_789": 63,
+   "Vp_max_series_01": 63,
+   "Vp_max_series_234": 38,
+   "Vp_max_capped_series_234": null,
+   "Vmp_max": 38,
+   "K_max": 100,
+   "width_dev_high": null,
+   "width_dev_low_normal": null,
+   "width_dev_low_modified": null,
+   "width_var_max": null,
+   "note": null
+  },
+  {
+   "ring": "outer",
+   "size_step": [
+    630,
+    800
+   ],
+   "dmp_high": 0,
+   "dmp_low": -75,
+   "Vp_max_series_789": 94,
+   "Vp_max_series_01": 94,
+   "Vp_max_series_234": 55,
+   "Vp_max_capped_series_234": null,
+   "Vmp_max": 55,
+   "K_max": 120,
+   "width_dev_high": null,
+   "width_dev_low_normal": null,
+   "width_dev_low_modified": null,
+   "width_var_max": null,
+   "note": null
+  },
+  {
+   "ring": "outer",
+   "size_step": [
+    800,
+    1000
+   ],
+   "dmp_high": 0,
+   "dmp_low": -100,
+   "Vp_max_series_789": 125,
+   "Vp_max_series_01": 125,
+   "Vp_max_series_234": 75,
+   "Vp_max_capped_series_234": null,
+   "Vmp_max": 75,
+   "K_max": 140,
+   "width_dev_high": null,
+   "width_dev_low_normal": null,
+   "width_dev_low_modified": null,
+   "width_var_max": null,
+   "note": null
+  },
+  {
+   "ring": "outer",
+   "size_step": [
+    1000,
+    1250
+   ],
+   "dmp_high": 0,
+   "dmp_low": -125,
+   "Vp_max_series_789": null,
+   "Vp_max_series_01": null,
+   "Vp_max_series_234": null,
+   "Vp_max_capped_series_234": null,
+   "Vmp_max": null,
+   "K_max": 160,
+   "width_dev_high": null,
+   "width_dev_low_normal": null,
+   "width_dev_low_modified": null,
+   "width_var_max": null,
+   "note": null
+  },
+  {
+   "ring": "outer",
+   "size_step": [
+    1250,
+    1600
+   ],
+   "dmp_high": 0,
+   "dmp_low": -160,
+   "Vp_max_series_789": null,
+   "Vp_max_series_01": null,
+   "Vp_max_series_234": null,
+   "Vp_max_capped_series_234": null,
+   "Vmp_max": null,
+   "K_max": 190,
+   "width_dev_high": null,
+   "width_dev_low_normal": null,
+   "width_dev_low_modified": null,
+   "width_var_max": null,
+   "note": null
+  },
+  {
+   "ring": "outer",
+   "size_step": [
+    1600,
+    2000
+   ],
+   "dmp_high": 0,
+   "dmp_low": -200,
+   "Vp_max_series_789": null,
+   "Vp_max_series_01": null,
+   "Vp_max_series_234": null,
+   "Vp_max_capped_series_234": null,
+   "Vmp_max": null,
+   "K_max": 220,
+   "width_dev_high": null,
+   "width_dev_low_normal": null,
+   "width_dev_low_modified": null,
+   "width_var_max": null,
+   "note": null
+  },
+  {
+   "ring": "outer",
+   "size_step": [
+    2000,
+    2500
+   ],
+   "dmp_high": 0,
+   "dmp_low": -250,
+   "Vp_max_series_789": null,
+   "Vp_max_series_01": null,
+   "Vp_max_series_234": null,
+   "Vp_max_capped_series_234": null,
+   "Vmp_max": null,
+   "K_max": 250,
+   "width_dev_high": null,
+   "width_dev_low_normal": null,
+   "width_dev_low_modified": null,
+   "width_var_max": null,
+   "note": null
+  }
+ ],
+ "notes": [
+  "Inner ring (Table 1): dmp = Δdmp (single plane mean bore diameter deviation); Vp = Vdp (bore diameter variation in a single radial plane) by diameter series 7,8,9 / 0,1 / 2,3,4; Vmp = Vdmp; K = Kia (radial runout of assembled bearing inner ring); width_dev = ΔBs (high 'All'; low 'Normal' and 'Modified'); width_var = VBs.",
+  "Inner ring footnote †: 'Modified' refers to the rings of single bearings made for paired or stack mounting.",
+  "Outer ring (Table 2): dmp = ΔDmp; Vp = VDp for open bearings by diameter series and for capped bearings series 2,3,4; Vmp = VDmp; K = Kea. ΔCs, ΔC1s, VCs, VC1s: 'Identical to ΔBs and VBs of inner ring of same bearing' (not repeated here).",
+  "Outer ring footnotes: † No values have been established (capped bearings) for diameter series 7, 8, 9, 0 and 1. ‡ VDp and VDmp apply before mounting and after removal of internal or external snap ring. § ΔC1s, VC1s apply to groove ball bearings only.",
+  "Note to Table 2: the tolerance for the outside diameter of an outer ring flange, D1, of a groove ball bearing is js12.",
+  "No shaft/housing fit recommendations are printed in this standard; none transcribed."
+ ],
+ "uncertain": [
+  {
+   "where": "Table 1 inner ring, 50-80, ΔBs low Modified",
+   "reading": "-380",
+   "reason": "last digit has a stroke through it ('38Ø'); read as 0"
+  },
+  {
+   "where": "Table 2 outer ring, 80-120, VDmp",
+   "reading": "11",
+   "reason": "a stray diagonal mark precedes the digits ('/11')"
+  },
+  {
+   "where": "Table 2 outer ring, 50-80, VDmp",
+   "reading": "10",
+   "reason": "stray mark on the 0"
+  }
+ ]
+}

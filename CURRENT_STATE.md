@@ -4,18 +4,18 @@
 
 ## Current milestone
 
-**v2.12.0 released** (theme: Signals and control, `docs/THEME_SIGNALS.md`). Development line `dev/v2`; next theme v2.13 CAD standards and mechanical design (`docs/ROADMAP.md`).
+**v2.13.0 released** (theme: CAD standards and mechanical design, `docs/THEME_CAD_STANDARDS.md`). Development line `dev/v2`; next theme v2.14 Expressions and stateful operations (`docs/ROADMAP.md`).
 
 v1.5.0 is the published stable release (2026-12-14), the first under the Apache License 2.0. v1.5 is developed openly on public `dev/*` branches of this repository under the Apache License 2.0. The earlier plan to move post-v1.4 development to a private commercial line was dropped on 2026-12-10.
 
 | Item | State |
 |---|---|
-| Published stable | **v2.12.0** (2026-12-21); previous v2.11.0 (2026-12-20) |
+| Published stable | **v2.13.0** (2026-12-21); previous v2.12.0 (2026-12-21) |
 | Development branch | **`dev/v2`**; theme work on short `feat/*` branches, deleted once merged |
 | `main` | carries the full source since 2026-12-20 (PR #57 merged `dev/v2` into the former distribution-only `main`); a release adds `releases/vX.Y.Z/SOURCE_PROVENANCE.txt` on `main`, which triggers the promote workflow |
-| Package metadata | `2.12.0` |
+| Package metadata | `2.13.0` |
 | MCP initialize identity | `1.0.0` (hash-pinned, see `CLAUDE.md`) |
-| Operations | **1,603** (1,429 + 57 CAD + 117 v2) |
+| Operations | **1,613** (1,429 + 57 CAD + 127 v2) |
 | MCP tools | **3** — `yk.compute`, `yk.find`, `yk.spec` |
 | Golden gate | **527/527** |
 | Frozen v1.2 full audit | **1,410/1,410** |

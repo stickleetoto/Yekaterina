@@ -1,0 +1,1118 @@
+{
+ "table_id": "iso261_table2_diameter_pitch",
+ "standard": "IS 4218 (Part 2) : 2001",
+ "edition": "2001 (Second Revision), identical with ISO 261:1998",
+ "iso_equivalent": "ISO 261:1998",
+ "source_url": "https://law.resource.org/pub/in/bis/S01/is.4218.2.2001.pdf",
+ "source_file": "src_pdfs_A/is.4218.2.2001.pdf",
+ "table_number": "Table 2 - Nominal diameter/pitch (also Table 1 - Maximum nominal diameter, clause 5.4)",
+ "pages": "printed pages 2-5 (PDF pages 7-10)",
+ "units": "mm",
+ "rounding_note": "As printed (decimal commas converted to points).",
+ "size_step_convention": "discrete nominal diameters (no ranges)",
+ "columns": [
+  "nominal_diameter",
+  "choice_column (1=1st choice, 2=2nd, 3=3rd)",
+  "coarse",
+  "fine (list of fine pitches printed on the line)",
+  "note"
+ ],
+ "rows": [
+  {
+   "nominal_diameter": 1,
+   "choice_column": 1,
+   "coarse": 0.25,
+   "fine": [
+    0.2
+   ]
+  },
+  {
+   "nominal_diameter": 1.1,
+   "choice_column": 2,
+   "coarse": 0.25,
+   "fine": [
+    0.2
+   ]
+  },
+  {
+   "nominal_diameter": 1.2,
+   "choice_column": 1,
+   "coarse": 0.25,
+   "fine": [
+    0.2
+   ]
+  },
+  {
+   "nominal_diameter": 1.4,
+   "choice_column": 2,
+   "coarse": 0.3,
+   "fine": [
+    0.2
+   ]
+  },
+  {
+   "nominal_diameter": 1.6,
+   "choice_column": 1,
+   "coarse": 0.35,
+   "fine": [
+    0.2
+   ]
+  },
+  {
+   "nominal_diameter": 1.8,
+   "choice_column": 2,
+   "coarse": 0.35,
+   "fine": [
+    0.2
+   ]
+  },
+  {
+   "nominal_diameter": 2,
+   "choice_column": 1,
+   "coarse": 0.4,
+   "fine": [
+    0.25
+   ]
+  },
+  {
+   "nominal_diameter": 2.2,
+   "choice_column": 2,
+   "coarse": 0.45,
+   "fine": [
+    0.25
+   ]
+  },
+  {
+   "nominal_diameter": 2.5,
+   "choice_column": 1,
+   "coarse": 0.45,
+   "fine": [
+    0.35
+   ]
+  },
+  {
+   "nominal_diameter": 3,
+   "choice_column": 1,
+   "coarse": 0.5,
+   "fine": [
+    0.35
+   ]
+  },
+  {
+   "nominal_diameter": 3.5,
+   "choice_column": 2,
+   "coarse": 0.6,
+   "fine": [
+    0.35
+   ]
+  },
+  {
+   "nominal_diameter": 4,
+   "choice_column": 1,
+   "coarse": 0.7,
+   "fine": [
+    0.5
+   ]
+  },
+  {
+   "nominal_diameter": 4.5,
+   "choice_column": 2,
+   "coarse": 0.75,
+   "fine": [
+    0.5
+   ]
+  },
+  {
+   "nominal_diameter": 5,
+   "choice_column": 1,
+   "coarse": 0.8,
+   "fine": [
+    0.5
+   ]
+  },
+  {
+   "nominal_diameter": 5.5,
+   "choice_column": 3,
+   "coarse": null,
+   "fine": [
+    0.5
+   ]
+  },
+  {
+   "nominal_diameter": 6,
+   "choice_column": 1,
+   "coarse": 1,
+   "fine": [
+    0.75
+   ]
+  },
+  {
+   "nominal_diameter": 7,
+   "choice_column": 2,
+   "coarse": 1,
+   "fine": [
+    0.75
+   ]
+  },
+  {
+   "nominal_diameter": 8,
+   "choice_column": 1,
+   "coarse": 1.25,
+   "fine": [
+    1,
+    0.75
+   ]
+  },
+  {
+   "nominal_diameter": 9,
+   "choice_column": 3,
+   "coarse": 1.25,
+   "fine": [
+    1,
+    0.75
+   ]
+  },
+  {
+   "nominal_diameter": 10,
+   "choice_column": 1,
+   "coarse": 1.5,
+   "fine": [
+    1.25,
+    1,
+    0.75
+   ]
+  },
+  {
+   "nominal_diameter": 11,
+   "choice_column": 3,
+   "coarse": 1.5,
+   "fine": [
+    1,
+    0.75
+   ]
+  },
+  {
+   "nominal_diameter": 12,
+   "choice_column": 1,
+   "coarse": 1.75,
+   "fine": [
+    1.5,
+    1.25,
+    1
+   ]
+  },
+  {
+   "nominal_diameter": 14,
+   "choice_column": 2,
+   "coarse": 2,
+   "fine": [
+    1.5,
+    1.25,
+    1
+   ],
+   "note": "pitch 1.25 carries footnote a: only for spark plugs for engines"
+  },
+  {
+   "nominal_diameter": 15,
+   "choice_column": 3,
+   "coarse": null,
+   "fine": [
+    1.5,
+    1
+   ]
+  },
+  {
+   "nominal_diameter": 16,
+   "choice_column": 1,
+   "coarse": 2,
+   "fine": [
+    1.5,
+    1
+   ]
+  },
+  {
+   "nominal_diameter": 17,
+   "choice_column": 3,
+   "coarse": null,
+   "fine": [
+    1.5,
+    1
+   ]
+  },
+  {
+   "nominal_diameter": 18,
+   "choice_column": 2,
+   "coarse": 2.5,
+   "fine": [
+    2,
+    1.5,
+    1
+   ]
+  },
+  {
+   "nominal_diameter": 20,
+   "choice_column": 1,
+   "coarse": 2.5,
+   "fine": [
+    2,
+    1.5,
+    1
+   ]
+  },
+  {
+   "nominal_diameter": 22,
+   "choice_column": 2,
+   "coarse": 2.5,
+   "fine": [
+    2,
+    1.5,
+    1
+   ]
+  },
+  {
+   "nominal_diameter": 24,
+   "choice_column": 1,
+   "coarse": 3,
+   "fine": [
+    2,
+    1.5,
+    1
+   ]
+  },
+  {
+   "nominal_diameter": 25,
+   "choice_column": 3,
+   "coarse": null,
+   "fine": [
+    2,
+    1.5,
+    1
+   ]
+  },
+  {
+   "nominal_diameter": 26,
+   "choice_column": 3,
+   "coarse": null,
+   "fine": [
+    1.5
+   ]
+  },
+  {
+   "nominal_diameter": 27,
+   "choice_column": 2,
+   "coarse": 3,
+   "fine": [
+    2,
+    1.5,
+    1
+   ]
+  },
+  {
+   "nominal_diameter": 28,
+   "choice_column": 3,
+   "coarse": null,
+   "fine": [
+    2,
+    1.5,
+    1
+   ]
+  },
+  {
+   "nominal_diameter": 30,
+   "choice_column": 1,
+   "coarse": 3.5,
+   "fine": [
+    3,
+    2,
+    1.5,
+    1
+   ],
+   "note": "pitch 3 printed in parentheses (to be avoided as far as possible, 5.1)"
+  },
+  {
+   "nominal_diameter": 32,
+   "choice_column": 3,
+   "coarse": null,
+   "fine": [
+    2,
+    1.5
+   ]
+  },
+  {
+   "nominal_diameter": 33,
+   "choice_column": 2,
+   "coarse": 3.5,
+   "fine": [
+    3,
+    2,
+    1.5
+   ],
+   "note": "pitch 3 printed in parentheses (to be avoided as far as possible, 5.1)"
+  },
+  {
+   "nominal_diameter": 35,
+   "choice_column": 3,
+   "coarse": null,
+   "fine": [
+    1.5
+   ],
+   "note": "diameter carries footnote b: only for locking nuts for bearings"
+  },
+  {
+   "nominal_diameter": 36,
+   "choice_column": 1,
+   "coarse": 4,
+   "fine": [
+    3,
+    2,
+    1.5
+   ]
+  },
+  {
+   "nominal_diameter": 38,
+   "choice_column": 3,
+   "coarse": null,
+   "fine": [
+    1.5
+   ]
+  },
+  {
+   "nominal_diameter": 39,
+   "choice_column": 2,
+   "coarse": 4,
+   "fine": [
+    3,
+    2,
+    1.5
+   ]
+  },
+  {
+   "nominal_diameter": 40,
+   "choice_column": 3,
+   "coarse": null,
+   "fine": [
+    3,
+    2,
+    1.5
+   ]
+  },
+  {
+   "nominal_diameter": 42,
+   "choice_column": 1,
+   "coarse": 4.5,
+   "fine": [
+    4,
+    3,
+    2,
+    1.5
+   ]
+  },
+  {
+   "nominal_diameter": 45,
+   "choice_column": 2,
+   "coarse": 4.5,
+   "fine": [
+    4,
+    3,
+    2,
+    1.5
+   ]
+  },
+  {
+   "nominal_diameter": 48,
+   "choice_column": 1,
+   "coarse": 5,
+   "fine": [
+    4,
+    3,
+    2,
+    1.5
+   ]
+  },
+  {
+   "nominal_diameter": 50,
+   "choice_column": 3,
+   "coarse": null,
+   "fine": [
+    3,
+    2,
+    1.5
+   ]
+  },
+  {
+   "nominal_diameter": 52,
+   "choice_column": 2,
+   "coarse": 5,
+   "fine": [
+    4,
+    3,
+    2,
+    1.5
+   ]
+  },
+  {
+   "nominal_diameter": 55,
+   "choice_column": 3,
+   "coarse": null,
+   "fine": [
+    4,
+    3,
+    2,
+    1.5
+   ]
+  },
+  {
+   "nominal_diameter": 56,
+   "choice_column": 1,
+   "coarse": 5.5,
+   "fine": [
+    4,
+    3,
+    2,
+    1.5
+   ]
+  },
+  {
+   "nominal_diameter": 58,
+   "choice_column": 3,
+   "coarse": null,
+   "fine": [
+    4,
+    3,
+    2,
+    1.5
+   ]
+  },
+  {
+   "nominal_diameter": 60,
+   "choice_column": 2,
+   "coarse": 5.5,
+   "fine": [
+    4,
+    3,
+    2,
+    1.5
+   ]
+  },
+  {
+   "nominal_diameter": 62,
+   "choice_column": 3,
+   "coarse": null,
+   "fine": [
+    4,
+    3,
+    2,
+    1.5
+   ]
+  },
+  {
+   "nominal_diameter": 64,
+   "choice_column": 1,
+   "coarse": 6,
+   "fine": [
+    4,
+    3,
+    2,
+    1.5
+   ]
+  },
+  {
+   "nominal_diameter": 65,
+   "choice_column": 3,
+   "coarse": null,
+   "fine": [
+    4,
+    3,
+    2,
+    1.5
+   ]
+  },
+  {
+   "nominal_diameter": 68,
+   "choice_column": 2,
+   "coarse": 6,
+   "fine": [
+    4,
+    3,
+    2,
+    1.5
+   ]
+  },
+  {
+   "nominal_diameter": 70,
+   "choice_column": 3,
+   "coarse": null,
+   "fine": [
+    6,
+    4,
+    3,
+    2,
+    1.5
+   ]
+  },
+  {
+   "nominal_diameter": 72,
+   "choice_column": 1,
+   "coarse": null,
+   "fine": [
+    6,
+    4,
+    3,
+    2,
+    1.5
+   ]
+  },
+  {
+   "nominal_diameter": 75,
+   "choice_column": 3,
+   "coarse": null,
+   "fine": [
+    4,
+    3,
+    2,
+    1.5
+   ]
+  },
+  {
+   "nominal_diameter": 76,
+   "choice_column": 2,
+   "coarse": null,
+   "fine": [
+    6,
+    4,
+    3,
+    2,
+    1.5
+   ]
+  },
+  {
+   "nominal_diameter": 78,
+   "choice_column": 3,
+   "coarse": null,
+   "fine": [
+    2
+   ]
+  },
+  {
+   "nominal_diameter": 80,
+   "choice_column": 1,
+   "coarse": null,
+   "fine": [
+    6,
+    4,
+    3,
+    2,
+    1.5
+   ]
+  },
+  {
+   "nominal_diameter": 82,
+   "choice_column": 3,
+   "coarse": null,
+   "fine": [
+    2
+   ]
+  },
+  {
+   "nominal_diameter": 85,
+   "choice_column": 2,
+   "coarse": null,
+   "fine": [
+    6,
+    4,
+    3,
+    2
+   ]
+  },
+  {
+   "nominal_diameter": 90,
+   "choice_column": 1,
+   "coarse": null,
+   "fine": [
+    6,
+    4,
+    3,
+    2
+   ]
+  },
+  {
+   "nominal_diameter": 95,
+   "choice_column": 2,
+   "coarse": null,
+   "fine": [
+    6,
+    4,
+    3,
+    2
+   ]
+  },
+  {
+   "nominal_diameter": 100,
+   "choice_column": 1,
+   "coarse": null,
+   "fine": [
+    6,
+    4,
+    3,
+    2
+   ]
+  },
+  {
+   "nominal_diameter": 105,
+   "choice_column": 2,
+   "coarse": null,
+   "fine": [
+    6,
+    4,
+    3,
+    2
+   ]
+  },
+  {
+   "nominal_diameter": 110,
+   "choice_column": 1,
+   "coarse": null,
+   "fine": [
+    6,
+    4,
+    3,
+    2
+   ]
+  },
+  {
+   "nominal_diameter": 115,
+   "choice_column": 2,
+   "coarse": null,
+   "fine": [
+    6,
+    4,
+    3,
+    2
+   ]
+  },
+  {
+   "nominal_diameter": 120,
+   "choice_column": 2,
+   "coarse": null,
+   "fine": [
+    6,
+    4,
+    3,
+    2
+   ]
+  },
+  {
+   "nominal_diameter": 125,
+   "choice_column": 1,
+   "coarse": null,
+   "fine": [
+    8,
+    6,
+    4,
+    3,
+    2
+   ]
+  },
+  {
+   "nominal_diameter": 130,
+   "choice_column": 2,
+   "coarse": null,
+   "fine": [
+    8,
+    6,
+    4,
+    3,
+    2
+   ]
+  },
+  {
+   "nominal_diameter": 135,
+   "choice_column": 3,
+   "coarse": null,
+   "fine": [
+    6,
+    4,
+    3,
+    2
+   ]
+  },
+  {
+   "nominal_diameter": 140,
+   "choice_column": 1,
+   "coarse": null,
+   "fine": [
+    8,
+    6,
+    4,
+    3,
+    2
+   ]
+  },
+  {
+   "nominal_diameter": 145,
+   "choice_column": 3,
+   "coarse": null,
+   "fine": [
+    6,
+    4,
+    3,
+    2
+   ]
+  },
+  {
+   "nominal_diameter": 150,
+   "choice_column": 2,
+   "coarse": null,
+   "fine": [
+    8,
+    6,
+    4,
+    3,
+    2
+   ]
+  },
+  {
+   "nominal_diameter": 155,
+   "choice_column": 3,
+   "coarse": null,
+   "fine": [
+    6,
+    4,
+    3
+   ]
+  },
+  {
+   "nominal_diameter": 160,
+   "choice_column": 1,
+   "coarse": null,
+   "fine": [
+    8,
+    6,
+    4,
+    3
+   ]
+  },
+  {
+   "nominal_diameter": 165,
+   "choice_column": 3,
+   "coarse": null,
+   "fine": [
+    6,
+    4,
+    3
+   ]
+  },
+  {
+   "nominal_diameter": 170,
+   "choice_column": 2,
+   "coarse": null,
+   "fine": [
+    8,
+    6,
+    4,
+    3
+   ]
+  },
+  {
+   "nominal_diameter": 175,
+   "choice_column": 3,
+   "coarse": null,
+   "fine": [
+    6,
+    4,
+    3
+   ]
+  },
+  {
+   "nominal_diameter": 180,
+   "choice_column": 1,
+   "coarse": null,
+   "fine": [
+    8,
+    6,
+    4,
+    3
+   ]
+  },
+  {
+   "nominal_diameter": 185,
+   "choice_column": 3,
+   "coarse": null,
+   "fine": [
+    6,
+    4,
+    3
+   ]
+  },
+  {
+   "nominal_diameter": 190,
+   "choice_column": 2,
+   "coarse": null,
+   "fine": [
+    8,
+    6,
+    4,
+    3
+   ]
+  },
+  {
+   "nominal_diameter": 195,
+   "choice_column": 3,
+   "coarse": null,
+   "fine": [
+    6,
+    4,
+    3
+   ]
+  },
+  {
+   "nominal_diameter": 200,
+   "choice_column": 1,
+   "coarse": null,
+   "fine": [
+    8,
+    6,
+    4,
+    3
+   ]
+  },
+  {
+   "nominal_diameter": 205,
+   "choice_column": 3,
+   "coarse": null,
+   "fine": [
+    6,
+    4,
+    3
+   ]
+  },
+  {
+   "nominal_diameter": 210,
+   "choice_column": 2,
+   "coarse": null,
+   "fine": [
+    8,
+    6,
+    4,
+    3
+   ]
+  },
+  {
+   "nominal_diameter": 215,
+   "choice_column": 3,
+   "coarse": null,
+   "fine": [
+    6,
+    4,
+    3
+   ]
+  },
+  {
+   "nominal_diameter": 220,
+   "choice_column": 1,
+   "coarse": null,
+   "fine": [
+    8,
+    6,
+    4,
+    3
+   ]
+  },
+  {
+   "nominal_diameter": 225,
+   "choice_column": 3,
+   "coarse": null,
+   "fine": [
+    6,
+    4,
+    3
+   ]
+  },
+  {
+   "nominal_diameter": 230,
+   "choice_column": 3,
+   "coarse": null,
+   "fine": [
+    8,
+    6,
+    4,
+    3
+   ]
+  },
+  {
+   "nominal_diameter": 235,
+   "choice_column": 3,
+   "coarse": null,
+   "fine": [
+    6,
+    4,
+    3
+   ]
+  },
+  {
+   "nominal_diameter": 240,
+   "choice_column": 2,
+   "coarse": null,
+   "fine": [
+    8,
+    6,
+    4,
+    3
+   ]
+  },
+  {
+   "nominal_diameter": 245,
+   "choice_column": 3,
+   "coarse": null,
+   "fine": [
+    6,
+    4,
+    3
+   ]
+  },
+  {
+   "nominal_diameter": 250,
+   "choice_column": 1,
+   "coarse": null,
+   "fine": [
+    8,
+    6,
+    4,
+    3
+   ]
+  },
+  {
+   "nominal_diameter": 255,
+   "choice_column": 3,
+   "coarse": null,
+   "fine": [
+    6,
+    4
+   ]
+  },
+  {
+   "nominal_diameter": 260,
+   "choice_column": 2,
+   "coarse": null,
+   "fine": [
+    8,
+    6,
+    4
+   ]
+  },
+  {
+   "nominal_diameter": 265,
+   "choice_column": 3,
+   "coarse": null,
+   "fine": [
+    6,
+    4
+   ]
+  },
+  {
+   "nominal_diameter": 270,
+   "choice_column": 3,
+   "coarse": null,
+   "fine": [
+    8,
+    6,
+    4
+   ]
+  },
+  {
+   "nominal_diameter": 275,
+   "choice_column": 3,
+   "coarse": null,
+   "fine": [
+    6,
+    4
+   ]
+  },
+  {
+   "nominal_diameter": 280,
+   "choice_column": 1,
+   "coarse": null,
+   "fine": [
+    8,
+    6,
+    4
+   ]
+  },
+  {
+   "nominal_diameter": 285,
+   "choice_column": 3,
+   "coarse": null,
+   "fine": [
+    6,
+    4
+   ]
+  },
+  {
+   "nominal_diameter": 290,
+   "choice_column": 3,
+   "coarse": null,
+   "fine": [
+    8,
+    6,
+    4
+   ]
+  },
+  {
+   "nominal_diameter": 295,
+   "choice_column": 3,
+   "coarse": null,
+   "fine": [
+    6,
+    4
+   ]
+  },
+  {
+   "nominal_diameter": 300,
+   "choice_column": 2,
+   "coarse": null,
+   "fine": [
+    8,
+    6,
+    4
+   ]
+  }
+ ],
+ "table1_max_nominal_diameter_for_finer_pitches": {
+  "pitch": [
+   0.5,
+   0.75,
+   1,
+   1.5,
+   2,
+   3
+  ],
+  "max_nominal_diameter": [
+   22,
+   33,
+   80,
+   150,
+   200,
+   300
+  ],
+  "text": "Clause 5.4: if threads finer than those in table 2 are necessary, only pitches 3; 2; 1,5; 1; 0,75; 0,5; 0,35; 0,25; 0,2 mm shall be used; diameters larger than those in table 1 should generally not be used with the pitches indicated."
+ },
+ "notes": [
+  "Clause 5.1: choose diameters in column 1 for preference, then column 2, then column 3. Diameter 35 mm and pitch 1,25 mm of diameter 14 mm only for the special cases in the footnotes. Pitches in parentheses are to be avoided as far as possible.",
+  "Clause 5.2: 'coarse' and 'fine' carry no concept of quality; coarse pitches are the largest metric pitches in current practice.",
+  "Footnote a: only for spark plugs for engines. Footnote b: only for locking nuts for bearings.",
+  "Coarse is null where no coarse pitch is printed (e.g. 5,5 and diameters >= 70 except where listed).",
+  "Fine pitch column headers on page 3: 3, 2, 1,5, 1,25, 1, 0,75, 0,5, 0,35, 0,25, 0,2; on pages 4-5: 8, 6, 4, 3, 2, 1,5."
+ ],
+ "uncertain": [
+  {
+   "where": "row alignment of diameter 42 (page 4)",
+   "reading": "42 is on the line with coarse 4,5 and fine 4, 3, 2, 1,5; 40 has fine 3, 2, 1,5 only",
+   "reason": "the '42' label is printed slightly above the coarse 4,5 line, between the 40 and 4,5 lines"
+  },
+  {
+   "where": "diameter 75 (page 4)",
+   "reading": "75",
+   "reason": "printed '7̧5' with a mark under the 5"
+  }
+ ]
+}

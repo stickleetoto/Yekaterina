@@ -1,0 +1,1538 @@
+{
+ "table_id": "thread_td2",
+ "standard": "IS 14962 (Part 1) : 2001",
+ "edition": "2001 (identical adoption of ISO 965-1:1998)",
+ "iso_equivalent": "ISO 965-1:1998",
+ "source_url": "https://archive.org/download/gov.in.is.14962.1.2001/is.14962.1.2001.pdf (Public.Resource.Org mirror; listed in https://law.resource.org/pub/in/bis/manifest.pgd.20.html)",
+ "source_file": "src_pdfs_B/is.14962.1.2001.pdf",
+ "table_number": "Table 5 - Pitch diameter tolerance of internal thread (TD2); Table 6 - Pitch diameter tolerance of external thread (Td2)",
+ "pages": "Table 5: printed page 12 (PDF page 17); Table 6: printed page 13 (PDF page 18)",
+ "units": "basic major diameter and pitch in mm; tolerances in um",
+ "rounding_note": "As printed; '—' = null.",
+ "size_step_convention": "basic major diameter: over lower up to and including upper",
+ "columns": [
+  "table",
+  "basic_major_diameter",
+  "pitch_mm",
+  "grade_3",
+  "grade_4",
+  "grade_5",
+  "grade_6",
+  "grade_7",
+  "grade_8",
+  "grade_9",
+  "note"
+ ],
+ "rows": [
+  {
+   "table": "TD2_internal",
+   "basic_major_diameter": [
+    0.99,
+    1.4
+   ],
+   "pitch_mm": 0.2,
+   "grade_3": null,
+   "grade_4": 40,
+   "grade_5": null,
+   "grade_6": null,
+   "grade_7": null,
+   "grade_8": null,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "TD2_internal",
+   "basic_major_diameter": [
+    0.99,
+    1.4
+   ],
+   "pitch_mm": 0.25,
+   "grade_3": null,
+   "grade_4": 45,
+   "grade_5": 56,
+   "grade_6": null,
+   "grade_7": null,
+   "grade_8": null,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "TD2_internal",
+   "basic_major_diameter": [
+    0.99,
+    1.4
+   ],
+   "pitch_mm": 0.3,
+   "grade_3": null,
+   "grade_4": 48,
+   "grade_5": 60,
+   "grade_6": 75,
+   "grade_7": null,
+   "grade_8": null,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "TD2_internal",
+   "basic_major_diameter": [
+    1.4,
+    2.8
+   ],
+   "pitch_mm": 0.2,
+   "grade_3": null,
+   "grade_4": 42,
+   "grade_5": null,
+   "grade_6": null,
+   "grade_7": null,
+   "grade_8": null,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "TD2_internal",
+   "basic_major_diameter": [
+    1.4,
+    2.8
+   ],
+   "pitch_mm": 0.25,
+   "grade_3": null,
+   "grade_4": 48,
+   "grade_5": 60,
+   "grade_6": null,
+   "grade_7": null,
+   "grade_8": null,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "TD2_internal",
+   "basic_major_diameter": [
+    1.4,
+    2.8
+   ],
+   "pitch_mm": 0.35,
+   "grade_3": null,
+   "grade_4": 53,
+   "grade_5": 67,
+   "grade_6": 85,
+   "grade_7": null,
+   "grade_8": null,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "TD2_internal",
+   "basic_major_diameter": [
+    1.4,
+    2.8
+   ],
+   "pitch_mm": 0.4,
+   "grade_3": null,
+   "grade_4": 56,
+   "grade_5": 71,
+   "grade_6": 90,
+   "grade_7": null,
+   "grade_8": null,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "TD2_internal",
+   "basic_major_diameter": [
+    1.4,
+    2.8
+   ],
+   "pitch_mm": 0.45,
+   "grade_3": null,
+   "grade_4": 60,
+   "grade_5": 75,
+   "grade_6": 95,
+   "grade_7": null,
+   "grade_8": null,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "TD2_internal",
+   "basic_major_diameter": [
+    2.8,
+    5.6
+   ],
+   "pitch_mm": 0.35,
+   "grade_3": null,
+   "grade_4": 56,
+   "grade_5": 71,
+   "grade_6": 90,
+   "grade_7": null,
+   "grade_8": null,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "TD2_internal",
+   "basic_major_diameter": [
+    2.8,
+    5.6
+   ],
+   "pitch_mm": 0.5,
+   "grade_3": null,
+   "grade_4": 63,
+   "grade_5": 80,
+   "grade_6": 100,
+   "grade_7": 125,
+   "grade_8": null,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "TD2_internal",
+   "basic_major_diameter": [
+    2.8,
+    5.6
+   ],
+   "pitch_mm": 0.6,
+   "grade_3": null,
+   "grade_4": 71,
+   "grade_5": 90,
+   "grade_6": 112,
+   "grade_7": 140,
+   "grade_8": null,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "TD2_internal",
+   "basic_major_diameter": [
+    2.8,
+    5.6
+   ],
+   "pitch_mm": 0.7,
+   "grade_3": null,
+   "grade_4": 75,
+   "grade_5": 95,
+   "grade_6": 118,
+   "grade_7": 150,
+   "grade_8": null,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "TD2_internal",
+   "basic_major_diameter": [
+    2.8,
+    5.6
+   ],
+   "pitch_mm": 0.75,
+   "grade_3": null,
+   "grade_4": 75,
+   "grade_5": 95,
+   "grade_6": 118,
+   "grade_7": 150,
+   "grade_8": null,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "TD2_internal",
+   "basic_major_diameter": [
+    2.8,
+    5.6
+   ],
+   "pitch_mm": 0.8,
+   "grade_3": null,
+   "grade_4": 80,
+   "grade_5": 100,
+   "grade_6": 125,
+   "grade_7": 160,
+   "grade_8": 200,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "TD2_internal",
+   "basic_major_diameter": [
+    5.6,
+    11.2
+   ],
+   "pitch_mm": 0.75,
+   "grade_3": null,
+   "grade_4": 85,
+   "grade_5": 106,
+   "grade_6": 132,
+   "grade_7": 170,
+   "grade_8": null,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "TD2_internal",
+   "basic_major_diameter": [
+    5.6,
+    11.2
+   ],
+   "pitch_mm": 1,
+   "grade_3": null,
+   "grade_4": 95,
+   "grade_5": 118,
+   "grade_6": 150,
+   "grade_7": 190,
+   "grade_8": 236,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "TD2_internal",
+   "basic_major_diameter": [
+    5.6,
+    11.2
+   ],
+   "pitch_mm": 1.25,
+   "grade_3": null,
+   "grade_4": 100,
+   "grade_5": 125,
+   "grade_6": 160,
+   "grade_7": 200,
+   "grade_8": 250,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "TD2_internal",
+   "basic_major_diameter": [
+    5.6,
+    11.2
+   ],
+   "pitch_mm": 1.5,
+   "grade_3": null,
+   "grade_4": 112,
+   "grade_5": 140,
+   "grade_6": 180,
+   "grade_7": 224,
+   "grade_8": 280,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "TD2_internal",
+   "basic_major_diameter": [
+    11.2,
+    22.4
+   ],
+   "pitch_mm": 1,
+   "grade_3": null,
+   "grade_4": 100,
+   "grade_5": 125,
+   "grade_6": 160,
+   "grade_7": 200,
+   "grade_8": 250,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "TD2_internal",
+   "basic_major_diameter": [
+    11.2,
+    22.4
+   ],
+   "pitch_mm": 1.25,
+   "grade_3": null,
+   "grade_4": 112,
+   "grade_5": 140,
+   "grade_6": 180,
+   "grade_7": 224,
+   "grade_8": 280,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "TD2_internal",
+   "basic_major_diameter": [
+    11.2,
+    22.4
+   ],
+   "pitch_mm": 1.5,
+   "grade_3": null,
+   "grade_4": 118,
+   "grade_5": 150,
+   "grade_6": 190,
+   "grade_7": 236,
+   "grade_8": 300,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "TD2_internal",
+   "basic_major_diameter": [
+    11.2,
+    22.4
+   ],
+   "pitch_mm": 1.75,
+   "grade_3": null,
+   "grade_4": 125,
+   "grade_5": 160,
+   "grade_6": 200,
+   "grade_7": 250,
+   "grade_8": 315,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "TD2_internal",
+   "basic_major_diameter": [
+    11.2,
+    22.4
+   ],
+   "pitch_mm": 2,
+   "grade_3": null,
+   "grade_4": 132,
+   "grade_5": 170,
+   "grade_6": 212,
+   "grade_7": 265,
+   "grade_8": 335,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "TD2_internal",
+   "basic_major_diameter": [
+    11.2,
+    22.4
+   ],
+   "pitch_mm": 2.5,
+   "grade_3": null,
+   "grade_4": 140,
+   "grade_5": 180,
+   "grade_6": 224,
+   "grade_7": 280,
+   "grade_8": 355,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "TD2_internal",
+   "basic_major_diameter": [
+    22.4,
+    45
+   ],
+   "pitch_mm": 1,
+   "grade_3": null,
+   "grade_4": 106,
+   "grade_5": 132,
+   "grade_6": 170,
+   "grade_7": 212,
+   "grade_8": null,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "TD2_internal",
+   "basic_major_diameter": [
+    22.4,
+    45
+   ],
+   "pitch_mm": 1.5,
+   "grade_3": null,
+   "grade_4": 125,
+   "grade_5": 160,
+   "grade_6": 200,
+   "grade_7": 250,
+   "grade_8": 315,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "TD2_internal",
+   "basic_major_diameter": [
+    22.4,
+    45
+   ],
+   "pitch_mm": 2,
+   "grade_3": null,
+   "grade_4": 140,
+   "grade_5": 180,
+   "grade_6": 224,
+   "grade_7": 280,
+   "grade_8": 355,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "TD2_internal",
+   "basic_major_diameter": [
+    22.4,
+    45
+   ],
+   "pitch_mm": 3,
+   "grade_3": null,
+   "grade_4": 170,
+   "grade_5": 212,
+   "grade_6": 265,
+   "grade_7": 335,
+   "grade_8": 425,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "TD2_internal",
+   "basic_major_diameter": [
+    22.4,
+    45
+   ],
+   "pitch_mm": 3.5,
+   "grade_3": null,
+   "grade_4": 180,
+   "grade_5": 224,
+   "grade_6": 280,
+   "grade_7": 355,
+   "grade_8": 450,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "TD2_internal",
+   "basic_major_diameter": [
+    22.4,
+    45
+   ],
+   "pitch_mm": 4,
+   "grade_3": null,
+   "grade_4": 190,
+   "grade_5": 236,
+   "grade_6": 300,
+   "grade_7": 375,
+   "grade_8": 475,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "TD2_internal",
+   "basic_major_diameter": [
+    22.4,
+    45
+   ],
+   "pitch_mm": 4.5,
+   "grade_3": null,
+   "grade_4": 200,
+   "grade_5": 250,
+   "grade_6": 315,
+   "grade_7": 400,
+   "grade_8": 500,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "TD2_internal",
+   "basic_major_diameter": [
+    45,
+    90
+   ],
+   "pitch_mm": 1.5,
+   "grade_3": null,
+   "grade_4": 132,
+   "grade_5": 170,
+   "grade_6": 212,
+   "grade_7": 265,
+   "grade_8": 335,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "TD2_internal",
+   "basic_major_diameter": [
+    45,
+    90
+   ],
+   "pitch_mm": 2,
+   "grade_3": null,
+   "grade_4": 150,
+   "grade_5": 190,
+   "grade_6": 236,
+   "grade_7": 300,
+   "grade_8": 375,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "TD2_internal",
+   "basic_major_diameter": [
+    45,
+    90
+   ],
+   "pitch_mm": 3,
+   "grade_3": null,
+   "grade_4": 180,
+   "grade_5": 224,
+   "grade_6": 280,
+   "grade_7": 355,
+   "grade_8": 450,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "TD2_internal",
+   "basic_major_diameter": [
+    45,
+    90
+   ],
+   "pitch_mm": 4,
+   "grade_3": null,
+   "grade_4": 200,
+   "grade_5": 250,
+   "grade_6": 315,
+   "grade_7": 400,
+   "grade_8": 500,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "TD2_internal",
+   "basic_major_diameter": [
+    45,
+    90
+   ],
+   "pitch_mm": 5,
+   "grade_3": null,
+   "grade_4": 212,
+   "grade_5": 265,
+   "grade_6": 335,
+   "grade_7": 425,
+   "grade_8": 530,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "TD2_internal",
+   "basic_major_diameter": [
+    45,
+    90
+   ],
+   "pitch_mm": 5.5,
+   "grade_3": null,
+   "grade_4": 224,
+   "grade_5": 280,
+   "grade_6": 355,
+   "grade_7": 450,
+   "grade_8": 560,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "TD2_internal",
+   "basic_major_diameter": [
+    45,
+    90
+   ],
+   "pitch_mm": 6,
+   "grade_3": null,
+   "grade_4": 236,
+   "grade_5": 300,
+   "grade_6": 375,
+   "grade_7": 475,
+   "grade_8": 600,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "TD2_internal",
+   "basic_major_diameter": [
+    90,
+    180
+   ],
+   "pitch_mm": 2,
+   "grade_3": null,
+   "grade_4": 160,
+   "grade_5": 200,
+   "grade_6": 250,
+   "grade_7": 315,
+   "grade_8": 400,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "TD2_internal",
+   "basic_major_diameter": [
+    90,
+    180
+   ],
+   "pitch_mm": 3,
+   "grade_3": null,
+   "grade_4": 190,
+   "grade_5": 236,
+   "grade_6": 300,
+   "grade_7": 375,
+   "grade_8": 475,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "TD2_internal",
+   "basic_major_diameter": [
+    90,
+    180
+   ],
+   "pitch_mm": 4,
+   "grade_3": null,
+   "grade_4": 212,
+   "grade_5": 265,
+   "grade_6": 335,
+   "grade_7": 425,
+   "grade_8": 530,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "TD2_internal",
+   "basic_major_diameter": [
+    90,
+    180
+   ],
+   "pitch_mm": 6,
+   "grade_3": null,
+   "grade_4": 250,
+   "grade_5": 315,
+   "grade_6": 400,
+   "grade_7": 500,
+   "grade_8": 630,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "TD2_internal",
+   "basic_major_diameter": [
+    90,
+    180
+   ],
+   "pitch_mm": 8,
+   "grade_3": null,
+   "grade_4": 280,
+   "grade_5": 355,
+   "grade_6": 450,
+   "grade_7": 560,
+   "grade_8": 710,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "TD2_internal",
+   "basic_major_diameter": [
+    180,
+    355
+   ],
+   "pitch_mm": 3,
+   "grade_3": null,
+   "grade_4": 212,
+   "grade_5": 265,
+   "grade_6": 335,
+   "grade_7": 425,
+   "grade_8": 530,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "TD2_internal",
+   "basic_major_diameter": [
+    180,
+    355
+   ],
+   "pitch_mm": 4,
+   "grade_3": null,
+   "grade_4": 236,
+   "grade_5": 300,
+   "grade_6": 375,
+   "grade_7": 475,
+   "grade_8": 600,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "TD2_internal",
+   "basic_major_diameter": [
+    180,
+    355
+   ],
+   "pitch_mm": 6,
+   "grade_3": null,
+   "grade_4": 265,
+   "grade_5": 335,
+   "grade_6": 425,
+   "grade_7": 530,
+   "grade_8": 670,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "TD2_internal",
+   "basic_major_diameter": [
+    180,
+    355
+   ],
+   "pitch_mm": 8,
+   "grade_3": null,
+   "grade_4": 300,
+   "grade_5": 375,
+   "grade_6": 475,
+   "grade_7": 600,
+   "grade_8": 750,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "Td2_external",
+   "basic_major_diameter": [
+    0.99,
+    1.4
+   ],
+   "pitch_mm": 0.2,
+   "grade_3": 24,
+   "grade_4": 30,
+   "grade_5": 38,
+   "grade_6": 48,
+   "grade_7": null,
+   "grade_8": null,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "Td2_external",
+   "basic_major_diameter": [
+    0.99,
+    1.4
+   ],
+   "pitch_mm": 0.25,
+   "grade_3": 26,
+   "grade_4": 34,
+   "grade_5": 42,
+   "grade_6": 53,
+   "grade_7": null,
+   "grade_8": null,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "Td2_external",
+   "basic_major_diameter": [
+    0.99,
+    1.4
+   ],
+   "pitch_mm": 0.3,
+   "grade_3": 28,
+   "grade_4": 36,
+   "grade_5": 45,
+   "grade_6": 56,
+   "grade_7": null,
+   "grade_8": null,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "Td2_external",
+   "basic_major_diameter": [
+    1.4,
+    2.8
+   ],
+   "pitch_mm": 0.2,
+   "grade_3": 25,
+   "grade_4": 32,
+   "grade_5": 40,
+   "grade_6": 50,
+   "grade_7": null,
+   "grade_8": null,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "Td2_external",
+   "basic_major_diameter": [
+    1.4,
+    2.8
+   ],
+   "pitch_mm": 0.25,
+   "grade_3": 28,
+   "grade_4": 36,
+   "grade_5": 45,
+   "grade_6": 56,
+   "grade_7": null,
+   "grade_8": null,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "Td2_external",
+   "basic_major_diameter": [
+    1.4,
+    2.8
+   ],
+   "pitch_mm": 0.35,
+   "grade_3": 32,
+   "grade_4": 40,
+   "grade_5": 50,
+   "grade_6": 63,
+   "grade_7": 80,
+   "grade_8": null,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "Td2_external",
+   "basic_major_diameter": [
+    1.4,
+    2.8
+   ],
+   "pitch_mm": 0.4,
+   "grade_3": 34,
+   "grade_4": 42,
+   "grade_5": 53,
+   "grade_6": 67,
+   "grade_7": 85,
+   "grade_8": null,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "Td2_external",
+   "basic_major_diameter": [
+    1.4,
+    2.8
+   ],
+   "pitch_mm": 0.45,
+   "grade_3": 36,
+   "grade_4": 45,
+   "grade_5": 56,
+   "grade_6": 71,
+   "grade_7": 90,
+   "grade_8": null,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "Td2_external",
+   "basic_major_diameter": [
+    2.8,
+    5.6
+   ],
+   "pitch_mm": 0.35,
+   "grade_3": 34,
+   "grade_4": 42,
+   "grade_5": 53,
+   "grade_6": 67,
+   "grade_7": 85,
+   "grade_8": null,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "Td2_external",
+   "basic_major_diameter": [
+    2.8,
+    5.6
+   ],
+   "pitch_mm": 0.5,
+   "grade_3": 38,
+   "grade_4": 48,
+   "grade_5": 60,
+   "grade_6": 75,
+   "grade_7": 95,
+   "grade_8": null,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "Td2_external",
+   "basic_major_diameter": [
+    2.8,
+    5.6
+   ],
+   "pitch_mm": 0.6,
+   "grade_3": 42,
+   "grade_4": 53,
+   "grade_5": 67,
+   "grade_6": 85,
+   "grade_7": 106,
+   "grade_8": null,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "Td2_external",
+   "basic_major_diameter": [
+    2.8,
+    5.6
+   ],
+   "pitch_mm": 0.7,
+   "grade_3": 45,
+   "grade_4": 56,
+   "grade_5": 71,
+   "grade_6": 90,
+   "grade_7": 112,
+   "grade_8": null,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "Td2_external",
+   "basic_major_diameter": [
+    2.8,
+    5.6
+   ],
+   "pitch_mm": 0.75,
+   "grade_3": 45,
+   "grade_4": 56,
+   "grade_5": 71,
+   "grade_6": 90,
+   "grade_7": 112,
+   "grade_8": null,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "Td2_external",
+   "basic_major_diameter": [
+    2.8,
+    5.6
+   ],
+   "pitch_mm": 0.8,
+   "grade_3": 48,
+   "grade_4": 60,
+   "grade_5": 75,
+   "grade_6": 95,
+   "grade_7": 118,
+   "grade_8": 150,
+   "grade_9": 190,
+   "note": null
+  },
+  {
+   "table": "Td2_external",
+   "basic_major_diameter": [
+    5.6,
+    11.2
+   ],
+   "pitch_mm": 0.75,
+   "grade_3": 50,
+   "grade_4": 63,
+   "grade_5": 80,
+   "grade_6": 100,
+   "grade_7": 125,
+   "grade_8": null,
+   "grade_9": null,
+   "note": null
+  },
+  {
+   "table": "Td2_external",
+   "basic_major_diameter": [
+    5.6,
+    11.2
+   ],
+   "pitch_mm": 1,
+   "grade_3": 56,
+   "grade_4": 71,
+   "grade_5": 90,
+   "grade_6": 112,
+   "grade_7": 140,
+   "grade_8": 180,
+   "grade_9": 224,
+   "note": null
+  },
+  {
+   "table": "Td2_external",
+   "basic_major_diameter": [
+    5.6,
+    11.2
+   ],
+   "pitch_mm": 1.25,
+   "grade_3": 60,
+   "grade_4": 75,
+   "grade_5": 95,
+   "grade_6": 118,
+   "grade_7": 150,
+   "grade_8": 190,
+   "grade_9": 236,
+   "note": null
+  },
+  {
+   "table": "Td2_external",
+   "basic_major_diameter": [
+    5.6,
+    11.2
+   ],
+   "pitch_mm": 1.5,
+   "grade_3": 67,
+   "grade_4": 85,
+   "grade_5": 106,
+   "grade_6": 132,
+   "grade_7": 170,
+   "grade_8": 212,
+   "grade_9": 265,
+   "note": null
+  },
+  {
+   "table": "Td2_external",
+   "basic_major_diameter": [
+    11.2,
+    22.4
+   ],
+   "pitch_mm": 1,
+   "grade_3": 60,
+   "grade_4": 75,
+   "grade_5": 95,
+   "grade_6": 118,
+   "grade_7": 150,
+   "grade_8": 190,
+   "grade_9": 236,
+   "note": null
+  },
+  {
+   "table": "Td2_external",
+   "basic_major_diameter": [
+    11.2,
+    22.4
+   ],
+   "pitch_mm": 1.25,
+   "grade_3": 67,
+   "grade_4": 85,
+   "grade_5": 106,
+   "grade_6": 132,
+   "grade_7": 170,
+   "grade_8": 212,
+   "grade_9": 265,
+   "note": null
+  },
+  {
+   "table": "Td2_external",
+   "basic_major_diameter": [
+    11.2,
+    22.4
+   ],
+   "pitch_mm": 1.5,
+   "grade_3": 71,
+   "grade_4": 90,
+   "grade_5": 112,
+   "grade_6": 140,
+   "grade_7": 180,
+   "grade_8": 224,
+   "grade_9": 280,
+   "note": null
+  },
+  {
+   "table": "Td2_external",
+   "basic_major_diameter": [
+    11.2,
+    22.4
+   ],
+   "pitch_mm": 1.75,
+   "grade_3": 75,
+   "grade_4": 95,
+   "grade_5": 118,
+   "grade_6": 150,
+   "grade_7": 190,
+   "grade_8": 236,
+   "grade_9": 300,
+   "note": null
+  },
+  {
+   "table": "Td2_external",
+   "basic_major_diameter": [
+    11.2,
+    22.4
+   ],
+   "pitch_mm": 2,
+   "grade_3": 80,
+   "grade_4": 100,
+   "grade_5": 125,
+   "grade_6": 160,
+   "grade_7": 200,
+   "grade_8": 250,
+   "grade_9": 315,
+   "note": null
+  },
+  {
+   "table": "Td2_external",
+   "basic_major_diameter": [
+    11.2,
+    22.4
+   ],
+   "pitch_mm": 2.5,
+   "grade_3": 85,
+   "grade_4": 106,
+   "grade_5": 132,
+   "grade_6": 170,
+   "grade_7": 212,
+   "grade_8": 265,
+   "grade_9": 335,
+   "note": null
+  },
+  {
+   "table": "Td2_external",
+   "basic_major_diameter": [
+    22.4,
+    45
+   ],
+   "pitch_mm": 1,
+   "grade_3": 63,
+   "grade_4": 80,
+   "grade_5": 100,
+   "grade_6": 125,
+   "grade_7": 160,
+   "grade_8": 200,
+   "grade_9": 250,
+   "note": null
+  },
+  {
+   "table": "Td2_external",
+   "basic_major_diameter": [
+    22.4,
+    45
+   ],
+   "pitch_mm": 1.5,
+   "grade_3": 75,
+   "grade_4": 95,
+   "grade_5": 118,
+   "grade_6": 150,
+   "grade_7": 190,
+   "grade_8": 236,
+   "grade_9": 300,
+   "note": null
+  },
+  {
+   "table": "Td2_external",
+   "basic_major_diameter": [
+    22.4,
+    45
+   ],
+   "pitch_mm": 2,
+   "grade_3": 85,
+   "grade_4": 106,
+   "grade_5": 132,
+   "grade_6": 170,
+   "grade_7": 212,
+   "grade_8": 265,
+   "grade_9": 335,
+   "note": null
+  },
+  {
+   "table": "Td2_external",
+   "basic_major_diameter": [
+    22.4,
+    45
+   ],
+   "pitch_mm": 3,
+   "grade_3": 100,
+   "grade_4": 125,
+   "grade_5": 160,
+   "grade_6": 200,
+   "grade_7": 250,
+   "grade_8": 315,
+   "grade_9": 400,
+   "note": null
+  },
+  {
+   "table": "Td2_external",
+   "basic_major_diameter": [
+    22.4,
+    45
+   ],
+   "pitch_mm": 3.5,
+   "grade_3": 106,
+   "grade_4": 132,
+   "grade_5": 170,
+   "grade_6": 212,
+   "grade_7": 265,
+   "grade_8": 335,
+   "grade_9": 425,
+   "note": null
+  },
+  {
+   "table": "Td2_external",
+   "basic_major_diameter": [
+    22.4,
+    45
+   ],
+   "pitch_mm": 4,
+   "grade_3": 112,
+   "grade_4": 140,
+   "grade_5": 180,
+   "grade_6": 224,
+   "grade_7": 280,
+   "grade_8": 355,
+   "grade_9": 450,
+   "note": null
+  },
+  {
+   "table": "Td2_external",
+   "basic_major_diameter": [
+    22.4,
+    45
+   ],
+   "pitch_mm": 4.5,
+   "grade_3": 118,
+   "grade_4": 150,
+   "grade_5": 190,
+   "grade_6": 236,
+   "grade_7": 300,
+   "grade_8": 375,
+   "grade_9": 475,
+   "note": null
+  },
+  {
+   "table": "Td2_external",
+   "basic_major_diameter": [
+    45,
+    90
+   ],
+   "pitch_mm": 1.5,
+   "grade_3": 80,
+   "grade_4": 100,
+   "grade_5": 125,
+   "grade_6": 160,
+   "grade_7": 200,
+   "grade_8": 250,
+   "grade_9": 315,
+   "note": null
+  },
+  {
+   "table": "Td2_external",
+   "basic_major_diameter": [
+    45,
+    90
+   ],
+   "pitch_mm": 2,
+   "grade_3": 90,
+   "grade_4": 112,
+   "grade_5": 140,
+   "grade_6": 180,
+   "grade_7": 224,
+   "grade_8": 280,
+   "grade_9": 355,
+   "note": null
+  },
+  {
+   "table": "Td2_external",
+   "basic_major_diameter": [
+    45,
+    90
+   ],
+   "pitch_mm": 3,
+   "grade_3": 106,
+   "grade_4": 132,
+   "grade_5": 170,
+   "grade_6": 212,
+   "grade_7": 265,
+   "grade_8": 335,
+   "grade_9": 425,
+   "note": null
+  },
+  {
+   "table": "Td2_external",
+   "basic_major_diameter": [
+    45,
+    90
+   ],
+   "pitch_mm": 4,
+   "grade_3": 118,
+   "grade_4": 150,
+   "grade_5": 190,
+   "grade_6": 236,
+   "grade_7": 300,
+   "grade_8": 375,
+   "grade_9": 475,
+   "note": null
+  },
+  {
+   "table": "Td2_external",
+   "basic_major_diameter": [
+    45,
+    90
+   ],
+   "pitch_mm": 5,
+   "grade_3": 125,
+   "grade_4": 160,
+   "grade_5": 200,
+   "grade_6": 250,
+   "grade_7": 315,
+   "grade_8": 400,
+   "grade_9": 500,
+   "note": null
+  },
+  {
+   "table": "Td2_external",
+   "basic_major_diameter": [
+    45,
+    90
+   ],
+   "pitch_mm": 5.5,
+   "grade_3": 132,
+   "grade_4": 170,
+   "grade_5": 212,
+   "grade_6": 265,
+   "grade_7": 335,
+   "grade_8": 425,
+   "grade_9": 530,
+   "note": null
+  },
+  {
+   "table": "Td2_external",
+   "basic_major_diameter": [
+    45,
+    90
+   ],
+   "pitch_mm": 6,
+   "grade_3": 140,
+   "grade_4": 180,
+   "grade_5": 224,
+   "grade_6": 280,
+   "grade_7": 355,
+   "grade_8": 450,
+   "grade_9": 560,
+   "note": null
+  },
+  {
+   "table": "Td2_external",
+   "basic_major_diameter": [
+    90,
+    180
+   ],
+   "pitch_mm": 2,
+   "grade_3": 95,
+   "grade_4": 118,
+   "grade_5": 150,
+   "grade_6": 190,
+   "grade_7": 236,
+   "grade_8": 300,
+   "grade_9": 375,
+   "note": null
+  },
+  {
+   "table": "Td2_external",
+   "basic_major_diameter": [
+    90,
+    180
+   ],
+   "pitch_mm": 3,
+   "grade_3": 112,
+   "grade_4": 140,
+   "grade_5": 180,
+   "grade_6": 224,
+   "grade_7": 280,
+   "grade_8": 355,
+   "grade_9": 450,
+   "note": null
+  },
+  {
+   "table": "Td2_external",
+   "basic_major_diameter": [
+    90,
+    180
+   ],
+   "pitch_mm": 4,
+   "grade_3": 125,
+   "grade_4": 160,
+   "grade_5": 200,
+   "grade_6": 250,
+   "grade_7": 315,
+   "grade_8": 400,
+   "grade_9": 500,
+   "note": null
+  },
+  {
+   "table": "Td2_external",
+   "basic_major_diameter": [
+    90,
+    180
+   ],
+   "pitch_mm": 6,
+   "grade_3": 150,
+   "grade_4": 190,
+   "grade_5": 236,
+   "grade_6": 300,
+   "grade_7": 375,
+   "grade_8": 475,
+   "grade_9": 600,
+   "note": null
+  },
+  {
+   "table": "Td2_external",
+   "basic_major_diameter": [
+    90,
+    180
+   ],
+   "pitch_mm": 8,
+   "grade_3": 170,
+   "grade_4": 212,
+   "grade_5": 265,
+   "grade_6": 335,
+   "grade_7": 425,
+   "grade_8": 530,
+   "grade_9": 670,
+   "note": null
+  },
+  {
+   "table": "Td2_external",
+   "basic_major_diameter": [
+    180,
+    355
+   ],
+   "pitch_mm": 3,
+   "grade_3": 125,
+   "grade_4": 160,
+   "grade_5": 200,
+   "grade_6": 250,
+   "grade_7": 315,
+   "grade_8": 400,
+   "grade_9": 500,
+   "note": null
+  },
+  {
+   "table": "Td2_external",
+   "basic_major_diameter": [
+    180,
+    355
+   ],
+   "pitch_mm": 4,
+   "grade_3": 140,
+   "grade_4": 180,
+   "grade_5": 224,
+   "grade_6": 280,
+   "grade_7": 355,
+   "grade_8": 450,
+   "grade_9": 560,
+   "note": null
+  },
+  {
+   "table": "Td2_external",
+   "basic_major_diameter": [
+    180,
+    355
+   ],
+   "pitch_mm": 6,
+   "grade_3": 160,
+   "grade_4": 200,
+   "grade_5": 250,
+   "grade_6": 315,
+   "grade_7": 400,
+   "grade_8": 500,
+   "grade_9": 630,
+   "note": null
+  },
+  {
+   "table": "Td2_external",
+   "basic_major_diameter": [
+    180,
+    355
+   ],
+   "pitch_mm": 8,
+   "grade_3": 180,
+   "grade_4": 224,
+   "grade_5": 280,
+   "grade_6": 355,
+   "grade_7": 450,
+   "grade_8": 560,
+   "grade_9": 710,
+   "note": null
+  }
+ ],
+ "notes": [
+  "Rows with table='TD2_internal' are Table 5 (grades 4..8; grades 3 and 9 not defined -> null). Rows with table='Td2_external' are Table 6 (grades 3..9).",
+  "Clause 10: TD2 has five tolerance grades 4,5,6,7,8; Td2 has seven tolerance grades 3,4,5,6,7,8,9.",
+  "Both tables are combined in this one file because the requested id list has only thread_td2 for pitch-diameter tolerances; thread_d2.json (if present) holds ISO 724 basic pitch diameters instead."
+ ],
+ "uncertain": []
+}

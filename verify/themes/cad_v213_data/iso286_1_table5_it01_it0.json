@@ -1,0 +1,132 @@
+{
+ "table_id": "iso286_1_table5_it01_it0",
+ "standard": "IS 919 (Part 1) : 1993",
+ "edition": "1993 (identical with ISO 286-1:1988)",
+ "iso_equivalent": "ISO 286-1:1988",
+ "source_url": "https://law.resource.org/pub/in/bis/S01/is.919.1.1993.pdf",
+ "source_file": "src_pdfs_A/is.919.1.1993.pdf",
+ "table_number": "Annex A, Table 5 - Numerical values for standard tolerances in grades IT01 and IT0",
+ "pages": "printed page 18 (PDF page 23)",
+ "units": {
+  "values": "micrometre",
+  "size": "mm"
+ },
+ "rounding_note": "As printed (decimal commas converted to points).",
+ "size_step_convention": "over lower up to and including upper; first step printed '- to 3' (recorded [0,3])",
+ "columns": [
+  "size",
+  "IT01",
+  "IT0"
+ ],
+ "rows": [
+  {
+   "size": [
+    0,
+    3
+   ],
+   "IT01": 0.3,
+   "IT0": 0.5
+  },
+  {
+   "size": [
+    3,
+    6
+   ],
+   "IT01": 0.4,
+   "IT0": 0.6
+  },
+  {
+   "size": [
+    6,
+    10
+   ],
+   "IT01": 0.4,
+   "IT0": 0.6
+  },
+  {
+   "size": [
+    10,
+    18
+   ],
+   "IT01": 0.5,
+   "IT0": 0.8
+  },
+  {
+   "size": [
+    18,
+    30
+   ],
+   "IT01": 0.6,
+   "IT0": 1
+  },
+  {
+   "size": [
+    30,
+    50
+   ],
+   "IT01": 0.6,
+   "IT0": 1
+  },
+  {
+   "size": [
+    50,
+    80
+   ],
+   "IT01": 0.8,
+   "IT0": 1.2
+  },
+  {
+   "size": [
+    80,
+    120
+   ],
+   "IT01": 1,
+   "IT0": 1.5
+  },
+  {
+   "size": [
+    120,
+    180
+   ],
+   "IT01": 1.2,
+   "IT0": 2
+  },
+  {
+   "size": [
+    180,
+    250
+   ],
+   "IT01": 2,
+   "IT0": 3
+  },
+  {
+   "size": [
+    250,
+    315
+   ],
+   "IT01": 2.5,
+   "IT0": 4
+  },
+  {
+   "size": [
+    315,
+    400
+   ],
+   "IT01": 3,
+   "IT0": 5
+  },
+  {
+   "size": [
+    400,
+    500
+   ],
+   "IT01": 4,
+   "IT0": 6
+  }
+ ],
+ "notes": [
+  "Only given for basic sizes up to and including 500 mm (A.3.1: IT01 and IT0 not defined in the 500-3150 mm range, which has 18 grades IT1..IT18).",
+  "Annex A Table 6 (same page) prints formulae for D<=500 mm in micrometres: IT01 = 0,3 + 0,008D; IT0 = 0,5 + 0,012D; IT1 = 0,8 + 0,020D, D = geometric mean of basic size step in mm (first step: D = 1,732 mm). Recorded for reference only; table values are authoritative."
+ ],
+ "uncertain": []
+}

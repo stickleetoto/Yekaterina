@@ -1,0 +1,201 @@
+{
+ "table_id": "thread_td",
+ "standard": "IS 14962 (Part 1) : 2001",
+ "edition": "2001 (identical adoption of ISO 965-1:1998)",
+ "iso_equivalent": "ISO 965-1:1998",
+ "source_url": "https://archive.org/download/gov.in.is.14962.1.2001/is.14962.1.2001.pdf (Public.Resource.Org mirror; listed in https://law.resource.org/pub/in/bis/manifest.pgd.20.html)",
+ "source_file": "src_pdfs_B/is.14962.1.2001.pdf",
+ "table_number": "Table 4 - Major diameter tolerance of external thread (Td)",
+ "pages": "printed page 11 (PDF page 16)",
+ "units": "pitch mm; tolerance um",
+ "rounding_note": "As printed; '—' = null.",
+ "size_step_convention": "discrete pitch values",
+ "columns": [
+  "pitch_mm",
+  "grade_4",
+  "grade_6",
+  "grade_8",
+  "note"
+ ],
+ "rows": [
+  {
+   "pitch_mm": 0.2,
+   "grade_4": 36,
+   "grade_6": 56,
+   "grade_8": null,
+   "note": null
+  },
+  {
+   "pitch_mm": 0.25,
+   "grade_4": 42,
+   "grade_6": 67,
+   "grade_8": null,
+   "note": null
+  },
+  {
+   "pitch_mm": 0.3,
+   "grade_4": 48,
+   "grade_6": 75,
+   "grade_8": null,
+   "note": null
+  },
+  {
+   "pitch_mm": 0.35,
+   "grade_4": 53,
+   "grade_6": 85,
+   "grade_8": null,
+   "note": null
+  },
+  {
+   "pitch_mm": 0.4,
+   "grade_4": 60,
+   "grade_6": 95,
+   "grade_8": null,
+   "note": null
+  },
+  {
+   "pitch_mm": 0.45,
+   "grade_4": 63,
+   "grade_6": 100,
+   "grade_8": null,
+   "note": null
+  },
+  {
+   "pitch_mm": 0.5,
+   "grade_4": 67,
+   "grade_6": 106,
+   "grade_8": null,
+   "note": null
+  },
+  {
+   "pitch_mm": 0.6,
+   "grade_4": 80,
+   "grade_6": 125,
+   "grade_8": null,
+   "note": null
+  },
+  {
+   "pitch_mm": 0.7,
+   "grade_4": 90,
+   "grade_6": 140,
+   "grade_8": null,
+   "note": null
+  },
+  {
+   "pitch_mm": 0.75,
+   "grade_4": 90,
+   "grade_6": 140,
+   "grade_8": null,
+   "note": null
+  },
+  {
+   "pitch_mm": 0.8,
+   "grade_4": 95,
+   "grade_6": 150,
+   "grade_8": 236,
+   "note": null
+  },
+  {
+   "pitch_mm": 1,
+   "grade_4": 112,
+   "grade_6": 180,
+   "grade_8": 280,
+   "note": null
+  },
+  {
+   "pitch_mm": 1.25,
+   "grade_4": 132,
+   "grade_6": 212,
+   "grade_8": 335,
+   "note": null
+  },
+  {
+   "pitch_mm": 1.5,
+   "grade_4": 150,
+   "grade_6": 236,
+   "grade_8": 375,
+   "note": null
+  },
+  {
+   "pitch_mm": 1.75,
+   "grade_4": 170,
+   "grade_6": 265,
+   "grade_8": 425,
+   "note": null
+  },
+  {
+   "pitch_mm": 2,
+   "grade_4": 180,
+   "grade_6": 280,
+   "grade_8": 450,
+   "note": null
+  },
+  {
+   "pitch_mm": 2.5,
+   "grade_4": 212,
+   "grade_6": 335,
+   "grade_8": 530,
+   "note": null
+  },
+  {
+   "pitch_mm": 3,
+   "grade_4": 236,
+   "grade_6": 375,
+   "grade_8": 600,
+   "note": null
+  },
+  {
+   "pitch_mm": 3.5,
+   "grade_4": 265,
+   "grade_6": 425,
+   "grade_8": 670,
+   "note": null
+  },
+  {
+   "pitch_mm": 4,
+   "grade_4": 300,
+   "grade_6": 475,
+   "grade_8": 750,
+   "note": null
+  },
+  {
+   "pitch_mm": 4.5,
+   "grade_4": 315,
+   "grade_6": 500,
+   "grade_8": 800,
+   "note": null
+  },
+  {
+   "pitch_mm": 5,
+   "grade_4": 335,
+   "grade_6": 530,
+   "grade_8": 850,
+   "note": null
+  },
+  {
+   "pitch_mm": 5.5,
+   "grade_4": 355,
+   "grade_6": 560,
+   "grade_8": 900,
+   "note": null
+  },
+  {
+   "pitch_mm": 6,
+   "grade_4": 375,
+   "grade_6": 600,
+   "grade_8": 950,
+   "note": null
+  },
+  {
+   "pitch_mm": 8,
+   "grade_4": 450,
+   "grade_6": 710,
+   "grade_8": 1180,
+   "note": null
+  }
+ ],
+ "notes": [
+  "Clause 9.2: three tolerance grades 4, 6 and 8; grades 5 and 7 do not exist for the major diameter of external threads."
+ ],
+ "uncertain": []
+}
