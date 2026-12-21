@@ -25,26 +25,27 @@ fn guarded(f: impl FnOnce() -> Result<Value, &'static str>) -> Result<Value, &'s
 fn execute_unguarded(opcode: &str, args: &[Value]) -> Result<Value, &'static str> {
     let spec = registry::resolve(opcode).ok_or("OP")?;
     guards_v15::check(spec.opcode, args)?;
-    // Fixes for frozen operations found by the v2 theme references.
-    if let Some(result) = fixes_v2::execute(spec.opcode, args) {
-        return result;
-    }
-    if let Some(result) = fixes_numeric_v2::execute(spec.opcode, args) {
-        return result;
-    }
-    if let Some(result) = fixes_stats_v2::execute(spec.opcode, args) {
-        return result;
-    }
-    if let Some(result) = fixes_linalg_v2::execute(spec.opcode, args) {
-        return result;
-    }
-    if let Some(result) = fixes_physics_v2::execute(spec.opcode, args) {
-        return result;
-    }
-    if let Some(result) = fixes_data_v2::execute(spec.opcode, args) {
-        return result;
-    }
-    if let Some(result) = fixes_signal_v2::execute(spec.opcode, args) {
+    // Fixes for frozen operations found by the v2 theme references. Each fix
+    // layer claims opcodes of its own families only, so it is called only for
+    // those (v2.15; matching every layer against every opcode was the per-call
+    // drift measured since v2.6). Within a family the layers keep their v2.12
+    // order: the first to claim an opcode answers it. The family is taken from
+    // the registered opcode, so a hidden alias is routed by its own family, as
+    // the checks inside fixes_physics_v2 and fixes_data_v2 did.
+    let family = spec.opcode.split('.').next().unwrap_or("");
+    let fixed = match family {
+        "math" | "base" | "alg" | "disc" | "int" | "dec" => fixes_v2::execute(spec.opcode, args),
+        "num" | "cplx" | "series" | "optimize" => fixes_numeric_v2::execute(spec.opcode, args),
+        "stat" | "prob" | "test" | "reg" | "info" => fixes_stats_v2::execute(spec.opcode, args),
+        "mat" | "linalg" | "frame" => fixes_linalg_v2::execute(spec.opcode, args),
+        "mech" | "phys" | "eng" | "elec" | "xfmr" | "thermo" | "fluid" | "chem" | "wave" | "optics" | "astro"
+        | "geod" | "unit" => fixes_physics_v2::execute(spec.opcode, args),
+        "data" | "time" => fixes_physics_v2::execute(spec.opcode, args).or_else(|| fixes_data_v2::execute(spec.opcode, args)),
+        "net" | "color" => fixes_data_v2::execute(spec.opcode, args),
+        "signal" => fixes_signal_v2::execute(spec.opcode, args),
+        _ => None,
+    };
+    if let Some(result) = fixed {
         return result;
     }
     // v2.13: the full ISO 286-1 tables answer what cad_std_v15 rejects; it runs first
@@ -84,7 +85,6 @@ fn execute_unguarded(opcode: &str, args: &[Value]) -> Result<Value, &'static str
     // The v2.6+ theme modules each own a few families; calling one only for its
     // families keeps every other operation at a prefix check (v2.10 measured
     // +6 % per call when all of them matched every opcode).
-    let family = spec.opcode.split('.').next().unwrap_or("");
     let themed = match family {
         "mech" => mech_v2::execute(spec.opcode, args),
         "elec" => elec_v2::execute(spec.opcode, args),
