@@ -483,7 +483,7 @@ pub const V2_OPERATIONS: &[OperationSpec] = &[
         "clearance or interference between a bearing ring and a shaft or housing tolerance class such as k5 or H7"),
     op("cad.gear_module", &["standard_module", "iso54_module"], &["module"], "object",
         "nearest standard gear module (ISO 54 series I and II) and whether a module is standard"),
-    op("elec.ampacity", &["cable_current_rating", "ampacity"], &["size_mm2", "arrangement", "ambient_c", "protection", "circuits"], "object",
+    op("elec.ampacity", &["cable_current_rating", "ampacity"], &["conductor_area", "arrangement", "ambient_c", "protection", "circuits"], "object",
         "current rating in amperes of a copper PVC cable by cross-section and installation, with ambient and grouping factors (IS 3961)"),
 ];
 

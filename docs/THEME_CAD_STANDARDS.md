@@ -130,9 +130,10 @@ a0 = m (z1 + z2) / 2. Returns both distances, `working_pressure_angle` (degrees)
 candidate for `nearest`). ISO 54 covers 1 to 50 mm; values outside give the nearest end
 with `standard` false.
 
-### `elec.ampacity(size_mm2, arrangement, [ambient_c = 40], [protection], [circuits = 1])`
+### `elec.ampacity(conductor_area, arrangement, [ambient_c = 40], [protection], [circuits = 1])`
 
-IS 3961 (Part V):1968, copper PVC cables, 70 C conductor, single circuits at 40 C in
+conductor_area: the nominal cross-sectional area in mm2. IS 3961 (Part V):1968, copper
+PVC cables, 70 C conductor, single circuits at 40 C in
 the tables. arrangement: single-core `conduit_2`, `conduit_3`, `clipped_2`,
 `clipped_3`, `flat`, `trefoil`; `twin_conduit`, `twin_clipped`, `twin_defined`;
 `multi_conduit`, `multi_clipped`, `multi_defined`; `flexible_cord` (table 5).
