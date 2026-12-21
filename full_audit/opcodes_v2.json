@@ -1,6 +1,6 @@
 {
  "version": "2",
- "count": 123,
+ "count": 125,
  "registry_status": "registered",
  "note": "Operations added by the v2 themes (docs/ROADMAP.md), registered in src/registry_v15.rs V2_OPERATIONS in this order. modules names the file that dispatches each theme's operations; values are checked by verify/themes/.",
  "themes": {
@@ -194,7 +194,9 @@
     "cad.thread_limits",
     "cad.thread_pitches",
     "cad.parallel_key",
-    "cad.keyway_limits"
+    "cad.keyway_limits",
+    "cad.bearing_tolerance",
+    "cad.bearing_fit"
    ]
   }
  },
@@ -321,6 +323,8 @@
   "cad.thread_limits",
   "cad.thread_pitches",
   "cad.parallel_key",
-  "cad.keyway_limits"
+  "cad.keyway_limits",
+  "cad.bearing_tolerance",
+  "cad.bearing_fit"
  ]
 }

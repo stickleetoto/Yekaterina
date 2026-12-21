@@ -5,7 +5,7 @@
 //! operations read `crate::cad_tables_v2`, generated from the reconciled,
 //! cited transcriptions in `full_audit/standards/` (see docs/THEME_CAD_STANDARDS.md).
 
-use crate::cad_tables_v2::{DELTA, FD_UPPER, HOLE_FD, IT_UM, IT_UPPER, KEYS, SHAFT_FD, THREAD_FD, THREAD_PITCHES, THREAD_TD, THREAD_TD1, THREAD_TD2_EXTERNAL, THREAD_TD2_INTERNAL};
+use crate::cad_tables_v2::{BEARING_DMP, DELTA, FD_UPPER, HOLE_FD, IT_UM, IT_UPPER, KEYS, SHAFT_FD, THREAD_FD, THREAD_PITCHES, THREAD_TD, THREAD_TD1, THREAD_TD2_EXTERNAL, THREAD_TD2_INTERNAL};
 use serde_json::{json, Map, Value};
 use std::f64::consts::PI;
 
@@ -449,6 +449,65 @@ fn keyway_limits(args: &[Value]) -> Result<Value, &'static str> {
     }))
 }
 
+// ---------------------------------------------------------------- ISO 492 bearings
+
+fn ring_arg(v: &Value) -> Result<bool, &'static str> {
+    match v.as_str().ok_or("TYPE")?.trim().to_ascii_lowercase().as_str() {
+        "inner" | "bore" => Ok(true),
+        "outer" | "outside" => Ok(false),
+        _ => Err("DOMAIN"),
+    }
+}
+
+/// Mean diameter deviation (high, low) in um of a normal-class radial bearing ring.
+fn dmp(inner: bool, d: f64) -> Result<(f64, f64), &'static str> {
+    // the first step includes its lower limit (0.6 mm for the bore)
+    let first = BEARING_DMP.iter().find(|r| r.0 == inner).ok_or("INTERNAL")?.1;
+    BEARING_DMP
+        .iter()
+        .find(|r| r.0 == inner && (d > r.1 || (d == first && r.1 == first)) && d <= r.2)
+        .map(|r| (r.3 as f64, r.4 as f64))
+        .ok_or("DOMAIN")
+}
+
+/// cad.bearing_tolerance(diameter, ring): ISO 492 normal class mean bore (inner)
+/// or outside (outer) diameter deviation in um.
+fn bearing_tolerance(args: &[Value]) -> Result<Value, &'static str> {
+    if args.len() != 2 {
+        return Err("ARG");
+    }
+    let d = positive(&args[0])?;
+    let inner = ring_arg(&args[1])?;
+    let (hi, lo) = dmp(inner, d)?;
+    Ok(json!({"deviation_um": [hi, lo], "ring": if inner { "inner" } else { "outer" }}))
+}
+
+/// cad.bearing_fit(diameter, class): a normal-class bearing ring with an ISO 286
+/// shaft (lower-case class, against the inner ring bore) or housing bore
+/// (upper-case class, against the outer ring). Clearance in um, negative is
+/// interference, as cad.fit reports it.
+fn bearing_fit(args: &[Value]) -> Result<Value, &'static str> {
+    if args.len() != 2 {
+        return Err("ARG");
+    }
+    let d = positive(&args[0])?;
+    let s = args[1].as_str().ok_or("TYPE")?;
+    let shaft = s.trim().chars().next().is_some_and(|c| c.is_ascii_lowercase());
+    let (hi, lo) = dmp(shaft, d)?;
+    let (up, low) = if shaft { shaft_side(size_arg(&args[0])?, &args[1])? } else { hole_side(size_arg(&args[0])?, &args[1])? };
+    // bore (inner ring) against shaft, or housing bore against outer ring
+    let (max_c, min_c) = if shaft { (hi - low, lo - up) } else { (up - lo, low - hi) };
+    let (max_c, min_c) = (max_c + 0.0, min_c + 0.0);
+    let kind = if min_c >= 0.0 { "clearance" } else if max_c <= 0.0 { "interference" } else { "transition" };
+    Ok(json!({
+        "ring_um": [hi, lo],
+        if shaft { "shaft_um" } else { "housing_um" }: [up + 0.0, low + 0.0],
+        "max_clearance_um": max_c,
+        "min_clearance_um": min_c,
+        "fit": kind,
+    }))
+}
+
 // ---------------------------------------------------------------- gears
 
 /// ISO 53 basic rack profile A, in multiples of the module.
@@ -463,6 +522,8 @@ pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> 
         "cad.thread_pitches" => thread_pitches(args),
         "cad.parallel_key" => parallel_key(args),
         "cad.keyway_limits" => keyway_limits(args),
+        "cad.bearing_tolerance" => bearing_tolerance(args),
+        "cad.bearing_fit" => bearing_fit(args),
         "cad.gear_geometry" => gear_geometry(args),
         "cad.gear_center_distance" => gear_center_distance(args),
         _ => return None,
