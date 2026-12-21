@@ -28,6 +28,10 @@ pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> 
         "signal.moving_avg" => moving_avg(args),
         "signal.diff" => diff(args),
         "signal.resample_linear" => resample(args),
+        "signal.mean" => mean(args),
+        "signal.crest_factor" => crest(args),
+        "signal.snr" => snr(args),
+        "signal.energy" => engine_v14::execute(op, args).map(|v| if v.as_f64() == Some(0.0) { json!(0.0) } else { v }),
         _ => return None,
     };
     Some(result)
@@ -293,4 +297,54 @@ fn resample(args: &[Value]) -> Result<Value, &'static str> {
         o.push(v);
     }
     Ok(json!(o))
+}
+
+/// The mean as stat.mean computes it (no overflow, compensated).
+fn mean(args: &[Value]) -> Result<Value, &'static str> {
+    let frozen = engine_v14::execute("signal.mean", args);
+    if matches!(frozen, Err(e) if e != "NONFINITE") {
+        return frozen;
+    }
+    crate::fixes_stats_v2::execute("stat.mean", args).unwrap_or(frozen)
+}
+
+/// (max |x|, sum (x / max)^2 / n): the mean square scaled so it cannot overflow
+/// or underflow.
+fn scaled_ms(x: &[f64]) -> (f64, f64) {
+    let m = x.iter().fold(0.0f64, |m, v| m.max(v.abs()));
+    if m == 0.0 {
+        return (0.0, 0.0);
+    }
+    (m, x.iter().map(|v| (v / m) * (v / m)).sum::<f64>() / x.len() as f64)
+}
+
+/// peak / RMS = 1 / sqrt(mean((x / peak)^2)).
+fn crest(args: &[Value]) -> Result<Value, &'static str> {
+    let frozen = engine_v14::execute("signal.crest_factor", args);
+    if matches!(frozen, Err(e) if e != "DOMAIN" && e != "NONFINITE") {
+        return frozen;
+    }
+    let (m, a) = scaled_ms(&reals(&args[0]));
+    if m == 0.0 {
+        return Err("DOMAIN");
+    }
+    Ok(json!(1.0 / a.sqrt()))
+}
+
+/// 10 log10(Ps / Pn) = 20 log10(ms / mn) + 10 log10(As / An) on scaled powers.
+fn snr(args: &[Value]) -> Result<Value, &'static str> {
+    let frozen = engine_v14::execute("signal.snr", args);
+    if matches!(frozen, Err(e) if e != "DIV0" && e != "DOMAIN" && e != "NONFINITE") {
+        return frozen;
+    }
+    let (ms, a_s) = scaled_ms(&reals(&args[0]));
+    let (mn, a_n) = scaled_ms(&reals(&args[1]));
+    if mn == 0.0 {
+        return Err("DIV0");
+    }
+    if ms == 0.0 {
+        return Err("DOMAIN");
+    }
+    let y = 20.0 * (ms.log10() - mn.log10()) + 10.0 * (a_s / a_n).log10();
+    if y.is_finite() { Ok(json!(y)) } else { Err("NONFINITE") }
 }
