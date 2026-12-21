@@ -105,6 +105,66 @@ mod tests {
     use super::*;
     use serde_json::json;
 
+    /// The v2.14 dispatch, every layer tried in order: the routed dispatch
+    /// must answer every opcode exactly as this does.
+    fn unrouted(opcode: &str, args: &[Value]) -> Result<Value, &'static str> {
+        type Layer = fn(&str, &[Value]) -> Option<Result<Value, &'static str>>;
+        const CHAIN: &[Layer] = &[
+            fixes_v2::execute, fixes_numeric_v2::execute, fixes_stats_v2::execute, fixes_linalg_v2::execute,
+            fixes_physics_v2::execute, fixes_data_v2::execute, fixes_signal_v2::execute, cad_std_v2::execute,
+            cad_v15::execute,
+            cad_std_v15::execute, cad_mech_v15::execute, cad_3d_v15::execute, math_v2::execute,
+            numtheory_v2::execute, numeric_v2::execute, stats_v2::execute, rotation_v2::execute,
+            geometry_v2::execute,
+        ];
+        let spec = registry::resolve(opcode).ok_or("OP")?;
+        guards_v15::check(spec.opcode, args)?;
+        for layer in CHAIN {
+            if let Some(result) = layer(spec.opcode, args) {
+                return result;
+            }
+        }
+        let themed = match spec.opcode.split('.').next().unwrap_or("") {
+            "mech" => mech_v2::execute(spec.opcode, args),
+            "elec" => elec_v2::execute(spec.opcode, args),
+            "fluid" | "thermo" | "chem" => thermo_v2::execute(spec.opcode, args),
+            "geod" | "optics" | "astro" => geo_v2::execute(spec.opcode, args),
+            "data" | "net" | "color" => data_v2::execute(spec.opcode, args),
+            "signal" | "control" => signal_v2::execute(spec.opcode, args),
+            _ => None,
+        };
+        if let Some(result) = themed {
+            return result;
+        }
+        engine_v14::execute(spec.opcode, args)
+    }
+
+    #[test]
+    fn routing_answers_every_operation_as_the_unrouted_chain() {
+        let probes = [
+            vec![],
+            vec![json!(0)],
+            vec![json!(-1.0)],
+            vec![json!(2.0), json!(3.0)],
+            vec![json!(2.0), json!(3.0), json!(4.0)],
+            vec![json!([1.0, 2.0, 4.0])],
+            vec![json!([[1.0, 2.0], [3.0, 5.0]])],
+            vec![json!("1_0"), json!("2")],
+            vec![json!("::1/128")],
+            vec![json!(1e308), json!(1e-308)],
+        ];
+        let mut checked = 0;
+        for spec in registry::OPERATIONS.iter() {
+            for args in &probes {
+                let routed = execute(spec.opcode, args);
+                let reference = guarded(|| unrouted(spec.opcode, args));
+                assert_eq!(routed, reference, "{} {:?}", spec.opcode, args);
+                checked += 1;
+            }
+        }
+        assert!(checked >= 1613 * probes.len());
+    }
+
     #[test]
     fn earlier_dispatch_is_preserved() {
         assert_eq!(execute("math.add", &[json!(20), json!(22)]).unwrap(), json!(42.0));
