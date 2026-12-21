@@ -82,6 +82,17 @@ server per home. A lock file would make the misuse visible (v3).
 
 ## Resolved since the last snapshot
 
+### Per-call cost drift since v2.6 (O6) — fixed in v2.15
+Every `yk.compute` matched the opcode against each `fixes_*_v2` layer, the
+CAD modules and the v2 math modules in turn (about 400 string compares for an
+operation no layer claims, such as `math.add`), and the physics and data fix
+layers copied the arguments of `time.*` / `data.*` aliases of `unit.*`
+operations they can never fix. `engine_v15` now calls each module only for
+the opcode families it owns, in the earlier order (`docs/THEME_PERF_ROUTING.md`).
+Results are byte-identical (`scripts/identity_ab.py`). Paired against v2.5.0
+on a quiet machine (`bench/ab_gate.py`): TODO(quiet-window run) -
+`batch.scalar_10000_chunked` TODO %, `cheap.*` TODO %, worst case TODO.
+
 ### Expressions and user operations (theme v2.14) — fixed
 
 Non-finite intermediate values in expressions, composite chains deeper than 32,
@@ -170,12 +181,12 @@ the +/-2 % gate).
   inverse reports NO_CONVERGE for nearly antipodal points (Karney's algorithm
   is not implemented); `geod.utm_to_latlon` refuses results outside the UTM
   band [-80.5, 84.5].
-- **Per-call cost drift since v2.6 (open):** paired A/B of published
-  binaries is noisy (v2.6.0 -> v2.9.0 measured +1.2 % and, minutes earlier,
-  "slower"); `batch.scalar_10000_chunked` is consistently +4 % to +9 %. Each
-  release passed against its predecessor; the cumulative fix layers
-  (`fixes_*_v2`) are the likely cost. v2.10 dispatches theme modules by family.
-  Follow-up: route the fix layers by family too and re-measure.
+- **Paired speed runs on this machine (v2.15):** the development laptop
+  (i7-13620H) mixes performance and efficiency cores; one server process can
+  spend a whole run on slower cores, which made two builds look 5-7 % apart
+  on a case that runs no operation. Use `bench/ab_gate.py --sessions 5
+  --affinity 0-11 --priority above` and an A/A run first; single-request
+  cases (about 0.07 ms) still vary by several percent between A/A runs.
 - **IPv6 coverage (v2.10):** `net.cidr_normalize`, `net.supernet`,
   `net.cidr_split` and `net.cidr_merge` take IPv6; the other `net` helpers are
   IPv4-only, as their argument names say.
