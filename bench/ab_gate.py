@@ -23,6 +23,14 @@ case, so this script:
 * exits 0 when every selected case passes, 1 when a case fails, 2 when a case
   is missing or errored.
 
+Per-process placement: on a hybrid CPU (performance and efficiency cores) one
+server process can spend a whole run on slower cores, which shows up as a
+consistent difference of several percent between two copies of the same
+binary. ``--sessions N`` restarts both servers N times (rounds split evenly,
+start order alternating) so placement averages out instead of deciding the
+verdict, and ``--affinity 0-11`` pins the client and both servers to the same
+logical CPUs (psutil). ``--priority high`` raises all three processes.
+
 ``--reanalyze <ab_raw.json>`` recomputes the verdict from saved samples (with
 another threshold, for example) without running anything.
 
@@ -88,10 +96,10 @@ def is_error(resp: dict) -> bool:
 class Runner:
     """One server process and the counters a driver workload needs."""
 
-    def __init__(self, client: BenchClient, tag: str):
+    def __init__(self, client: BenchClient, tag: str, udo_counter: int = 0):
         self.client = client
         self.tag = tag
-        self.udo_counter = 0
+        self.udo_counter = udo_counter
 
     def sample(self, wl, plan, reps: int) -> tuple[list[float], str]:
         """Warmup then ``reps`` timed iterations; returns (ms samples, digest of
@@ -149,6 +157,30 @@ def select(only: str | None):
     return wls, filters
 
 
+def parse_cpus(spec: str) -> list[int]:
+    cpus: list[int] = []
+    for part in spec.split(","):
+        lo, _, hi = part.strip().partition("-")
+        cpus += list(range(int(lo), int(hi or lo) + 1))
+    return cpus
+
+
+def place(pid: int, cpus: list[int] | None, priority: str | None) -> None:
+    if not cpus and not priority:
+        return
+    try:
+        import psutil  # type: ignore
+    except ImportError as exc:
+        raise SystemExit("FAIL: --affinity/--priority need psutil") from exc
+    proc = psutil.Process(pid)
+    if cpus:
+        proc.cpu_affinity(cpus)
+    if priority == "high":
+        proc.nice(getattr(psutil, "HIGH_PRIORITY_CLASS", -10))
+    elif priority == "above":
+        proc.nice(getattr(psutil, "ABOVE_NORMAL_PRIORITY_CLASS", -5))
+
+
 def run(args) -> dict:
     wls, filters = select(args.only)
     if not wls:
@@ -161,30 +193,28 @@ def run(args) -> dict:
                     "a_error": None, "b_error": None} for x in wls}
     started = time.strftime("%Y-%m-%dT%H:%M:%S")
     t_start = time.perf_counter()
+    cpus = parse_cpus(args.affinity) if args.affinity else None
+    place(os.getpid(), cpus, args.priority)
+    sessions = max(1, min(args.sessions, args.rounds))
+    bounds = [round(i * args.rounds / sessions) for i in range(sessions + 1)]
+    udo = {"a": 0, "b": 0}
     with tempfile.TemporaryDirectory(prefix="yk-gate-a-") as ha, \
             tempfile.TemporaryDirectory(prefix="yk-gate-b-") as hb:
-        with BenchClient(args.a, argv=args.argv_a.split() or None,
-                         env={"YEKATERINA_HOME": ha}, timeout=600) as ca, \
-             BenchClient(args.b, argv=args.argv_b.split() or None,
-                         env={"YEKATERINA_HOME": hb}, timeout=600) as cb:
-            runners = {"a": Runner(ca, "a"), "b": Runner(cb, "b")}
-            for r in range(args.rounds):
-                order = ["a", "b"] if r % 2 == 0 else ["b", "a"]
-                for wl in wls:
-                    reps = args.reps or wl.reps
-                    c = cases[wl.id]
-                    for tag in order:
-                        if c[f"{tag}_error"]:
-                            continue
-                        try:
-                            ts, digest = runners[tag].sample(wl, plans[wl.id], reps)
-                        except Exception as exc:  # noqa: BLE001 - reported, gate fails
-                            c[f"{tag}_error"] = f"round {r + 1}: {exc}"
-                            continue
-                        c[f"{tag}_samples"].append(ts)
-                        c[f"{tag}_rounds"].append(pct(ts, 0.50))
-                        c[f"{tag}_digest"] = digest
-                print(f"  round {r + 1}/{args.rounds}", flush=True)
+        for sess in range(sessions):
+            first, second = (("a", args.a, args.argv_a, ha), ("b", args.b, args.argv_b, hb))
+            if sess % 2:
+                first, second = second, first
+            clients = {}
+            for tag, exe, argv, home in (first, second):
+                cl = BenchClient(exe, argv=argv.split() or None, env={"YEKATERINA_HOME": home}, timeout=600)
+                cl.start()
+                place(cl.proc.pid, cpus, args.priority)
+                clients[tag] = cl
+            try:
+                run_rounds(args, wls, plans, cases, clients, udo, range(bounds[sess], bounds[sess + 1]))
+            finally:
+                for cl in clients.values():
+                    cl.close()
     return {
         "tool": "bench/ab_gate.py",
         "workload_set_version": W.WORKLOAD_SET_VERSION,
@@ -193,6 +223,9 @@ def run(args) -> dict:
         "a": {"path": str(args.a), "label": args.label_a, "sha256": sha256_file(args.a), "argv": args.argv_a},
         "b": {"path": str(args.b), "label": args.label_b, "sha256": sha256_file(args.b), "argv": args.argv_b},
         "rounds": args.rounds,
+        "sessions": sessions,
+        "affinity": cpus,
+        "priority": args.priority,
         "reps_override": args.reps,
         "only": filters,
         "host": {"platform": platform.platform(), "python": platform.python_version(),
@@ -200,6 +233,31 @@ def run(args) -> dict:
         "argv": sys.argv,
         "cases": cases,
     }
+
+
+def run_rounds(args, wls, plans, cases, clients, udo, rounds) -> None:
+    runners = {tag: Runner(cl, tag, udo[tag]) for tag, cl in clients.items()}
+    try:
+        for r in rounds:
+            order = ["a", "b"] if r % 2 == 0 else ["b", "a"]
+            for wl in wls:
+                reps = args.reps or wl.reps
+                c = cases[wl.id]
+                for tag in order:
+                    if c[f"{tag}_error"]:
+                        continue
+                    try:
+                        ts, digest = runners[tag].sample(wl, plans[wl.id], reps)
+                    except Exception as exc:  # noqa: BLE001 - reported, gate fails
+                        c[f"{tag}_error"] = f"round {r + 1}: {exc}"
+                        continue
+                    c[f"{tag}_samples"].append(ts)
+                    c[f"{tag}_rounds"].append(pct(ts, 0.50))
+                    c[f"{tag}_digest"] = digest
+            print(f"  round {r + 1}/{args.rounds}", flush=True)
+    finally:
+        for tag, runner in runners.items():
+            udo[tag] = runner.udo_counter
 
 
 def analyze(raw: dict, threshold: float, two_sided: bool) -> tuple[list[dict], list[str], list[str]]:
@@ -250,6 +308,7 @@ def report(raw: dict, rows: list[dict], failing: list[str], missing: list[str],
     print()
     print(f"A = {la}  {raw['a']['path']}  sha256 {raw['a']['sha256'][:16]}")
     print(f"B = {lb}  {raw['b']['path']}  sha256 {raw['b']['sha256'][:16]}")
+    print(f"sessions {raw.get('sessions', 1)}, affinity {raw.get('affinity')}, priority {raw.get('priority')}")
     print(f"rounds {raw['rounds']}, threshold +/-{threshold * 100:.1f} % "
           f"({'two-sided' if two_sided else 'slower side only'})")
     print()
@@ -312,6 +371,11 @@ def main() -> int:
     ap.add_argument("--threshold", type=float, default=0.02, help="allowed |B/A - 1| (default 0.02)")
     ap.add_argument("--two-sided", action="store_true",
                     help="also fail cases where B is faster than 1 - threshold")
+    ap.add_argument("--sessions", type=int, default=1,
+                    help="restart both servers this many times across the rounds (default 1)")
+    ap.add_argument("--affinity", default=None, help="logical CPUs for client and servers, e.g. 0-11")
+    ap.add_argument("--priority", choices=["above", "high"], default=None,
+                    help="process priority for client and servers")
     ap.add_argument("--argv-a", default="", help="space separated argv for A")
     ap.add_argument("--argv-b", default="", help="space separated argv for B")
     ap.add_argument("--out", default=None, help="directory for ab_raw.json, ab_raw.csv, ab_cases.csv")
