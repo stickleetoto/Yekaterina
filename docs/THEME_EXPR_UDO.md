@@ -20,7 +20,7 @@ references start has its own `YEKATERINA_HOME` in a temporary folder.
 
 | Cause | Before | Now |
 |---|---|---|
-| Non-finite intermediate value | `1/(1e308*10)` = 0.0, `1/1e400` = 0.0 (only the final value was checked) | NONFINITE; every sum, difference, product, quotient, power and literal is checked. Underflow to 0 is not an error: `1/(1e-200*1e-200)` stays DIV0 |
+| Non-finite intermediate value | `1/(1e308*10)` = 0.0, `1/1e400` = 0.0 (only the final value was checked) | NONFINITE; every sum, difference, product, quotient, power and literal is checked, and reported after parsing so other errors keep their v1 precedence (`tests/formula_bit_identity.rs`). Underflow to 0 is not an error: `1/(1e-200*1e-200)` stays DIV0. The evaluator also serves user formulas and the `num.`, `ode.`, `optimize.` and `series.` expressions: an expression that overflows on the way to a finite value is NONFINITE there too |
 | Composite chain deeper than 32 | accepted at definition, CYCLE at call; redefining a child could deepen a parent | LIMIT at `udo.composite` and `udo.import`; loading a stored snapshot is unchanged |
 | Wrong JSON type for `op`, `expr`, `pipe` | ARG | TYPE (a missing field stays ARG) |
 | No-op mutation (`udo.remove` of an absent op, `udo.uninstall` of an absent pack) | wrote a snapshot generation; three evicted every fallback; created a store where none existed | no write; an empty registry is never written where no store exists |
