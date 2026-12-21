@@ -1,6 +1,6 @@
 {
- "total": 1442,
- "visible": 1480,
+ "total": 1472,
+ "visible": 1490,
  "families": {
   "alg": 41,
   "astro": 35,
@@ -9,6 +9,7 @@
   "cad": 12,
   "chem": 28,
   "color": 31,
+  "control": 5,
   "cplx": 36,
   "curve": 16,
   "data": 25,
@@ -41,7 +42,7 @@
   "reg": 30,
   "rot": 5,
   "series": 16,
-  "signal": 16,
+  "signal": 41,
   "special": 21,
   "stat": 63,
   "test": 61,

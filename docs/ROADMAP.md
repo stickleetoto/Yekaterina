@@ -36,13 +36,14 @@
 | v2.9.0 | 2026-12-20 | Waves, optics, astronomy and geodesy |
 | v2.10.0 | 2026-12-20 | Data, networks, colour and time |
 | v2.11.0 | 2026-12-20 | Units, percentages and finance |
+| v2.12.0 | 2026-12-21 | Signals and control |
 
 ## Where it stands (2026-12-21, after v2.11.0)
 
 | Area | Measure | Now |
 |---|---|---|
-| Operations | registered | 1,593 (1,429 + 57 CAD + 107 v2) |
-| Correctness | visible operations value-checked (`value_coverage.py`) | 1,442 of 1,480 = 97.4 % (v2.0: 726 of 1,373) |
+| Operations | registered | 1,603 (1,429 + 57 CAD + 117 v2) |
+| Correctness | visible operations value-checked (`value_coverage.py`) | 1,472 of 1,490 = 98.8 % after v2.12 (v2.0: 726 of 1,373) |
 | Correctness | defects found and fixed by the theme references | 584 across v2.1 - v2.11 |
 | Discovery, general held-out | sentence / keyword top-1 | 73.9 % / 78.3 % (v1.5.0: 13.0 % / 65.2 %) |
 | Discovery, theme held-out sets | top-1 (v2.1 - v2.11) | math 74.0, numeric 47.7, stats 76.1, linalg 72.2, geometry 54.5, mechanics 72.7, electrical 81.8, thermofluids 68.2, waves/geodesy 77.3, data 77.3, finance 59.1 % |
@@ -288,6 +289,10 @@ unit-conversion discovery is weak (59 %).
 numpy, window functions, filters (biquad coefficients for low/high/band-pass,
 FIR design by windowing), step and frequency response of first/second-order
 systems, PID discrete update.
+*Shipped in v2.12.0:* all 39 signal operations value-checked, 30 defects
+fixed, biquad / FIR design, IIR filtering, frequency response, Kaiser window,
+step responses, second-order metrics, PID step, Bode
+(`docs/THEME_SIGNALS.md`).
 
 **v2.13 CAD standards and mechanical design** (`cad.*`). ISO 286 extended to
 all hole classes up to 3,150 mm with the ISO 286-2 reference; ISO metric
