@@ -1,3 +1,17 @@
+# Yekaterina v2.12.0 (2026-12-21)
+
+Theme v2.12, Signals and control (`docs/THEME_SIGNALS.md`). Release notes: `releases/v2.12.0/RELEASE_NOTES.md`. **1,593 -> 1,603** operations; still 3 MCP tools, schema unchanged.
+
+**Fixed (30, frozen signal operations; `src/fixes_signal_v2.rs`)**
+- Transforms: twiddles from the reduced index by octant (the DFT was 140x its error bound at n = 2048, the FFT 6x at 4096); inverses without overflow; `rfft([])` is EMPTY.
+- `resample_linear` could panic (INTERNAL) and missed its end point; `moving_avg` lost small samples and returned null on overflow; `diff` returned null.
+- `mean` agrees with `stat.mean`; `crest_factor` and `snr` scaled; `energy([])` is 0.0.
+- Window length 0 is DOMAIN; zero crossings are sign changes (touching zero is not one); `from_db10` / `from_db20` corrected for the rounding of dB/10.
+
+**Added (`src/signal_v2.rs`)**
+- `signal.biquad_design`, `signal.iir_filter`, `signal.freq_response`, `signal.fir_design`, `signal.window_kaiser`, `control.first_order_step`, `control.second_order_step`, `control.second_order_metrics`, `control.pid_step`, `control.bode`; the independent reference's findings (settling time near zeta = 0, Bode at extreme scales, small-time accuracy) fixed before release.
+- Reference files `verify/themes/signals.py`, `signals_v212.py`, `signals_fixes.py`, `signals_v212_fixes.py`; held-out discovery gated (top-1 81.8 %, top-5 90.9 %).
+
 # Yekaterina v2.11.0 (2026-12-20)
 
 Theme v2.11, Units, percentages and finance (`docs/THEME_FINANCE.md`). Release notes: `releases/v2.11.0/RELEASE_NOTES.md`. 1,593 operations (no new ones; this theme is fixes); still 3 MCP tools, schema unchanged.

@@ -6,20 +6,20 @@ Yekaterina is a deterministic compute engine for LLM agents over MCP. It keeps t
 
 ## Stable release
 
-**Yekaterina v2.11.0** is the units, percentages and finance theme of the verified-core line: every `unit`, `pct` and `fin` operation checked against NIST SP 811 factors and spreadsheet definitions, and 63 defects fixed - unit names no longer fold milli into mega or bits into bytes, compound interest, loans, annuities and bond prices use expm1 / log1p forms, and IRR handles long and multi-root cash flows. v2.10.0 covered data, networks, colour and time.
+**Yekaterina v2.12.0** is the signals and control theme of the verified-core line: every `signal` operation value-checked, 30 defects fixed (accurate transform twiddles, a resampler that could panic, compensated moving averages, scaled power measures), and filter design (RBJ biquads, windowed-sinc FIR, Kaiser), IIR filtering, frequency response, step responses, second-order metrics, a PID step and Bode responses added. v2.11.0 covered units, percentages and finance.
 
-| Metric | v2.11.0 |
+| Metric | v2.12.0 |
 |---|---:|
-| Operations | **1,593** (1,429 + 57 CAD + 107 v2) |
+| Operations | **1,603** (1,429 + 57 CAD + 117 v2) |
 | MCP tools | **3** |
 | MCP schema footprint | **412 tokens / 1,725 bytes** |
-| Value-checked operations | **1,442 / 1,480** (gated per family; every family except part of signal processing) |
+| Value-checked operations | **1,472 / 1,490** (gated per family; every family except expressions and stateful operations) |
 | Golden regression corpus | **527/527** |
 | Frozen v1.2 Full Capability Audit | **1,410/1,410** |
 | Discovery from a sentence, held-out requests | **73.9 %** top-1, **91.3 %** top-5 (v1.5.0: 13.0 %) |
 | CAD discovery, held-out requests | **84.2 %** top-1, **98.2 %** top-5 |
 | Default workers | **1** |
-| Package version | **2.11.0** |
+| Package version | **2.12.0** |
 | MCP advertised version | **1.0.0** (compatibility-gated) |
 
 The three MCP tools remain:
@@ -45,7 +45,7 @@ Standards tables are transcribed from the standards and checked in CI against a 
 
 v1.5.1 adds word matching over all operations and 983 descriptive summaries, so `yk.find` finds general operations from ordinary sentences, with every earlier result in its place.
 
-See [v2.11.0 release notes](releases/v2.11.0/RELEASE_NOTES.md), [v2.10.0 release notes](releases/v2.10.0/RELEASE_NOTES.md), [v2.9.0 release notes](releases/v2.9.0/RELEASE_NOTES.md), [v2.8.0 release notes](releases/v2.8.0/RELEASE_NOTES.md), [v2.7.0 release notes](releases/v2.7.0/RELEASE_NOTES.md), [v2.6.0 release notes](releases/v2.6.0/RELEASE_NOTES.md), [v2.5.0 release notes](releases/v2.5.0/RELEASE_NOTES.md), [v2.4.1 release notes](releases/v2.4.1/RELEASE_NOTES.md), [v2.4.0 release notes](releases/v2.4.0/RELEASE_NOTES.md), [v2.3.0 release notes](releases/v2.3.0/RELEASE_NOTES.md), [v2.2.0 release notes](releases/v2.2.0/RELEASE_NOTES.md), [v2.1.1 release notes](releases/v2.1.1/RELEASE_NOTES.md), [v2.1.0 release notes](releases/v2.1.0/RELEASE_NOTES.md), [v2.0.0 release notes](releases/v2.0.0/RELEASE_NOTES.md), [v1.5.1 release notes](releases/v1.5.1/RELEASE_NOTES.md) and [v1.5.0 release notes](releases/v1.5.0/RELEASE_NOTES.md).
+See [v2.12.0 release notes](releases/v2.12.0/RELEASE_NOTES.md), [v2.11.0 release notes](releases/v2.11.0/RELEASE_NOTES.md), [v2.10.0 release notes](releases/v2.10.0/RELEASE_NOTES.md), [v2.9.0 release notes](releases/v2.9.0/RELEASE_NOTES.md), [v2.8.0 release notes](releases/v2.8.0/RELEASE_NOTES.md), [v2.7.0 release notes](releases/v2.7.0/RELEASE_NOTES.md), [v2.6.0 release notes](releases/v2.6.0/RELEASE_NOTES.md), [v2.5.0 release notes](releases/v2.5.0/RELEASE_NOTES.md), [v2.4.1 release notes](releases/v2.4.1/RELEASE_NOTES.md), [v2.4.0 release notes](releases/v2.4.0/RELEASE_NOTES.md), [v2.3.0 release notes](releases/v2.3.0/RELEASE_NOTES.md), [v2.2.0 release notes](releases/v2.2.0/RELEASE_NOTES.md), [v2.1.1 release notes](releases/v2.1.1/RELEASE_NOTES.md), [v2.1.0 release notes](releases/v2.1.0/RELEASE_NOTES.md), [v2.0.0 release notes](releases/v2.0.0/RELEASE_NOTES.md), [v1.5.1 release notes](releases/v1.5.1/RELEASE_NOTES.md) and [v1.5.0 release notes](releases/v1.5.0/RELEASE_NOTES.md).
 
 ## Development
 
