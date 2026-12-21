@@ -197,7 +197,12 @@
     "cad.keyway_limits",
     "cad.bearing_tolerance",
     "cad.bearing_fit",
-    "cad.gear_module",
+    "cad.gear_module"
+   ]
+  },
+  "v2.13 CAD standards: cable current ratings": {
+   "module": "src/elec_v2.rs",
+   "opcodes": [
     "elec.ampacity"
    ]
   }
