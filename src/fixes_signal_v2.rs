@@ -25,6 +25,9 @@ pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> 
         "signal.fft" => transform(op, args, false, true),
         "signal.ifft" => transform(op, args, true, true),
         "signal.rfft" => rfft(args),
+        "signal.moving_avg" => moving_avg(args),
+        "signal.diff" => diff(args),
+        "signal.resample_linear" => resample(args),
         _ => return None,
     };
     Some(result)
@@ -194,4 +197,100 @@ fn rfft(args: &[Value]) -> Result<Value, &'static str> {
     let keep = v.len() / 2 + 1;
     v.truncate(keep);
     out(&v)
+}
+
+#[derive(Default)]
+struct Neumaier {
+    s: f64,
+    c: f64,
+}
+
+impl Neumaier {
+    fn add(&mut self, v: f64) {
+        let t = self.s + v;
+        self.c += if self.s.abs() >= v.abs() { (self.s - t) + v } else { (v - t) + self.s };
+        self.s = t;
+    }
+    fn value(&self) -> f64 {
+        self.s + self.c
+    }
+}
+
+/// Window sums by a compensated (Neumaier) running sum: the plain running sum
+/// lost the small samples after a large one left the window.
+fn moving_avg(args: &[Value]) -> Result<Value, &'static str> {
+    engine_v14::execute("signal.moving_avg", args)?;
+    let x = reals(&args[0]);
+    let w = args[1].as_u64().unwrap_or(1) as usize;
+    let averages = |f: f64| -> Vec<f64> {
+        let mut acc = Neumaier::default();
+        let mut out = Vec::with_capacity(x.len() + 1 - w);
+        for (i, v) in x.iter().enumerate() {
+            acc.add(v * f);
+            if i >= w {
+                acc.add(-x[i - w] * f);
+            }
+            if i + 1 >= w {
+                out.push(acc.value());
+            }
+        }
+        out
+    };
+    let y: Vec<f64> = averages(1.0).into_iter().map(|s| s / w as f64).collect();
+    if y.iter().all(|v| v.is_finite()) {
+        return Ok(json!(y));
+    }
+    let y = averages(1.0 / w as f64); // window sums of x / w: no overflow
+    if y.iter().all(|v| v.is_finite()) { Ok(json!(y)) } else { Err("NONFINITE") }
+}
+
+/// An overflowed difference is NONFINITE, never a null inside a success.
+fn diff(args: &[Value]) -> Result<Value, &'static str> {
+    let frozen = engine_v14::execute("signal.diff", args)?;
+    let x = reals(&args[0]);
+    let d: Vec<f64> = x.windows(2).map(|w| w[1] - w[0]).collect();
+    if d.iter().any(|v| !v.is_finite()) {
+        return Err("NONFINITE");
+    }
+    Ok(frozen)
+}
+
+/// Linear resampling onto n points spanning both end points: the position is
+/// i (len - 1) / (n - 1) computed from integers, the index is clamped (the
+/// frozen ceil could index past the end and panic), the last point is the last
+/// sample, and the interpolation cannot overflow.
+fn resample(args: &[Value]) -> Result<Value, &'static str> {
+    if args.len() != 2 {
+        return Err("ARG");
+    }
+    // the frozen code validates safely with n = 1
+    engine_v14::execute("signal.resample_linear", &[args[0].clone(), json!(1)])?;
+    let x = reals(&args[0]);
+    let n = args[1].as_u64().ok_or("TYPE")? as usize;
+    if n == 0 || n > 100_000 {
+        return Err("DOMAIN");
+    }
+    if n == 1 {
+        return Ok(json!([x[0]]));
+    }
+    let len = x.len();
+    if len == 1 {
+        return Ok(json!(vec![x[0]; n]));
+    }
+    let mut o = Vec::with_capacity(n);
+    for i in 0..n {
+        if i == n - 1 {
+            o.push(x[len - 1]);
+            continue;
+        }
+        let num = (i as u128) * ((len - 1) as u128);
+        let den = (n - 1) as u128;
+        let lo = ((num / den) as usize).min(len - 2);
+        let t = (num - lo as u128 * den) as f64 / den as f64;
+        let (a, b) = (x[lo], x[lo + 1]);
+        let d = b - a;
+        let v = if t == 0.0 { a } else if d.is_finite() { a + d * t } else { a * (1.0 - t) + b * t };
+        o.push(v);
+    }
+    Ok(json!(o))
 }
