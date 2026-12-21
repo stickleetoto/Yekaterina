@@ -19,6 +19,7 @@ B's, after comparison with A's. `scripts/gen_cad_tables_v2.py` turns them into
 | thread_pitches.json | IS 4218 (Part 2):2001 = ISO 261:1998, table 2 (106 nominal diameters) | 318 cells, 0 differences |
 | keys_parallel.json | IS 2048:1983 with amendments 1 and 2 (no ISO equivalence claimed), tables 1 and 3 | 364 cells, 0 differences |
 | bearing_iso492.json | IS 5692:1988 (aligned with ISO 492:1986), normal class, tables 1 and 2 | 37 steps, 0 differences |
+| ampacity_is3961_5.json | IS 3961 (Part V):1968, copper PVC cables: tables 1-4 (1-400 mm2), table 5 (flexible cords) and the table 8 rating factors. The foreword says the ratings come from the 1966 IEE Wiring Regulations (14th edition) | 180 rating cells, 6 cords and all table 8 factors, 0 differences |
 | gear_modules.json, gear_basic_rack.json | IS 2535 (Part 2):2004 = ISO 54:1996; IS 2535 (Part 1):2004 = ISO 53:1998 | 36 modules and 5 profiles, 0 differences |
 
 The thread table 1 header letter of the fourth external column is not printed in this

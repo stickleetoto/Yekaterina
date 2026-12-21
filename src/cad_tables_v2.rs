@@ -546,3 +546,59 @@ pub const GEAR_MODULES: [(f64, u8, bool); 36] = [
     (45.0, 2, false),
     (50.0, 1, false),
 ];
+/// IS 3961 (Part V):1968 copper PVC cables, single-circuit current ratings in A (40 C ambient,
+/// 70 C conductor): (size mm2, close protection table?, columns single_core_conduit_2cables_1ph_A, single_core_conduit_3or4cables_3ph_A, single_core_clipped_2cables_1ph_A, single_core_clipped_3or4cables_3ph_A, single_core_defined_flat_or_vertical_A, single_core_defined_trefoil_A, twin_conduit_A, three_four_core_conduit_A, twin_clipped_A, three_four_core_clipped_A, twin_defined_A, three_four_core_defined_A).
+/// Tables 1 and 3 (1-50 mm2) assume coarse excess-current protection, tables 2 and 4 (70-400 mm2) close.
+pub const AMPACITY: [(f64, bool, [Option<i32>; 12]); 18] = [
+    (1.0, false, [Some(11), Some(9), Some(12), Some(12), None, None, Some(10), Some(9), Some(12), Some(10), None, None]),
+    (1.5, false, [Some(13), Some(11), Some(16), Some(15), None, None, Some(13), Some(11), Some(16), Some(14), None, None]),
+    (2.5, false, [Some(18), Some(16), Some(22), Some(20), None, None, Some(17), Some(15), Some(20), Some(18), None, None]),
+    (4.0, false, [Some(24), Some(20), Some(29), Some(26), None, None, Some(22), Some(20), Some(27), Some(24), None, None]),
+    (6.0, false, [Some(31), Some(25), Some(37), Some(33), None, None, Some(28), Some(25), Some(34), Some(30), None, None]),
+    (10.0, false, [Some(42), Some(35), Some(51), Some(45), None, None, Some(39), Some(34), Some(44), Some(39), None, None]),
+    (16.0, false, [Some(57), Some(48), Some(68), Some(61), None, None, Some(53), Some(46), Some(61), Some(55), None, None]),
+    (25.0, false, [Some(71), Some(60), Some(86), Some(78), None, None, Some(59), Some(51), Some(69), Some(60), Some(82), Some(71)]),
+    (35.0, false, [Some(91), Some(77), Some(110), Some(99), None, None, Some(72), Some(63), Some(88), Some(77), Some(101), Some(87)]),
+    (50.0, false, [Some(120), Some(100), Some(145), Some(135), None, None, Some(91), Some(82), Some(116), Some(102), Some(122), Some(111)]),
+    (70.0, true, [Some(165), Some(145), Some(200), Some(180), Some(215), Some(185), None, None, Some(155), Some(140), Some(190), Some(170)]),
+    (95.0, true, [Some(200), Some(165), Some(235), Some(215), Some(260), Some(230), None, None, Some(190), Some(165), Some(230), Some(200)]),
+    (120.0, true, [Some(225), Some(195), Some(270), Some(240), Some(305), Some(267), None, None, Some(220), Some(190), Some(260), Some(235)]),
+    (150.0, true, [None, None, Some(310), Some(280), Some(355), Some(305), None, None, Some(250), Some(215), Some(295), Some(265)]),
+    (185.0, true, [None, None, Some(360), Some(320), Some(415), Some(350), None, None, Some(290), Some(250), Some(340), Some(300)]),
+    (240.0, true, [None, None, Some(425), Some(385), Some(500), Some(420), None, None, Some(340), Some(295), Some(390), Some(350)]),
+    (300.0, true, [None, None, Some(490), Some(440), Some(585), Some(490), None, None, Some(390), Some(345), Some(455), Some(405)]),
+    (400.0, true, [None, None, Some(590), Some(535), Some(695), Some(590), None, None, Some(475), Some(425), Some(550), Some(480)]),
+];
+/// Table 5 flexible cords: (size mm2, rating A).
+pub const AMPACITY_FLEX: [(f64, i32); 6] = [(0.5, 4), (0.75, 7), (1.0, 11), (1.5, 14), (2.5, 19), (4.0, 26)];
+/// Table 8 a): rating factor for close protection (on the coarse tables) and coarse (on the close tables).
+pub const AMPACITY_CLOSE_FACTOR: f64 = 1.23;
+pub const AMPACITY_COARSE_FACTOR: f64 = 0.81;
+/// Table 8 b): ambient temperature (C) and rating factors for coarse-protected cables, close-protected
+/// cables and flexible cords (NaN where none is printed).
+pub const AMPACITY_AMBIENT: [(f64, f64, f64, f64); 9] = [
+    (25.0, 1.09, 1.22, f64::NAN),
+    (30.0, 1.06, 1.15, 1.09),
+    (35.0, 1.03, 1.08, 1.04),
+    (40.0, 1.0, 1.0, 1.0),
+    (45.0, 0.97, 0.91, 0.95),
+    (50.0, 0.94, 0.82, 0.77),
+    (55.0, 0.82, 0.7, 0.54),
+    (60.0, 0.67, 0.57, f64::NAN),
+    (65.0, 0.46, 0.4, f64::NAN),
+];
+/// Table 8 c): number of circuits and grouping factors for single-core and for twin and multi-core cables.
+pub const AMPACITY_GROUPING: [(u32, f64, f64); 12] = [
+    (2, 0.8, 0.8),
+    (3, 0.69, 0.7),
+    (4, 0.62, 0.65),
+    (5, 0.59, 0.6),
+    (6, 0.55, 0.57),
+    (8, 0.51, 0.52),
+    (10, 0.48, 0.48),
+    (12, 0.43, 0.45),
+    (14, 0.41, 0.43),
+    (16, 0.39, 0.41),
+    (18, 0.38, 0.39),
+    (20, 0.36, 0.38),
+];
