@@ -7,7 +7,7 @@
 
 use serde_json::Value;
 
-use crate::{cad_3d_v15, cad_mech_v15, cad_std_v15, cad_v15, data_v2, elec_v2, engine_v14, fixes_data_v2, fixes_linalg_v2, fixes_numeric_v2, fixes_physics_v2, fixes_signal_v2, fixes_stats_v2, fixes_v2, geo_v2, geometry_v2, guards_v15, math_v2, mech_v2, numeric_v2, numtheory_v2, registry, rotation_v2, signal_v2, stats_v2, thermo_v2};
+use crate::{cad_3d_v15, cad_mech_v15, cad_std_v15, cad_std_v2, cad_v15, data_v2, elec_v2, engine_v14, fixes_data_v2, fixes_linalg_v2, fixes_numeric_v2, fixes_physics_v2, fixes_signal_v2, fixes_stats_v2, fixes_v2, geo_v2, geometry_v2, guards_v15, math_v2, mech_v2, numeric_v2, numtheory_v2, registry, rotation_v2, signal_v2, stats_v2, thermo_v2};
 
 /// Every operation runs inside `catch_unwind`: a panic in any layer (the
 /// theme references found `alg.floor_div(-2^63, -1)` and
@@ -57,6 +57,9 @@ fn execute_unguarded(opcode: &str, args: &[Value]) -> Result<Value, &'static str
         return result;
     }
     if let Some(result) = cad_3d_v15::execute(spec.opcode, args) {
+        return result;
+    }
+    if let Some(result) = cad_std_v2::execute(spec.opcode, args) {
         return result;
     }
     if let Some(result) = math_v2::execute(spec.opcode, args) {
