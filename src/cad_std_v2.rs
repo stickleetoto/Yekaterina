@@ -14,15 +14,58 @@ use std::f64::consts::PI;
 
 // ---------------------------------------------------------------- ISO 286-1, full tables
 
-/// The v1.5 layer (`cad_std_v15`) answers first and its answers are kept
-/// byte for byte; only requests it rejects with DOMAIN or TYPE (letters,
-/// grades or sizes it does not cover) are answered from the full ISO 286-1
-/// tables. When those cannot answer either, the v1.5 error stands.
+/// The v1.5 layer (`cad_std_v15`) answers first and every value it gives for a
+/// class the ISO 286-1 tables define is kept byte for byte. Requests it rejects
+/// with DOMAIN or TYPE (letters, grades or sizes it does not cover) are
+/// answered from the full tables. Classes the tables leave undefined (a blank
+/// cell, a footnote, no delta printed for IT1/IT2) are DOMAIN even where v1.5
+/// answered them (v2.13 behaviour change). When the full tables recognise the
+/// request (a valid size and grade or class) their error is reported, else the
+/// v1.5 error stands.
 fn iso286(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> {
     let frozen = crate::cad_std_v15::execute(op, args)?;
     match frozen {
-        Err(code @ ("DOMAIN" | "TYPE")) => Some(iso286_full(op, args).map_err(|_| code)),
+        Err(code @ ("DOMAIN" | "TYPE")) => Some(match iso286_full(op, args) {
+            Err(e) if !recognised(op, args) => Err(if e == "DOMAIN" { code } else { e }),
+            other => other,
+        }),
+        Ok(v) if op != "cad.it_tolerance" && defined_by_tables(op, args) == Some(false) => {
+            let _ = v;
+            Some(Err("DOMAIN"))
+        }
         other => Some(other),
+    }
+}
+
+/// Whether the full tables accept the size and the grade or classes as well formed.
+fn recognised(op: &str, args: &[Value]) -> bool {
+    let Some(size) = args.first().and_then(Value::as_f64) else { return false };
+    if !(size > 0.0 && size <= 3150.0) {
+        return false;
+    }
+    match (op, args.len()) {
+        ("cad.it_tolerance", 2) => it_grade(&args[1]).is_ok(),
+        ("cad.shaft_limits", 2) => parse_class(&args[1], false).is_ok(),
+        ("cad.hole_limits", 2) => parse_class(&args[1], true).is_ok(),
+        ("cad.fit", 3) => parse_class(&args[1], true).is_ok() && parse_class(&args[2], false).is_ok(),
+        _ => false,
+    }
+}
+
+/// For a request v1.5 answered: Some(false) when a class it names is one the
+/// full tables leave undefined at that size.
+fn defined_by_tables(op: &str, args: &[Value]) -> Option<bool> {
+    let size = args.first()?.as_f64()?;
+    let check = |v: &Value, hole: bool| -> Option<bool> {
+        let (letters, grade) = parse_class(v, hole).ok()?;
+        let full = if hole { hole_full(size, &letters, grade) } else { shaft_full(size, &letters, grade) };
+        Some(full != Err("DOMAIN"))
+    };
+    match op {
+        "cad.shaft_limits" => check(args.get(1)?, false),
+        "cad.hole_limits" => check(args.get(1)?, true),
+        "cad.fit" => Some(check(args.get(1)?, true)? && check(args.get(2)?, false)?),
+        _ => None,
     }
 }
 
@@ -739,13 +782,18 @@ mod tests {
                     for (letters, hole) in [(l.to_string(), false), (l.to_ascii_uppercase(), true)] {
                         let class = json!(format!("{letters}{g}"));
                         let op = if hole { "cad.hole_limits" } else { "cad.shaft_limits" };
-                        let Some(Ok(v)) = crate::cad_std_v15::execute(op, &[json!(size), class]) else { continue };
+                        let class = &class;
+                        let Some(Ok(v)) = crate::cad_std_v15::execute(op, &[json!(size), class.clone()]) else { continue };
                         let full = if hole { hole_full(size, &letters, g) } else { shaft_full(size, &letters, g) };
                         let frozen = (v[0].as_f64().unwrap(), v[1].as_f64().unwrap());
                         // v1.5 also answers a few classes the printed table leaves
                         // undefined (grades 1-2 with delta, N above IT8 up to 1 mm);
                         // those answers are kept, so only values both give are compared
-                        let Ok(full) = full else { beyond += 1; continue };
+                        let Ok(full) = full else {
+                            beyond += 1;
+                            assert_eq!(iso286(op, &[json!(size), class.clone()]), Some(Err("DOMAIN")), "{size} {letters}{g}");
+                            continue;
+                        };
                         compared += 1;
                         if full != frozen {
                             differ.push(format!("{size} {letters}{g}: v1.5 {frozen:?} tables {full:?}"));
