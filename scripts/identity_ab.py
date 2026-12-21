@@ -11,7 +11,13 @@ included). The corpus is built once, before either binary is measured:
   would try (up to its 192-candidate cap, without stopping at the first
   success, so it is a superset of what the audit sends);
 * themes: every CASES and ERRORS entry of every verify/themes/*.py, plus the
-  requests every PROPERTIES function issues (recorded once against binary A);
+  requests every PROPERTIES function issues through ``run`` (recorded once
+  against binary A);
+* self-served theme properties (v2.14 udo, pipeline: they start their own
+  servers on temporary homes through golden/mcp_client.py, YK_V214_EXE):
+  each runs once against A and once against B, every JSON-RPC exchange of
+  their clients is recorded, and the two transcripts must be equal (request
+  and response messages; the result text is compared exactly);
 * hidden aliases: full_audit/hidden_v15.json, the hidden opcode with its
   fixture and the canonical opcode with fixture + extra arguments;
 * error probes: for every operation, arity, type, sign, overflow and
@@ -30,6 +36,7 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -39,6 +46,27 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "golden"))
+
+import mcp_client  # noqa: E402
+
+# Every exchange made through golden/mcp_client.py while a transcript is open.
+TRANSCRIPT: list | None = None
+_original_request = mcp_client.StdioMcpClient._request
+
+
+def _recording_request(self, method, params=None):
+    if TRANSCRIPT is None:
+        return _original_request(self, method, params)
+    try:
+        sample = _original_request(self, method, params)
+    except Exception as exc:  # noqa: BLE001 - an RPC failure is part of the transcript
+        TRANSCRIPT.append((method, json.dumps(params, sort_keys=True), f"RPC-ERROR {exc}"))
+        raise
+    TRANSCRIPT.append((method, json.dumps(params, sort_keys=True), json.dumps(sample.response, sort_keys=True)))
+    return sample
+
+
+mcp_client.StdioMcpClient._request = _recording_request
 
 MANIFESTS = ["opcodes_alpha12", "opcodes_v13_transformer_candidate", "opcodes_v14_math_agent",
              "opcodes_v15_cad", "opcodes_v2"]
@@ -84,7 +112,7 @@ class RawClient:
     """Minimal stdio JSON-RPC client that keeps every response line as bytes."""
 
     def __init__(self, exe: str, home: str):
-        env = dict(__import__("os").environ, YEKATERINA_HOME=home)
+        env = dict(os.environ, YEKATERINA_HOME=home)
         self.proc = subprocess.Popen([exe], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                      stderr=subprocess.DEVNULL, env=env)
         self.next_id = 0
@@ -133,8 +161,25 @@ def all_ops() -> list[str]:
     return ops
 
 
-def build_corpus(exe_a: str, max_candidates: int) -> list[tuple[str, str, object]]:
-    """(group, tool, arguments) in a fixed order."""
+def run_self_served(prop, exe: str, run) -> list:
+    """Run one theme property with its own servers on ``exe``; its transcript."""
+    global TRANSCRIPT
+    os.environ["YK_V214_EXE"] = exe
+    TRANSCRIPT = []
+    try:
+        prop(run)
+    except Exception as exc:  # noqa: BLE001 - a failure is part of the transcript
+        TRANSCRIPT.append(("EXCEPTION", type(exc).__name__, str(exc)[:300]))
+    finally:
+        out, TRANSCRIPT = TRANSCRIPT, None
+    return out
+
+
+def build_corpus(exe_a: str, max_candidates: int, exe_b: str | None = None,
+                 self_served: list | None = None) -> list[tuple[str, str, object]]:
+    """(group, tool, arguments) in a fixed order. With ``exe_b`` and a
+    ``self_served`` list, properties that start their own servers are run on
+    A and on B and appended to ``self_served`` as (name, transcript A, transcript B)."""
     corpus: list[tuple[str, str, object]] = []
     ops = all_ops()
     audit = load_module(ROOT / "full_audit" / "run_full_audit.py", "identity_full_audit")
@@ -184,11 +229,11 @@ def build_corpus(exe_a: str, max_candidates: int) -> list[tuple[str, str, object
                     corpus.append(("themes", "yk.compute", {"op": op, "a": args}))
                 for prop in getattr(theme, "PROPERTIES", []):
                     recorded.clear()
-                    try:
-                        prop(run)
-                    except Exception:  # noqa: BLE001 - a binary without the operation; keep what it sent
-                        pass
+                    ta = run_self_served(prop, exe_a, run)
                     corpus += [("properties", "yk.compute", {"op": op, "a": args}) for op, args in recorded]
+                    if ta and exe_b is not None and self_served is not None:
+                        tb = run_self_served(prop, exe_b, lambda op, args: ("err", "not-recorded"))
+                        self_served.append((f"{path.stem}.{prop.__name__}", ta, tb))
         finally:
             rec.close()
 
@@ -229,7 +274,8 @@ def main() -> int:
     args = ap.parse_args()
 
     t0 = time.perf_counter()
-    corpus = build_corpus(args.a, args.max_candidates)
+    self_served: list = []
+    corpus = build_corpus(args.a, args.max_candidates, args.b, self_served)
     blob = json.dumps([[t, a] for _g, t, a in corpus], separators=(",", ":"), sort_keys=True).encode()
     corpus_sha = hashlib.sha256(blob).hexdigest()
     groups: dict[str, int] = {}
@@ -237,6 +283,18 @@ def main() -> int:
         groups[g] = groups.get(g, 0) + 1
     print(f"corpus: {len(corpus)} requests, sha256 {corpus_sha[:16]} "
           + ", ".join(f"{g} {n}" for g, n in groups.items()), flush=True)
+    served_exchanges = sum(len(ta) for _n, ta, _tb in self_served)
+    served_diffs = []
+    for name, ta, tb in self_served:
+        if ta != tb:
+            k = next((i for i, (x, y) in enumerate(zip(ta, tb)) if x != y), min(len(ta), len(tb)))
+            served_diffs.append({"property": name, "exchanges_a": len(ta), "exchanges_b": len(tb), "first_difference": k,
+                                 "a": str(ta[k])[:400] if k < len(ta) else None,
+                                 "b": str(tb[k])[:400] if k < len(tb) else None})
+    print(f"self-served properties: {len(self_served)}, exchanges on A {served_exchanges}, "
+          f"differences {len(served_diffs)}", flush=True)
+    for d in served_diffs[:10]:
+        print(f"  {d['property']} at exchange {d['first_difference']}:\n    A {d['a']}\n    B {d['b']}")
 
     ra: list[bytes] = []
     rb: list[bytes] = []
@@ -266,9 +324,11 @@ def main() -> int:
                    "groups": groups, "responses_a": len(ra), "responses_b": len(rb),
                    "a_sha256": hashlib.sha256(b"\n".join(ra)).hexdigest(),
                    "b_sha256": hashlib.sha256(b"\n".join(rb)).hexdigest(),
-                   "differences": len(diffs), "errors": errors, "diff_samples": diffs[:200]}
+                   "differences": len(diffs), "errors": errors, "diff_samples": diffs[:200],
+                   "self_served_properties": len(self_served), "self_served_exchanges": served_exchanges,
+                   "self_served_differences": served_diffs}
         (out / "identity.json").write_bytes(json.dumps(summary, indent=1).encode("utf-8") + b"\n")
-    identical = not diffs and not errors
+    identical = not diffs and not errors and not served_diffs
     print("IDENTITY: " + ("PASS (byte-identical)" if identical else "FAIL"))
     return 0 if identical else 1
 
