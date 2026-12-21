@@ -86,6 +86,39 @@ Paired MCP A/B against v2.5.0 on the quiet machine: TODO(quiet-window run)
 --priority above`, A/A first). Early busy-machine runs (direction only): v2.12
 was +3.7 % on `batch.scalar_10000_chunked` and the routed build +0.1 %.
 
+## Per-operation costs the gate found (F1-F4)
+
+The first gate runs against v2.5.0 failed on cases routing cannot explain. A
+diagnostic chain over the published releases (`ab_gate --only`, 11 rounds x 3
+sessions, each release against the previous one; diagnostic only) located them:
+
+| Case | Step that slowed it | Cause | Fix |
+|---|---|---|---|
+| `heavy.fft512_x8/x16/x32`, `single.signal_fft_2048` | v2.12: +10 to +25 % | `fixes_signal_v2::transform` ran the whole frozen transform only to learn whether it errs, discarded the value and recomputed; twiddles were rebuilt on every call | F1, F2 |
+| `heavy.mixed_skew_16` (dft) | v2.12: +12 % | same; for the O(n^2) dft the discarded frozen run was most of the time | F1 |
+| `single.ode_rk4_10k`, `single.optimize_argmin_100k`, `heavy.optimize_gd2d_x32` | v2.14: +2 to +7 % (argmin also +4 % at v2.10 and v2.13, most likely code layout around the evaluator loop) | the v2.14 overflow check on every intermediate value, in solver loops that evaluate one expression up to 100,000 times | F3 |
+| `protocol.spec` | none steady | linear scans of the grown CAD and v2 spec tables (a fraction of a microsecond) | F4 |
+| `single.stat_mean_100`, `protocol.floor_arg_error`, `batch.scalar_100`, `cheap.scalar_4`, `dependent.chain_64` | none steady in any release | noise of a run that broke the CPU-idle condition | none |
+
+- **F1** (`src/fixes_signal_v2.rs`): the frozen transforms' validation is reproduced
+  without computing anything, in the same order (ARG, TYPE, LIMIT, the first bad entry,
+  the length rule); a unit test compares it with the frozen engine on every error shape
+  and on the lengths around every limit.
+- **F2**: twiddle tables for every power of two up to 4,096, built once per direction
+  (`OnceLock`, 256 KB at most); cached and fresh tables and FFTs are bit-identical
+  (tested for every cached length and both directions).
+- **F3** (`src/formula.rs`, solver path `Env::eval` only): the expression is compiled
+  once into postfix steps and run per call, in the parser's own evaluation order and with
+  the overflow check on the same values; anything that fails to parse keeps the per-call
+  path. `expr.eval` and user formulas are unchanged. `tests/formula_bit_identity.rs` is
+  unchanged and passes; a seeded differential test runs 12,000 random expressions with
+  three bindings each through both paths.
+- **F4** (`src/registry_v15.rs`): hashed lookups in the CAD and v2 spec tables, first
+  entry kept for a repeated name.
+
+All four: results byte-identical to the build before them (`scripts/identity_ab.py`,
+194,208 requests and 12 self-served properties, 0 differences). No accuracy was traded.
+
 ## How identity was checked
 
 `engine::tests::routing_answers_every_operation_as_the_unrouted_chain` keeps a
