@@ -46,4 +46,6 @@ references start has its own `YEKATERINA_HOME` in a temporary folder.
 ## Discovery
 
 14 held-out requests (`full_audit/discovery_v2_14_expr_udo_holdout.json`), written
-before measuring.
+before measuring: top-1 64.3 %, top-5 64.3 % (phrases 100 %, sentences 58.3 %); gated.
+Sentences such as "save a reusable formula" find nothing: a target of the v2.16
+tuning set, which is separate from this held-out set.

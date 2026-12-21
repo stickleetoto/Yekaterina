@@ -69,6 +69,7 @@ Operations still without a value reference: `signal` 23 of 39, `udo` 7 of 7
 | v2.10 Data | LCh colour, ISO week dates, Julian day numbers, time zones | v2.10 colour items in v2.18, dates in v3.1 |
 | v2.11 Finance | XIRR / XNPV, day-count conventions, annuity due | v2.17 |
 | v2.11 Finance | unit-conversion discovery at 59 % | v2.16 |
+| v2.14 Expressions | expr / udo discovery from sentences at 58 % | v2.16 |
 | v2.6 - v2.10 | per-call cost drift of the fix layers | v2.15 |
 | v2.8 (CI) | results that depend on the platform's libm (hx_ntu on Linux) | v2.20 |
 
