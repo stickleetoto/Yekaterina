@@ -5,7 +5,7 @@
 //! operations read `crate::cad_tables_v2`, generated from the reconciled,
 //! cited transcriptions in `full_audit/standards/` (see docs/THEME_CAD_STANDARDS.md).
 
-use crate::cad_tables_v2::{BEARING_DMP, DELTA, FD_UPPER, HOLE_FD, IT_UM, IT_UPPER, KEYS, SHAFT_FD, THREAD_FD, THREAD_PITCHES, THREAD_TD, THREAD_TD1, THREAD_TD2_EXTERNAL, THREAD_TD2_INTERNAL};
+use crate::cad_tables_v2::{BEARING_DMP, DELTA, FD_UPPER, GEAR_MODULES, HOLE_FD, IT_UM, IT_UPPER, KEYS, SHAFT_FD, THREAD_FD, THREAD_PITCHES, THREAD_TD, THREAD_TD1, THREAD_TD2_EXTERNAL, THREAD_TD2_INTERNAL};
 use serde_json::{json, Map, Value};
 use std::f64::consts::PI;
 
@@ -510,6 +510,36 @@ fn bearing_fit(args: &[Value]) -> Result<Value, &'static str> {
 
 // ---------------------------------------------------------------- gears
 
+/// cad.gear_module(module): the nearest ISO 54 modules (series I preferred) and
+/// whether the value is itself standard.
+fn gear_module(args: &[Value]) -> Result<Value, &'static str> {
+    if args.len() != 1 {
+        return Err("ARG");
+    }
+    let m = positive(&args[0])?;
+    let nearest = |series: Option<u8>| -> f64 {
+        let mut best = f64::NAN;
+        for &(v, s, _) in GEAR_MODULES.iter() {
+            if series.is_some_and(|x| x != s) {
+                continue;
+            }
+            // ties go to the larger module
+            if best.is_nan() || (v - m).abs() < (best - m).abs() || ((v - m).abs() == (best - m).abs() && v > best) {
+                best = v;
+            }
+        }
+        best
+    };
+    let exact = GEAR_MODULES.iter().find(|r| r.0 == m);
+    Ok(json!({
+        "standard": exact.is_some(),
+        "series": exact.map(|r| if r.1 == 1 { "I" } else { "II" }),
+        "avoid": exact.is_some_and(|r| r.2),
+        "nearest": nearest(None),
+        "nearest_series_I": nearest(Some(1)),
+    }))
+}
+
 /// ISO 53 basic rack profile A, in multiples of the module.
 const RACK_ADDENDUM: f64 = 1.0;
 const RACK_DEDENDUM: f64 = 1.25;
@@ -524,6 +554,7 @@ pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> 
         "cad.keyway_limits" => keyway_limits(args),
         "cad.bearing_tolerance" => bearing_tolerance(args),
         "cad.bearing_fit" => bearing_fit(args),
+        "cad.gear_module" => gear_module(args),
         "cad.gear_geometry" => gear_geometry(args),
         "cad.gear_center_distance" => gear_center_distance(args),
         _ => return None,
