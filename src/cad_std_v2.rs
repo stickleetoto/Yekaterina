@@ -202,8 +202,12 @@ fn hole_full(size: f64, letters: &str, grade: u32) -> Result<(f64, f64), &'stati
         if !(3..=8).contains(&grade) {
             return Err("DOMAIN");
         }
+        // Above 500 mm table 3 prints no delta: ES = -ei there, as ISO 286-2
+        // prints it (P6 for 500-630 mm is -78 / -122, P7 -78 / -148)
+        if size > 500.0 {
+            return Ok(v as f64);
+        }
         let delta = DELTA[row][grade as usize - 3];
-        // no delta is printed above 500 mm: those classes are not defined here
         if delta.is_nan() {
             return Err("DOMAIN");
         }
@@ -457,6 +461,19 @@ mod tests {
         }
         assert!(compared > 10_000 && beyond < 2_000, "{compared} {beyond}");
         assert!(differ.is_empty(), "{} of {compared} differ:\n{}", differ.len(), differ[..differ.len().min(40)].join("\n"));
+    }
+
+    /// Values printed in ISO 286-2 (IS 919 Part 2): above 500 mm, P..U up to IT7 take
+    /// ES = -ei with no delta; the footnote examples of ISO 286-1 table 3 below 500 mm.
+    #[test]
+    fn iso286_2_printed_values() {
+        assert_eq!(hole_full(550.0, "P", 6), Ok((-78.0, -122.0)));
+        assert_eq!(hole_full(700.0, "P", 7), Ok((-88.0, -168.0)));
+        assert_eq!(hole_full(3000.0, "U", 7), Ok((-3200.0, -3410.0)));
+        assert_eq!(hole_full(600.0, "K", 7), Ok((0.0, -70.0)));
+        assert_eq!(hole_full(600.0, "N", 7), Ok((-44.0, -114.0)));
+        assert_eq!(hole_full(25.0, "K", 7), Ok((6.0, -15.0)));
+        assert_eq!(hole_full(25.0, "S", 6), Ok((-31.0, -44.0)));
     }
 
     #[test]
