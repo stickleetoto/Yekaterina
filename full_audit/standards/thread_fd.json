@@ -1,0 +1,286 @@
+{
+ "table_id": "thread_fd",
+ "standard": "IS 14962 (Part 1) : 2001",
+ "edition": "2001 (identical adoption of ISO 965-1:1998)",
+ "iso_equivalent": "ISO 965-1:1998",
+ "source_url": "https://archive.org/download/gov.in.is.14962.1.2001/is.14962.1.2001.pdf (Public.Resource.Org mirror; listed in https://law.resource.org/pub/in/bis/manifest.pgd.20.html)",
+ "source_file": "src_pdfs_B/is.14962.1.2001.pdf",
+ "table_number": "Table 1 - Fundamental deviations for internal threads and external threads",
+ "pages": "printed page 8 (PDF page 13)",
+ "units": "pitch in mm; deviations in micrometres (um)",
+ "rounding_note": "Values as printed. '—' (not specified) recorded as null.",
+ "size_step_convention": "discrete pitch values (no ranges)",
+ "columns": [
+  "pitch_mm",
+  "G_EI",
+  "H_EI",
+  "e_es",
+  "f_es",
+  "g_es",
+  "h_es",
+  "note"
+ ],
+ "rows": [
+  {
+   "pitch_mm": 0.2,
+   "G_EI": 17,
+   "H_EI": 0,
+   "e_es": null,
+   "f_es": null,
+   "g_es": -17,
+   "h_es": 0,
+   "note": null
+  },
+  {
+   "pitch_mm": 0.25,
+   "G_EI": 18,
+   "H_EI": 0,
+   "e_es": null,
+   "f_es": null,
+   "g_es": -18,
+   "h_es": 0,
+   "note": null
+  },
+  {
+   "pitch_mm": 0.3,
+   "G_EI": 18,
+   "H_EI": 0,
+   "e_es": null,
+   "f_es": null,
+   "g_es": -18,
+   "h_es": 0,
+   "note": null
+  },
+  {
+   "pitch_mm": 0.35,
+   "G_EI": 19,
+   "H_EI": 0,
+   "e_es": null,
+   "f_es": -34,
+   "g_es": -19,
+   "h_es": 0,
+   "note": null
+  },
+  {
+   "pitch_mm": 0.4,
+   "G_EI": 19,
+   "H_EI": 0,
+   "e_es": null,
+   "f_es": -34,
+   "g_es": -19,
+   "h_es": 0,
+   "note": null
+  },
+  {
+   "pitch_mm": 0.45,
+   "G_EI": 20,
+   "H_EI": 0,
+   "e_es": null,
+   "f_es": -35,
+   "g_es": -20,
+   "h_es": 0,
+   "note": null
+  },
+  {
+   "pitch_mm": 0.5,
+   "G_EI": 20,
+   "H_EI": 0,
+   "e_es": -50,
+   "f_es": -36,
+   "g_es": -20,
+   "h_es": 0,
+   "note": null
+  },
+  {
+   "pitch_mm": 0.6,
+   "G_EI": 21,
+   "H_EI": 0,
+   "e_es": -53,
+   "f_es": -36,
+   "g_es": -21,
+   "h_es": 0,
+   "note": null
+  },
+  {
+   "pitch_mm": 0.7,
+   "G_EI": 22,
+   "H_EI": 0,
+   "e_es": -56,
+   "f_es": -38,
+   "g_es": -22,
+   "h_es": 0,
+   "note": null
+  },
+  {
+   "pitch_mm": 0.75,
+   "G_EI": 22,
+   "H_EI": 0,
+   "e_es": -56,
+   "f_es": -38,
+   "g_es": -22,
+   "h_es": 0,
+   "note": null
+  },
+  {
+   "pitch_mm": 0.8,
+   "G_EI": 24,
+   "H_EI": 0,
+   "e_es": -60,
+   "f_es": -38,
+   "g_es": -24,
+   "h_es": 0,
+   "note": null
+  },
+  {
+   "pitch_mm": 1,
+   "G_EI": 26,
+   "H_EI": 0,
+   "e_es": -60,
+   "f_es": -40,
+   "g_es": -26,
+   "h_es": 0,
+   "note": null
+  },
+  {
+   "pitch_mm": 1.25,
+   "G_EI": 28,
+   "H_EI": 0,
+   "e_es": -63,
+   "f_es": -42,
+   "g_es": -28,
+   "h_es": 0,
+   "note": null
+  },
+  {
+   "pitch_mm": 1.5,
+   "G_EI": 32,
+   "H_EI": 0,
+   "e_es": -67,
+   "f_es": -45,
+   "g_es": -32,
+   "h_es": 0,
+   "note": null
+  },
+  {
+   "pitch_mm": 1.75,
+   "G_EI": 34,
+   "H_EI": 0,
+   "e_es": -71,
+   "f_es": -48,
+   "g_es": -34,
+   "h_es": 0,
+   "note": null
+  },
+  {
+   "pitch_mm": 2,
+   "G_EI": 38,
+   "H_EI": 0,
+   "e_es": -71,
+   "f_es": -52,
+   "g_es": -38,
+   "h_es": 0,
+   "note": null
+  },
+  {
+   "pitch_mm": 2.5,
+   "G_EI": 42,
+   "H_EI": 0,
+   "e_es": -80,
+   "f_es": -58,
+   "g_es": -42,
+   "h_es": 0,
+   "note": null
+  },
+  {
+   "pitch_mm": 3,
+   "G_EI": 48,
+   "H_EI": 0,
+   "e_es": -85,
+   "f_es": -63,
+   "g_es": -48,
+   "h_es": 0,
+   "note": null
+  },
+  {
+   "pitch_mm": 3.5,
+   "G_EI": 53,
+   "H_EI": 0,
+   "e_es": -90,
+   "f_es": -70,
+   "g_es": -53,
+   "h_es": 0,
+   "note": null
+  },
+  {
+   "pitch_mm": 4,
+   "G_EI": 60,
+   "H_EI": 0,
+   "e_es": -95,
+   "f_es": -75,
+   "g_es": -60,
+   "h_es": 0,
+   "note": null
+  },
+  {
+   "pitch_mm": 4.5,
+   "G_EI": 63,
+   "H_EI": 0,
+   "e_es": -100,
+   "f_es": -80,
+   "g_es": -63,
+   "h_es": 0,
+   "note": null
+  },
+  {
+   "pitch_mm": 5,
+   "G_EI": 71,
+   "H_EI": 0,
+   "e_es": -106,
+   "f_es": -85,
+   "g_es": -71,
+   "h_es": 0,
+   "note": null
+  },
+  {
+   "pitch_mm": 5.5,
+   "G_EI": 75,
+   "H_EI": 0,
+   "e_es": -112,
+   "f_es": -90,
+   "g_es": -75,
+   "h_es": 0,
+   "note": null
+  },
+  {
+   "pitch_mm": 6,
+   "G_EI": 80,
+   "H_EI": 0,
+   "e_es": -118,
+   "f_es": -95,
+   "g_es": -80,
+   "h_es": 0,
+   "note": null
+  },
+  {
+   "pitch_mm": 8,
+   "G_EI": 100,
+   "H_EI": 0,
+   "e_es": -140,
+   "f_es": -118,
+   "g_es": -100,
+   "h_es": 0,
+   "note": null
+  }
+ ],
+ "notes": [
+  "Internal thread deviations apply to D2, D1 (EI). External thread deviations apply to d, d2 (es).",
+  "'—' in the source recorded as null (e for pitches < 0,5; f for pitches < 0,35)."
+ ],
+ "uncertain": [
+  {
+   "where": "Table 1 header, 4th external-thread column",
+   "reading": "f",
+   "reason": "the tolerance-position letter in this column header is not printed in this copy (cell is blank above 'es'); 'f' is inferred from the column order e, (blank), g, h and is not printed"
+  }
+ ]
+}

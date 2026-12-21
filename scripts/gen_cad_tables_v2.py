@@ -94,9 +94,101 @@ def iso286():
     return out
 
 
+def oi(v):
+    return "None" if v is None else f"Some({int(v)})"
+
+
+def threads():
+    out = []
+    fd = load("thread_fd.json")["rows"]
+    out.append("/// ISO 965-1 table 1 (IS 14962-1): fundamental deviations in um by pitch:")
+    out.append("/// es for e, f, g, h, then EI for G, H.")
+    out.append(f"pub const THREAD_FD: [(f64, [Option<i32>; 6]); {len(fd)}] = [")
+    for r in fd:
+        out.append(f"    ({f64(r['pitch_mm'])}, [" + ", ".join(oi(r[c]) for c in ("e_es", "f_es", "g_es", "h_es", "G_EI", "H_EI")) + "]),")
+    out.append("];")
+    td1 = load("thread_td1.json")["rows"]
+    out.append("/// ISO 965-1 table 3: TD1 (internal minor diameter) in um by pitch, grades 4..8.")
+    out.append(f"pub const THREAD_TD1: [(f64, [Option<i32>; 5]); {len(td1)}] = [")
+    for r in td1:
+        out.append(f"    ({f64(r['pitch_mm'])}, [" + ", ".join(oi(r[f'grade_{g}']) for g in range(4, 9)) + "]),")
+    out.append("];")
+    td = load("thread_td.json")["rows"]
+    out.append("/// ISO 965-1 table 4: Td (external major diameter) in um by pitch, grades 4, 6, 8.")
+    out.append(f"pub const THREAD_TD: [(f64, [Option<i32>; 3]); {len(td)}] = [")
+    for r in td:
+        out.append(f"    ({f64(r['pitch_mm'])}, [" + ", ".join(oi(r[f'grade_{g}']) for g in (4, 6, 8)) + "]),")
+    out.append("];")
+    td2 = load("thread_td2.json")["rows"]
+    for table, name, grades, doc in (("TD2_internal", "THREAD_TD2_INTERNAL", range(4, 9), "table 5: TD2 (internal pitch diameter), grades 4..8"),
+                                     ("Td2_external", "THREAD_TD2_EXTERNAL", range(3, 10), "table 6: Td2 (external pitch diameter), grades 3..9")):
+        rows = [r for r in td2 if r["table"] == table]
+        out.append(f"/// ISO 965-1 {doc}, in um by basic major diameter step (over lower up to and including upper) and pitch.")
+        out.append(f"pub const {name}: [(f64, f64, f64, [Option<i32>; {len(grades)}]); {len(rows)}] = [")
+        for r in rows:
+            lo, hi = r["basic_major_diameter"]
+            out.append(f"    ({f64(lo)}, {f64(hi)}, {f64(r['pitch_mm'])}, [" + ", ".join(oi(r[f'grade_{g}']) for g in grades) + "]),")
+        out.append("];")
+    pit = load("thread_pitches.json")["rows"]
+    out.append("/// ISO 261 table 2 (IS 4218-2): nominal diameter, choice column, coarse pitch, fine pitches,")
+    out.append("/// and the fine pitches printed in parentheses (to be avoided); NaN coarse where only fine pitches are printed.")
+    out.append(f"pub const THREAD_PITCHES: [(f64, u8, f64, &[f64], &[f64]); {len(pit)}] = [")
+    for r in pit:
+        fine = ", ".join(f64(x) for x in r["fine_pitches_mm"])
+        avoid = ", ".join(f64(x) for x in r["fine_pitches_in_parentheses"])
+        out.append(f"    ({f64(r['nominal_diameter_mm'])}, {r['choice_column']}, {f64(r['coarse_pitch_mm']) if r['coarse_pitch_mm'] is not None else 'f64::NAN'}, &[{fine}], &[{avoid}]),")
+    out.append("];")
+    return out
+
+
+def keys():
+    rows = load("keys_parallel.json")["rows"]
+    cols = ["key_b", "key_h", "key_tol_b_h9_upper", "key_tol_b_h9_lower", "key_tol_h_upper", "key_tol_h_lower",
+            "key_chamfer_s_min", "key_chamfer_s_max", "key_length_min", "key_length_max",
+            "running_fit_shaft_H9_upper", "running_fit_shaft_H9_lower", "running_fit_hub_D10_upper", "running_fit_hub_D10_lower",
+            "light_drive_fit_shaft_N9_upper", "light_drive_fit_shaft_N9_lower", "light_drive_fit_hub_Js9_upper", "light_drive_fit_hub_Js9_lower",
+            "force_fit_shaft_and_hub_P9_upper", "force_fit_shaft_and_hub_P9_lower",
+            "t1", "t1_tol_upper", "t1_tol_lower", "t2", "t2_tol_upper", "t2_tol_lower", "r_min", "r_max"]
+    out = ["/// IS 2048:1983 parallel keys and keyways (mm), by shaft diameter step (over lower up to and including upper).",
+           "/// Columns: " + ", ".join(cols) + "."]
+    out.append(f"pub const KEYS: [(f64, f64, [f64; {len(cols)}]); {len(rows)}] = [")
+    for r in rows:
+        lo, hi = r["shaft_dia"]
+        assert r["keyway_b"] == r["key_b"]
+        out.append(f"    ({f64(lo)}, {f64(hi)}, [" + ", ".join(f64(r[c]) if r[c] is not None else "f64::NAN" for c in cols) + "]),")
+    out.append("];")
+    return out
+
+
+def bearings():
+    rows = load("bearing_iso492.json")["rows"]
+    out = ["/// IS 5692:1988 (aligned with ISO 492:1986), normal tolerance class: mean diameter deviation",
+           "/// (inner ring bore delta_dmp, outer ring outside diameter delta_Dmp) in um: (inner, lower, upper, high, low)."]
+    out.append(f"pub const BEARING_DMP: [(bool, f64, f64, i32, i32); {len(rows)}] = [")
+    for r in rows:
+        lo, hi = r["size_step"]
+        out.append(f"    ({str(r['ring'] == 'inner').lower()}, {f64(lo)}, {f64(hi)}, {int(r['dmp_high'])}, {int(r['dmp_low'])}),")
+    out.append("];")
+    return out
+
+
+def gears():
+    rows = load("gear_modules.json")["rows"]
+    out = ["/// ISO 54 (IS 2535-2) modules in mm: (module, series 1 or 2, printed in parentheses: to be avoided)."]
+    out.append(f"pub const GEAR_MODULES: [(f64, u8, bool); {len(rows)}] = [")
+    for r in rows:
+        out.append(f"    ({f64(r['module_mm'])}, {1 if r['series'] == 'I' else 2}, {str(bool(r['in_parentheses'])).lower()}),")
+    out.append("];")
+    return out
+
+
 def main():
     lines = ["// @generated by scripts/gen_cad_tables_v2.py from full_audit/standards/; do not edit.", ""]
     lines += iso286()
+    lines += threads()
+    lines += keys()
+    lines += bearings()
+    lines += gears()
     text = "\n".join(lines) + "\n"
     if "--check" in sys.argv:
         if OUT.read_text(encoding="utf-8") != text:
