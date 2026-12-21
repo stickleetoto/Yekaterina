@@ -2,7 +2,9 @@
 //! reference (`verify/themes/signals.py`; `docs/THEME_SIGNALS.md`).
 //!
 //! The frozen operation still validates its arguments (and keeps its error
-//! codes) wherever it cannot panic; the values are recomputed here:
+//! codes) wherever it cannot panic; the values are recomputed here. For the
+//! transforms the frozen validation is reproduced without computing
+//! (`frozen_check`, v2.15), since the frozen value was discarded anyway:
 //! transforms with twiddles computed directly from the reduced index (the
 //! frozen DFT did not reduce k t mod n, the FFT built twiddles by repeated
 //! multiplication), inverse transforms without overflow, a compensated running
@@ -156,14 +158,64 @@ fn fft(a: &mut [C], inverse: bool) {
     }
 }
 
-/// dft / idft / fft / ifft: the frozen operation validates (sizes, limits,
-/// layout); the value is recomputed. Inverses scale by 1/n before summing
-/// when the plain order overflows (exact scaling for the power-of-two FFT).
-fn transform(op: &str, args: &[Value], inverse: bool, radix2: bool) -> Result<Value, &'static str> {
-    let frozen = engine_v14::execute(op, args);
-    if matches!(frozen, Err(e) if e != "NONFINITE") {
-        return frozen;
+/// The length rule a frozen transform applies after reading its input.
+#[derive(Clone, Copy, PartialEq, Debug)]
+enum Length {
+    /// fft, ifft: EMPTY, then SHAPE unless a power of two
+    PowerOfTwo,
+    /// dft, idft: EMPTY, then LIMIT above 2048
+    AtMost2048,
+    /// rfft: SHAPE when empty or not a power of two
+    RfftPowerOfTwo,
+}
+
+/// The error the frozen transform (`advanced_signal::fft_op`, `dft_op`,
+/// `idft_op`, `rfft`) returns for these arguments before it computes
+/// anything, in its order: arity (ARG), the input not a list (TYPE), more
+/// than 4096 entries (LIMIT), the first bad entry (TYPE; for complex input an
+/// entry that is not a list is TYPE, a list not of length 2 is SHAPE, a
+/// non-number part is TYPE), then the length rule. After that the frozen
+/// code can only answer a value or NONFINITE, which the fixes here replace,
+/// so calling it just to validate (v2.12 - v2.14) computed every transform
+/// twice (v2.15).
+fn frozen_check(args: &[Value], complex: bool, length: Length) -> Result<(), &'static str> {
+    if args.len() != 1 {
+        return Err("ARG");
     }
+    let a = args[0].as_array().ok_or("TYPE")?;
+    if a.len() > 4096 {
+        return Err("LIMIT");
+    }
+    for v in a {
+        if complex {
+            let q = v.as_array().ok_or("TYPE")?;
+            if q.len() != 2 {
+                return Err("SHAPE");
+            }
+            q[0].as_f64().ok_or("TYPE")?;
+            q[1].as_f64().ok_or("TYPE")?;
+        } else {
+            v.as_f64().ok_or("TYPE")?;
+        }
+    }
+    let n = a.len();
+    match length {
+        Length::PowerOfTwo if n == 0 => Err("EMPTY"),
+        Length::PowerOfTwo if !n.is_power_of_two() => Err("SHAPE"),
+        Length::AtMost2048 if n == 0 => Err("EMPTY"),
+        Length::AtMost2048 if n > 2048 => Err("LIMIT"),
+        Length::RfftPowerOfTwo if n == 0 || !n.is_power_of_two() => Err("SHAPE"),
+        _ => Ok(()),
+    }
+}
+
+/// dft / idft / fft / ifft: the frozen operation's validation (sizes, limits,
+/// layout) is kept by `frozen_check`; the value is recomputed. Inverses scale
+/// by 1/n before summing when the plain order overflows (exact scaling for
+/// the power-of-two FFT).
+fn transform(op: &str, args: &[Value], inverse: bool, radix2: bool) -> Result<Value, &'static str> {
+    debug_assert!(matches!(op, "signal.dft" | "signal.idft" | "signal.fft" | "signal.ifft"));
+    frozen_check(args, inverse, if radix2 { Length::PowerOfTwo } else { Length::AtMost2048 })?;
     let x: Vec<C> = if inverse { complexes(&args[0]) } else { reals(&args[0]).into_iter().map(|re| C { re, im: 0.0 }).collect() };
     let n = x.len();
     let run = |mut v: Vec<C>| -> Vec<C> {
@@ -198,10 +250,7 @@ fn rfft(args: &[Value]) -> Result<Value, &'static str> {
     if args.len() == 1 && args[0].as_array().is_some_and(|a| a.is_empty()) {
         return Err("EMPTY");
     }
-    let frozen = engine_v14::execute("signal.rfft", args);
-    if matches!(frozen, Err(e) if e != "NONFINITE") {
-        return frozen;
-    }
+    frozen_check(args, false, Length::RfftPowerOfTwo)?;
     let mut v: Vec<C> = reals(&args[0]).into_iter().map(|re| C { re, im: 0.0 }).collect();
     fft(&mut v, false);
     let keep = v.len() / 2 + 1;
@@ -414,5 +463,75 @@ mod tests {
         assert_eq!(run("signal.ifft", json!([[[1e308, 0], [1e308, 0]]])).unwrap(), json!([[1e308, 0.0], [0.0, 0.0]]));
         assert_eq!(run("signal.window_hann", json!([0])), Err("DOMAIN"));
         assert_eq!(run("signal.rfft", json!([[]])), Err("EMPTY"));
+    }
+
+    /// `frozen_check` must answer exactly what the frozen transform answers
+    /// before computing: its error, or nothing where the frozen code returns a
+    /// value or NONFINITE (both replaced by the fixes).
+    #[test]
+    fn frozen_check_matches_the_frozen_transforms() {
+        let reals = |n: usize| json!((0..n).map(|i| (i % 7) as f64 - 3.0).collect::<Vec<_>>());
+        let pairs = |n: usize| json!((0..n).map(|i| [(i % 5) as f64, 1.0 - (i % 3) as f64]).collect::<Vec<_>>());
+        let mut inputs: Vec<Vec<Value>> = vec![
+            vec![],
+            vec![reals(4), json!(1)],
+            vec![json!(1)],
+            vec![json!("x")],
+            vec![json!(null)],
+            vec![json!({"a": 1})],
+            vec![json!([1, "x", 2])],
+            vec![json!([1, null])],
+            vec![json!([true])],
+            vec![json!([[1, 2]])],
+            vec![json!([1, 2, [1, 2], "x"])],
+            vec![json!([[1, 2], 3])],
+            vec![json!([[1, 2], [1]])],
+            vec![json!([[1, 2], [1, 2, 3]])],
+            vec![json!([[1, 2], ["a", 2]])],
+            vec![json!([[1, 2], [1, null]])],
+            vec![json!([[1], "x"])],
+            vec![json!([[1, 2], [[1], 2]])],
+            vec![json!([1e308, 1e308, 1e308, 1e308])],
+            vec![json!([[1e308, 1e308], [1e308, -1e308]])],
+            vec![json!([[1, "x"], [1]])],
+        ];
+        for n in [0, 1, 2, 3, 4, 5, 7, 8, 255, 256, 1024, 2047, 2048, 2049, 4095, 4096, 4097, 5000] {
+            inputs.push(vec![reals(n)]);
+            inputs.push(vec![pairs(n)]);
+        }
+        // a bad entry past the length limits: the limit is checked first
+        let mut long = reals(4097);
+        long[4000] = json!("x");
+        inputs.push(vec![long]);
+        let mut long_pairs = pairs(2049);
+        long_pairs[2048] = json!([1]);
+        inputs.push(vec![long_pairs]);
+        let cases = [
+            ("signal.fft", false, Length::PowerOfTwo),
+            ("signal.ifft", true, Length::PowerOfTwo),
+            ("signal.dft", false, Length::AtMost2048),
+            ("signal.idft", true, Length::AtMost2048),
+            ("signal.rfft", false, Length::RfftPowerOfTwo),
+        ];
+        let mut checked = 0;
+        for (op, complex, length) in cases {
+            for args in &inputs {
+                // The frozen dft is O(n^2) trigonometry: valid inputs of 257 to
+                // 2047 points are skipped (they only compute); 2048 and 2049, the
+                // LIMIT boundary, are compared.
+                let n = args.first().and_then(Value::as_array).map_or(0, Vec::len);
+                let valid = if complex { pairs(n) } else { reals(n) };
+                if length == Length::AtMost2048 && (257..2048).contains(&n) && args.len() == 1 && args[0] == valid {
+                    continue;
+                }
+                let frozen = match engine_v14::execute(op, args) {
+                    Ok(_) | Err("NONFINITE") => None,
+                    Err(e) => Some(e),
+                };
+                assert_eq!(frozen_check(args, complex, length).err(), frozen, "{op} {:.80}", json!(args).to_string());
+                checked += 1;
+            }
+        }
+        assert!(checked > 200, "{checked}");
     }
 }
