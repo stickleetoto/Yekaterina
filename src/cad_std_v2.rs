@@ -5,7 +5,10 @@
 //! operations read `crate::cad_tables_v2`, generated from the reconciled,
 //! cited transcriptions in `full_audit/standards/` (see docs/THEME_CAD_STANDARDS.md).
 
-use crate::cad_tables_v2::{BEARING_DMP, DELTA, FD_UPPER, GEAR_MODULES, HOLE_FD, IT_UM, IT_UPPER, KEYS, SHAFT_FD, THREAD_FD, THREAD_PITCHES, THREAD_TD, THREAD_TD1, THREAD_TD2_EXTERNAL, THREAD_TD2_INTERNAL};
+use crate::cad_tables_v2::{
+    BEARING_DMP, DELTA, FD_UPPER, GEAR_MODULES, HOLE_FD, IT_UM, IT_UPPER, KEYS, SHAFT_FD, THREAD_FD, THREAD_PITCHES,
+    THREAD_TD, THREAD_TD1, THREAD_TD2_EXTERNAL, THREAD_TD2_INTERNAL,
+};
 use serde_json::{json, Map, Value};
 use std::f64::consts::PI;
 
