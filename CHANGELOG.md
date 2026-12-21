@@ -1,3 +1,22 @@
+# Yekaterina v2.13.0 (2026-12-21)
+
+Theme v2.13, CAD standards and mechanical design (`docs/THEME_CAD_STANDARDS.md`). Release notes: `releases/v2.13.0/RELEASE_NOTES.md`. **1,603 -> 1,613** operations; still 3 MCP tools, schema unchanged.
+
+**Standards data (`full_audit/standards/`)**
+- ISO 286-1, ISO 965-1, ISO 261, IS 2048 keys, ISO 492 (IS 5692) bearings, ISO 53/54 gears and IS 3961 (Part V) cable ratings, each transcribed twice and independently from the Public.Resource.Org copy of the Indian adoption; the transcriptions agree on every value. `scripts/gen_cad_tables_v2.py` generates `src/cad_tables_v2.rs`.
+
+**Extended**
+- `cad.hole_limits`, `cad.shaft_limits`, `cad.fit`, `cad.it_tolerance`: every letter and size ISO 286-1 defines up to 3,150 mm (holes J, K..ZC, CD, EF, FG; shafts j, cd, ef, fg, t..zc; IT01, IT0), checked against all 3,925 readable rows of ISO 286-2. v1.5 answers are unchanged where the tables define the class.
+
+**Changed**
+- Classes ISO 286-1 leaves undefined are DOMAIN: K above IT8 over 3 mm, N above IT8 up to 1 mm, K/M/N/P/R/S at IT1-IT2 (v1.5 answered them).
+
+**Added (`src/cad_std_v2.rs`, `src/elec_v2.rs`)**
+- `cad.thread_limits`, `cad.thread_pitches`, `cad.parallel_key`, `cad.keyway_limits`, `cad.bearing_tolerance`, `cad.bearing_fit`, `cad.gear_geometry`, `cad.gear_center_distance`, `cad.gear_module`, `elec.ampacity`.
+- Reference file `verify/themes/cad_standards_v213.py` (written without reading the implementation; ISO 965-2 printed limits, ISO 286-2, mpmath gears); held-out discovery gated (top-1 83.3 %, top-5 94.4 %).
+
+**Carried over** (no legally public source found): O-ring housings, material properties, PCB via current.
+
 # Yekaterina v2.12.0 (2026-12-21)
 
 Theme v2.12, Signals and control (`docs/THEME_SIGNALS.md`). Release notes: `releases/v2.12.0/RELEASE_NOTES.md`. **1,593 -> 1,603** operations; still 3 MCP tools, schema unchanged.
