@@ -38,13 +38,14 @@
 | v2.11.0 | 2026-12-20 | Units, percentages and finance |
 | v2.12.0 | 2026-12-21 | Signals and control |
 | v2.13.0 | 2026-12-21 | CAD standards and mechanical design |
+| v2.14.0 | 2026-12-21 | Expressions and stateful operations |
 
 ## Where it stands (2026-12-21, after v2.11.0)
 
 | Area | Measure | Now |
 |---|---|---|
 | Operations | registered | 1,613 (1,429 + 57 CAD + 127 v2) |
-| Correctness | visible operations value-checked (`value_coverage.py`) | 1,482 of 1,500 = 98.8 % after v2.13 (v2.0: 726 of 1,373) |
+| Correctness | visible operations value-checked (`value_coverage.py`) | 1,490 of 1,500 = 99.3 % after v2.14 (v2.0: 726 of 1,373) |
 | Correctness | defects found and fixed by the theme references | 584 across v2.1 - v2.11 |
 | Discovery, general held-out | sentence / keyword top-1 | 73.9 % / 78.3 % (v1.5.0: 13.0 % / 65.2 %) |
 | Discovery, theme held-out sets | top-1 (v2.1 - v2.11) | math 74.0, numeric 47.7, stats 76.1, linalg 72.2, geometry 54.5, mechanics 72.7, electrical 81.8, thermofluids 68.2, waves/geodesy 77.3, data 77.3, finance 59.1 % |
@@ -69,6 +70,7 @@ Operations still without a value reference: `signal` 23 of 39, `udo` 7 of 7
 | v2.10 Data | LCh colour, ISO week dates, Julian day numbers, time zones | v2.10 colour items in v2.18, dates in v3.1 |
 | v2.11 Finance | XIRR / XNPV, day-count conventions, annuity due | v2.17 |
 | v2.11 Finance | unit-conversion discovery at 59 % | v2.16 |
+| v2.14 Expressions | expr / udo discovery from sentences at 58 % | v2.16 |
 | v2.6 - v2.10 | per-call cost drift of the fix layers | v2.15 |
 | v2.8 (CI) | results that depend on the platform's libm (hx_ntu on Linux) | v2.20 |
 
@@ -315,6 +317,9 @@ convention, functions, limits) and the 7 `udo` operations (define, call,
 list, delete, limits, persistence across restarts, concurrency); pipeline
 limits (`MAX_PIPE`) and error propagation. Brings value coverage to every
 visible operation except signals.
+*Shipped in v2.14.0:* expr, udo and pipeline references with a store state check,
+four defects fixed (intermediate overflow, composite depth, TYPE, no-op writes);
+coverage 1,490 of 1,500 (`docs/THEME_EXPR_UDO.md`).
 
 **v2.15 Performance: fix-layer routing** (no new operations). Route the
 `fixes_*_v2` layers by opcode family as `engine_v15` already does for theme

@@ -9,6 +9,11 @@ use crate::{formula, registry};
 pub const MAX_USER_OPS: usize = 4096;
 pub const MAX_COMPOSITE_STEPS: usize = 256;
 pub const MAX_PACK_OPS: usize = 1024;
+/// Composites nested deeper than this can never run: the server refuses calls
+/// past its MAX_UDO_DEPTH (32). v2.14 rejects such a chain when it is defined
+/// or imported (LIMIT) instead of accepting it; loading a stored snapshot is
+/// unchanged.
+pub const MAX_COMPOSITE_DEPTH: usize = 32;
 pub const SNAPSHOT_VERSION: u32 = 1;
 pub const PACK_VERSION: u32 = 1;
 
@@ -87,6 +92,7 @@ impl UserRegistry {
         candidate.formulas.remove(&opcode);
         candidate.composites.insert(opcode.clone(), op);
         candidate.validate_no_cycles()?;
+        candidate.validate_depth()?;
         *self = candidate;
         Ok(json!(opcode))
     }
@@ -257,6 +263,7 @@ impl UserRegistry {
         for f in formulas { candidate.formulas.insert(f.opcode.clone(), f); }
         for c in composites { candidate.composites.insert(c.opcode.clone(), c); }
         candidate.validate_no_cycles()?;
+        candidate.validate_depth()?;
         *self = candidate;
         Ok(json!(count))
     }
@@ -302,9 +309,39 @@ impl UserRegistry {
         Ok(())
     }
 
+    /// Longest chain of nested composites, counting each composite once; it must
+    /// not exceed MAX_COMPOSITE_DEPTH. Assumes no cycles (checked first).
+    fn validate_depth(&self) -> Result<(), &'static str> {
+        fn depth<'r>(name: &'r str, registry: &'r UserRegistry, memo: &mut HashMap<&'r str, usize>) -> Result<usize, &'static str> {
+            if let Some(&d) = memo.get(name) { return Ok(d); }
+            let mut deepest = 0;
+            if let Some(op) = registry.composites.get(name) {
+                for item in &op.pipe {
+                    let (child, _) = parse_step_ref(item)?;
+                    if let Some((key, _)) = registry.composites.get_key_value(child.as_ref()) {
+                        deepest = deepest.max(depth(key, registry, memo)?);
+                    }
+                }
+            }
+            memo.insert(name, deepest + 1);
+            Ok(deepest + 1)
+        }
+        let mut memo = HashMap::new();
+        for name in self.composites.keys() {
+            if depth(name, self, &mut memo)? > MAX_COMPOSITE_DEPTH { return Err("LIMIT"); }
+        }
+        Ok(())
+    }
+
     fn ensure_capacity_for(&self, opcode: &str) -> Result<(), &'static str> {
         if self.lookup(opcode).is_none() && self.len() >= MAX_USER_OPS { Err("LIMIT") } else { Ok(()) }
     }
+}
+
+/// A required string field: missing is ARG, present with another JSON type is
+/// TYPE (v2.14; it was ARG either way).
+fn str_field<'o>(obj: &'o serde_json::Map<String, Value>, key: &str) -> Result<&'o str, &'static str> {
+    obj.get(key).ok_or("ARG")?.as_str().ok_or("TYPE")
 }
 
 /// Whether a value tree contains anything a resolver could substitute.
@@ -426,9 +463,9 @@ enum NamespacePolicy { UserOnly, PackOnly, UserOrPack }
 fn parse_formula_obj(v: &Value, ns: NamespacePolicy) -> Result<FormulaOp, &'static str> {
     let obj = v.as_object().ok_or("TYPE")?;
     let op = FormulaOp {
-        opcode: obj.get("op").and_then(Value::as_str).ok_or("ARG")?.trim().to_ascii_lowercase(),
+        opcode: str_field(obj, "op")?.trim().to_ascii_lowercase(),
         params: parse_params(obj.get("p").ok_or("ARG")?)?,
-        expr: obj.get("expr").and_then(Value::as_str).ok_or("ARG")?.trim().to_string(),
+        expr: str_field(obj, "expr")?.trim().to_string(),
     };
     validate_formula(&op, ns)?;
     Ok(op)
@@ -437,9 +474,9 @@ fn parse_formula_obj(v: &Value, ns: NamespacePolicy) -> Result<FormulaOp, &'stat
 fn parse_composite_obj(v: &Value, ns: NamespacePolicy) -> Result<CompositeOp, &'static str> {
     let obj = v.as_object().ok_or("TYPE")?;
     let op = CompositeOp {
-        opcode: obj.get("op").and_then(Value::as_str).ok_or("ARG")?.trim().to_ascii_lowercase(),
+        opcode: str_field(obj, "op")?.trim().to_ascii_lowercase(),
         params: parse_params(obj.get("p").ok_or("ARG")?)?,
-        pipe: obj.get("pipe").and_then(Value::as_array).ok_or("ARG")?.clone(),
+        pipe: obj.get("pipe").ok_or("ARG")?.as_array().ok_or("TYPE")?.clone(),
     };
     validate_composite(&op, ns)?;
     Ok(op)

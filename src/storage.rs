@@ -51,6 +51,24 @@ pub fn load(dir: &Path) -> Result<UserRegistry, &'static str> {
     Ok(UserRegistry::default())
 }
 
+/// The newest snapshot path and payload this process wrote, per store directory,
+/// so that detecting a no-op mutation does not re-read the file on every save.
+fn written() -> &'static std::sync::Mutex<std::collections::HashMap<PathBuf, (PathBuf, Vec<u8>)>> {
+    static WRITTEN: std::sync::OnceLock<std::sync::Mutex<std::collections::HashMap<PathBuf, (PathBuf, Vec<u8>)>>> =
+        std::sync::OnceLock::new();
+    WRITTEN.get_or_init(Default::default)
+}
+
+fn last_written(dir: &Path) -> Option<(PathBuf, Vec<u8>)> {
+    written().lock().ok()?.get(dir).cloned()
+}
+
+fn remember_written(dir: &Path, path: &Path, payload: Vec<u8>) {
+    if let Ok(mut map) = written().lock() {
+        map.insert(dir.to_path_buf(), (path.to_path_buf(), payload));
+    }
+}
+
 pub fn save(dir: &Path, registry: &UserRegistry) -> Result<(), &'static str> {
     fs::create_dir_all(dir).map_err(|_| "IO")?;
     let existing = list_snapshots(dir)?;
@@ -61,6 +79,26 @@ pub fn save(dir: &Path, registry: &UserRegistry) -> Result<(), &'static str> {
     let temp_path = dir.join(temp_name);
 
     let payload = serde_json::to_vec(&registry.snapshot()).map_err(|_| "IO")?;
+    // v2.14: a mutation that changes nothing (removing an absent op, uninstalling
+    // an absent pack, redefining an op identically) writes no new generation;
+    // it used to, and with three generations kept, three such calls evicted
+    // every fallback snapshot.
+    let newest = existing.iter().max_by_key(|(g, _)| *g).map(|(_, path)| path.clone());
+    match &newest {
+        Some(path) => {
+            // the payload this process last wrote there, else the file itself (read once)
+            let same = match last_written(dir) {
+                Some(prev) => prev.0 == *path && prev.1 == payload,
+                None => fs::read(path).is_ok_and(|bytes| bytes == payload),
+            };
+            if same {
+                return Ok(());
+            }
+        }
+        // no store yet and nothing to keep: loading an absent store gives the same
+        None if registry.len() == 0 => return Ok(()),
+        None => {}
+    }
     let mut file = File::create(&temp_path).map_err(|_| "IO")?;
     file.write_all(&payload).map_err(|_| "IO")?;
     file.flush().map_err(|_| "IO")?;
@@ -70,6 +108,7 @@ pub fn save(dir: &Path, registry: &UserRegistry) -> Result<(), &'static str> {
     // Destination is generation-unique, so rename never needs to overwrite an
     // existing file. This preserves atomic publish semantics on Windows too.
     fs::rename(&temp_path, &final_path).map_err(|_| "IO")?;
+    remember_written(dir, &final_path, payload);
     // The rename above is the commit point. Post-commit durability/retention
     // maintenance is best-effort so callers never roll back in-memory state
     // after a snapshot has already become authoritative on disk.
