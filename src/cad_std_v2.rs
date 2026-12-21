@@ -5,7 +5,7 @@
 //! operations read `crate::cad_tables_v2`, generated from the reconciled,
 //! cited transcriptions in `full_audit/standards/` (see docs/THEME_CAD_STANDARDS.md).
 
-use crate::cad_tables_v2::{DELTA, FD_UPPER, HOLE_FD, IT_UM, IT_UPPER, SHAFT_FD, THREAD_FD, THREAD_PITCHES, THREAD_TD, THREAD_TD1, THREAD_TD2_EXTERNAL, THREAD_TD2_INTERNAL};
+use crate::cad_tables_v2::{DELTA, FD_UPPER, HOLE_FD, IT_UM, IT_UPPER, KEYS, SHAFT_FD, THREAD_FD, THREAD_PITCHES, THREAD_TD, THREAD_TD1, THREAD_TD2_EXTERNAL, THREAD_TD2_INTERNAL};
 use serde_json::{json, Map, Value};
 use std::f64::consts::PI;
 
@@ -391,6 +391,64 @@ fn thread_pitches(args: &[Value]) -> Result<Value, &'static str> {
     }))
 }
 
+// ---------------------------------------------------------------- IS 2048 parallel keys
+
+fn key_row(args: &[Value]) -> Result<&'static [f64; 28], &'static str> {
+    let d = num(&args[0])?;
+    // steps are "over lower up to and including upper"
+    KEYS.iter().find(|r| d > r.0 && d <= r.1).map(|r| &r.2).ok_or("DOMAIN")
+}
+
+fn range(lo: f64, hi: f64) -> Value {
+    if lo.is_nan() || hi.is_nan() { Value::Null } else { json!([lo, hi]) }
+}
+
+/// cad.parallel_key(shaft_diameter): IS 2048 key section and keyway depths in mm.
+fn parallel_key(args: &[Value]) -> Result<Value, &'static str> {
+    if args.len() != 1 {
+        return Err("ARG");
+    }
+    let k = key_row(args)?;
+    Ok(json!({
+        "b": k[0],
+        "h": k[1],
+        "b_tolerance": [k[2], k[3]],
+        "h_tolerance": [k[4], k[5]],
+        "chamfer": range(k[6], k[7]),
+        "length_range": range(k[8], k[9]),
+        "shaft_depth_t1": k[20],
+        "t1_tolerance": [k[21], k[22]],
+        "hub_depth_t2": k[23],
+        "t2_tolerance": [k[24], k[25]],
+        "keyway_radius": range(k[26], k[27]),
+    }))
+}
+
+/// cad.keyway_limits(shaft_diameter, fit): keyway width limits in mm for an IS 2048
+/// fit: running (free: shaft H9, hub D10), light drive (normal: N9, Js9) or
+/// force (close: P9, P9).
+fn keyway_limits(args: &[Value]) -> Result<Value, &'static str> {
+    if args.len() != 2 {
+        return Err("ARG");
+    }
+    let k = key_row(args)?;
+    let fit = args[1].as_str().ok_or("TYPE")?.trim().to_ascii_lowercase();
+    let (shaft, hub, classes) = match fit.replace([' ', '-'], "_").as_str() {
+        "running" | "free" => ((k[10], k[11]), (k[12], k[13]), ["H9", "D10"]),
+        "light_drive" | "normal" => ((k[14], k[15]), (k[16], k[17]), ["N9", "JS9"]),
+        "force" | "close" => ((k[18], k[19]), (k[18], k[19]), ["P9", "P9"]),
+        _ => return Err("DOMAIN"),
+    };
+    let b = k[0];
+    let lim = |(up, lo): (f64, f64)| json!([(b * 1e4 + up * 1e4).round() / 1e4, (b * 1e4 + lo * 1e4).round() / 1e4]);
+    Ok(json!({
+        "b": b,
+        "shaft_keyway_width": lim(shaft),
+        "hub_keyway_width": lim(hub),
+        "classes": {"shaft": classes[0], "hub": classes[1]},
+    }))
+}
+
 // ---------------------------------------------------------------- gears
 
 /// ISO 53 basic rack profile A, in multiples of the module.
@@ -403,6 +461,8 @@ pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> 
         "cad.it_tolerance" | "cad.shaft_limits" | "cad.hole_limits" | "cad.fit" => return iso286(op, args),
         "cad.thread_limits" => thread_limits(args),
         "cad.thread_pitches" => thread_pitches(args),
+        "cad.parallel_key" => parallel_key(args),
+        "cad.keyway_limits" => keyway_limits(args),
         "cad.gear_geometry" => gear_geometry(args),
         "cad.gear_center_distance" => gear_center_distance(args),
         _ => return None,

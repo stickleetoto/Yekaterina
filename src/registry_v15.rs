@@ -28,7 +28,7 @@ pub const V15_SIGNATURE_COUNT: usize = 320;
 
 pub const V14_BUILTIN_COUNT: usize = 1429;
 pub const V15_CAD_COUNT: usize = 57;
-pub const V2_COUNT: usize = 121;
+pub const V2_COUNT: usize = 123;
 pub const BUILTIN_COUNT: usize = V14_BUILTIN_COUNT + V15_CAD_COUNT + V2_COUNT;
 
 /// v1.5 2D CAD geometry, implemented in `src/cad_v15.rs`. Points are `[x, y]`,
@@ -473,6 +473,10 @@ pub const V2_OPERATIONS: &[OperationSpec] = &[
         "ISO 965-1 limits of a metric screw thread such as M12x1.25 6g or 6H: major, pitch and minor diameter limits in mm"),
     op("cad.thread_pitches", &["fine_thread_pitches", "iso_thread_pitches"], &["diameter"], "object",
         "ISO 261 coarse and fine thread pitches for a nominal diameter, with its choice column"),
+    op("cad.parallel_key", &["key_size", "keyway_depth"], &["shaft_diameter"], "object",
+        "parallel key size b x h and shaft and hub keyway depths for a shaft diameter (IS 2048)"),
+    op("cad.keyway_limits", &["keyway_width_tolerance", "keyway_fit"], &["shaft_diameter", "fit"], "object",
+        "keyway width limits in the shaft and hub for a running, light drive or force fit"),
 ];
 
 const fn op(
@@ -2629,8 +2633,8 @@ mod tests {
         assert_eq!(legacy::OPERATIONS.len(), V14_BUILTIN_COUNT);
         assert_eq!(V15_CAD_OPERATIONS.len(), V15_CAD_COUNT);
         assert_eq!(V2_OPERATIONS.len(), V2_COUNT);
-        assert_eq!(OPERATIONS.len(), 1607);
-        assert_eq!(OPERATIONS.iter().count(), 1607);
+        assert_eq!(OPERATIONS.len(), 1609);
+        assert_eq!(OPERATIONS.iter().count(), 1609);
         let left: Vec<&str> = OPERATIONS
             .iter()
             .filter(|spec| spec.args == UNNAMED_ARGS)
