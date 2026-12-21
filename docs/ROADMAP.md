@@ -1,7 +1,8 @@
 # Yekaterina roadmap and optimization plan
 
 > Written 2026-12-20 on `dev/v1.5` after v1.5.0 (CAD release) and the search
-> work of PR #23-#26. Navigation: `CURRENT_STATE.md` for what is true now,
+> work of PR #23-#26; extended 2026-12-21 after v2.11.0 with v2.12 - v2.20, a
+> fuller v3 plan, the carry-over list and the release process. Navigation: `CURRENT_STATE.md` for what is true now,
 > `KNOWN_ISSUES.md` for defects, `DECISIONS.md` for why. This file says where
 > the project goes next and how progress is measured.
 
@@ -36,25 +37,37 @@
 | v2.10.0 | 2026-12-20 | Data, networks, colour and time |
 | v2.11.0 | 2026-12-20 | Units, percentages and finance |
 
-## Where it stands (2026-12-20)
+## Where it stands (2026-12-21, after v2.11.0)
 
 | Area | Measure | Now |
 |---|---|---|
-| Operations | registered | 1,593 (57 CAD, 107 v2) |
-| Correctness | visible operations value-checked (`value_coverage.py`) | 1,442 of 1,480 after v2.1 (v2.0: 726 of 1,373) |
+| Operations | registered | 1,593 (1,429 + 57 CAD + 107 v2) |
+| Correctness | visible operations value-checked (`value_coverage.py`) | 1,442 of 1,480 = 97.4 % (v2.0: 726 of 1,373) |
+| Correctness | defects found and fixed by the theme references | 584 across v2.1 - v2.11 |
 | Discovery, general held-out | sentence / keyword top-1 | 73.9 % / 78.3 % (v1.5.0: 13.0 % / 65.2 %) |
-| Discovery, CAD held-out | top-1 | 84.2 % |
-| Discovery, math held-out (v2.1) | top-1 / top-5 | 74.0 % / 86.0 % |
-| Discovery, numeric held-out (v2.2) | top-1 / top-5 | 47.7 % / 77.3 % |
-| Discovery, statistics held-out (v2.3) | top-1 / top-5 | 76.1 % / 80.4 % |
-| Discovery, linear algebra held-out (v2.4) | top-1 / top-5 | 72.2 % / 86.1 % |
-| Speed | per call vs v1.4.0, paired A/B | within +/-2 % |
+| Discovery, theme held-out sets | top-1 (v2.1 - v2.11) | math 74.0, numeric 47.7, stats 76.1, linalg 72.2, geometry 54.5, mechanics 72.7, electrical 81.8, thermofluids 68.2, waves/geodesy 77.3, data 77.3, finance 59.1 % |
+| Speed | per call, paired A/B vs the previous release | each release within +/-2 %; cumulative drift since v2.6 on `batch.scalar_10000` +4 to +9 % (open, O6) |
 | Speed | `yk.find` per MCP call | about 2.2 ms |
 | Distribution | platforms / installer | Windows x64 ZIP only, manual MCP config |
+| Repository | branches | `main` carries the source since PR #57; `dev/v2` is the development line |
 
-Weakest value coverage by family: `elec` 4/38, `wave` 4/34, `geod`, `thermo`,
-`mech` 5/40, `fluid`, `optics` 5/35, `time` 3/22, `phys` 3/13, `eng` 1/10,
-`data` 5/21, `cplx` 10/34.
+Operations still without a value reference: `signal` 23 of 39, `udo` 7 of 7
+(stateful user-defined operations), `expr` 1 of 1, and a few in `chem`,
+`optics`, `thermo`.
+
+### Carry-over: what the theme documents left for later
+
+| From | Item | Planned in |
+|---|---|---|
+| v2.6 Mechanics | material property table (sourced values, transcribed twice) | v2.13 |
+| v2.7 Electrical | ampacity tables and via current (sourced tables) | v2.13 |
+| v2.8 Thermofluids | unit-explicit ideal gas, phase change | v2.19 |
+| v2.9 Geodesy | Karney geodesics (antipode-robust), MGRS / UPS | v2.18 |
+| v2.10 Data | LCh colour, ISO week dates, Julian day numbers, time zones | v2.10 colour items in v2.18, dates in v3.1 |
+| v2.11 Finance | XIRR / XNPV, day-count conventions, annuity due | v2.17 |
+| v2.11 Finance | unit-conversion discovery at 59 % | v2.16 |
+| v2.6 - v2.10 | per-call cost drift of the fix layers | v2.15 |
+| v2.8 (CI) | results that depend on the platform's libm (hx_ntu on Linux) | v2.20 |
 
 ## Long-term tracks
 
@@ -92,6 +105,23 @@ Weakest value coverage by family: `elec` 4/38, `wave` 4/34, `geod`, `thermo`,
 - F2. `server::tests::concurrent_mutations_do_not_lose_updates` is timing
   sensitive.
 - F3. `docs/DLC.md` on `main` describes paid packs; remove it.
+
+### G. Release process (since 2026-12-20)
+- G1. One theme branch (`feat/vX.Y-name`) per release, small commits pushed as
+  they go; reference files written by a separate agent that does not read the
+  new code; PR to `dev/v2` merged when CI passes; the branch is deleted.
+- G2. `dev/v2` is merged into `main` by an ordinary PR; a release is a PR that
+  adds only `releases/vX.Y.Z/SOURCE_PROVENANCE.txt` on `main`, which triggers
+  `promote`. Assets and selftest are verified on the published release.
+- G3. `SOURCE_INTEGRITY_V12.txt` is checked in CI (`static_audit_v15.py`);
+  line endings stay as committed.
+
+### H. Cross-platform determinism
+- H1. CI runs on Linux, releases are built on Windows; a value that depends on
+  the platform's `log1p` / `exp` / `pow` must not reach a gate by luck. Add a
+  CI job that runs the theme files on Windows too (v2.20).
+- H2. Prefer formulations whose error does not depend on the last bits of a
+  library function (the v2.8 `hx_ntu` fix).
 
 ## Quality bar (every theme release)
 
@@ -264,24 +294,81 @@ all hole classes up to 3,150 mm with the ISO 286-2 reference; ISO metric
 fine-thread tolerance classes (6g/6H limits); keys and keyways (ISO 773/DIN
 6885), O-ring grooves (ISO 3601), bearing fits, gear geometry (module, pitch
 diameter, centre distance); each table transcribed and double-checked like ISO
-286.
+286. Carry-over: the material property table (v2.6) and ampacity / via current
+tables (v2.7), each with a cited source.
+
+**v2.14 Expressions and stateful operations** (`expr`, `udo`, pipelines).
+Value and contract references for `expr.eval` (precedence, the `-2^2`
+convention, functions, limits) and the 7 `udo` operations (define, call,
+list, delete, limits, persistence across restarts, concurrency); pipeline
+limits (`MAX_PIPE`) and error propagation. Brings value coverage to every
+visible operation except signals.
+
+**v2.15 Performance: fix-layer routing** (no new operations). Route the
+`fixes_*_v2` layers by opcode family as `engine_v15` already does for theme
+modules; remove the per-call drift measured since v2.6. Gate: paired A/B
+against v2.5.0 within +/-2 % on every bench case, including
+`batch.scalar_10000_chunked`; results byte-identical on golden, full audit
+and every theme file.
+
+**v2.16 Discovery: tuning set for the weak themes.** A tuning request set
+(separate from every held-out set) for units (59 %), numerical methods
+(47.7 %) and geometry (54.5 %); better summaries and aliases only where the
+tuning set shows a miss; then a fresh held-out set per theme measured once.
+Gate: no held-out gate drops; target top-1 >= 70 % on the three themes.
+
+**v2.17 Finance 2** (`fin`). XNPV and XIRR on dated cash flows (Actual/365, as
+spreadsheets), day-count conventions (30/360 US and European, Actual/360,
+Actual/365 fixed, Actual/Actual ISDA) with ISDA examples, annuity due (payment
+at period start), bond yield to maturity and accrued interest; references
+from the spreadsheet definitions and the ISDA document.
+
+**v2.18 Geodesy 2 and colour 2** (`geod`, `color`). Karney's geodesic
+algorithm (no NO_CONVERGE at the antipode) checked against the published
+GeodTest lines when available, MGRS and UPS for the polar caps, LCh and
+CIELUV, ΔE CMC; all against independent references.
+
+**v2.19 Thermodynamics 2** (`thermo`, `fluid`). Unit-explicit ideal gas (any
+consistent units through `unit.*`), latent heat and Clausius-Clapeyron,
+Antoine vapour pressure with cited constants, psychrometrics (humidity
+ratio, dew point by the Magnus form with its stated range).
+
+**v2.20 Hardening.** A property fuzz over every visible operation (random
+arguments of every JSON type and magnitude: no panic, no NaN or infinity in
+a success, every error code documented), the Windows theme-file CI job
+(H1), and the long-standing timing-sensitive server test (F2). Closes v2.
 
 ### v3 - new capability
-| Version | Theme | Deliverables |
+
+v3 starts when v2.20 closes. Every v3 theme follows the same quality bar; the
+"builds on" column names what it reuses, so a theme does not start before
+its base is verified.
+
+| Version | Theme | Deliverables | Builds on |
+|---|---|---|---|
+| v3.0 | Engine | One flattened registry and dispatcher behind the same opcodes; every previous result byte-identical on golden, full audit and all theme files; the frozen v1.4 search rebuilt behind an equivalence test (O2b); per-call cost lower than v2 in a paired A/B | v2.15 routing, v2.20 fuzz |
+| v3.1 | Dates and durations | Calendar arithmetic, ISO 8601 parse/format, weekdays, ISO weeks, Julian day numbers, business days, durations, fixed-offset time zones; checked against Python `datetime` | `time` (v2.10) |
+| v3.2 | Hashes and encodings | SHA-1/2/3, BLAKE2/3, HMAC, the CRC catalogue extended; base16/32/64/58, URL and percent encoding, UTF-8/16 code points; standard test vectors | `data.crc` (v2.10) |
+| v3.3 | Strings and text | Length in bytes / code points / graphemes, case folding, normalization (NFC/NFKC), edit distance, slug, word counts; Unicode test data | - |
+| v3.4 | Identifiers and versions | Semantic version parse / compare / range, UUID v4/v7 parse and validate, ISBN / IBAN checks | Luhn (v2.10) |
+| v3.5 | Tables and aggregation | Group-by, pivot, joins on small JSON tables, descriptive statistics per column, CSV parse with limits | `stat` (v2.3) |
+| v3.6 | CAD 3D | Mesh repair checks, volume of revolution, swept areas, 4x4 transforms, AABB and OBB, STL ASCII parse with limits | v2.5 predicates, v2.4.1 rotations |
+| v3.7 | Units-aware quantities | Values with units through `yk.compute`, dimensional-analysis errors, conversions checked against NIST | v2.11 unit names |
+| v3.8 | Engineering economics | Depreciation methods, break-even, life-cycle cost, inflation and real rates | v2.11, v2.17 finance |
+| v3.9 | Electronics design pack | Dividers to E-series, LED resistor, op-amp gain, filters from components, PCB impedance (microstrip, stripline) with formula sources | v2.7, v2.12 |
+| v3.10 | Robotics and kinematics | 2D/3D forward kinematics, DH parameters, 2-link inverse kinematics, differential-drive odometry | v2.4.1 rotations |
+| v3.11 | Distribution | `yekaterina install` for Claude Desktop, Claude Code and Codex with backup; macOS and Linux builds in the release workflow | v2.20 H1 |
+| v3.12 | Discovery 2 | One ranking for all operations, refreshed held-out sets per theme, Korean queries measured | v2.16 |
+
+### Milestones
+
+| Milestone | Reached when | Target |
 |---|---|---|
-| v3.0 | Engine | One flattened registry and dispatcher behind the same opcodes; every previous result byte-identical on golden, full audit and all verifiers; per-call cost lower than v2 in a paired A/B |
-| v3.1 | Dates and durations | Calendar arithmetic, ISO 8601 parse/format, weekdays, ISO weeks, business days, durations, time zones by fixed offset; checked against Python `datetime` |
-| v3.2 | Hashes and encodings | SHA-1/2/3, BLAKE2/3, CRC family, HMAC; base16/32/64/58, URL and percent encoding, UTF-8/16 code points; standard test vectors |
-| v3.3 | Strings and text | Length in bytes/code points/graphemes, case folding, normalization (NFC/NFKC), edit distance, slug, word counts; Unicode test data |
-| v3.4 | Identifiers and versions | Semantic version parse/compare/range, UUID v4/v7 parse and validate, ISBN/IBAN/Luhn checks |
-| v3.5 | Tables and aggregation | Group-by, pivot, joins on small JSON tables, descriptive statistics per column, CSV parse with limits |
-| v3.6 | CAD 3D | Mesh repair checks, volume of revolution, swept areas, transformations as 4x4 matrices, bounding boxes and OBB, STL ASCII parse with limits |
-| v3.7 | Units-aware quantities | Values with units through `yk.compute`, dimensional analysis errors, conversions checked against NIST |
-| v3.8 | Engineering economics | Depreciation methods, break-even, life-cycle cost, inflation/real rates |
-| v3.9 | Electronics design pack | Resistor dividers to E-series, LED resistor, op-amp gain, filters from components, PCB impedance (microstrip, stripline) with stated formula sources |
-| v3.10 | Robotics and kinematics | 2D/3D forward kinematics, DH parameters, inverse kinematics for 2-link arms, differential-drive odometry |
-| v3.11 | Distribution | `yekaterina install` for Claude Desktop, Claude Code and Codex with backup; macOS and Linux builds in the release workflow |
-| v3.12 | Discovery 2 | One ranking for all operations, refreshed held-out sets per theme, multilingual queries (Korean) measured |
+| M-v2 complete | v2.20 released | every visible operation value-checked; no open correctness item in KNOWN_ISSUES except recorded conventions |
+| M-speed | v2.15 released | per call within +/-2 % of v2.5.0 on every bench case |
+| M-discovery | v2.16 released | theme held-out top-1 >= 70 % everywhere |
+| M-v3 engine | v3.0 released | one registry, byte-identical results, faster than v2 |
+| M-install | v3.11 released | one-command install on three hosts, three platforms |
 
 ## Optimization plan
 
@@ -296,6 +383,7 @@ if it wins outside noise and changes no result; record the numbers.
 | O3 | Every `yk.compute` | the remaining layer overhead after the name table | `bench/paired_ab.py` vs v1.4.0 source |
 | O4 | Cold start | process start to `initialize` | 40 alternating pairs |
 | O5 | Release binary size | 5.2 MB | file size |
+| O6 | Every `yk.compute` since v2.6 | the `fixes_*_v2` layers each match the opcode before the frozen engine; theme modules were routed by family in v2.10, the fix layers are not | `batch.scalar_10000_chunked` and `cheap.*`, paired against v2.5.0 (v2.15) |
 
 ### Results so far
 
@@ -305,9 +393,17 @@ if it wins outside noise and changes no result; record the numbers.
 | O2 | CAD phrases split into words on every query | split once | no measurable change per query (3 us of 1.06 ms); kept because it is free |
 | O2b | per `yk.find` in process 1.06 ms, of which the frozen v1.4 search is 0.94 ms (its fallback re-tokenizes all 1,429 summaries for every multi-word query) | deferred | the frozen search cannot change in place; a faster equivalent belongs to v3.0, where search is rebuilt behind an equivalence test |
 
-## Tonight (2026-12-20, 02:00-10:00)
+## How a theme is worked (2026-12-21)
 
-Branch per theme, small commits, pushed as they go, merged when CI passes and
-released when the theme gate is met: v1.5.1, then v2.0 and as many v2 themes
-as meet the gate by 10:00. A theme that does not meet the gate is not
-released.
+1. Branch `feat/vX.Y-name` from `dev/v2`; measure coverage and discovery.
+2. A separate agent writes the reference file from the definitions; it may
+   read the frozen code for conventions but not the theme's new code.
+3. Fix each defect in its own commit (family by family), push as you go;
+   the reference's findings move to `FIXED_IN_VX_Y` and a `*_fixes.py` file.
+4. New operations in small commits, then an independent reference for them.
+5. A held-out discovery set written and committed before it is measured once;
+   floors rounded down and gated.
+6. Theme document, KNOWN_ISSUES, version bump (`scripts`), local CI, paired A/B
+   against the previous release.
+7. PR to `dev/v2`, merge on green CI, PR `dev/v2` -> `main`, then the release
+   PR with only the provenance file; verify the published assets.
