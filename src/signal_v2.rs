@@ -504,32 +504,98 @@ fn bode(args: &[Value]) -> Result<Value, &'static str> {
         return Err("DOMAIN");
     }
     let w = array(&args[2])?;
-    let horner = |c: &[f64], wv: f64| {
-        // evaluate at s = j w
-        let (mut re, mut im) = (0.0f64, 0.0f64);
-        for &v in c {
-            let (r2, i2) = (-im * wv, re * wv);
-            re = r2 + v;
-            im = i2;
-        }
-        (re, im)
-    };
     let (mut mag, mut ph) = (Vec::new(), Vec::new());
     let mut prev: Option<f64> = None;
     for wv in w {
+/// x = m 2^e with |m| in [0.5, 1) (0 for 0).
+fn frexp(x: f64) -> (f64, i32) {
+    if x == 0.0 || !x.is_finite() {
+        return (x, 0);
+    }
+    let (x, shift) = if x.abs() < f64::MIN_POSITIVE { (x * 2f64.powi(64), -64) } else { (x, 0) };
+    let bits = x.to_bits();
+    let e = ((bits >> 52) & 0x7ff) as i32 - 1022;
+    (f64::from_bits((bits & !(0x7ffu64 << 52)) | (1022u64 << 52)), e + shift)
+}
+
+/// m 2^e without overflow of the intermediate powers.
+fn ldexp(m: f64, e: i32) -> f64 {
+    let mut v = m;
+    let mut e = e;
+    while e > 1000 {
+        v *= 2f64.powi(1000);
+        e -= 1000;
+    }
+    while e < -1000 {
+        v *= 2f64.powi(-1000);
+        e += 1000;
+    }
+    v * 2f64.powi(e)
+}
+
+/// A complex number (re + i im) 2^e kept with max(|re|, |im|) in [0.5, 1).
+#[derive(Clone, Copy)]
+struct Scaled {
+    re: f64,
+    im: f64,
+    e: i32,
+}
+
+impl Scaled {
+    fn norm(re: f64, im: f64, e: i32) -> Scaled {
+        let m = re.abs().max(im.abs());
+        if m == 0.0 {
+            return Scaled { re: 0.0, im: 0.0, e: 0 };
+        }
+        let (_, k) = frexp(m);
+        Scaled { re: ldexp(re, -k), im: ldexp(im, -k), e: e + k }
+    }
+}
+
+/// p(j w) for coefficients from the highest power, by Horner on scaled values:
+/// neither w^n nor tiny coefficients overflow or underflow.
+fn poly_jw(c: &[f64], w: f64) -> Scaled {
+    let (mw, ew) = frexp(w);
+    let mut acc = Scaled { re: 0.0, im: 0.0, e: 0 };
+    for &v in c {
+        // acc * (j w) = (-im w, re w)
+        let prod = Scaled::norm(-acc.im * mw, acc.re * mw, acc.e + ew);
+        if v == 0.0 {
+            acc = prod; // a zero coefficient must not drag the scale to 2^0
+            continue;
+        }
+        let (mv, ev) = frexp(v);
+        let big = if prod.re == 0.0 && prod.im == 0.0 { ev } else { prod.e.max(ev) };
+        let re = ldexp(prod.re, prod.e - big) + ldexp(mv, ev - big);
+        let im = ldexp(prod.im, prod.e - big);
+        acc = Scaled::norm(re, im, big);
+    }
+    acc
+}
+
         if wv < 0.0 {
             return Err("DOMAIN");
+/// Magnitudes in the log domain, so 1/(s + 1) at w = 1e300 is -6000 dB, -90 deg.
         }
-        let (nr, ni) = horner(&n, wv);
-        let (dr, di) = horner(&d, wv);
-        let den = dr * dr + di * di;
-        if den == 0.0 {
+        let nn = poly_jw(&n, wv);
+        let dd = poly_jw(&d, wv);
+        if dd.re == 0.0 && dd.im == 0.0 {
             return Err("NONFINITE"); // a pole on the imaginary axis
         }
-        let (hr, hi) = ((nr * dr + ni * di) / den, (ni * dr - nr * di) / den);
-        let m = hr.hypot(hi);
-        mag.push(db(m));
-        let mut p = hi.atan2(hr);
+        if nn.re == 0.0 && nn.im == 0.0 {
+            mag.push(Value::Null);
+            ph.push(json!(prev.unwrap_or(0.0).to_degrees()));
+            continue;
+        }
+        let db = 20.0 * (nn.re.hypot(nn.im).log10() - dd.re.hypot(dd.im).log10() + (nn.e - dd.e) as f64 * std::f64::consts::LOG10_2);
+        mag.push(json!(db));
+        let mut p = nn.im.atan2(nn.re) - dd.im.atan2(dd.re);
+        while p > PI {
+            p -= 2.0 * PI;
+        }
+        while p <= -PI {
+            p += 2.0 * PI;
+        }
         if let Some(q) = prev {
             while p - q > PI {
                 p -= 2.0 * PI;
