@@ -338,6 +338,12 @@ impl UserRegistry {
     }
 }
 
+/// A required string field: missing is ARG, present with another JSON type is
+/// TYPE (v2.14; it was ARG either way).
+fn str_field<'o>(obj: &'o serde_json::Map<String, Value>, key: &str) -> Result<&'o str, &'static str> {
+    obj.get(key).ok_or("ARG")?.as_str().ok_or("TYPE")
+}
+
 /// Whether a value tree contains anything a resolver could substitute.
 ///
 /// Deliberately conservative: it answers "does any string here start with `$`",
@@ -457,9 +463,9 @@ enum NamespacePolicy { UserOnly, PackOnly, UserOrPack }
 fn parse_formula_obj(v: &Value, ns: NamespacePolicy) -> Result<FormulaOp, &'static str> {
     let obj = v.as_object().ok_or("TYPE")?;
     let op = FormulaOp {
-        opcode: obj.get("op").and_then(Value::as_str).ok_or("ARG")?.trim().to_ascii_lowercase(),
+        opcode: str_field(obj, "op")?.trim().to_ascii_lowercase(),
         params: parse_params(obj.get("p").ok_or("ARG")?)?,
-        expr: obj.get("expr").and_then(Value::as_str).ok_or("ARG")?.trim().to_string(),
+        expr: str_field(obj, "expr")?.trim().to_string(),
     };
     validate_formula(&op, ns)?;
     Ok(op)
@@ -468,9 +474,9 @@ fn parse_formula_obj(v: &Value, ns: NamespacePolicy) -> Result<FormulaOp, &'stat
 fn parse_composite_obj(v: &Value, ns: NamespacePolicy) -> Result<CompositeOp, &'static str> {
     let obj = v.as_object().ok_or("TYPE")?;
     let op = CompositeOp {
-        opcode: obj.get("op").and_then(Value::as_str).ok_or("ARG")?.trim().to_ascii_lowercase(),
+        opcode: str_field(obj, "op")?.trim().to_ascii_lowercase(),
         params: parse_params(obj.get("p").ok_or("ARG")?)?,
-        pipe: obj.get("pipe").and_then(Value::as_array).ok_or("ARG")?.clone(),
+        pipe: obj.get("pipe").ok_or("ARG")?.as_array().ok_or("TYPE")?.clone(),
     };
     validate_composite(&op, ns)?;
     Ok(op)
