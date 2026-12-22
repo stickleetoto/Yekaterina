@@ -3,6 +3,9 @@
 
 - A line that is not JSON (malformed, or a number outside f64) gets a
   JSON-RPC parse error -32700, with the id when it is plainly written.
+- A line that is not UTF-8 gets the same parse error and the server keeps
+  reading (v2.15; before, it stopped the server with exit code 0 and the
+  requests after it were never answered).
 - An operation that used to panic answers, and the server keeps serving
   (a panic is the error INTERNAL; unit-tested in engine_v15).
 - Closing stdin ends the server with exit code 0.
@@ -48,10 +51,14 @@ def main() -> int:
     send(call(1, "math.abs", [1]).replace("[1]", "[1e400]"))          # number outside f64
     send('{"jsonrpc":"2.0","id":"two","method":"tools/call", BROKEN')  # malformed, id recoverable
     send("not json at all")                                            # malformed, no id
+    # not UTF-8, id recoverable (written as bytes, below the text layer)
+    p.stdin.flush()
+    p.stdin.buffer.write(b'{"jsonrpc":"2.0","id":"utf8","method":"tools/list","x":"\xff\xfe"}\n')
+    p.stdin.buffer.flush()
     send(call(3, "series.chebyshev_eval", [{"c": [], "lo": -1, "hi": 1}, 0]))  # panicked before v2.2 (no reply)
     send(call(4, "math.abs", [-4]))
     deadline = time.time() + 10
-    while len(order) < 5 and time.time() < deadline:
+    while len(order) < 6 and time.time() < deadline:
         time.sleep(0.05)
     p.stdin.close()
     try:
@@ -71,6 +78,8 @@ def main() -> int:
         failures.append(f"1e400: {replies.get('1')}")
     if error_code('"two"') != -32700:
         failures.append(f"malformed with id: {replies.get(chr(34) + 'two' + chr(34))}")
+    if error_code('"utf8"') != -32700:
+        failures.append(f"line that is not UTF-8: {replies.get(chr(34) + 'utf8' + chr(34))}")
     if error_code("null") != -32700:
         failures.append(f"malformed without id: {replies.get('null')}")
     # Any answer will do: the panic itself is fixed (ARG), and a panic anywhere

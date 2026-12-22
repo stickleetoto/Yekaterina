@@ -1,3 +1,6 @@
+> **Historical.** This is the roadmap written on 2026-09-13 for v1.4 to v2.0, kept as
+> written. The current roadmap is `docs/ROADMAP.md`.
+
 # Yekaterina Roadmap — v1.4 to v2.0
 
 ## Core Principle

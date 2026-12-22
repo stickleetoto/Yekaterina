@@ -1,3 +1,7 @@
+> **Historical.** These are the handoff notes of v1.0.0 and the alpha releases before it,
+> kept as written. The current state is in `CURRENT_STATE.md`; the plan is in
+> `docs/ROADMAP.md`.
+
 # CURRENT HANDOFF — Yekaterina v1.0.0
 
 V1 is the frozen baseline promoted from `v0.1.0-alpha.12-hotfix9`. No new compute capability was added during promotion.

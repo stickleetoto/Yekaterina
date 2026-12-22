@@ -850,11 +850,24 @@ fn hint_words() -> &'static [(Vec<String>, &'static str)] {
 }
 
 fn cad_spec(opcode: &str) -> Option<&'static OperationSpec> {
-    V15_CAD_OPERATIONS.iter().find(|spec| spec.opcode == opcode)
+    static TABLE: OnceLock<HashMap<&'static str, &'static OperationSpec>> = OnceLock::new();
+    TABLE.get_or_init(|| first_by_opcode(V15_CAD_OPERATIONS)).get(opcode).copied()
 }
 
 fn v2_spec(opcode: &str) -> Option<&'static OperationSpec> {
-    V2_OPERATIONS.iter().find(|spec| spec.opcode == opcode)
+    static TABLE: OnceLock<HashMap<&'static str, &'static OperationSpec>> = OnceLock::new();
+    TABLE.get_or_init(|| first_by_opcode(V2_OPERATIONS)).get(opcode).copied()
+}
+
+/// Opcode -> spec, the first spec where an opcode repeats, which is what the
+/// linear `find` these lookups replaced (v2.15; `yk.spec` called them up to
+/// four times per request over 57 + 127 entries) returned.
+fn first_by_opcode(specs: &'static [OperationSpec]) -> HashMap<&'static str, &'static OperationSpec> {
+    let mut table = HashMap::new();
+    for spec in specs {
+        table.entry(spec.opcode).or_insert(spec);
+    }
+    table
 }
 
 /// Operations added after v1.4: the v1.5 CAD layer, then the v2 themes.
@@ -2552,6 +2565,19 @@ fn ranked(query: &str, limit: usize) -> Vec<&'static OperationSpec> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The hashed `cad_spec` / `v2_spec` return the element the linear search
+    /// they replaced returned (compared by content: a `const` slice may be a
+    /// different copy at each use), for every registered name and a few others.
+    #[test]
+    fn hashed_spec_lookups_match_linear_search() {
+        let linear = |specs: &'static [OperationSpec], op: &str| specs.iter().find(|spec| spec.opcode == op);
+        let names = OPERATIONS.iter().map(|spec| spec.opcode).chain(["", "geo", "cad.", "nope.x", "GEO.FILLET", " geo.fillet"]);
+        for op in names {
+            assert_eq!(format!("{:?}", cad_spec(op)), format!("{:?}", linear(V15_CAD_OPERATIONS, op)), "{op}");
+            assert_eq!(format!("{:?}", v2_spec(op)), format!("{:?}", linear(V2_OPERATIONS, op)), "{op}");
+        }
+    }
     use std::collections::HashSet;
 
     fn is_name(s: &str) -> bool {

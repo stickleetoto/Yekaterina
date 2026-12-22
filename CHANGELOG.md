@@ -1,3 +1,20 @@
+# Yekaterina v2.15.0 (RELEASE_DATE)
+
+Theme v2.15, Performance: fix-layer routing (`docs/THEME_PERF_ROUTING.md`). Release notes: `releases/v2.15.0/RELEASE_NOTES.md`. 1,613 operations (no new ones); still 3 MCP tools, schema unchanged.
+
+**Changed**
+- `src/engine_v15.rs`: one family match calls only the modules that own an opcode's family, in the previous priority order, instead of passing every request through every fix layer and theme module (about 400 string compares for `math.add` before). Hidden aliases skip work no layer can claim.
+- Results byte-identical to v2.14.0 on 194,208 requests (`scripts/identity_ab.py`: golden, full audit, every theme case, error probes, hidden aliases, `yk.spec`, udo); a test keeps the unrouted chain and requires every operation to answer identically.
+
+**Fixed**
+- A request line that is not UTF-8 gets a JSON-RPC parse error and the server keeps reading; before, it stopped the server with exit code 0 and later requests went unanswered (`src/main.rs`).
+
+**Verification**
+- `verify/themes/gaps_v215.py`: an independent reference for the ten operations that had no value check; value coverage is now 1,500 / 1,500. It found `thermo.convection` and `thermo.thermal_stress` losing products at extreme magnitudes (KNOWN_ISSUES; not fixed here, results are unchanged).
+- `scripts/check_release_ready.py` (CI, on `main`), `scripts/local_ci.py` and the release tools (`docs/DEV_SETUP.md`).
+
+**Speed** (`bench/ab_gate.py`, protocol `bench/GATE_PROTOCOL_V215.md`, fixed before measuring): QUIET_CHANGELOG
+
 # Yekaterina v2.14.0 (2026-12-21)
 
 Theme v2.14, Expressions and stateful operations (`docs/THEME_EXPR_UDO.md`). Release notes: `releases/v2.14.0/RELEASE_NOTES.md`. 1,613 operations (no new ones); still 3 MCP tools, schema unchanged.

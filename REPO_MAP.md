@@ -71,7 +71,7 @@ Sheet-metal bends, ISO metric threads (ISO 261 combinations, ISO 724 dimensions,
 3D planes (`[nx, ny, nz, d]`), 3D segment distance, rotation about an arbitrary axis, and triangle-mesh area, watertight check, volume, centroid and inertia tensor. Docs `docs/V15_CAD_3D.md`; gate `scripts/verify_v15_cad_3d.py`.
 
 ### `engine_v15` — `src/engine_v15.rs`
-Live dispatcher: `guards_v15` input check, then `cad_v15`, then `cad_std_v15`, then `cad_mech_v15`, then `cad_3d_v15`, then the frozen `engine_v14`.
+Live dispatcher: a panic guard (a panic answers `INTERNAL`), the `guards_v15` input check, then one match on the opcode's family that calls only the modules owning that family, in a fixed order (see "v2 layer" below), then the frozen `engine_v14`. A test keeps the unrouted chain and requires every registered operation to answer identically. Design and measurements: `docs/THEME_PERF_ROUTING.md`.
 
 ### `guards_v15` — `src/guards_v15.rs`
 Non-negative input guards for 18 operations whose frozen implementations accepted physically impossible negative input. Table generated from `full_audit/guards_v15.json`.
@@ -136,14 +136,44 @@ The legacy engine dispatches by opcode family prefix. v1.3 additionally exposes 
 | `alg` | `algebra` |
 | `cplx` | `complex_math` |
 | `special` | `special_functions` |
-| `optimize`, `ode`, `series`, `curve`, `frame`, `predicate` | same-named module |
+| `optimize` | `optimization` |
+| `ode`, `series`, `curve`, `frame`, `predicate` | same-named module |
 | `verify` | `verification` |
 | `data` | `data_ops` |
 | `disc` | `discrete` |
 | `info` | `information` |
-| `phys`, `eng`, `mech`, `fluid`, `elec`, `optics`, `wave` | same-named domain modules |
-| `thermo`, `chem`, `net`, `color`, `astro`, `time`, `geod` | matching domain modules |
-| `xfmr` | v1.3 transformer-native modules through `engine_v13` |
+| `phys`, `eng`, `mech`, `fluid`, `elec`, `optics`, `wave` | `physics`, `engineering`, `mechanics`, `fluids`, `electrical`, `optics`, `waves` |
+| `thermo`, `chem`, `net`, `color`, `astro`, `time`, `geod` | `thermodynamics`, `chemistry`, `networking`, `color`, `astronomy`, `time_ops`, `geodesy` |
+| `xfmr` | v1.3 transformer-native modules `transformer_candidate`, `transformer_winding` through `engine_v13` |
+| `test` (multiple comparisons) | `multiplicity` |
+| v1.4 additions | `math_v14` (operations), `registry_v14` (aggregate registry and `yk.find` ranking), through `engine_v14` |
+
+## v2 layer (themes v2.1 to v2.15)
+
+Every v2 theme adds, above the frozen engine: a correction layer for defects its
+reference found in frozen operations (`fixes_*_v2.rs`; the frozen files are not edited)
+and a module of new operations. `engine_v15` calls, for the family of the opcode and in
+this order, the correction layers, the CAD modules, the v2 operation modules and the
+theme module; the first that claims the opcode answers. Operations are registered in
+`registry_v15.rs` (`V2_OPERATIONS`) and listed per theme in `full_audit/opcodes_v2.json`;
+each theme has a document `docs/THEME_*.md` and reference files in `verify/themes/`.
+
+| Families | Correction layer | New operations | Theme document |
+|---|---|---|---|
+| `math`, `base`, `alg`, `int`, `disc`, `dec`, `frac` | `fixes_v2` | `math_v2`, `numtheory_v2` | `THEME_MATH.md` |
+| `num`, `cplx`, `series`, `optimize` (and `alg` roots) | `fixes_numeric_v2` | `numeric_v2` (expression language `expr_v2`) | `THEME_NUMERIC.md` |
+| `stat`, `prob`, `test`, `reg`, `info` | `fixes_stats_v2` (densities `dist_v2`) | `stats_v2` | `THEME_STATS.md` |
+| `mat`, `linalg`, `frame`, `rot` | `fixes_linalg_v2` | `rotation_v2` | `THEME_LINALG.md` |
+| `geo`, `predicate` | — | `geometry_v2` (after the v1.5 CAD modules) | `THEME_GEOMETRY.md` |
+| `phys`, `eng`, `wave`, `xfmr`, `mech`, `elec`, `fluid`, `thermo`, `chem`, `geod`, `optics`, `astro`, `unit` | `fixes_physics_v2` (it also runs first for `data` and `time`, whose hidden aliases it resolves) | `mech_v2`, `elec_v2`, `thermo_v2`, `geo_v2` | `THEME_PHYSICS.md` |
+| `data`, `net`, `color`, `time` | `fixes_data_v2` | `data_v2` | `THEME_DATA.md` |
+| `pct`, `fin`, `unit` | fixed in place in `practical.rs` | — | `THEME_FINANCE.md` |
+| `signal`, `control` | `fixes_signal_v2` | `signal_v2` | `THEME_SIGNALS.md` |
+| `cad` | `cad_std_v2` wraps the v1.5 ISO 286 operations | `cad_std_v2` (tables: generated `cad_tables_v2.rs`, from `full_audit/standards/` by `scripts/gen_cad_tables_v2.py`) | `THEME_CAD_STANDARDS.md` |
+| `expr`, `udo`, pipelines | fixed in `formula.rs`, `user_ops.rs`, `storage.rs` | — | `THEME_EXPR_UDO.md` |
+
+`selftest.rs` holds the checks of `yekaterina selftest`. Development tools are listed in
+`docs/DEV_SETUP.md`.
 
 ## Tests and gates
 

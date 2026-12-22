@@ -22,17 +22,30 @@ pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> 
     // Only the physics and engineering families have fixes here (a cheap
     // reject keeps every other call at its v2.8 cost).
     let family = op.split('.').next().unwrap_or("");
-    if !PHYSICS_FAMILIES.contains(&family) && !matches!(family, "data" | "time" | "unit") {
+    let fixed_family = PHYSICS_FAMILIES.contains(&family);
+    if !fixed_family && !matches!(family, "data" | "time" | "unit") {
         return None;
     }
-    if let Some((canonical, extra)) = hidden_alias(op) {
+    // `execute_canonical` claims opcodes of PHYSICS_FAMILIES only, so an alias
+    // whose canonical operation is in another family (time.* and data.* of
+    // unit.*) skips copying its arguments, and a data, time or unit opcode is
+    // not matched against the fixes at all (v2.15: a time.* alias of a unit.*
+    // operation spent about 0.5 us a call in this layer and fixes_data_v2).
+    if let Some((canonical, extra)) = hidden_alias(op).filter(|(c, _)| is_fixed_family(c)) {
         let mut full = args.to_vec();
         full.extend(extra.iter().map(|x| json!(x)));
         if let Some(result) = execute_canonical(canonical, &full) {
             return Some(result);
         }
     }
+    if !fixed_family {
+        return None;
+    }
     execute_canonical(op, args)
+}
+
+fn is_fixed_family(op: &str) -> bool {
+    PHYSICS_FAMILIES.contains(&op.split('.').next().unwrap_or(""))
 }
 
 const PHYSICS_FAMILIES: &[&str] = &["mech", "phys", "eng", "elec", "xfmr", "thermo", "fluid", "chem", "wave", "optics", "astro", "geod"];
@@ -628,6 +641,29 @@ fn reciprocal_sum(op: &str, args: &[Value]) -> Result<Value, &'static str> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// `execute` skips `execute_canonical` for opcodes and alias targets
+    /// outside PHYSICS_FAMILIES, so it must claim nothing there.
+    #[test]
+    fn fixes_claim_physics_families_only() {
+        let probes: [Vec<Value>; 8] = [
+            vec![],
+            vec![json!(0)],
+            vec![json!(-1.0)],
+            vec![json!(2.0), json!(3.0)],
+            vec![json!(2.0), json!(3.0), json!(4.0), json!(5.0)],
+            vec![json!([1.0, 2.0, 4.0])],
+            vec![json!("::1/128")],
+            vec![json!("10.0.0.0/+8"), json!(1)],
+        ];
+        for spec in crate::registry::OPERATIONS.iter() {
+            for args in &probes {
+                if execute_canonical(spec.opcode, args).is_some() {
+                    assert!(is_fixed_family(spec.opcode), "{}", spec.opcode);
+                }
+            }
+        }
+    }
 
     fn run(op: &str, args: Value) -> Result<Value, &'static str> {
         execute(op, args.as_array().unwrap()).expect("routed")
