@@ -6,7 +6,7 @@
 
 **v2.15.0 released** (theme: Performance: fix-layer routing, `docs/THEME_PERF_ROUTING.md`). Development line `dev/v2`; next theme v2.16 Discovery: tuning set for the weak themes (`docs/ROADMAP.md`).
 
-v1.5.0 is the published stable release (2026-12-14), the first under the Apache License 2.0. v1.5 is developed openly on public `dev/*` branches of this repository under the Apache License 2.0. The earlier plan to move post-v1.4 development to a private commercial line was dropped on 2026-12-10.
+v1.5.0 (2026-12-14) was the first release under the Apache License 2.0. Development has been open on this repository since; the earlier plan to move post-v1.4 development to a private commercial line was dropped on 2026-12-10.
 
 | Item | State |
 |---|---|
@@ -20,8 +20,8 @@ v1.5.0 is the published stable release (2026-12-14), the first under the Apache 
 | Golden gate | **527/527** |
 | Frozen v1.2 full audit | **1,410/1,410** |
 | Benchmark baseline | `bench_results/v1.5.0-frozen/` (previous `bench_results/v1.4.0-frozen/`) |
-| Live registry | `src/registry_v15.rs` (argument-name overlay over v1.4, plus 57 CAD operations) |
-| Live engine | `src/engine_v15.rs` (input guards, panic guard, v2 defect fixes `src/fixes_v2.rs`, `src/fixes_numeric_v2.rs`, `src/fixes_stats_v2.rs` and `src/fixes_linalg_v2.rs`, CAD, v2 operations `src/math_v2.rs`, `src/numtheory_v2.rs`, `src/numeric_v2.rs`, `src/stats_v2.rs`, `src/rotation_v2.rs` and `src/geometry_v2.rs`, then the frozen v1.4 engine) |
+| Live registry | `src/registry_v15.rs` (argument-name overlay over v1.4, plus 57 CAD operations and the 127 v2 theme operations) |
+| Live engine | `src/engine_v15.rs`: input guards and a panic guard, then one match on the opcode's family that calls only the modules owning that family, in a fixed order (the correction layers `src/fixes_*_v2.rs`, the CAD modules, the v2 operation modules, the family's theme module), then the frozen v1.4 engine (`docs/THEME_PERF_ROUTING.md`) |
 | Rust toolchain | 2024 / pinned 1.98.0 |
 | License | Apache-2.0 |
 
