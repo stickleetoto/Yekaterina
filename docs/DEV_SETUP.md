@@ -40,6 +40,7 @@ any work on the new machine; logs are in `dist/local_ci/`.
 | `scripts/register_v2_ops.py` | register new v2 operations |
 | `scripts/check_known_defects.py` | are the defects a theme reference records fixed? |
 | `scripts/release_bump.py` | version and status documents of a theme release |
+| `scripts/check_release_ready.py` | placeholders left before a release (CI runs it for `main`) |
 | `scripts/fetch_release.py` | published binaries, checksum verified, into `dist/releases/` |
 | `scripts/identity_ab.py` | raw-response identity between two binaries |
 | `bench/ab_gate.py`, `bench/cold_ab.py` | per-case speed gate, cold start |

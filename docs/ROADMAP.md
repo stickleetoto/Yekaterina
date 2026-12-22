@@ -39,7 +39,7 @@
 | v2.12.0 | 2026-12-21 | Signals and control |
 | v2.13.0 | 2026-12-21 | CAD standards and mechanical design |
 | v2.14.0 | 2026-12-21 | Expressions and stateful operations |
-| v2.15.0 | 2026-12-21 | Performance: fix-layer routing |
+| v2.15.0 | RELEASE_DATE | Performance: fix-layer routing |
 
 ## Where it stands (2026-12-21, after v2.11.0)
 

@@ -10,7 +10,7 @@ v1.5.0 (2026-12-14) was the first release under the Apache License 2.0. Developm
 
 | Item | State |
 |---|---|
-| Published stable | **v2.15.0** (2026-12-21); previous v2.14.0 (2026-12-21) |
+| Published stable | **v2.15.0** (RELEASE_DATE); previous v2.14.0 (2026-12-21) |
 | Development branch | **`dev/v2`**; theme work on short `feat/*` branches, deleted once merged |
 | `main` | carries the full source since 2026-12-20 (PR #57 merged `dev/v2` into the former distribution-only `main`); a release adds `releases/vX.Y.Z/SOURCE_PROVENANCE.txt` on `main`, which triggers the promote workflow |
 | Package metadata | `2.15.0` |

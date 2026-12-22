@@ -23,9 +23,9 @@ Machine setup: `docs/DEV_SETUP.md`.
 3. Binaries: `python scripts/fetch_release.py 2.5.0 2.14.0`; build `pre` from the tag
    v2.14.0 source and `post` from this branch, both on the new machine.
 4. Run the protocol: CPU under 10 % before every comparison, A/A first.
-5. Pass: replace `TODO(quiet-window run)` (KNOWN_ISSUES, ROADMAP, THEME_PERF_ROUTING)
-   and `QUIET_RESULT` / `QUIET_CHANGELOG` / `QUIET_NOTES` (README, CHANGELOG,
-   releases/v2.15.0/RELEASE_NOTES.md), delete this file, then release.
+5. Pass: replace every placeholder `python scripts/check_release_ready.py` lists (the
+   speed figures, and `RELEASE_DATE` with the day of release), delete this file, and
+   run it again until it passes; CI refuses placeholders on `main`. Then release.
    Fail: analyse per case, fix without changing results, then a complete new run.
 6. Before v2.16: full verification and technical-debt cleanup.
 

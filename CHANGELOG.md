@@ -1,4 +1,4 @@
-# Yekaterina v2.15.0 (2026-12-21)
+# Yekaterina v2.15.0 (RELEASE_DATE)
 
 Theme v2.15, Performance: fix-layer routing (`docs/THEME_PERF_ROUTING.md`). Release notes: `releases/v2.15.0/RELEASE_NOTES.md`. 1,613 operations (no new ones); still 3 MCP tools, schema unchanged.
 
