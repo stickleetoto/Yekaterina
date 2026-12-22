@@ -8,11 +8,11 @@ from __future__ import annotations
 import json, statistics, sys, tempfile, time
 from pathlib import Path
 
-ROOT = Path(r"D:\Users\leejy\Downloads\project\포폴\Yekaterina\Yekaterina_v1.0.0_Source\Yekaterina_v1.0.0")
+ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "bench"))
 from bench_client import BenchClient, mcp_text  # noqa: E402
 
-EXE = str(ROOT / "target/release/yekaterina.exe")
+EXE = str(ROOT / "target" / "release" / ("yekaterina.exe" if sys.platform == "win32" else "yekaterina"))
 
 signal256 = [(i % 13) for i in range(256)]
 ramp1000 = [float(i) for i in range(1000)]
