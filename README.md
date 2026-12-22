@@ -13,7 +13,7 @@ Yekaterina is a deterministic compute engine for LLM agents over MCP. It keeps t
 | Operations | **1,613** (1,429 + 57 CAD + 127 v2) |
 | MCP tools | **3** |
 | MCP schema footprint | **412 tokens / 1,725 bytes** |
-| Value-checked operations | **1,490 / 1,500** (gated per family; unchecked: 3 `optics`, 3 `signal` windows, 2 `chem`, 2 `thermo`) |
+| Value-checked operations | **1,500 / 1,500** (every visible operation; gated per family) |
 | Golden regression corpus | **527/527** |
 | Frozen v1.2 Full Capability Audit | **1,410/1,410** |
 | Discovery from a sentence, general held-out set (69 requests, v1.5 operations) | **73.9 %** top-1, **91.3 %** top-5 (v1.5.0: 13.0 %) |

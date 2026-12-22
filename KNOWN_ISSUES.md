@@ -68,6 +68,18 @@ diag(1e100, 1e-100) and similar: one power-of-two scale cannot bring every
 entry near 1, so the frozen pivot tests (now relative to the largest entry)
 still reject them. Recorded in `docs/THEME_LINALG.md`.
 
+### `thermo.convection` and `thermo.thermal_stress` lose extreme products (found by `gaps_v215.py`)
+
+Both form (a b) c. When the partial product a b leaves the double range the answer
+is NONFINITE (`[1e200, 1e200, 1e-200]`, exact result 1e200) or a silent 0.0
+(`[1e-200, 1e-200, 1e300]`, exact result 1e-100), although the exact product is an
+ordinary double; near the subnormal range the result is off by up to 1.1e-5
+relative. It needs |a b| above 1.8e308 or below 2.2e-308, so engineering magnitudes
+are not affected. 31 cases are recorded as KNOWN_DEFECTS in
+`verify/themes/gaps_v215.py`. Not fixed in v2.15, whose results are byte-identical
+to v2.14.0; the fix (scaled multiplication in `fixes_physics_v2.rs`) belongs to the
+next release.
+
 ### `expr.eval` answers ARG for a non-string `e` (theme v2.14)
 
 `expr.eval` with `e` as a number, null or a list answers ARG where the rule for a wrong

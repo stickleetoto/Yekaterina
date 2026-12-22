@@ -1,7 +1,7 @@
 # Yekaterina v2.15.0 — Release Notes
 
 Theme **v2.15 Performance: fix-layer routing**. No new operations and no changed
-results: every response is byte-identical to v2.14.0. What changes is the path a
+results: every response to a valid request is byte-identical to v2.14.0. What changes is the path a
 request takes inside the engine.
 
 ## Highlights
@@ -16,6 +16,15 @@ request takes inside the engine.
   v2.14.0.
 - New tools: `bench/ab_gate.py` (per-case speed gate with CPU pinning for hybrid CPUs)
   and `scripts/identity_ab.py` (raw-response identity between two builds).
+
+## Also in this release
+
+- **A malformed line no longer stops the server.** A request line that is not UTF-8 used
+  to end the server silently; it now gets a parse error and the server keeps serving.
+- **Every visible operation is value-checked** (1,500 of 1,500): the last ten got an
+  independent reference. It found two heat-transfer operations that fail only at extreme
+  magnitudes (products beyond 1e308 or below 1e-308 on the way to an ordinary result);
+  this is recorded in KNOWN_ISSUES and not changed here.
 
 ## Verification
 
