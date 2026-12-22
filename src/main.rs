@@ -9,6 +9,10 @@
 //! dropped by the transport without a reply, so the client waited for its
 //! timeout. Such a line now gets a JSON-RPC parse error (-32700); every other
 //! line reaches the service unchanged.
+//!
+//! v2.15: a line that is not UTF-8 gets the same parse error and the server
+//! keeps reading. Before, it ended the input loop: the server exited with
+//! code 0 and the requests after that line were never answered.
 
 use std::io::Write;
 use std::pin::Pin;
@@ -119,8 +123,30 @@ async fn main() -> anyhow::Result<()> {
     let stdout = Arc::new(Mutex::new(LineOut { pending: Vec::new(), out: std::io::stdout() }));
     let service_out = SharedStdout(stdout.clone());
     tokio::spawn(async move {
-        let mut lines = BufReader::new(tokio::io::stdin()).lines();
-        while let Ok(Some(line)) = lines.next_line().await {
+        let mut stdin = BufReader::new(tokio::io::stdin());
+        loop {
+            // Lines are read as bytes: `lines()` ends on a line that is not
+            // UTF-8, which stopped the server without a word (until v2.15).
+            let mut raw = Vec::new();
+            match stdin.read_until(b'\n', &mut raw).await {
+                Ok(0) | Err(_) => break,
+                Ok(_) => {}
+            }
+            if raw.last() == Some(&b'\n') {
+                raw.pop();
+                if raw.last() == Some(&b'\r') {
+                    raw.pop();
+                }
+            }
+            let line = match String::from_utf8(raw) {
+                Ok(line) => line,
+                Err(bad) => {
+                    let reply = not_utf8_error(&String::from_utf8_lossy(bad.as_bytes()));
+                    let mut out = stdout.lock().unwrap_or_else(|e| e.into_inner());
+                    let _ = out.line(reply.as_bytes());
+                    continue;
+                }
+            };
             // A full parse: IgnoredAny would accept numbers outside f64.
             if line.trim().is_empty() || serde_json::from_str::<serde_json::Value>(&line).is_ok() {
                 let mut bytes = line.into_bytes();
@@ -197,6 +223,17 @@ fn parse_error(line: &str) -> String {
         "jsonrpc": "2.0",
         "id": request_id(line),
         "error": {"code": -32700, "message": "Parse error: the request is not valid JSON (numbers must fit in f64)"},
+    })
+    .to_string()
+}
+
+/// The parse error for a line that is not UTF-8 (JSON text must be); the id is
+/// recovered from the readable part of the line when it is plainly written.
+fn not_utf8_error(lossy_line: &str) -> String {
+    serde_json::json!({
+        "jsonrpc": "2.0",
+        "id": request_id(lossy_line),
+        "error": {"code": -32700, "message": "Parse error: the request is not valid UTF-8"},
     })
     .to_string()
 }
