@@ -8,7 +8,7 @@ CLI. The setup script says which are missing and prints the `winget` command for
 ```powershell
 git clone https://github.com/stickleetoto/Yekaterina.git
 cd Yekaterina
-git switch dev/v2          # or the branch named in docs/HANDOFF_V2_15.md
+git switch dev/v2          # the development line
 powershell -ExecutionPolicy Bypass -File scripts\setup_dev.ps1
 ```
 
