@@ -42,6 +42,9 @@ The integer operations were also compared with Python's integers at the ends of 
   some 350 requests both waited for ever. v2.21.1 has no such bound, as v2.15.0 had none, and
   `scripts/verify_transport.py` writes 20,000 requests before it reads. The release checks compared
   answers, never what happens when nobody takes them.
+- v2.21.1 answers the v1.2 to v1.4 part of a search from an index (`src/search_v1.rs`). Those layers are
+  frozen and read the text of every operation on every request, which was most of the time of `yk.find`.
+  A test holds the index to the frozen functions on queries made from the text of every operation.
 - `scripts/verify_transport.py` now also sends 100,000 nested lists, lines of 5 MB, bytes that are
   not UTF-8, control characters, JSON that is no request, 5,000 requests before reading a reply, and
   a last line without its newline. Each session must still answer the valid requests around them.
