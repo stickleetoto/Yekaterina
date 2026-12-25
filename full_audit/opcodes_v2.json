@@ -1,6 +1,6 @@
 {
  "version": "2",
- "count": 137,
+ "count": 150,
  "registry_status": "registered",
  "note": "Operations added by the v2 themes (docs/ROADMAP.md), registered in src/registry_v15.rs V2_OPERATIONS in this order. modules names the file that dispatches each theme's operations; values are checked by verify/themes/.",
  "themes": {
@@ -220,6 +220,29 @@
     "fin.bond_duration",
     "fin.bond_convexity"
    ]
+  },
+  "v2.19 Geodesy 2": {
+   "module": "src/geodesic_v2.rs",
+   "opcodes": [
+    "geod.geodesic_inverse",
+    "geod.geodesic_direct",
+    "geod.ups_forward",
+    "geod.ups_inverse",
+    "geod.mgrs_encode",
+    "geod.mgrs_decode"
+   ]
+  },
+  "v2.19 Colour 2": {
+   "module": "src/colour_v2.rs",
+   "opcodes": [
+    "color.lab_to_lch",
+    "color.lch_to_lab",
+    "color.rgb_to_xyz",
+    "color.xyz_to_rgb",
+    "color.xyz_to_luv",
+    "color.luv_to_xyz",
+    "color.delta_e_cmc"
+   ]
   }
  },
  "opcodes": [
@@ -359,6 +382,19 @@
   "fin.accrued_interest",
   "fin.bond_ytm",
   "fin.bond_duration",
-  "fin.bond_convexity"
+  "fin.bond_convexity",
+  "geod.geodesic_inverse",
+  "geod.geodesic_direct",
+  "geod.ups_forward",
+  "geod.ups_inverse",
+  "geod.mgrs_encode",
+  "geod.mgrs_decode",
+  "color.lab_to_lch",
+  "color.lch_to_lab",
+  "color.rgb_to_xyz",
+  "color.xyz_to_rgb",
+  "color.xyz_to_luv",
+  "color.luv_to_xyz",
+  "color.delta_e_cmc"
  ]
 }

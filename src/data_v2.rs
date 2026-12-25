@@ -35,7 +35,7 @@ pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> 
     Some(result)
 }
 
-fn arity(args: &[Value], n: usize) -> Result<(), &'static str> {
+pub(crate) fn arity(args: &[Value], n: usize) -> Result<(), &'static str> {
     if args.len() == n { Ok(()) } else { Err("ARG") }
 }
 
@@ -299,9 +299,9 @@ fn cidr_merge(args: &[Value]) -> Result<Value, &'static str> {
 
 // ---------------------------------------------------------------- colour
 
-const M: [[f64; 3]; 3] = [[0.4124, 0.3576, 0.1805], [0.2126, 0.7152, 0.0722], [0.0193, 0.1192, 0.9505]];
+pub(crate) const M: [[f64; 3]; 3] = [[0.4124, 0.3576, 0.1805], [0.2126, 0.7152, 0.0722], [0.0193, 0.1192, 0.9505]];
 
-fn rgb(v: &Value) -> Result<[f64; 3], &'static str> {
+pub(crate) fn rgb(v: &Value) -> Result<[f64; 3], &'static str> {
     let a = v.as_array().ok_or("TYPE")?;
     if a.len() != 3 {
         return Err("SHAPE");
@@ -317,7 +317,7 @@ fn rgb(v: &Value) -> Result<[f64; 3], &'static str> {
     Ok(c)
 }
 
-fn triple(v: &Value) -> Result<[f64; 3], &'static str> {
+pub(crate) fn triple(v: &Value) -> Result<[f64; 3], &'static str> {
     let a = v.as_array().ok_or("TYPE")?;
     if a.len() != 3 {
         return Err("SHAPE");
@@ -333,7 +333,7 @@ fn triple(v: &Value) -> Result<[f64; 3], &'static str> {
     Ok(c)
 }
 
-fn to_linear(c: f64) -> f64 {
+pub(crate) fn to_linear(c: f64) -> f64 {
     let x = c / 255.0;
     if x <= 0.04045 { x / 12.92 } else { ((x + 0.055) / 1.055).powf(2.4) }
 }
@@ -343,7 +343,7 @@ fn from_linear(x: f64) -> f64 {
     255.0 * y
 }
 
-fn mul(m: &[[f64; 3]; 3], v: [f64; 3]) -> [f64; 3] {
+pub(crate) fn mul(m: &[[f64; 3]; 3], v: [f64; 3]) -> [f64; 3] {
     [0, 1, 2].map(|i| m[i][0] * v[0] + m[i][1] * v[1] + m[i][2] * v[2])
 }
 
@@ -362,12 +362,12 @@ fn inverse(m: &[[f64; 3]; 3]) -> [[f64; 3]; 3] {
     inv
 }
 
-fn white() -> [f64; 3] {
+pub(crate) fn white() -> [f64; 3] {
     mul(&M, [1.0, 1.0, 1.0])
 }
 
-const EPS_LAB: f64 = 216.0 / 24389.0;
-const KAPPA: f64 = 24389.0 / 27.0;
+pub(crate) const EPS_LAB: f64 = 216.0 / 24389.0;
+pub(crate) const KAPPA: f64 = 24389.0 / 27.0;
 
 fn lab_f(t: f64) -> f64 {
     if t > EPS_LAB { t.cbrt() } else { (KAPPA * t + 16.0) / 116.0 }
@@ -399,6 +399,11 @@ fn lab_to_rgb_op(args: &[Value]) -> Result<Value, &'static str> {
     let f = [fy + lab[1] / 500.0, fy, fy - lab[2] / 200.0];
     let w = white();
     let xyz = [0, 1, 2].map(|i| w[i] * lab_f_inv(f[i]));
+    Ok(json!(xyz_to_srgb(xyz)?))
+}
+
+/// sRGB 0-255 of XYZ (white Y = 1), refused when out of gamut.
+pub(crate) fn xyz_to_srgb(xyz: [f64; 3]) -> Result<[f64; 3], &'static str> {
     let lin = mul(&inverse(&M), xyz);
     // Out of gamut means a channel more than half a level outside 0-255 (a
     // rounded Lab value of a gamut-edge colour such as pure red lands a hair
@@ -407,7 +412,7 @@ fn lab_to_rgb_op(args: &[Value]) -> Result<Value, &'static str> {
     if srgb.iter().any(|c| !(-0.5..=255.5).contains(c)) {
         return Err("DOMAIN");
     }
-    Ok(json!(srgb.map(|c| c.clamp(0.0, 255.0))))
+    Ok(srgb.map(|c| c.clamp(0.0, 255.0)))
 }
 
 /// OKLab [L, a, b] of an sRGB colour (Ottosson 2020).

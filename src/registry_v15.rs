@@ -28,7 +28,7 @@ pub const V15_SIGNATURE_COUNT: usize = 320;
 
 pub const V14_BUILTIN_COUNT: usize = 1429;
 pub const V15_CAD_COUNT: usize = 57;
-pub const V2_COUNT: usize = 137;
+pub const V2_COUNT: usize = 150;
 pub const BUILTIN_COUNT: usize = V14_BUILTIN_COUNT + V15_CAD_COUNT + V2_COUNT;
 
 /// v1.5 2D CAD geometry, implemented in `src/cad_v15.rs`. Points are `[x, y]`,
@@ -506,6 +506,34 @@ pub const V2_OPERATIONS: &[OperationSpec] = &[
         "Macaulay and modified duration in periods of a coupon bond: its sensitivity to rates"),
     op("fin.bond_convexity", &["convexity"], &["face", "coupon_rate_percent", "market_rate_percent", "periods"], "number",
         "convexity of a coupon bond in periods squared: the second-order price change with yield"),
+    // Theme v2.19 Geodesy 2 (docs/THEME_GEODESY2.md).
+    op("geod.geodesic_inverse", &["karney_inverse", "shortest_path_ellipsoid"], &["lat1", "lon1", "lat2", "lon2"], "object",
+        "shortest geodesic on the WGS84 ellipsoid between any two points, nearly antipodal ones too: distance in metres and azimuths in degrees"),
+    op("geod.geodesic_direct", &["karney_direct", "geodesic_endpoint"], &["lat", "lon", "azimuth", "distance"], "object",
+        "end point and azimuth of a WGS84 geodesic of any length from a start point, azimuth in degrees and distance in metres"),
+    op("geod.ups_forward", &["latlon_to_ups", "polar_stereographic"], &["lat", "lon"], "object",
+        "convert polar latitude and longitude to Universal Polar Stereographic (UPS) easting and northing with scale and convergence"),
+    op("geod.ups_inverse", &["ups_to_latlon", "polar_stereographic_inverse"], &["hemisphere", "easting", "northing"], "object",
+        "convert Universal Polar Stereographic (UPS) easting and northing to latitude and longitude in degrees"),
+    op("geod.mgrs_encode", &["latlon_to_mgrs", "to_mgrs"], &["lat", "lon", "digits?"], "string",
+        "MGRS military grid reference of a WGS84 latitude and longitude, with 0 to 5 digits per coordinate"),
+    op("geod.mgrs_decode", &["mgrs_to_latlon", "from_mgrs"], &["reference"], "object",
+        "latitude and longitude of the centre of an MGRS military grid square, with its UTM or UPS corner and size"),
+    // Theme v2.19 Colour 2 (docs/THEME_GEODESY2.md).
+    op("color.lab_to_lch", &["cielab_to_lch", "lab_to_cylindrical"], &["lab"], "number[]",
+        "lightness, chroma and hue angle (CIE LCh) of a CIE L*a*b* colour"),
+    op("color.lch_to_lab", &["lch_to_cielab"], &["lch"], "number[]",
+        "CIE L*a*b* colour of a lightness, chroma and hue angle (LCh)"),
+    op("color.rgb_to_xyz", &["srgb_to_xyz", "rgb_to_ciexyz"], &["rgb"], "number[]",
+        "CIE XYZ tristimulus values (D65, white Y = 1) of an sRGB colour with channels 0-255"),
+    op("color.xyz_to_rgb", &["xyz_to_srgb", "ciexyz_to_rgb"], &["xyz"], "number[]",
+        "sRGB colour with channels 0-255 of CIE XYZ tristimulus values (D65, white Y = 1); out-of-gamut colours are refused"),
+    op("color.xyz_to_luv", &["xyz_to_cieluv", "cieluv"], &["xyz", "white?"], "number[]",
+        "CIE L*u*v* (CIELUV) colour of XYZ tristimulus values, for a white point (default D65)"),
+    op("color.luv_to_xyz", &["cieluv_to_xyz"], &["luv", "white?"], "number[]",
+        "XYZ tristimulus values of a CIE L*u*v* (CIELUV) colour, for a white point (default D65)"),
+    op("color.delta_e_cmc", &["cmc_color_difference", "delta_e_cmc_lc"], &["lab_standard", "lab_sample", "l?", "c?"], "number",
+        "CMC l:c colour difference of a sample from a standard in CIE L*a*b*, for textiles (default 2:1)"),
 ];
 
 const fn op(
@@ -723,6 +751,7 @@ pub fn cost_code(opcode: &str) -> &'static str {
         "control.second_order_metrics" => "h",
         "fin.xnpv" | "fin.bond_duration" | "fin.bond_convexity" => "n",
         "fin.xirr" | "fin.bond_ytm" => "h",
+        "geod.geodesic_inverse" | "geod.geodesic_direct" => "h",
         _ if cad_spec(opcode).is_some() || v2_spec(opcode).is_some() => "1",
         _ => legacy::cost_code(opcode),
     }
@@ -2465,8 +2494,8 @@ mod tests {
         assert_eq!(legacy::OPERATIONS.len(), V14_BUILTIN_COUNT);
         assert_eq!(V15_CAD_OPERATIONS.len(), V15_CAD_COUNT);
         assert_eq!(V2_OPERATIONS.len(), V2_COUNT);
-        assert_eq!(OPERATIONS.len(), 1623);
-        assert_eq!(OPERATIONS.iter().count(), 1623);
+        assert_eq!(OPERATIONS.len(), 1636);
+        assert_eq!(OPERATIONS.iter().count(), 1636);
         let left: Vec<&str> = OPERATIONS
             .iter()
             .filter(|spec| spec.args == UNNAMED_ARGS)

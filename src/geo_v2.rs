@@ -22,8 +22,8 @@
 use serde_json::{json, Map, Value};
 use std::f64::consts::{PI, TAU};
 
-const A: f64 = 6_378_137.0;
-const F: f64 = 1.0 / 298.257_223_563;
+pub(crate) const A: f64 = 6_378_137.0;
+pub(crate) const F: f64 = 1.0 / 298.257_223_563;
 
 pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> {
     let result = match op {
@@ -42,11 +42,11 @@ pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> 
     Some(result)
 }
 
-fn arity(args: &[Value], n: usize) -> Result<(), &'static str> {
+pub(crate) fn arity(args: &[Value], n: usize) -> Result<(), &'static str> {
     if args.len() == n { Ok(()) } else { Err("ARG") }
 }
 
-fn num(v: &Value) -> Result<f64, &'static str> {
+pub(crate) fn num(v: &Value) -> Result<f64, &'static str> {
     let x = v.as_f64().ok_or("TYPE")?;
     if x.is_finite() { Ok(x) } else { Err("NONFINITE") }
 }
@@ -60,18 +60,18 @@ fn finite(x: f64) -> Result<f64, &'static str> {
     if x.is_finite() { Ok(x) } else { Err("NONFINITE") }
 }
 
-fn latitude(v: &Value) -> Result<f64, &'static str> {
+pub(crate) fn latitude(v: &Value) -> Result<f64, &'static str> {
     let x = num(v)?;
     if (-90.0..=90.0).contains(&x) { Ok(x) } else { Err("DOMAIN") }
 }
 
-fn longitude(v: &Value) -> Result<f64, &'static str> {
+pub(crate) fn longitude(v: &Value) -> Result<f64, &'static str> {
     let x = num(v)?;
     if (-540.0..=540.0).contains(&x) { Ok(x) } else { Err("DOMAIN") }
 }
 
 /// Degrees to (-180, 180].
-fn wrap180(x: f64) -> f64 {
+pub(crate) fn wrap180(x: f64) -> f64 {
     let y = x.rem_euclid(360.0);
     if y > 180.0 { y - 360.0 } else { y }
 }
@@ -81,7 +81,7 @@ fn azimuth_deg(rad: f64) -> f64 {
     if d >= 360.0 { 0.0 } else { d }
 }
 
-fn object(pairs: &[(&str, Value)]) -> Value {
+pub(crate) fn object(pairs: &[(&str, Value)]) -> Value {
     let mut m = Map::new();
     for (k, v) in pairs {
         m.insert((*k).into(), v.clone());
@@ -264,14 +264,8 @@ fn utm_zone(lat: f64, lon: f64) -> i64 {
     zone
 }
 
-/// {zone, hemisphere, easting, northing} of a WGS84 point.
-fn latlon_to_utm(args: &[Value]) -> Result<Value, &'static str> {
-    arity(args, 2)?;
-    let lat = latitude(&args[0])?;
-    let lon = longitude(&args[1])?;
-    if !(-80.0..=84.0).contains(&lat) {
-        return Err("DOMAIN");
-    }
+/// (zone, easting, northing) of a WGS84 point between 80 S and 84 N.
+pub(crate) fn utm_forward(lat: f64, lon: f64) -> (i64, f64, f64) {
     let zone = utm_zone(lat, lon);
     let lon0 = (6 * zone - 183) as f64;
     let dl = wrap180(lon - lon0).to_radians();
@@ -291,10 +285,22 @@ fn latlon_to_utm(args: &[Value]) -> Result<Value, &'static str> {
     }
     let easting = 500_000.0 + K0 * a_rect * eta;
     let mut northing = K0 * a_rect * xi;
-    let hemisphere = if lat < 0.0 { "S" } else { "N" };
     if lat < 0.0 {
         northing += 10_000_000.0;
     }
+    (zone, easting, northing)
+}
+
+/// {zone, hemisphere, easting, northing} of a WGS84 point.
+fn latlon_to_utm(args: &[Value]) -> Result<Value, &'static str> {
+    arity(args, 2)?;
+    let lat = latitude(&args[0])?;
+    let lon = longitude(&args[1])?;
+    if !(-80.0..=84.0).contains(&lat) {
+        return Err("DOMAIN");
+    }
+    let (zone, easting, northing) = utm_forward(lat, lon);
+    let hemisphere = if lat < 0.0 { "S" } else { "N" };
     Ok(object(&[
         ("zone", json!(zone)),
         ("hemisphere", json!(hemisphere)),
@@ -303,23 +309,8 @@ fn latlon_to_utm(args: &[Value]) -> Result<Value, &'static str> {
     ]))
 }
 
-/// {lat, lon} of a UTM coordinate (zone 1-60, hemisphere "N" or "S").
-fn utm_to_latlon(args: &[Value]) -> Result<Value, &'static str> {
-    arity(args, 4)?;
-    let zone = args[0].as_i64().ok_or("TYPE")?;
-    if !(1..=60).contains(&zone) {
-        return Err("DOMAIN");
-    }
-    let south = match args[1].as_str().ok_or("TYPE")? {
-        "N" => false,
-        "S" => true,
-        _ => return Err("DOMAIN"),
-    };
-    let easting = num(&args[2])?;
-    let northing = num(&args[3])?;
-    if !(0.0..=1_000_000.0).contains(&easting) || !(0.0..=10_000_000.0).contains(&northing) {
-        return Err("DOMAIN");
-    }
+/// (latitude, longitude) of a UTM coordinate, without limits.
+pub(crate) fn utm_inverse(zone: i64, south: bool, easting: f64, northing: f64) -> (f64, f64) {
     let (a_rect, _, beta) = krueger();
     let xi = (northing - if south { 10_000_000.0 } else { 0.0 }) / (K0 * a_rect);
     let eta = (easting - 500_000.0) / (K0 * a_rect);
@@ -346,6 +337,27 @@ fn utm_to_latlon(args: &[Value]) -> Result<Value, &'static str> {
     let lat = tau.atan().to_degrees();
     let lon0 = (6 * zone - 183) as f64;
     let lon = wrap180(lon0 + eta_p.sinh().atan2(xi_p.cos()).to_degrees());
+    (lat, lon)
+}
+
+/// {lat, lon} of a UTM coordinate (zone 1-60, hemisphere "N" or "S").
+fn utm_to_latlon(args: &[Value]) -> Result<Value, &'static str> {
+    arity(args, 4)?;
+    let zone = args[0].as_i64().ok_or("TYPE")?;
+    if !(1..=60).contains(&zone) {
+        return Err("DOMAIN");
+    }
+    let south = match args[1].as_str().ok_or("TYPE")? {
+        "N" => false,
+        "S" => true,
+        _ => return Err("DOMAIN"),
+    };
+    let easting = num(&args[2])?;
+    let northing = num(&args[3])?;
+    if !(0.0..=1_000_000.0).contains(&easting) || !(0.0..=10_000_000.0).contains(&northing) {
+        return Err("DOMAIN");
+    }
+    let (lat, lon) = utm_inverse(zone, south, easting, northing);
     if !(-80.5..=84.5).contains(&lat) {
         return Err("DOMAIN");
     }
