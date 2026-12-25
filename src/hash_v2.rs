@@ -34,10 +34,11 @@ pub fn execute(op: &str, args: &[Value]) -> Option<R<Value>> {
         "enc.base64_decode" => decode(args, |s| read_bits(s.as_bytes(), BASE64, 6, 4)),
         "enc.base64url_decode" => decode(args, |s| read_bits(s.as_bytes(), BASE64URL, 6, 4)),
         "enc.percent_decode" => decode(args, percent_decode),
-        _ => {
+        "hash.md5" | "hash.sha1" | "hash.sha256" | "hash.sha384" | "hash.sha512" | "hash.sha3_256" | "hash.sha3_512" => {
             let (digest, _) = algorithm(op.strip_prefix("hash.")?)?;
             encode(args, |b| Ok(hex(&digest(b))))
         }
+        _ => return None,
     })
 }
 

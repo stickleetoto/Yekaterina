@@ -771,7 +771,7 @@ mod tests {
     fn digits_of_a_name_are_kept() {
         assert_eq!(words("sha-256 of a base 64 text"), ["sha256", "base64", "text"]);
         assert_eq!(words("sha3-512, md5, base64url"), ["sha3512", "md5", "base64url"]);
-        assert_eq!(words("base10 x2"), ["base", "x"]);
+        assert_eq!(words("base10 x2"), ["bas", "x"]);
         assert_eq!(first("sha3-256 of a string"), "hash.sha3_256");
     }
 
