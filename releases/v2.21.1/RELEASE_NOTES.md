@@ -8,6 +8,6 @@ Fixes a mistake of v2.21.0. **Please update if you use v2.21.0.**
   affected. Every version up to v2.15.0 did this right; CI now tests it with 20,000 requests.
 - **Searching is about nine times faster** for a request of several words (1.1 ms before, 0.12 ms
   now), with the same answers in the same order.
-- **A little faster.** A call takes about 4 % less time than in v2.21.0.
+- **A little faster.** Minimising a formula takes about 10 % less time; a call takes about 4 % less time than in v2.21.0.
 
 No operation was added or changed. New since v2.15.0: see the release notes of v2.21.0.

@@ -7,6 +7,7 @@ A fix of v2.21.0 (`docs/THEME_HARDENING.md`). Release notes: `releases/v2.21.1/R
 
 **Changed**
 - A search by a phrase takes about a tenth of the time (1.1 ms before, 0.12 ms now) with the same answers.
+- A solver evaluates a formula some 10 % faster (no list growth check per operand).
 - A call takes about 4 % less time (replies are written without starting a task first; faster lookup of operation names), a stored operation is saved with one directory scan less.
 
 # Yekaterina v2.21.0 (2026-12-26)
