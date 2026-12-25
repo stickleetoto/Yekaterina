@@ -50,6 +50,8 @@ pub mod frame;
 pub mod geodesy;
 pub mod geometry;
 pub mod geometry_v2;
+pub mod product_v2;
+pub mod find_v2;
 pub mod mech_v2;
 pub mod elec_v2;
 pub mod thermo_v2;

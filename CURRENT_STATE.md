@@ -1,6 +1,6 @@
 # CURRENT_STATE.md
 
-> Snapshot for Yekaterina v2.11, as of 2026-12-20.
+> Snapshot for Yekaterina v2.16, as of 2026-12-26.
 
 ## Current milestone
 

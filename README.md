@@ -17,8 +17,8 @@ Yekaterina is a deterministic compute engine for LLM agents over MCP. It keeps t
 | Golden regression corpus | **527/527** |
 | Frozen v1.2 Full Capability Audit | **1,410/1,410** |
 | Discovery from a sentence, general held-out set (69 requests, v1.5 operations) | **73.9 %** top-1, **91.3 %** top-5 (v1.5.0: 13.0 %) |
-| Discovery, the 16 theme held-out sets since v2.1 (418 requests) | **68.7 %** top-1, **80.4 %** top-5; weakest: numerics 47.7 %, units 54.2 %, geometry 54.5 %, finance 59.1 % top-1 |
-| CAD discovery, held-out requests | **84.2 %** top-1, **98.2 %** top-5 |
+| Discovery, the 18 theme held-out sets since v2.1 (598 requests) | **82.9 %** top-1, **96.3 %** top-5 |
+| CAD discovery, held-out requests | **84.2 %** top-1, **100 %** top-5 |
 | Default workers | **1** |
 | Package version | **2.17.0** |
 | MCP advertised version | **1.0.0** (compatibility-gated) |

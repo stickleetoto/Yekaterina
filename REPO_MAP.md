@@ -44,8 +44,14 @@ MCP handler and request orchestration. Owns mutable server state.
 The live registry for v1.5. Re-exports the v1.4 aggregate and replaces only `args` for the 320 operations the frozen v1.2 table declares as `args...`.
 - Names come from `full_audit/signatures_v15.json` through `scripts/gen_signatures_v15.py`.
 - `resolve` and `OPERATIONS` return the same operations as v1.4. `search` replaces the 113 hidden duplicates in `V15_HIDDEN` (from `full_audit/hidden_v15.json`) with their canonical operation; see `docs/V15_DUPLICATE_AUDIT.md`.
-- Holds the 57 CAD operation specs. `search` finds them by curated phrases (`CAD_HINTS`, word order kept) and then by weighted word overlap (`cad_word_matches`); measured by `scripts/measure_cad_discovery.py`, see `docs/V15_CAD_3D.md`.
+- Holds the 57 CAD operation specs. `search` finds them by curated phrases (`CAD_HINTS`, word order kept) and then by `find_v2`; measured by `scripts/measure_cad_discovery.py`, see `docs/V15_CAD_3D.md`.
 - Gated by `scripts/static_audit_v15.py` and `scripts/verify_v15_signatures.py`.
+
+### `find_v2` — `src/find_v2.rs`, `src/find_terms.tsv`
+Ranking of `yk.find` for plain-English requests: weighted fields, one line of search terms per visible operation, formulas and unit pairs read from the request. See `docs/THEME_DISCOVERY.md`.
+
+### `product_v2` — `src/product_v2.rs`
+Products and quotients evaluated with separate exponents when a partial result could leave the double range; called by `fixes_physics_v2` and `engine_v15`.
 
 ### `registry_v13` — `src/registry_v13.rs`
 The live aggregate read-only registry for v1.3.

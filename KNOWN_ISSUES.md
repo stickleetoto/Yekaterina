@@ -5,16 +5,13 @@
 
 ## Confirmed
 
-### `yk.find` rarely finds a general operation from a sentence
+### `yk.find` misses some plain-English requests
 
-Measured on a stratified sample of 197 operations outside the CAD layer
-(`docs/V15_DISCOVERY_MEASUREMENT.md`). On v1.5.0 a sentence request found the
-intended operation first 8.6 % (tuning) and 13.0 % (held-out) of the time.
-The word matcher for all operations and v1.5 summaries for 983 operations
-raised the held-out rate to 73.9 % (sentences) and 78.3 % (keywords). Remaining
-cause: the CAD pass ranks a partial CAD match ahead of a complete general one
-("midpoint of two 2d points" lists `geo.mirror_points` first); a fix cost one
-CAD held-out request and was reverted. Gated in CI at the current level.
+On the fresh held-out set of v2.16 the intended operation is first for 74.7 % of the
+requests and among five for 92.0 % (v2.14: 4.0 % and 5.3 %). Weakest: units (68 % first)
+and expressions / user operations (64 %). Siblings that differ only in what they return
+are listed together, not always in the right order. English only
+(`docs/THEME_DISCOVERY.md`). Gated in CI at the current level.
 
 ### `geod.deg_to_dms` loses the sign between -1 and 0 degrees
 
@@ -57,28 +54,11 @@ a migration note.
 `nelder_mead2d`, `bfgs2d`, `bracket` and `ode.rk45` return `NO_CONVERGE`.
 Pinned as is by `verify/themes/numeric_solvers.py`.
 
-### Numeric discovery from sentences is weak (theme v2.2)
-
-`full_audit/discovery_v22_numeric_holdout.json`: sentences top-1 40.5 %,
-keywords 85.7 %. Gated at this level.
-
 ### Graded matrices are still called singular (theme v2.4)
 
 diag(1e100, 1e-100) and similar: one power-of-two scale cannot bring every
 entry near 1, so the frozen pivot tests (now relative to the largest entry)
 still reject them. Recorded in `docs/THEME_LINALG.md`.
-
-### `thermo.convection` and `thermo.thermal_stress` lose extreme products (found by `gaps_v215.py`)
-
-Both form (a b) c. When the partial product a b leaves the double range the answer
-is NONFINITE (`[1e200, 1e200, 1e-200]`, exact result 1e200) or a silent 0.0
-(`[1e-200, 1e-200, 1e300]`, exact result 1e-100), although the exact product is an
-ordinary double; near the subnormal range the result is off by up to 1.1e-5
-relative. It needs |a b| above 1.8e308 or below 2.2e-308, so engineering magnitudes
-are not affected. 31 cases are recorded as KNOWN_DEFECTS in
-`verify/themes/gaps_v215.py`. Not fixed in v2.15, whose results are byte-identical
-to v2.14.0; the fix (scaled multiplication in `fixes_physics_v2.rs`) is planned for
-v2.16 (`docs/ROADMAP.md`, carry-over).
 
 ### `expr.eval` answers ARG for a non-string `e` (theme v2.14)
 
@@ -93,6 +73,13 @@ Unsupported, as documented: three processes defining 20 operations each on one
 server per home. A lock file would make the misuse visible (v3).
 
 ## Resolved since the last snapshot
+
+### Products whose partial results leave the double range - fixed in v2.16
+
+39 operations of the form `a b c`, `a b / c` or `a / (b c)` answered NONFINITE, 0 or a value
+short of digits when a partial product left the double range and the result did not
+(`thermo.convection([1e200, 1e200, 1e-200])`). `src/product_v2.rs`; references
+`verify/themes/products_v216.py`.
 
 ### Per-call cost drift since v2.6 (O6) — fixed in v2.15
 Every `yk.compute` matched the opcode against each `fixes_*_v2` layer, the

@@ -41,6 +41,7 @@
 | v2.13.0 | 2026-12-21 | CAD standards and mechanical design |
 | v2.14.0 | 2026-12-21 | Expressions and stateful operations |
 | v2.15.0 | 2026-12-26 | Performance: fix-layer routing |
+| v2.16.0 | 2026-12-26 | Discovery: plain-English requests; products at the edges of the range |
 | v2.17.0 | 2026-12-26 | Installation and platforms: `install`, `uninstall`, `doctor`; Linux and macOS |
 
 ## Where it stands (2026-12-21, after v2.11.0)
@@ -72,9 +73,9 @@ Operations still without a value reference: `signal` 23 of 39, `udo` 7 of 7
 | v2.9 Geodesy | Karney geodesics (antipode-robust), MGRS / UPS | v2.19 |
 | v2.10 Data | LCh colour, ISO week dates, Julian day numbers, time zones | colour items in v2.19, dates in v3.1 |
 | v2.11 Finance | XIRR / XNPV, day-count conventions, annuity due | v2.18 |
-| v2.11 Finance | unit-conversion discovery at 59 % | v2.16 |
-| v2.14 Expressions | expr / udo discovery from sentences at 58 % | v2.16 |
-| v2.15 (`gaps_v215.py`) | `thermo.convection` and `thermo.thermal_stress` lose products whose partial product leaves the double range (31 recorded cases; scaled multiplication in `fixes_physics_v2.rs`) | v2.16 (decided 2026-12-23: v2.15 keeps its results identical to v2.14.0) |
+| v2.11 Finance | unit-conversion discovery at 59 % | v2.16 (done: 90.9 %; 68 % on the harder fresh set) |
+| v2.14 Expressions | expr / udo discovery from sentences at 58 % | v2.16 (done: 85.7 %; 64 % on the harder fresh set) |
+| v2.15 (`gaps_v215.py`) | `thermo.convection` and `thermo.thermal_stress` lose products whose partial product leaves the double range (31 recorded cases; scaled multiplication in `fixes_physics_v2.rs`) | v2.16 (done, for 39 operations) |
 | v2.6 - v2.10 | per-call cost drift of the fix layers | v2.15 (done) |
 | v2.8 (CI) | results that depend on the platform's libm (hx_ntu on Linux) | v2.17 |
 
@@ -340,7 +341,6 @@ the weakest point), the later v2 themes moved by one, and v4 was planned.
 
 | Version | Theme | Size |
 |---|---|---|
-| v2.16 | Discovery: tuning sets for the weak themes; the thermo extreme-product fix (built on `feat/v2.16-discovery`, held: 7 cases over the 2 % speed limit) | M |
 | v2.18 | Finance 2: XNPV, XIRR, day counts, bonds | M |
 | v2.19 | Geodesy 2 (Karney, MGRS, UPS) and colour 2 (LCh, CIELUV, CMC) | M |
 | v2.20 | Thermodynamics 2: ideal gas, phase change, moist air | S |

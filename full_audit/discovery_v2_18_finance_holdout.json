@@ -1,8 +1,8 @@
 {
  "version": "2.18",
  "note": "Held-out requests for theme v2.18 Finance 2 (fin), written 2026-12-26 before the operations existed. Never use it to tune yk.find.",
- "floor_top1": 0,
- "floor_top5": 0,
+ "floor_top1": 0.63,
+ "floor_top5": 0.93,
  "queries": [
   [
    "How many days are there between 2026-03-31 and 2026-09-30 if every month is treated as having 30 days, the way bond markets often count?",

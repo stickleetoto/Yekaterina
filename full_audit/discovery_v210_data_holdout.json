@@ -1,8 +1,8 @@
 {
  "version": "2.10",
  "note": "Held-out requests for theme v2.10 Data, networks, colour and time (data, net, color, time and the operations v2.10 adds), written 2026-12-20 before any discovery measurement or tuning for the theme. Never use it to tune yk.find. Measured once for v2.10.0: top-1 77.3%, top-5 81.8% (sentences 75.0%).",
- "floor_top1": 0.772,
- "floor_top5": 0.818,
+ "floor_top1": 1.0,
+ "floor_top5": 1.0,
  "queries": [
   [
    "crc32 of a string",
