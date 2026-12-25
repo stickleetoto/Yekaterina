@@ -10,7 +10,8 @@
 //! timeout. Such a line now gets a JSON-RPC parse error (-32700); every other
 //! line reaches the service unchanged.
 //!
-//! v2.15: a line that is not UTF-8 gets the same parse error and the server
+//! v2.15: the filter checks a line without building it in memory (`json_check`),
+//! and a line that is not UTF-8 gets the same parse error and the server
 //! keeps reading. Before, it ended the input loop: the server exited with
 //! code 0 and the requests after that line were never answered.
 
@@ -21,7 +22,7 @@ use std::task::{Context, Poll};
 
 use rmcp::ServiceExt;
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
-use yekaterina::{pool, server::Yekaterina};
+use yekaterina::{json_check, pool, server::Yekaterina};
 
 /// Workers used when nothing is configured.
 ///
@@ -147,8 +148,9 @@ async fn main() -> anyhow::Result<()> {
                     continue;
                 }
             };
-            // A full parse: IgnoredAny would accept numbers outside f64.
-            if line.trim().is_empty() || serde_json::from_str::<serde_json::Value>(&line).is_ok() {
+            // A full parse that keeps nothing (json_check): the service parses
+            // the line again, so building a Value here did the work twice.
+            if line.trim().is_empty() || json_check::is_value(&line) {
                 let mut bytes = line.into_bytes();
                 bytes.push(b'\n');
                 if to_service.write_all(&bytes).await.is_err() {
