@@ -1,0 +1,1254 @@
+{
+ "version": "2.16",
+ "note": "TUNING requests for theme v2.16 Discovery (the same six themes, 35 each), written 2026-12-26 by a separate agent from operation names and arguments. The search may be tuned on these; scripts/check_discovery_sets.py keeps them apart from every held-out set. Five requests too close to a held-out one were removed.",
+ "queries": [
+  [
+   "find where x^3 - 2x - 5 crosses zero somewhere between 2 and 3, using a robust bracketing solver",
+   "num.root_brent",
+   "sentence",
+   "numerics"
+  ],
+  [
+   "bisection solve cos(x) = x on 0 to 1",
+   "num.bisect",
+   "keyword",
+   "numerics"
+  ],
+  [
+   "starting from a guess of 1.5, iterate with tangent lines until x^2 - 2 vanishes",
+   "num.newton",
+   "sentence",
+   "numerics"
+  ],
+  [
+   "regula falsi root finding",
+   "num.false_position",
+   "keyword",
+   "numerics"
+  ],
+  [
+   "get a root of e^x - 3x from two starting guesses without needing the derivative",
+   "num.secant",
+   "sentence",
+   "numerics"
+  ],
+  [
+   "what is the area under exp(-x^2) from 0 to 2",
+   [
+    "num.integrate",
+    "num.integrate_adaptive"
+   ],
+   "sentence",
+   "numerics"
+  ],
+  [
+   "integrate sin(x)/x from 1 to 10, refining the intervals automatically until the error is below 1e-8",
+   "num.integrate_adaptive",
+   "sentence",
+   "numerics"
+  ],
+  [
+   "approximate the integral of 1/(1+x^2) over 0 to 1 with the parabolic rule using 20 slices",
+   "num.integrate_simpson_expr",
+   "sentence",
+   "numerics"
+  ],
+  [
+   "midpoint rule quadrature of a function",
+   "num.integrate_midpoint",
+   "keyword",
+   "numerics"
+  ],
+  [
+   "I have unevenly spaced time and velocity readings, how far did the thing travel in total",
+   "num.trapezoid",
+   "sentence",
+   "numerics"
+  ],
+  [
+   "running integral of logged samples",
+   "num.cumulative_trapezoid",
+   "keyword",
+   "numerics"
+  ],
+  [
+   "my measurements are equally spaced 0.5 s apart, total them up with Simpson's rule",
+   "num.simpson_uniform",
+   "sentence",
+   "numerics"
+  ],
+  [
+   "slope of x*ln(x) at x = 4",
+   "num.derivative_expr",
+   "sentence",
+   "numerics"
+  ],
+  [
+   "how curved is sin(x^2) at x=1, I need f double prime",
+   "num.second_derivative_expr",
+   "sentence",
+   "numerics"
+  ],
+  [
+   "five-point stencil from four neighbouring values",
+   "num.derivative5",
+   "keyword",
+   "numerics"
+  ],
+  [
+   "I only know the function value just before and just after the point, estimate the gradient there",
+   "num.derivative3",
+   "sentence",
+   "numerics"
+  ],
+  [
+   "improve a numerical derivative estimate by extrapolating two step sizes",
+   "num.richardson_derivative",
+   "sentence",
+   "numerics"
+  ],
+  [
+   "read off y between tabulated data points, straight lines",
+   "num.interpolate_linear",
+   "keyword",
+   "numerics"
+  ],
+  [
+   "fit one polynomial through all my points and evaluate it at x = 2.5",
+   "num.interpolate_lagrange",
+   "sentence",
+   "numerics"
+  ],
+  [
+   "rescale a sensor reading from the 0-1023 range onto -40 to 125",
+   "num.map_range",
+   "sentence",
+   "numerics"
+  ],
+  [
+   "where does 7 sit between 5 and 15, as a fraction from 0 to 1",
+   "num.inv_lerp",
+   "sentence",
+   "numerics"
+  ],
+  [
+   "make 11 evenly spaced numbers from 0 to 1",
+   "num.linspace",
+   "sentence",
+   "numerics"
+  ],
+  [
+   "log-spaced sweep from 10^1 to 10^5",
+   "num.logspace",
+   "keyword",
+   "numerics"
+  ],
+  [
+   "I want 8 values from 2 to 256 where each is a constant multiple of the previous one",
+   "num.geomspace",
+   "sentence",
+   "numerics"
+  ],
+  [
+   "round 0.000123456 to three significant figures",
+   "num.round_sigfig",
+   "sentence",
+   "numerics"
+  ],
+  [
+   "how far off in percent is my measured 9.6 from the true 9.81",
+   "num.percent_error",
+   "sentence",
+   "numerics"
+  ],
+  [
+   "solve the initial value problem y' = -2y, y(0)=1 up to t=3 with fourth order Runge-Kutta",
+   [
+    "ode.rk4",
+    "num.rk4_ode"
+   ],
+   "sentence",
+   "numerics"
+  ],
+  [
+   "integrate a stiff-ish differential equation with adaptive step size control, Dormand-Prince style",
+   "ode.rk45",
+   "sentence",
+   "numerics"
+  ],
+  [
+   "at what time does the solution of dT/dt = 0.1*(100 - T), T(0)=20, reach 50",
+   "ode.event_target",
+   "sentence",
+   "numerics"
+  ],
+  [
+   "show me every accepted point the adaptive ODE solver stepped through",
+   "ode.rk45_trajectory",
+   "sentence",
+   "numerics"
+  ],
+  [
+   "run Euler, Heun and RK4 side by side on the same differential equation",
+   "ode.compare_methods",
+   "sentence",
+   "numerics"
+  ],
+  [
+   "minimise a one-variable function on an interval by golden ratio search",
+   "optimize.golden_section",
+   "keyword",
+   "numerics"
+  ],
+  [
+   "find the lowest point of the Rosenbrock function without using any derivatives, starting at (-1, 1)",
+   "optimize.nelder_mead2d",
+   "sentence",
+   "numerics"
+  ],
+  [
+   "what does the infinite sum converge to if I accelerate this slowly converging sequence with the delta-squared trick",
+   "series.aitken",
+   "sentence",
+   "numerics"
+  ],
+  [
+   "do these line segments of my closed outline cross over themselves",
+   "curve.self_intersections",
+   "keyword",
+   "numerics"
+  ],
+  [
+   "convert 12 psi to kilopascal",
+   "unit.pressure",
+   "sentence",
+   "units"
+  ],
+  [
+   "how many metres is 6.2 miles",
+   "unit.length",
+   "sentence",
+   "units"
+  ],
+  [
+   "what's 180 lb in kilograms",
+   "unit.mass",
+   "sentence",
+   "units"
+  ],
+  [
+   "350 degrees Fahrenheit in Celsius for the oven",
+   "unit.temp",
+   "sentence",
+   "units"
+  ],
+  [
+   "km/h to knots",
+   "unit.speed",
+   "keyword",
+   "units"
+  ],
+  [
+   "how many litres are in 5 US gallons",
+   "unit.volume",
+   "sentence",
+   "units"
+  ],
+  [
+   "change 2.5 acres into square metres",
+   "unit.area",
+   "sentence",
+   "units"
+  ],
+  [
+   "kWh to megajoules",
+   "unit.energy",
+   "keyword",
+   "units"
+  ],
+  [
+   "my engine makes 150 horsepower, what is that in kilowatts",
+   "unit.power",
+   "sentence",
+   "units"
+  ],
+  [
+   "torque spec says 80 foot-pounds, give me newton metres",
+   "unit.torque",
+   "sentence",
+   "units"
+  ],
+  [
+   "25 kgf to newtons",
+   "unit.force",
+   "keyword",
+   "units"
+  ],
+  [
+   "90 minutes in seconds",
+   "unit.time",
+   "keyword",
+   "units"
+  ],
+  [
+   "RPM to hertz",
+   "unit.frequency",
+   "keyword",
+   "units"
+  ],
+  [
+   "turn 2 radians into degrees",
+   "unit.angle",
+   "sentence",
+   "units"
+  ],
+  [
+   "how big is 4 TiB in gigabytes",
+   "unit.data",
+   "sentence",
+   "units"
+  ],
+  [
+   "water is 62.4 lb per cubic foot, what is that in kg/m3",
+   "unit.density",
+   "sentence",
+   "units"
+  ],
+  [
+   "pump rated 30 gallons per minute, I need cubic metres per hour",
+   "unit.flow",
+   "sentence",
+   "units"
+  ],
+  [
+   "g-force to m/s^2",
+   "unit.acceleration",
+   "keyword",
+   "units"
+  ],
+  [
+   "3000 mAh expressed in coulombs",
+   "unit.charge",
+   "sentence",
+   "units"
+  ],
+  [
+   "write 37.7749 degrees as degrees minutes seconds",
+   "unit.deg_to_dms",
+   "sentence",
+   "units"
+  ],
+  [
+   "turn 51° 28' 40\" into a decimal coordinate",
+   "unit.dms_to_deg",
+   "sentence",
+   "units"
+  ],
+  [
+   "my drawing says 1-3/8 inch, how many millimetres",
+   "unit.inch_fraction_to_mm",
+   "sentence",
+   "units"
+  ],
+  [
+   "what's the nearest sixteenth of an inch to 17.3 mm",
+   "unit.mm_to_inch_fraction",
+   "sentence",
+   "units"
+  ],
+  [
+   "what is 15% of 240",
+   "pct.of",
+   "sentence",
+   "units"
+  ],
+  [
+   "add an 8.5 percent sales tax onto 42 dollars",
+   "pct.increase",
+   "sentence",
+   "units"
+  ],
+  [
+   "knock 30 percent off 1,250",
+   [
+    "pct.decrease",
+    "fin.discount"
+   ],
+   "sentence",
+   "units"
+  ],
+  [
+   "by what percentage did revenue grow going from 4.2 million to 5.1 million",
+   "pct.change",
+   "sentence",
+   "units"
+  ],
+  [
+   "symmetric percent difference of two readings",
+   "pct.diff",
+   "keyword",
+   "units"
+  ],
+  [
+   "the rate went from 4% to 5.5%, how many points is that",
+   "pct.point_change",
+   "sentence",
+   "units"
+  ],
+  [
+   "45 out of 180 students passed, what share is that",
+   "pct.ratio",
+   "sentence",
+   "units"
+  ],
+  [
+   "after a 20% markdown the jacket costs 64, what was it originally",
+   "pct.reverse",
+   "sentence",
+   "units"
+  ],
+  [
+   "apply one percentage to a whole list of prices",
+   "pct.apply",
+   "keyword",
+   "units"
+  ],
+  [
+   "change 72 inches to centimeters",
+   "unit.length",
+   "sentence",
+   "units"
+  ],
+  [
+   "ounces to grams",
+   "unit.mass",
+   "keyword",
+   "units"
+  ],
+  [
+   "how far apart are the points (1,2) and (4,6)",
+   [
+    "geo.distance2d",
+    "vec.distance"
+   ],
+   "sentence",
+   "geometry"
+  ],
+  [
+   "area of a triangle with sides 7, 8 and 9",
+   "geo.triangle_area",
+   "sentence",
+   "geometry"
+  ],
+  [
+   "I have the three corner coordinates of a triangle, how big is it",
+   "geo.triangle_area_points",
+   "sentence",
+   "geometry"
+  ],
+  [
+   "circle area, radius 3.5 m",
+   "geo.circle_area",
+   "keyword",
+   "geometry"
+  ],
+  [
+   "how much water fits in a round tank 2 m in radius and 5 m tall",
+   "geo.cylinder_volume",
+   "sentence",
+   "geometry"
+  ],
+  [
+   "surface of a cone including its base",
+   "geo.cone_area",
+   "keyword",
+   "geometry"
+  ],
+  [
+   "volume of a doughnut shape with a 10 cm ring radius and 2 cm tube radius",
+   "geo.torus_volume",
+   "sentence",
+   "geometry"
+  ],
+  [
+   "area of a hexagon whose sides are all 4",
+   "geo.regular_polygon_area",
+   "sentence",
+   "geometry"
+  ],
+  [
+   "perimeter of an oval with semi-axes 5 and 3",
+   "geo.ellipse_perimeter",
+   "keyword",
+   "geometry"
+  ],
+  [
+   "where do these two straight lines cross",
+   "geo.line_intersection",
+   "sentence",
+   "geometry"
+  ],
+  [
+   "do the segments AB and CD actually touch each other, just yes or no",
+   "predicate.segments_intersect",
+   "sentence",
+   "geometry"
+  ],
+  [
+   "is this GPS point inside the fence outline",
+   "predicate.point_in_polygon",
+   "sentence",
+   "geometry"
+  ],
+  [
+   "how close does point P come to the finite line piece from A to B",
+   "geo.point_segment_distance",
+   "sentence",
+   "geometry"
+  ],
+  [
+   "perpendicular distance from a point to a flat surface in 3D",
+   "geo.point_plane_distance",
+   "sentence",
+   "geometry"
+  ],
+  [
+   "find the circle that passes through three given points",
+   "geo.circle_from_3_points",
+   "sentence",
+   "geometry"
+  ],
+  [
+   "round off a sharp corner with a 5 mm radius",
+   "geo.fillet",
+   "sentence",
+   "geometry"
+  ],
+  [
+   "bevel a corner, cut back 3 and 4 along each edge",
+   "geo.chamfer",
+   "keyword",
+   "geometry"
+  ],
+  [
+   "place 8 holes evenly around a flange on a 120 mm diameter",
+   "geo.bolt_circle",
+   "sentence",
+   "geometry"
+  ],
+  [
+   "grow my polygon outline outward by 2 units all round",
+   "geo.offset_polygon",
+   "sentence",
+   "geometry"
+  ],
+  [
+   "wrap a rubber band around a scatter of points",
+   "geo.convex_hull",
+   "keyword",
+   "geometry"
+  ],
+  [
+   "flip a set of coordinates across a line of symmetry",
+   "geo.mirror_points",
+   "sentence",
+   "geometry"
+  ],
+  [
+   "spin these 2D vertices 30 degrees about the origin",
+   "geo.rotate_points",
+   "sentence",
+   "geometry"
+  ],
+  [
+   "evaluate a Bezier curve halfway along, given its control points",
+   "geo.bezier_point",
+   "sentence",
+   "geometry"
+  ],
+  [
+   "tangent points from external point to circle",
+   "geo.tangent_points",
+   "keyword",
+   "geometry"
+  ],
+  [
+   "second moment of area for an I-beam 200 deep and 100 wide",
+   "geo.i_section",
+   "sentence",
+   "geometry"
+  ],
+  [
+   "volume, surface area and centroid of a triangulated solid model",
+   "geo.mesh_properties",
+   "sentence",
+   "geometry"
+  ],
+  [
+   "what is the angle at vertex B formed by points A, B and C",
+   "geo.vertex_angle",
+   "sentence",
+   "geometry"
+  ],
+  [
+   "do two round discs overlap given their centres and radii",
+   "predicate.circles_intersect",
+   "sentence",
+   "geometry"
+  ],
+  [
+   "bounding boxes collision check",
+   "predicate.aabb_intersects",
+   "keyword",
+   "geometry"
+  ],
+  [
+   "is the turn from a to b to c clockwise or counterclockwise",
+   "predicate.orient2d",
+   "sentence",
+   "geometry"
+  ],
+  [
+   "scalar product of [1,2,3] and [4,5,6]",
+   "vec.dot",
+   "sentence",
+   "geometry"
+  ],
+  [
+   "I need a vector perpendicular to both of these two 3D vectors",
+   "vec.cross3",
+   "sentence",
+   "geometry"
+  ],
+  [
+   "scale a vector to unit length",
+   "vec.normalize",
+   "keyword",
+   "geometry"
+  ],
+  [
+   "taxicab distance between two feature vectors",
+   "vec.manhattan",
+   "keyword",
+   "geometry"
+  ],
+  [
+   "what area does my closed ring of traced points enclose",
+   "curve.area",
+   "sentence",
+   "geometry"
+  ],
+  [
+   "what will my monthly mortgage payment be on 300,000 at 6.5% over 30 years",
+   "fin.loan_payment",
+   "sentence",
+   "finance"
+  ],
+  [
+   "outstanding car loan balance after 24 payments",
+   "fin.loan_balance",
+   "keyword",
+   "finance"
+  ],
+  [
+   "total interest I'll end up paying over the life of a 5 year loan",
+   "fin.loan_total_interest",
+   "sentence",
+   "finance"
+  ],
+  [
+   "how much of my 13th instalment goes to interest",
+   "fin.amort_interest",
+   "sentence",
+   "finance"
+  ],
+  [
+   "in month 40 of the mortgage, how much actually reduces the balance",
+   "fin.amort_principal",
+   "sentence",
+   "finance"
+  ],
+  [
+   "10,000 invested at 5% compounded monthly for 8 years, what do I end up with",
+   "fin.compound",
+   "sentence",
+   "finance"
+  ],
+  [
+   "simple interest on 2500 at 4% for 3 years",
+   "fin.simple_interest",
+   "keyword",
+   "finance"
+  ],
+  [
+   "what will 5000 today be worth after 10 periods at 7%",
+   "fin.future_value",
+   "sentence",
+   "finance"
+  ],
+  [
+   "how much do I need to set aside now to have 20,000 in six years",
+   "fin.present_value",
+   "sentence",
+   "finance"
+  ],
+  [
+   "if I save 500 every month at a fixed rate, how big is the pot at the end",
+   "fin.annuity_fv",
+   "sentence",
+   "finance"
+  ],
+  [
+   "what lump sum equals receiving 1,200 a year for 15 years",
+   "fin.annuity_pv",
+   "sentence",
+   "finance"
+  ],
+  [
+   "value of a payment stream that never ends, 100 per year at 5%",
+   "fin.perpetuity_pv",
+   "sentence",
+   "finance"
+  ],
+  [
+   "is this project worth it, discount its cash flows at 10% and sum them",
+   "fin.npv",
+   "sentence",
+   "finance"
+  ],
+  [
+   "internal rate of return for a series of cash flows",
+   "fin.irr",
+   "keyword",
+   "finance"
+  ],
+  [
+   "investment payback time in years",
+   "fin.payback_period",
+   "keyword",
+   "finance"
+  ],
+  [
+   "average yearly growth rate if sales went from 2M to 3.5M over 4 years",
+   "fin.cagr",
+   "sentence",
+   "finance"
+  ],
+  [
+   "what return did I make buying at 800 and selling at 1,000",
+   "fin.roi",
+   "sentence",
+   "finance"
+  ],
+  [
+   "roughly how long for my money to double at 6 percent",
+   "fin.rule72",
+   "sentence",
+   "finance"
+  ],
+  [
+   "APR 12% compounded monthly to APY",
+   "fin.effective_rate",
+   "keyword",
+   "finance"
+  ],
+  [
+   "which stated annual rate, compounded quarterly, gives an 8.3% true yearly yield",
+   "fin.nominal_rate",
+   "sentence",
+   "finance"
+  ],
+  [
+   "my savings pay 4% but prices rise 3%, what am I really earning",
+   "fin.real_rate",
+   "sentence",
+   "finance"
+  ],
+  [
+   "how many units must we sell to cover our fixed costs",
+   "fin.break_even_units",
+   "sentence",
+   "finance"
+  ],
+  [
+   "we buy at 40 and sell at 55, what is the profit as a share of the selling price",
+   "fin.margin",
+   "sentence",
+   "finance"
+  ],
+  [
+   "how much have I marked up an item that cost 40 and sells for 55, relative to cost",
+   "fin.markup",
+   "sentence",
+   "finance"
+  ],
+  [
+   "coupon bond fair value",
+   "fin.bond_price",
+   "keyword",
+   "finance"
+  ],
+  [
+   "annual write-off for a 50,000 machine with 5,000 scrap value spread evenly over 10 years",
+   "fin.depreciation_straight",
+   "sentence",
+   "finance"
+  ],
+  [
+   "declining balance depreciation in year 3",
+   "fin.depreciation_declining",
+   "keyword",
+   "finance"
+  ],
+  [
+   "sum-of-the-years'-digits charge for the second year of an asset",
+   "fin.depreciation_syd",
+   "sentence",
+   "finance"
+  ],
+  [
+   "sale price after taking 25% off a 79.99 item",
+   [
+    "fin.discount",
+    "pct.decrease"
+   ],
+   "sentence",
+   "finance"
+  ],
+  [
+   "what interest is earned on a deposit when it is not compounded",
+   "fin.simple_interest",
+   "sentence",
+   "finance"
+  ],
+  [
+   "EMI for a personal loan of 8,000 over 36 months",
+   "fin.loan_payment",
+   "sentence",
+   "finance"
+  ],
+  [
+   "NPV of an investment proposal",
+   "fin.npv",
+   "keyword",
+   "finance"
+  ],
+  [
+   "remaining principal halfway through a loan",
+   "fin.loan_balance",
+   "sentence",
+   "finance"
+  ],
+  [
+   "how much would a bond paying 3% be priced at if the market now wants 5%",
+   "fin.bond_price",
+   "sentence",
+   "finance"
+  ],
+  [
+   "compound annual growth",
+   "fin.cagr",
+   "keyword",
+   "finance"
+  ],
+  [
+   "calculate (3 + 4) * 12 / 7 for me",
+   "expr.eval",
+   "sentence",
+   "expressions and user operations"
+  ],
+  [
+   "what is sqrt(2) + sin(pi/6) to full precision",
+   "expr.eval",
+   "sentence",
+   "expressions and user operations"
+  ],
+  [
+   "evaluate 2*a^2 + 3*b, a=4, b=1.5",
+   "expr.eval",
+   "keyword",
+   "expressions and user operations"
+  ],
+  [
+   "arithmetic expression with variables",
+   "expr.eval",
+   "keyword",
+   "expressions and user operations"
+  ],
+  [
+   "can you just work out this formula: exp(-0.5*3.2)*100",
+   "expr.eval",
+   "sentence",
+   "expressions and user operations"
+  ],
+  [
+   "I typed a long bit of math, compute the number it comes to",
+   "expr.eval",
+   "sentence",
+   "expressions and user operations"
+  ],
+  [
+   "save my own formula for body mass index so I can call it again later",
+   "udo.formula",
+   "sentence",
+   "expressions and user operations"
+  ],
+  [
+   "define a new custom function tip(bill, rate) = bill*rate/100",
+   "udo.formula",
+   "sentence",
+   "expressions and user operations"
+  ],
+  [
+   "register a reusable user-defined equation",
+   "udo.formula",
+   "keyword",
+   "expressions and user operations"
+  ],
+  [
+   "I keep typing the same expression, let me give it a name and parameters",
+   "udo.formula",
+   "sentence",
+   "expressions and user operations"
+  ],
+  [
+   "teach the engine a new calculation from an algebraic expression",
+   "udo.formula",
+   "sentence",
+   "expressions and user operations"
+  ],
+  [
+   "chain three existing calculations so the output of one feeds the next",
+   "udo.composite",
+   "sentence",
+   "expressions and user operations"
+  ],
+  [
+   "build a pipeline that converts units and then applies another step, stored as one operation",
+   "udo.composite",
+   "sentence",
+   "expressions and user operations"
+  ],
+  [
+   "compose several built-in steps into one macro",
+   "udo.composite",
+   "keyword",
+   "expressions and user operations"
+  ],
+  [
+   "make a single command that runs loan payment then multiplies it by the number of months",
+   "udo.composite",
+   "sentence",
+   "expressions and user operations"
+  ],
+  [
+   "create a multi-step custom operation out of ones that already exist",
+   "udo.composite",
+   "sentence",
+   "expressions and user operations"
+  ],
+  [
+   "package my custom formulas so a colleague can load them",
+   "udo.export",
+   "sentence",
+   "expressions and user operations"
+  ],
+  [
+   "dump user-defined operations to a shareable pack",
+   "udo.export",
+   "keyword",
+   "expressions and user operations"
+  ],
+  [
+   "back up the functions I've created into a bundle file",
+   "udo.export",
+   "sentence",
+   "expressions and user operations"
+  ],
+  [
+   "I want to move my home-made operations to another machine, give me them as a pack",
+   "udo.export",
+   "sentence",
+   "expressions and user operations"
+  ],
+  [
+   "load this operation pack that someone sent me",
+   "udo.import",
+   "sentence",
+   "expressions and user operations"
+  ],
+  [
+   "install a bundle of custom functions",
+   "udo.import",
+   "keyword",
+   "expressions and user operations"
+  ],
+  [
+   "bring in the shared formulas from a pack definition",
+   "udo.import",
+   "sentence",
+   "expressions and user operations"
+  ],
+  [
+   "add the operations in this downloaded package to my engine",
+   "udo.import",
+   "sentence",
+   "expressions and user operations"
+  ],
+  [
+   "show all user-created functions and installed packs",
+   "udo.list",
+   "sentence",
+   "expressions and user operations"
+  ],
+  [
+   "which of my saved formulas exist",
+   "udo.list",
+   "keyword",
+   "expressions and user operations"
+  ],
+  [
+   "I forgot what I named that macro, what's registered",
+   "udo.list",
+   "sentence",
+   "expressions and user operations"
+  ],
+  [
+   "delete the tip formula I made yesterday",
+   "udo.remove",
+   "sentence",
+   "expressions and user operations"
+  ],
+  [
+   "drop a single custom opcode",
+   "udo.remove",
+   "keyword",
+   "expressions and user operations"
+  ],
+  [
+   "get rid of just that one user-defined function, keep the others",
+   "udo.remove",
+   "sentence",
+   "expressions and user operations"
+  ],
+  [
+   "erase my old bmi definition so I can redo it",
+   "udo.remove",
+   "sentence",
+   "expressions and user operations"
+  ],
+  [
+   "uninstall the whole finance-extras pack",
+   "udo.uninstall",
+   "sentence",
+   "expressions and user operations"
+  ],
+  [
+   "remove an installed operation bundle",
+   "udo.uninstall",
+   "keyword",
+   "expressions and user operations"
+  ],
+  [
+   "take out every function that came with the package I imported last week, all at once",
+   "udo.uninstall",
+   "sentence",
+   "expressions and user operations"
+  ],
+  [
+   "how much energy does it take to warm 2 kg of water by 60 degrees",
+   "thermo.heat",
+   "sentence",
+   "thermofluids"
+  ],
+  [
+   "I put 50 kJ into a 3 kg block of aluminium, how much hotter does it get",
+   "thermo.delta_t",
+   "sentence",
+   "thermofluids"
+  ],
+  [
+   "heat needed to melt 500 g of ice once it's already at zero",
+   "thermo.latent_heat",
+   "sentence",
+   "thermofluids"
+  ],
+  [
+   "final temperature when I pour hot coffee into cold milk",
+   "thermo.mix_temperature",
+   "sentence",
+   "thermofluids"
+  ],
+  [
+   "rate of heat loss through a brick wall 20 cm thick with 15 K across it",
+   "thermo.conduction",
+   "sentence",
+   "thermofluids"
+  ],
+  [
+   "Newton's law of cooling from a hot plate to air",
+   "thermo.convection",
+   "keyword",
+   "thermofluids"
+  ],
+  [
+   "net radiant heat exchange between a hot surface and its cooler surroundings",
+   "thermo.radiation",
+   "sentence",
+   "thermofluids"
+  ],
+  [
+   "best possible efficiency of an engine running between 800 K and 300 K",
+   "thermo.carnot_efficiency",
+   "sentence",
+   "thermofluids"
+  ],
+  [
+   "ideal heat pump COP",
+   "thermo.carnot_cop_heatpump",
+   "keyword",
+   "thermofluids"
+  ],
+  [
+   "how much longer does a 30 m steel rail get on a hot day, just the increase",
+   "thermo.linear_expansion",
+   "sentence",
+   "thermofluids"
+  ],
+  [
+   "stress built up in a clamped bar that is heated and not allowed to expand",
+   "thermo.thermal_stress",
+   "sentence",
+   "thermofluids"
+  ],
+  [
+   "pressure of 2 moles of gas in a 10 litre vessel at 300 K",
+   "thermo.ideal_gas_pressure",
+   "sentence",
+   "thermofluids"
+  ],
+  [
+   "how much room does one mole of gas take up at room temperature and atmospheric pressure",
+   "thermo.ideal_gas_volume",
+   "sentence",
+   "thermofluids"
+  ],
+  [
+   "what effectiveness will my counterflow exchanger achieve for a given NTU",
+   "thermo.hx_effectiveness",
+   "sentence",
+   "thermofluids"
+  ],
+  [
+   "work done by a gas expanding at constant temperature",
+   "thermo.isothermal_work",
+   "sentence",
+   "thermofluids"
+  ],
+  [
+   "is the flow in my pipe laminar or turbulent, get the dimensionless number",
+   "fluid.reynolds",
+   "sentence",
+   "thermofluids"
+  ],
+  [
+   "pressure drop along 100 m of rough pipe given fluid properties and speed",
+   "fluid.pipe_pressure_drop",
+   "sentence",
+   "thermofluids"
+  ],
+  [
+   "friction factor for turbulent flow, explicit approximation",
+   [
+    "fluid.swamee_jain",
+    "fluid.darcy_friction"
+   ],
+   "keyword",
+   "thermofluids"
+  ],
+  [
+   "water pressure at 12 m depth",
+   "fluid.hydrostatic_pressure",
+   "keyword",
+   "thermofluids"
+  ],
+  [
+   "upward force on a submerged object that displaces 0.3 cubic metres of water",
+   "fluid.buoyant_force",
+   "sentence",
+   "thermofluids"
+  ],
+  [
+   "how fast does water jet out of a hole 3 m below the surface",
+   "fluid.torricelli_velocity",
+   "sentence",
+   "thermofluids"
+  ],
+  [
+   "what size motor do I need to lift 0.05 m3/s of water up 20 m at 70% efficiency",
+   "fluid.pump_power",
+   "sentence",
+   "thermofluids"
+  ],
+  [
+   "the pipe narrows from 0.02 to 0.005 square metres, how fast is the water in the thin part",
+   "fluid.continuity_velocity2",
+   "sentence",
+   "thermofluids"
+  ],
+  [
+   "settling speed of a tiny sand grain sinking in still water",
+   "fluid.terminal_velocity_stokes",
+   "sentence",
+   "thermofluids"
+  ],
+  [
+   "speed of sound ratio for an aircraft",
+   "fluid.mach",
+   "keyword",
+   "thermofluids"
+  ],
+  [
+   "how high will water climb up a very thin glass tube",
+   "fluid.capillary_rise",
+   "sentence",
+   "thermofluids"
+  ],
+  [
+   "molecular weight C6H12O6",
+   "chem.molar_mass",
+   "keyword",
+   "thermofluids"
+  ],
+  [
+   "pH of a 0.1 M acetic acid solution given Ka",
+   "chem.ph_weak_acid",
+   "sentence",
+   "thermofluids"
+  ],
+  [
+   "buffer pH from acid and conjugate base",
+   "chem.henderson_hasselbalch",
+   "keyword",
+   "thermofluids"
+  ],
+  [
+   "how much water do I add to dilute a 5 M stock down to 0.5 M, what final volume",
+   "chem.dilution_v2",
+   "sentence",
+   "thermofluids"
+  ],
+  [
+   "absorbance of a sample from its concentration and cuvette length",
+   "chem.beer_lambert",
+   "sentence",
+   "thermofluids"
+  ],
+  [
+   "how much lower will salt water freeze",
+   "chem.freezing_point_depression",
+   "sentence",
+   "thermofluids"
+  ]
+ ]
+}
