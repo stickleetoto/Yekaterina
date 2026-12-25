@@ -8,7 +8,7 @@
 
 use serde_json::Value;
 
-use crate::{cad_3d_v15, cad_mech_v15, cad_std_v15, cad_std_v2, cad_v15, colour_v2, data_v2, elec_v2, engine_v14, fin_v2, fixes_data_v2, fixes_linalg_v2, fixes_numeric_v2, fixes_physics_v2, fixes_signal_v2, fixes_stats_v2, fixes_v2, geo_v2, geodesic_v2, geometry_v2, guards_v15, math_v2, mech_v2, numeric_v2, numtheory_v2, product_v2, registry, rotation_v2, signal_v2, stats_v2, thermo2_v2, thermo_v2};
+use crate::{bigint_v2, cad_3d_v15, cad_mech_v15, cad_std_v15, cad_std_v2, cad_v15, colour_v2, data_v2, elec_v2, engine_v14, fin_v2, fixes_data_v2, fixes_linalg_v2, fixes_numeric_v2, fixes_physics_v2, fixes_signal_v2, fixes_stats_v2, fixes_v2, geo_v2, geodesic_v2, geometry_v2, guards_v15, math_v2, mech_v2, numeric_v2, numtheory_v2, product_v2, registry, rotation_v2, seal_v2, signal_v2, stats_v2, thermo2_v2, thermo_v2};
 
 /// Every operation runs inside `catch_unwind`: a panic in any layer (the
 /// theme references found `alg.floor_div(-2^63, -1)` and
@@ -53,9 +53,11 @@ fn execute_unguarded(opcode: &str, args: &[Value]) -> Result<Value, &'static str
         "alg" => fixes_v2::execute(spec.opcode, args)
             .or_else(|| math_v2::execute(spec.opcode, args))
             .or_else(|| numtheory_v2::execute(spec.opcode, args))
-            .or_else(|| numeric_v2::execute(spec.opcode, args)),
+            .or_else(|| numeric_v2::execute(spec.opcode, args))
+            .or_else(|| bigint_v2::execute(spec.opcode, args)),
         "int" => fixes_v2::execute(spec.opcode, args).or_else(|| numtheory_v2::execute(spec.opcode, args)),
-        "disc" | "dec" => fixes_v2::execute(spec.opcode, args),
+        "disc" => fixes_v2::execute(spec.opcode, args).or_else(|| bigint_v2::execute(spec.opcode, args)),
+        "dec" => fixes_v2::execute(spec.opcode, args),
         "num" | "cplx" => {
             fixes_numeric_v2::execute(spec.opcode, args).or_else(|| numeric_v2::execute(spec.opcode, args))
         }
@@ -105,10 +107,11 @@ fn execute_unguarded(opcode: &str, args: &[Value]) -> Result<Value, &'static str
         "predicate" => geometry_v2::execute(spec.opcode, args),
         _ => None,
     };
-    if let Some(result) = routed {
-        return result;
-    }
-    engine_v14::execute(spec.opcode, args)
+    let value = match routed {
+        Some(result) => result?,
+        None => engine_v14::execute(spec.opcode, args)?,
+    };
+    seal_v2::seal(spec.opcode, value)
 }
 
 #[cfg(test)]
@@ -132,7 +135,7 @@ mod tests {
         guards_v15::check(spec.opcode, args)?;
         for layer in CHAIN {
             if let Some(result) = layer(spec.opcode, args) {
-                return result;
+                return seal_v2::seal(spec.opcode, result?);
             }
         }
         let themed = match spec.opcode.split('.').next().unwrap_or("") {
@@ -149,12 +152,11 @@ mod tests {
             }
             "signal" | "control" => signal_v2::execute(spec.opcode, args),
             "fin" => fin_v2::execute(spec.opcode, args),
+            "alg" | "disc" => bigint_v2::execute(spec.opcode, args),
             _ => None,
         };
-        if let Some(result) = themed {
-            return result;
-        }
-        engine_v14::execute(spec.opcode, args)
+        let value = themed.unwrap_or_else(|| engine_v14::execute(spec.opcode, args))?;
+        seal_v2::seal(spec.opcode, value)
     }
 
     #[test]

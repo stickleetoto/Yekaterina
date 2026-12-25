@@ -1,4 +1,5 @@
 use serde_json::{json, Value};
+use crate::dist_large_v2;
 use std::f64::consts::{E, PI};
 
 pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> {
@@ -274,7 +275,7 @@ fn gamma_prefix(a: f64, x: f64) -> f64 {
 }
 
 /// ln(1 + t) - t, accurate for small t.
-fn log1p_minus(t: f64) -> f64 {
+pub(crate) fn log1p_minus(t: f64) -> f64 {
     if t.abs() >= 0.25 {
         return t.ln_1p() - t;
     }
@@ -321,6 +322,7 @@ fn gamma_q_cf(a: f64, x: f64) -> f64 {
 pub(crate) fn gamma_p(a: f64, x: f64) -> f64 {
     if a <= 0.0 || x < 0.0 { return f64::NAN; }
     if x == 0.0 { return 0.0; }
+    if a > dist_large_v2::LARGE { return dist_large_v2::gamma_large(a, x).0; }
     if x < a + 1.0 { gamma_p_series(a, x) } else { 1.0 - gamma_q_cf(a, x) }
 }
 
@@ -331,12 +333,14 @@ pub(crate) fn gamma_p(a: f64, x: f64) -> f64 {
 pub(crate) fn gamma_q(a: f64, x: f64) -> f64 {
     if a <= 0.0 || x < 0.0 { return f64::NAN; }
     if x == 0.0 { return 1.0; }
+    if a > dist_large_v2::LARGE { return dist_large_v2::gamma_large(a, x).1; }
     if x < a + 1.0 {
         let p = gamma_p_series(a, x);
         // v2.2: when P is close to 1, 1 - P cancels the digits of Q
         // (gamma_q(0.001, 1) lost 12); the continued fraction, which converges
         // for every x > 0, gives Q directly.
         if p > 0.9 {
+            if x < 0.5 { return dist_large_v2::gamma_q_small(a, x); }
             let q = gamma_q_cf(a, x);
             if q.is_finite() { return q; }
         }
@@ -434,7 +438,7 @@ pub(crate) fn beta_inc_xy(a: f64, b: f64, x: f64, y: f64) -> f64 {
 
 /// beta_front with ln x and ln y each taken from the smaller of the two
 /// (ln x = ln1p(-y) when x is near 1).
-fn beta_front_xy(a: f64, b: f64, x: f64, y: f64) -> f64 {
+pub(crate) fn beta_front_xy(a: f64, b: f64, x: f64, y: f64) -> f64 {
     let lx = if x > 0.5 { (-y).ln_1p() } else { x.ln() };
     let ly = if y > 0.5 { (-x).ln_1p() } else { y.ln() };
     if a < 1000.0 && b < 1000.0 {
