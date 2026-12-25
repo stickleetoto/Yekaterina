@@ -259,7 +259,7 @@ def check_manifest_and_pins() -> None:
 
     if 'schemars = { version = "=1.2.2", features = ["derive"] }' not in cargo:
         fail("schemars exact direct dependency pin missing")
-    for pin in ['serde_json = "=1.0.151"', 'rmcp = { version = "=3.2.0"']:
+    for pin in ['serde_json = "=1.0.157"', 'rmcp = { version = "=3.9.0"']:
         if pin not in cargo:
             fail(f"exact dependency pin missing or changed: {pin}")
     toolchain = (ROOT / "rust-toolchain.toml").read_text(encoding="utf-8")

@@ -119,6 +119,7 @@ pub mod special_functions;
 pub mod rotation_v2;
 pub mod stats_v2;
 pub mod stats;
+pub mod stdio;
 pub mod storage;
 pub mod thermodynamics;
 pub mod time_ops;

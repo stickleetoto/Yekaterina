@@ -25,7 +25,8 @@ are snapshots, not part of this tree.
 
 | Entry point | File | Note |
 |---|---|---|
-| Process `main` | `src/main.rs` | Resolves worker count, then `Yekaterina::with_workers(n).serve(stdio())`. |
+| Process `main` | `src/main.rs` | Resolves worker count, then `Yekaterina::with_workers(n).serve(Stdio::start())`. |
+| Transport | `src/stdio.rs` | Reads stdin on its own thread, one JSON-RPC message per line; answers lines that are not requests. |
 | Library root | `src/lib.rs` | Aliases the frozen v1.2/v1.3/v1.4 registry layers and exposes `registry_v15` as the live `registry`, with `engine_v14` as the live `engine`. |
 | MCP tools | `src/server.rs`, `#[tool_router] impl Yekaterina` | `yk.compute`, `yk.find`, `yk.spec`. |
 | Historical operation dispatch | `src/engine.rs`, `execute` | Frozen v1.2 execution engine for the legacy surface. |
