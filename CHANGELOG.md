@@ -4,7 +4,7 @@ Theme v2.17, Installation and platforms (`docs/THEME_INSTALL.md`). Release notes
 
 **Added**
 - `yekaterina install [host]`, `uninstall [host]` and `doctor` for Claude Desktop, Claude Code and Codex (`src/install.rs`). The configuration is edited as text, a copy is kept, and a file that cannot be read with certainty is left alone.
-- Release archives for Linux x64 (static), macOS arm64 and macOS x64 beside Windows x64.
+- Release archives for Linux x64 (glibc 2.35 or later), macOS arm64 and macOS x64 beside Windows x64.
 
 **Verification**
 - `scripts/verify_install.py` (CI): the real program in temporary homes.

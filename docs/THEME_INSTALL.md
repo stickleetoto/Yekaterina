@@ -50,15 +50,19 @@ read. Results are read back with Python's own JSON and TOML parsers, and the ser
 started from the path that was written.
 
 `.github/workflows/platforms.yml` runs it on Windows x64, macOS arm64, macOS x64 and Linux
-x64 (static, musl), together with the self-test, the transport check, the user-defined
+x64 (Ubuntu 22.04), together with the self-test, the transport check, the user-defined
 operation store and **every theme reference**.
 
 ## Downloads
 
-Windows x64 (ZIP), Linux x64 (static), macOS arm64 and macOS x64 (`.tar.gz`), each with a
+Windows x64 (ZIP), Linux x64 (glibc 2.35 or later), macOS arm64 and macOS x64 (`.tar.gz`), each with a
 SHA-256 file and the third-party licences. Every program runs its self-test, the installer
 check and the MCP smoke test on its own system before it is packed. The programs are not
 signed: macOS asks for confirmation on the first start of a downloaded file.
+
+A static Linux program (musl) was planned and built first. Three of the engine's references
+failed on it: `atan2` beside the imaginary axis for a subnormal real part (2 ulp) and an ODE
+step count that depends on `pow`. The glibc program passes all of them.
 
 ## Limits
 
