@@ -1,8 +1,8 @@
 {
  "version": "2.19",
  "note": "Held-out requests for theme v2.19 Geodesy 2 and colour 2 (geod, color), written 2026-12-26 before the operations existed. Never use it to tune yk.find.",
- "floor_top1": 0,
- "floor_top5": 0,
+ "floor_top1": 0.61,
+ "floor_top5": 0.94,
  "queries": [
   ["antipodal points distance", "geod.geodesic_inverse", "keyword"],
   ["How far is it from Madrid to a town in New Zealand almost exactly on the other side of the globe? My usual ellipsoid formula fails to converge.", "geod.geodesic_inverse", "sentence"],
