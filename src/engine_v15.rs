@@ -8,7 +8,7 @@
 
 use serde_json::Value;
 
-use crate::{cad_3d_v15, cad_mech_v15, cad_std_v15, cad_std_v2, cad_v15, data_v2, elec_v2, engine_v14, fixes_data_v2, fixes_linalg_v2, fixes_numeric_v2, fixes_physics_v2, fixes_signal_v2, fixes_stats_v2, fixes_v2, geo_v2, geometry_v2, guards_v15, math_v2, mech_v2, numeric_v2, numtheory_v2, registry, rotation_v2, signal_v2, stats_v2, thermo_v2};
+use crate::{cad_3d_v15, cad_mech_v15, cad_std_v15, cad_std_v2, cad_v15, data_v2, elec_v2, engine_v14, fin_v2, fixes_data_v2, fixes_linalg_v2, fixes_numeric_v2, fixes_physics_v2, fixes_signal_v2, fixes_stats_v2, fixes_v2, geo_v2, geometry_v2, guards_v15, math_v2, mech_v2, numeric_v2, numtheory_v2, registry, rotation_v2, signal_v2, stats_v2, thermo_v2};
 
 /// Every operation runs inside `catch_unwind`: a panic in any layer (the
 /// theme references found `alg.floor_div(-2^63, -1)` and
@@ -90,6 +90,7 @@ fn execute_unguarded(opcode: &str, args: &[Value]) -> Result<Value, &'static str
         "cad" => cad_std_v2::execute(spec.opcode, args)
             .or_else(|| cad_std_v15::execute(spec.opcode, args))
             .or_else(|| cad_mech_v15::execute(spec.opcode, args)),
+        "fin" => fin_v2::execute(spec.opcode, args),
         "frac" => math_v2::execute(spec.opcode, args),
         "rot" => rotation_v2::execute(spec.opcode, args),
         "predicate" => geometry_v2::execute(spec.opcode, args),
@@ -132,6 +133,7 @@ mod tests {
             "geod" | "optics" | "astro" => geo_v2::execute(spec.opcode, args),
             "data" | "net" | "color" => data_v2::execute(spec.opcode, args),
             "signal" | "control" => signal_v2::execute(spec.opcode, args),
+            "fin" => fin_v2::execute(spec.opcode, args),
             _ => None,
         };
         if let Some(result) = themed {
@@ -163,7 +165,7 @@ mod tests {
                 checked += 1;
             }
         }
-        assert!(checked >= 1613 * probes.len());
+        assert!(checked >= 1623 * probes.len());
     }
 
     #[test]

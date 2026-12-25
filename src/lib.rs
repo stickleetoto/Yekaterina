@@ -53,6 +53,7 @@ pub mod geometry_v2;
 pub mod mech_v2;
 pub mod elec_v2;
 pub mod thermo_v2;
+pub mod fin_v2;
 pub mod geo_v2;
 pub mod data_v2;
 pub mod signal_v2;

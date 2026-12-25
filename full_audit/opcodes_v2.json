@@ -1,6 +1,6 @@
 {
  "version": "2",
- "count": 127,
+ "count": 137,
  "registry_status": "registered",
  "note": "Operations added by the v2 themes (docs/ROADMAP.md), registered in src/registry_v15.rs V2_OPERATIONS in this order. modules names the file that dispatches each theme's operations; values are checked by verify/themes/.",
  "themes": {
@@ -205,6 +205,21 @@
    "opcodes": [
     "elec.ampacity"
    ]
+  },
+  "v2.18 Finance 2": {
+   "module": "src/fin_v2.rs",
+   "opcodes": [
+    "fin.day_count",
+    "fin.year_fraction",
+    "fin.xnpv",
+    "fin.xirr",
+    "fin.annuity_due_pv",
+    "fin.annuity_due_fv",
+    "fin.accrued_interest",
+    "fin.bond_ytm",
+    "fin.bond_duration",
+    "fin.bond_convexity"
+   ]
   }
  },
  "opcodes": [
@@ -334,6 +349,16 @@
   "cad.bearing_tolerance",
   "cad.bearing_fit",
   "cad.gear_module",
-  "elec.ampacity"
+  "elec.ampacity",
+  "fin.day_count",
+  "fin.year_fraction",
+  "fin.xnpv",
+  "fin.xirr",
+  "fin.annuity_due_pv",
+  "fin.annuity_due_fv",
+  "fin.accrued_interest",
+  "fin.bond_ytm",
+  "fin.bond_duration",
+  "fin.bond_convexity"
  ]
 }

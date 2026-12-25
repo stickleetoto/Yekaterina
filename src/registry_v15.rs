@@ -28,7 +28,7 @@ pub const V15_SIGNATURE_COUNT: usize = 320;
 
 pub const V14_BUILTIN_COUNT: usize = 1429;
 pub const V15_CAD_COUNT: usize = 57;
-pub const V2_COUNT: usize = 127;
+pub const V2_COUNT: usize = 137;
 pub const BUILTIN_COUNT: usize = V14_BUILTIN_COUNT + V15_CAD_COUNT + V2_COUNT;
 
 /// v1.5 2D CAD geometry, implemented in `src/cad_v15.rs`. Points are `[x, y]`,
@@ -485,6 +485,27 @@ pub const V2_OPERATIONS: &[OperationSpec] = &[
         "nearest standard gear module (ISO 54 series I and II) and whether a module is standard"),
     op("elec.ampacity", &["cable_current_rating", "ampacity"], &["conductor_area", "arrangement", "ambient_c", "protection", "circuits"], "object",
         "current rating in amperes of a copper PVC cable by cross-section and installation, with ambient and grouping factors (IS 3961)"),
+    // Theme v2.18 Finance 2 (docs/THEME_FINANCE2.md).
+    op("fin.day_count", &["days_between_convention", "bond_day_count"], &["start", "end", "convention"], "integer",
+        "days between two dates YYYY-MM-DD under a day count convention: 30/360, 30/360 US, 30E/360, ACT/360, ACT/365F or ACT/ACT (ISDA)"),
+    op("fin.year_fraction", &["yearfrac", "day_count_fraction"], &["start", "end", "convention"], "number",
+        "fraction of a year between two dates YYYY-MM-DD under a day count convention: 30/360, 30/360 US, 30E/360, ACT/360, ACT/365F or ACT/ACT (ISDA)"),
+    op("fin.xnpv", &["dated_npv", "npv_dates"], &["rate_percent", "flows", "dates"], "number",
+        "net present value of cash flows on irregular dates YYYY-MM-DD, discounted from the first date by (1+r)^(days/365), like spreadsheet XNPV"),
+    op("fin.xirr", &["dated_irr", "irr_dates"], &["flows", "dates"], "number",
+        "annual internal rate of return in percent of cash flows on irregular dates YYYY-MM-DD, like spreadsheet XIRR; of several roots the one nearest 10 percent"),
+    op("fin.annuity_due_pv", &["annuity_due_present_value"], &["payment", "rate_percent", "periods"], "number",
+        "present value of an annuity due: equal payments at the start of each period, such as rent or a lease paid in advance"),
+    op("fin.annuity_due_fv", &["annuity_due_future_value"], &["payment", "rate_percent", "periods"], "number",
+        "future value of an annuity due: savings deposited at the start of each period"),
+    op("fin.accrued_interest", &["bond_accrued_interest"], &["face", "coupon_rate_percent", "last_coupon_date", "settlement_date", "convention"], "number",
+        "accrued interest of a bond since its last coupon date up to settlement, from the annual coupon rate and a day count convention"),
+    op("fin.bond_ytm", &["yield_to_maturity", "bond_yield"], &["price", "face", "coupon_rate_percent", "periods"], "number",
+        "yield to maturity in percent per period of a coupon bond from its price; inverse of fin.bond_price"),
+    op("fin.bond_duration", &["macaulay_duration", "modified_duration"], &["face", "coupon_rate_percent", "market_rate_percent", "periods"], "object",
+        "Macaulay and modified duration in periods, and price, of a coupon bond: its interest rate sensitivity"),
+    op("fin.bond_convexity", &["convexity"], &["face", "coupon_rate_percent", "market_rate_percent", "periods"], "number",
+        "convexity of a coupon bond in periods squared: the second-order price change with yield"),
 ];
 
 const fn op(
@@ -915,6 +936,8 @@ pub fn cost_code(opcode: &str) -> &'static str {
         "data.crc" | "data.internet_checksum" | "data.luhn_valid" | "data.luhn_digit" | "net.cidr_split" | "net.cidr_merge" => "n",
         "signal.iir_filter" | "signal.freq_response" | "signal.fir_design" | "signal.window_kaiser" | "control.bode" => "n",
         "control.second_order_metrics" => "h",
+        "fin.xnpv" | "fin.bond_duration" | "fin.bond_convexity" => "n",
+        "fin.xirr" | "fin.bond_ytm" => "h",
         _ if cad_spec(opcode).is_some() || v2_spec(opcode).is_some() => "1",
         _ => legacy::cost_code(opcode),
     }
@@ -2667,8 +2690,8 @@ mod tests {
         assert_eq!(legacy::OPERATIONS.len(), V14_BUILTIN_COUNT);
         assert_eq!(V15_CAD_OPERATIONS.len(), V15_CAD_COUNT);
         assert_eq!(V2_OPERATIONS.len(), V2_COUNT);
-        assert_eq!(OPERATIONS.len(), 1613);
-        assert_eq!(OPERATIONS.iter().count(), 1613);
+        assert_eq!(OPERATIONS.len(), 1623);
+        assert_eq!(OPERATIONS.iter().count(), 1623);
         let left: Vec<&str> = OPERATIONS
             .iter()
             .filter(|spec| spec.args == UNNAMED_ARGS)
