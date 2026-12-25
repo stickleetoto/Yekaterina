@@ -44,13 +44,14 @@
 | v2.16.0 | 2026-12-26 | Discovery: plain-English requests; products at the edges of the range |
 | v2.17.0 | 2026-12-26 | Installation and platforms: `install`, `uninstall`, `doctor`; Linux and macOS |
 | v2.18.0 | 2026-12-26 | Finance 2: dated cash flows, day counts, bonds |
+| v2.19.0 | 2026-12-26 | Geodesy 2 and colour 2 |
 
 ## Where it stands (2026-12-21, after v2.11.0)
 
 | Area | Measure | Now |
 |---|---|---|
-| Operations | registered | 1,623 (1,429 + 57 CAD + 137 v2) |
-| Correctness | visible operations value-checked (`value_coverage.py`) | 1,510 of 1,510 = 100 % after v2.18 (v2.0: 726 of 1,373) |
+| Operations | registered | 1,636 (1,429 + 57 CAD + 150 v2) |
+| Correctness | visible operations value-checked (`value_coverage.py`) | 1,523 of 1,523 = 100 % after v2.19 (v2.0: 726 of 1,373) |
 | Correctness | defects found and fixed by the theme references | 584 across v2.1 - v2.11 |
 | Discovery, general held-out | sentence / keyword top-1 | 73.9 % / 78.3 % (v1.5.0: 13.0 % / 65.2 %) |
 | Discovery, theme held-out sets | top-1 (v2.1 - v2.11) | math 74.0, numeric 47.7, stats 76.1, linalg 72.2, geometry 54.5, mechanics 72.7, electrical 81.8, thermofluids 68.2, waves/geodesy 77.3, data 77.3, finance 59.1 % |
@@ -71,8 +72,8 @@ Operations still without a value reference: `signal` 23 of 39, `udo` 7 of 7
 | v2.7 Electrical | ampacity tables and via current (sourced tables) | ampacity shipped in v2.13 (IS 3961 Part V); via current open: IPC-2221/2152 are not public |
 | v2.13 CAD standards | O-ring housing dimensions (ISO 3601-2) | open: no legally public copy or adoption found |
 | v2.8 Thermofluids | unit-explicit ideal gas, phase change | v2.20 |
-| v2.9 Geodesy | Karney geodesics (antipode-robust), MGRS / UPS | v2.19 |
-| v2.10 Data | LCh colour, ISO week dates, Julian day numbers, time zones | colour items in v2.19, dates in v3.1 |
+| v2.9 Geodesy | Karney geodesics (antipode-robust), MGRS / UPS | v2.19 (done) |
+| v2.10 Data | LCh colour, ISO week dates, Julian day numbers, time zones | colour items in v2.19 (done), dates in v3.1 |
 | v2.11 Finance | XIRR / XNPV, day-count conventions, annuity due | v2.18 (done) |
 | v2.11 Finance | unit-conversion discovery at 59 % | v2.16 (done: 90.9 %; 68 % on the harder fresh set) |
 | v2.14 Expressions | expr / udo discovery from sentences at 58 % | v2.16 (done: 85.7 %; 64 % on the harder fresh set) |
@@ -342,7 +343,6 @@ the weakest point), the later v2 themes moved by one, and v4 was planned.
 
 | Version | Theme | Size |
 |---|---|---|
-| v2.19 | Geodesy 2 (Karney, MGRS, UPS) and colour 2 (LCh, CIELUV, CMC) | M |
 | v2.20 | Thermodynamics 2: ideal gas, phase change, moist air | S |
 | v2.21 | Hardening: fuzz, transport, dependency audit; closes v2 | L |
 | v3.0 | One engine: one registry, one dispatcher, byte-identical results | L |
