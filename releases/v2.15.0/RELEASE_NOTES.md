@@ -10,7 +10,10 @@ request takes inside the engine.
   passed through all of them before reaching its operation. One family match now
   sends each request only to the modules that own its family, in the same priority
   order.
-- **Speed:** QUIET_NOTES
+- **Speed:** against v2.5.0, before those layers existed, the median of 56 benchmark cases is
+  6.4 % faster and none is slower beyond the 2 % limit; batches of 10,000 small operations
+  are 11.8 % faster, FFTs 9 %, solvers up to twice as fast. Measured on a quiet machine
+  under rules fixed beforehand (`bench/GATE_PROTOCOL_V215.md`).
 - **Identity:** 194,208 requests (golden, full audit, every theme case and property,
   error probes, hidden aliases, `yk.spec`, user operations) answer byte for byte as in
   v2.14.0.

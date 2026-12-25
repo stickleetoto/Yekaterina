@@ -1,4 +1,4 @@
-# Yekaterina v2.15.0 (RELEASE_DATE)
+# Yekaterina v2.15.0 (2026-12-26)
 
 Theme v2.15, Performance: fix-layer routing (`docs/THEME_PERF_ROUTING.md`). Release notes: `releases/v2.15.0/RELEASE_NOTES.md`. 1,613 operations (no new ones); still 3 MCP tools, schema unchanged.
 
@@ -13,7 +13,7 @@ Theme v2.15, Performance: fix-layer routing (`docs/THEME_PERF_ROUTING.md`). Rele
 - `verify/themes/gaps_v215.py`: an independent reference for the ten operations that had no value check; value coverage is now 1,500 / 1,500. It found `thermo.convection` and `thermo.thermal_stress` losing products at extreme magnitudes (KNOWN_ISSUES; not fixed here, results are unchanged).
 - `scripts/check_release_ready.py` (CI, on `main`), `scripts/local_ci.py` and the release tools (`docs/DEV_SETUP.md`).
 
-**Speed** (`bench/ab_gate.py`, protocol `bench/GATE_PROTOCOL_V215.md`, fixed before measuring): QUIET_CHANGELOG
+**Speed** (`bench/ab_gate.py`, protocol `bench/GATE_PROTOCOL_V215.md`, fixed before measuring): against v2.5.0 the median of the 56 cases is 6.4 % faster and no decidable case is slower than the 2 % limit (`batch.scalar_10000_chunked` -11.8 %, the drift since v2.6 is gone); against v2.14.0 7.3 % faster. A first formal run the same day failed on one case (`bigarg.sum1000_x16` +4.0 %), which led to the request-line check without building the request in memory (`src/json_check.rs`).
 
 # Yekaterina v2.14.0 (2026-12-21)
 

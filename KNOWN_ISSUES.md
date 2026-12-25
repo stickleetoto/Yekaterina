@@ -102,8 +102,8 @@ layers copied the arguments of `time.*` / `data.*` aliases of `unit.*`
 operations they can never fix. `engine_v15` now calls each module only for
 the opcode families it owns, in the earlier order (`docs/THEME_PERF_ROUTING.md`).
 Results are byte-identical (`scripts/identity_ab.py`). Paired against v2.5.0
-on a quiet machine (`bench/ab_gate.py`): TODO(quiet-window run) -
-`batch.scalar_10000_chunked` TODO %, `cheap.*` TODO %, worst case TODO.
+on a quiet machine (`bench/ab_gate.py`, 2026-12-26): median 6.4 % faster over 56 cases,
+`batch.scalar_10000_chunked` -11.8 %, `cheap.*` -2.4 to -6.3 %, no decidable case slower.
 
 ### Expressions and user operations (theme v2.14) — fixed
 

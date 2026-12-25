@@ -40,7 +40,7 @@
 | v2.12.0 | 2026-12-21 | Signals and control |
 | v2.13.0 | 2026-12-21 | CAD standards and mechanical design |
 | v2.14.0 | 2026-12-21 | Expressions and stateful operations |
-| v2.15.0 | RELEASE_DATE | Performance: fix-layer routing |
+| v2.15.0 | 2026-12-26 | Performance: fix-layer routing |
 
 ## Where it stands (2026-12-21, after v2.11.0)
 
@@ -51,7 +51,7 @@
 | Correctness | defects found and fixed by the theme references | 584 across v2.1 - v2.11 |
 | Discovery, general held-out | sentence / keyword top-1 | 73.9 % / 78.3 % (v1.5.0: 13.0 % / 65.2 %) |
 | Discovery, theme held-out sets | top-1 (v2.1 - v2.11) | math 74.0, numeric 47.7, stats 76.1, linalg 72.2, geometry 54.5, mechanics 72.7, electrical 81.8, thermofluids 68.2, waves/geodesy 77.3, data 77.3, finance 59.1 % |
-| Speed | per call, paired A/B vs the previous release | each release within +/-2 %; the drift since v2.6 (O6, +4 to +9 % on `batch.scalar_10000`) removed by v2.15 fix-layer routing: TODO(quiet-window run) vs v2.5.0 |
+| Speed | per call, paired A/B vs the previous release | each release within +/-2 %; the drift since v2.6 (O6, +4 to +9 % on `batch.scalar_10000`) removed by v2.15 fix-layer routing: median 6.4 % faster than v2.5.0, no decidable case slower |
 | Speed | `yk.find` per MCP call | about 2.2 ms |
 | Distribution | platforms / installer | Windows x64 ZIP only, manual MCP config |
 | Repository | branches | `main` carries the source since PR #57; `dev/v2` is the development line |
@@ -406,7 +406,7 @@ if it wins outside noise and changes no result; record the numbers.
 | O1 | first `yk.find` in a fresh process 11.7 ms (word index 6.5 ms of it) | 9.7 ms | stop words and synonyms in hash sets, plural endings removed in place (2 rounds x 10 processes, alternating) |
 | O2 | CAD phrases split into words on every query | split once | no measurable change per query (3 us of 1.06 ms); kept because it is free |
 | O2b | per `yk.find` in process 1.06 ms, of which the frozen v1.4 search is 0.94 ms (its fallback re-tokenizes all 1,429 summaries for every multi-word query) | deferred | the frozen search cannot change in place; a faster equivalent belongs to v3.0, where search is rebuilt behind an equivalence test |
-| O6 | every module above `engine_v14` matched against every opcode (about 400 string compares for `math.add`); `batch.scalar_10000_chunked` +4 to +9 % vs v2.5.0 | one family match calls only the modules that own the family; in process `math.add` dispatch about a third cheaper; vs v2.5.0 TODO(quiet-window run) | v2.15, `docs/THEME_PERF_ROUTING.md`; results byte-identical (`scripts/identity_ab.py`) |
+| O6 | every module above `engine_v14` matched against every opcode (about 400 string compares for `math.add`); `batch.scalar_10000_chunked` +4 to +9 % vs v2.5.0 | one family match calls only the modules that own the family; in process `math.add` dispatch about a third cheaper; vs v2.5.0 `batch.scalar_10000_chunked` -11.8 %, median -6.4 % over 56 cases | v2.15, `docs/THEME_PERF_ROUTING.md`; results byte-identical (`scripts/identity_ab.py`) |
 
 ## How a theme is worked (2026-12-21)
 
