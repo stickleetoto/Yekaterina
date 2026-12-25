@@ -7,6 +7,7 @@ name: platforms
 
 on:
   push:
+    branches: [main, dev/v2]
   pull_request:
 
 permissions:
@@ -28,6 +29,9 @@ jobs:
       run:
         shell: bash
     env:
+      # Without rust-toolchain.toml: its rustfmt and clippy are not needed here, and
+      # installing them on demand can fail on a runner that has its own cargo-fmt.
+      RUSTUP_TOOLCHAIN: '1.98.0'
       EXE: target/${{ matrix.target }}/release/yekaterina${{ startsWith(matrix.os, 'windows') && '.exe' || '' }}
     steps:
       - uses: actions/checkout@v4
