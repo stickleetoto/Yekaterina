@@ -6,7 +6,7 @@ Yekaterina is a deterministic compute engine for LLM agents over MCP. It keeps t
 
 ## Stable release
 
-**Yekaterina v2.15.0** is the performance release of the verified-core line: one family match now routes every operation straight to the modules that own it, removing the per-call cost the fix layers had added since v2.6 (QUIET_RESULT), with every response byte-identical to v2.14.0 on 194,208 requests. v2.14.0 covered expressions and stateful operations.
+**Yekaterina v2.15.0** is the performance release of the verified-core line: one family match now routes every operation straight to the modules that own it, removing the per-call cost the fix layers had added since v2.6 (median 6.4 % faster than v2.5.0 over the 56 benchmark cases, no decidable case slower), with every response byte-identical to v2.14.0 on 194,208 requests, and a line that is not UTF-8 no longer stops the server. v2.14.0 covered expressions and stateful operations.
 
 | Metric | v2.15.0 |
 |---|---:|

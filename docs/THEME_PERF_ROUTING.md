@@ -81,12 +81,29 @@ needed: V2 computes the family once and is within about 35 ns of the floor.
 A function-pointer table is ruled out by `static_audit_v15.py`, which looks for
 the literal `module::execute(spec.opcode, args)` calls.
 
-Paired MCP A/B against v2.5.0 on the quiet machine: TODO(quiet-window run)
-(per case, `bench/ab_gate.py --rounds 25 --sessions 5 --affinity 0-11
---priority above`, A/A first). Early busy-machine runs (direction only): v2.12
+Formal paired MCP A/B (`bench/GATE_PROTOCOL_V215.md`; 2026-12-26, mains power, CPU 2 to
+9.5 % before each comparison):
+
+| Run | Comparison | Median | Decidable | Slower than 2 % |
+|---|---|---|---|---|
+| 1 | v2.5.0 -> v2.15 | -1.3 % | 48 of 56 | `bigarg.sum1000_x16` +4.0 % |
+| 1 | v2.14.0 -> v2.15 | -1.4 % | 48 | `bigarg.sum1000_x16` +5.6 %, `rescan.cumsum100_x400` +2.7 % |
+| 1 | before -> after routing | -4.0 % | 48 | none |
+| **2** | **v2.5.0 -> v2.15** | **-6.4 %** | **47 of 56** | **none: the gate passes** |
+| 2 | v2.14.0 -> v2.15 | -7.3 % | 47 | none |
+| 2 | before -> after routing | -6.7 % | 47 | none |
+
+**Run 1 failed the gate.** The failing case spends its time reading the request, and the
+transport filter parsed every line into memory only to drop it. The code changed (F5
+below), so the protocol allowed a complete second run. The undecidable cases of run 2
+(A/A outside 2 %) are `bigarg.sum1000_x16`, `dependent.half_64`, `iopath.cumsum_1000`,
+`pipeline.chain_10`, `single.dec_mul_exact`, `single.expr_eval`, `single.int_pow_exact`,
+`single.stat_mean_100` and `stateful.udo_formula_define`; against v2.5.0 they measured
+between -10.4 % and +0.4 %. In run 2 the largest gains are `single.optimize_argmin_100k`
+-53.7 %, `single.ode_rk4_10k` -13.7 % and `batch.scalar_10000_chunked` -11.8 %. Early busy-machine runs (direction only): v2.12
 was +3.7 % on `batch.scalar_10000_chunked` and the routed build +0.1 %.
 
-## Per-operation costs the gate found (F1-F4)
+## Per-operation costs the gate found (F1-F5)
 
 The first gate runs against v2.5.0 failed on cases routing cannot explain. A
 diagnostic chain over the published releases (`ab_gate --only`, 11 rounds x 3
@@ -116,7 +133,12 @@ sessions, each release against the previous one; diagnostic only) located them:
 - **F4** (`src/registry_v15.rs`): hashed lookups in the CAD and v2 spec tables, first
   entry kept for a repeated name.
 
-All four: results byte-identical to the build before them (`scripts/identity_ab.py`,
+- **F5** (`src/json_check.rs`, after formal run 1): the transport filter checks a request
+  line with the same parser but keeps nothing, instead of building a `Value` that was
+  dropped before the service parsed the line again. Tests compare it with the `Value`
+  parse on every JSON shape, around the depth limit and on 20,000 damaged requests.
+
+F1-F4: results byte-identical to the build before them (`scripts/identity_ab.py`,
 194,208 requests and 12 self-served properties, 0 differences). No accuracy was traded.
 
 ## How identity was checked

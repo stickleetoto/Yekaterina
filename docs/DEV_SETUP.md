@@ -29,7 +29,8 @@ repository is public, and a rebase takes the committer from the git configuratio
 python scripts/local_ci.py
 ```
 
-runs every step of `.github/workflows/ci.yml` (51 on 2026-12-22). All must pass before
+runs every step of `.github/workflows/ci.yml` (51 on 2026-12-22); the checks after the
+build run side by side, the benchmark last and alone. All must pass before
 any work on the new machine; logs are in `dist/local_ci/`.
 
 ## Tools
@@ -49,5 +50,5 @@ any work on the new machine; logs are in `dist/local_ci/`.
 
 - User operations: `%LOCALAPPDATA%\yekaterina\udo` (or `YEKATERINA_HOME`). Export them
   with `udo.export` when needed; development does not use the default store.
-- Notes kept by assistants on another machine. What the next session needs is in
-  `docs/HANDOFF_V2_15.md`.
+- Notes kept by assistants on another machine. The state of the project is in
+  `CURRENT_STATE.md`, the plan in `docs/ROADMAP.md` and `docs/PLAN_TO_V4.md`.
