@@ -112,3 +112,17 @@ found 39 operations. `src/product_v2.rs` multiplies the same factors in the same
 their exponents kept apart, and only when a partial product could leave the range; every
 other result is the frozen one. `verify/themes/products_v216.py` checks them against exact
 rational arithmetic (729 values).
+
+## Speed gate: not passed
+
+Full paired run against v2.15.0 on 2026-12-26 (settings of `bench/GATE_PROTOCOL_V215.md`,
+CPU 8.7 % and 9.4 % before A/A and A/B): median +0.6 % over 56 cases, `yk.find` 31.7 % faster,
+12 cases undecidable. **Seven decidable cases were more than 2 % slower:**
+`single.optimize_argmin_100k` +3.7 %, `heavy.fft512_x16` +3.4 %, `cheap.scalar_32` +3.1 %,
+`batch.scalar_100` +2.7 %, `single.dec_mul_exact` +2.5 %, `single.int_pow_exact` +2.3 %,
+`iopath.cumsum_50000` +2.1 %.
+
+No code these cases run was changed in v2.16, and a Windows maintenance process
+(CompatTelRunner) was seen using 60 % of a core right after the run; neither proves that
+the differences are noise. The run was not repeated: results are not re-run to obtain a
+better verdict. v2.16 is therefore not merged into `main` and not published.
