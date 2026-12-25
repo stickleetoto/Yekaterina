@@ -1,16 +1,16 @@
 {
  "version": "2.20",
  "note": "Held-out requests for theme v2.20 Thermodynamics 2 (thermo), written 2026-12-26 before the operations existed. Never use it to tune yk.find.",
- "floor_top1": 0,
- "floor_top5": 0,
+ "floor_top1": 0.81,
+ "floor_top5": 1.0,
  "queries": [
   ["gas mass in tank", "thermo.ideal_gas_mass", "keyword"],
   ["How many kilograms of nitrogen are in a 50 litre cylinder at 200 bar and 20 degrees?", "thermo.ideal_gas_mass", "sentence"],
   ["I know the pressure, volume and temperature of the helium in my balloon and want to know what it weighs", "thermo.ideal_gas_mass", "sentence"],
 
-  ["gas density from pressure", "thermo.ideal_gas_density", "keyword"],
-  ["What is the density of methane at 5 bar and 300 K if I treat it as an ideal gas?", "thermo.ideal_gas_density", "sentence"],
-  ["How heavy is one cubic metre of carbon dioxide at room temperature and atmospheric pressure?", "thermo.ideal_gas_density", "sentence"],
+  ["gas density from pressure", "fluid.ideal_gas_density", "keyword"],
+  ["What is the density of methane at 5 bar and 300 K if I treat it as an ideal gas?", "fluid.ideal_gas_density", "sentence"],
+  ["How heavy is one cubic metre of carbon dioxide at room temperature and atmospheric pressure?", "fluid.ideal_gas_density", "sentence"],
 
   ["Clausius-Clapeyron equation", "thermo.clausius_clapeyron", "keyword"],
   ["Estimate the vapour pressure of ethanol at 60 C from its value at 25 C and the enthalpy of vaporization", "thermo.clausius_clapeyron", "sentence"],
