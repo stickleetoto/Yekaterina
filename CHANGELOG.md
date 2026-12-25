@@ -1,3 +1,15 @@
+# Yekaterina v2.17.0 (2026-12-26)
+
+Theme v2.17, Installation and platforms (`docs/THEME_INSTALL.md`). Release notes: `releases/v2.17.0/RELEASE_NOTES.md`. 1,613 operations (no new ones); still 3 MCP tools, schema unchanged. v2.16 (discovery) is held back: it did not pass the speed gate, and nothing of it is in this version.
+
+**Added**
+- `yekaterina install [host]`, `uninstall [host]` and `doctor` for Claude Desktop, Claude Code and Codex (`src/install.rs`). The configuration is edited as text, a copy is kept, and a file that cannot be read with certainty is left alone.
+- Release archives for Linux x64 (static), macOS arm64 and macOS x64 beside Windows x64.
+
+**Verification**
+- `scripts/verify_install.py` (CI): the real program in temporary homes.
+- `.github/workflows/platforms.yml`: every theme reference on Windows, macOS (both processors) and Linux.
+
 # Yekaterina v2.15.0 (2026-12-26)
 
 Theme v2.15, Performance: fix-layer routing (`docs/THEME_PERF_ROUTING.md`). Release notes: `releases/v2.15.0/RELEASE_NOTES.md`. 1,613 operations (no new ones); still 3 MCP tools, schema unchanged.

@@ -41,13 +41,14 @@
 | v2.13.0 | 2026-12-21 | CAD standards and mechanical design |
 | v2.14.0 | 2026-12-21 | Expressions and stateful operations |
 | v2.15.0 | 2026-12-26 | Performance: fix-layer routing |
+| v2.17.0 | 2026-12-26 | Installation and platforms: `install`, `uninstall`, `doctor`; Linux and macOS |
 
 ## Where it stands (2026-12-21, after v2.11.0)
 
 | Area | Measure | Now |
 |---|---|---|
 | Operations | registered | 1,613 (1,429 + 57 CAD + 127 v2) |
-| Correctness | visible operations value-checked (`value_coverage.py`) | 1,500 of 1,500 = 100 % after v2.15 (v2.0: 726 of 1,373) |
+| Correctness | visible operations value-checked (`value_coverage.py`) | 1,500 of 1,500 = 100 % after v2.17 (v2.0: 726 of 1,373) |
 | Correctness | defects found and fixed by the theme references | 584 across v2.1 - v2.11 |
 | Discovery, general held-out | sentence / keyword top-1 | 73.9 % / 78.3 % (v1.5.0: 13.0 % / 65.2 %) |
 | Discovery, theme held-out sets | top-1 (v2.1 - v2.11) | math 74.0, numeric 47.7, stats 76.1, linalg 72.2, geometry 54.5, mechanics 72.7, electrical 81.8, thermofluids 68.2, waves/geodesy 77.3, data 77.3, finance 59.1 % |
@@ -339,8 +340,7 @@ the weakest point), the later v2 themes moved by one, and v4 was planned.
 
 | Version | Theme | Size |
 |---|---|---|
-| v2.16 | Discovery: tuning sets for the weak themes; the thermo extreme-product fix | M |
-| v2.17 | Installation (`install`, `uninstall`, `doctor`) and Linux / macOS builds | M |
+| v2.16 | Discovery: tuning sets for the weak themes; the thermo extreme-product fix (built on `feat/v2.16-discovery`, held: 7 cases over the 2 % speed limit) | M |
 | v2.18 | Finance 2: XNPV, XIRR, day counts, bonds | M |
 | v2.19 | Geodesy 2 (Karney, MGRS, UPS) and colour 2 (LCh, CIELUV, CMC) | M |
 | v2.20 | Thermodynamics 2: ideal gas, phase change, moist air | S |
