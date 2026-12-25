@@ -42,3 +42,22 @@ not refused; one outside its latitude band is.
 | `color.xyz_to_luv`, `color.luv_to_xyz` | triple, white (optional) | CIE 1976, exact constants 216/24389 and 24389/27 |
 | `color.delta_e_cmc` | standard, sample, l = 2, c = 1 | not symmetric: the weights come from the standard |
 
+## Verification
+
+`verify/themes/geodesy2.py` (1,843 values, 282 errors, 9 laws) and `verify/themes/colour2.py`
+(473 values, 199 errors, 7 laws), written from a contract by an author who did not read the
+implementation, at 50 digits from the exact integrals. The implementation passed both at the first
+run. The author checked the reference against GeographicLib's test table and Karney's published
+example, and scanned all geodesics of the generic pairs for a shorter line: none was found.
+
+- The MGRS lettering is confirmed by NGA.STND.0037_2.0.0 (figures B-1 to B-3). Its example
+  18SUU8362601432 uses the legacy row letters; under WGS84 lettering the square is 18SUJ, and
+  18SUU is DOMAIN here.
+- Longitude 180 belongs to zone 60, as in `geod.latlon_to_utm`; other software puts 180 W in zone 1.
+
+## Discovery
+
+39 held-out requests were written before the operations existed and measured once: **61.5 %** top-1,
+**94.9 %** top-5 (keywords 84.6 / 100 %, sentences 50.0 / 92.3 %). The set was not used for tuning.
+Pairs that differ only in direction (from or to XYZ, forward or inverse) are listed together, not
+always in the right order.
