@@ -11,6 +11,7 @@
 //! - a formula in it (`x^3 - 2x - 5`) is taken out, and a request that is only
 //!   a formula is one for `expr.eval`;
 //! - two units of one quantity (`km` and `miles`) make it a conversion;
+//! - a date, a clock time, a UTC offset or an epoch number in it counts as that word;
 //! - two dates, or `between ... dates`, make it one about the time between them;
 //! - a unit after a number (`5 kg`) says little about the operation wanted.
 //!
@@ -39,6 +40,8 @@ const PHRASE: f64 = 0.5;
 const DIRECTION: f64 = 0.35;
 const CONVERSION: f64 = 2.5;
 const FORMULA: f64 = 3.0;
+/// A word standing for the form of a value in the request (`hints`).
+const HINT: f64 = 0.6;
 /// For the operations on a pair of dates, when the request holds one.
 const PERIOD: f64 = 0.8;
 const PERIODS: &[&str] = &["date.diff", "date.business_days", "date.age", "fin.day_count", "fin.year_fraction"];
@@ -486,13 +489,54 @@ fn build() -> Index {
     Index { entries, ids, idf, postings, average_length, position }
 }
 
+/// Whether a word begins like the pattern, in which `0` stands for a digit.
+fn shaped(word: &str, pattern: &str) -> bool {
+    word.len() >= pattern.len() && word.bytes().zip(pattern.bytes()).all(|(w, p)| if p == b'0' { w.is_ascii_digit() } else { w == p })
+}
+
+fn is_date(word: &str) -> bool {
+    const MONTHS: &str = "january february march april june july august september october november december";
+    shaped(word, "0000-00-00") || (word.len() > 3 && MONTHS.split(' ').any(|m| m == word))
+}
+
+/// What the values in a request are, as words: numbers are not matched, but
+/// their form says as much as a word does.
+fn hints(query: &str) -> Vec<&'static str> {
+    let mut out = Vec::new();
+    let mut parts = 0;
+    for word in query.split_whitespace() {
+        let w = word.trim_matches(|c: char| !c.is_ascii_alphanumeric() && c != '+' && c != '-');
+        let digits = w.bytes().all(|b| b.is_ascii_digit());
+        if is_date(w) {
+            out.push("date");
+            if w.as_bytes().get(10) == Some(&b't') {
+                out.push("timestamp");
+            }
+        } else if ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"].contains(&w) {
+            out.push("weekday");
+        } else if shaped(w, "+00:00") || shaped(w, "-00:00") || shaped(w, "utc+0") || shaped(w, "utc-0") {
+            out.push("offset");
+        } else if shaped(w, "0:00:00") || shaped(w, "00:00:00") {
+            out.push("duration");
+        } else if digits && w.len() == 10 && w.starts_with(['1', '2']) {
+            out.push("epoch");
+        }
+        // `2d 4h 30min`
+        let unit = w.trim_start_matches(|c: char| c.is_ascii_digit());
+        if unit.len() < w.len() && ["d", "h", "hr", "m", "min", "s", "sec"].contains(&unit) {
+            parts += 1;
+        }
+    }
+    if parts >= 2 {
+        out.push("duration");
+    }
+    out
+}
+
 /// Whether the request holds two dates, or speaks of the time between dates.
 fn two_dates(query: &str) -> bool {
-    const MONTHS: &str = "january february march april june july august september october november december";
     let words = || query.split(|c: char| !c.is_ascii_alphanumeric() && c != '-');
-    let iso = |w: &str| w.len() >= 10 && w.bytes().take(10).enumerate().all(|(i, b)| if i == 4 || i == 7 { b == b'-' } else { b.is_ascii_digit() });
-    let month = |w: &str| w.len() > 3 && MONTHS.split(' ').any(|m| m == w);
-    if words().filter(|w| iso(w) || month(w)).count() >= 2 {
+    if words().filter(|w| is_date(w)).count() >= 2 {
         return true;
     }
     words().skip_while(|w| *w != "between").any(|w| w == "dates")
@@ -536,6 +580,13 @@ pub fn search(query: &str, limit: usize) -> Vec<&'static OperationSpec> {
         let measured = units.iter().any(|u| u.after_number && u.name.iter().any(|x| stem(x) == *w));
         weight[i as usize] = index.idf[i as usize] * if measured { UNIT_AFTER_NUMBER } else { 1.0 };
         asked.push(i);
+    }
+    for hint in hints(&query) {
+        let Some(&i) = index.ids.get(&stem(hint)) else { continue };
+        if weight[i as usize] == 0.0 {
+            weight[i as usize] = index.idf[i as usize] * HINT;
+            asked.push(i);
+        }
     }
     let total: f64 = asked.iter().map(|&w| weight[w as usize]).sum();
     if total > 0.0 {
@@ -667,6 +718,21 @@ mod tests {
         assert_eq!(cut("points (1,2) and (4,6)").1, false);
         assert_eq!(normalise("15% of 1,250"), "15 percent  of 1250");
         assert_eq!(unit_tokens("5kg at 3.5 m/s2, ft-lbs"), ["5", "kg", "at", "3.5", "m/s2", "ft-lb"]);
+    }
+
+    #[test]
+    fn values_hint_at_what_they_are() {
+        for (q, want) in [
+            ("due 2026-05-10, a friday", vec!["date", "weekday"]),
+            ("2026-05-12t16:00:00-07:00 at +05:30?", vec!["date", "timestamp", "offset"]),
+            ("a time of 3:42:18.6", vec!["duration"]),
+            ("2d 4h 30min", vec!["duration"]),
+            ("exp 1893456000", vec!["epoch"]),
+            ("5 m of 2x4 at 20 deg, 12345", vec![]),
+            ("\u{e9}t\u{e9} \u{1f600} +0", vec![]),
+        ] {
+            assert_eq!(hints(q), want, "{q}");
+        }
     }
 
     #[test]
