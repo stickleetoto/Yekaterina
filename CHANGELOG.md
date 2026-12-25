@@ -7,6 +7,7 @@ Theme v2.18, Finance 2 (`docs/THEME_FINANCE2.md`). Release notes: `releases/v2.1
 
 **Changed**
 - `yk.find`: an operation named like another plus one word stands behind the plain one when nothing in the request points to the special case.
+- Solvers over an expression (`num.`, `ode.`, `optimize.`, `series.`) take less than half the time: a compiled expression reads variables by position. Results are bit-identical.
 
 **Verification**
 - `verify/themes/finance2.py`: 680 values, 185 errors and 8 laws, written without reading the implementation.

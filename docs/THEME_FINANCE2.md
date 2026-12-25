@@ -55,3 +55,22 @@ to 76.7 % top-1; the final wording was chosen by the older gates, not by this se
 One general rule came out of it: an operation named like another plus one word
 (`annuity_due_pv`, `annuity_pv`) stands behind the plain one when nothing in the request points
 to the special case. All 22 other gates hold.
+
+## Speed
+
+**Speed gate: not passed.** Two full runs against v2.15.0 (`bench/GATE_PROTOCOL_V215.md`), a
+code change between them; both are reported.
+
+| Run | Build | Median | Over +2 % |
+|---|---|---|---|
+| 1 | first v2.18.0 | -1.8 % | 1 of 45: `single.num_integrate_10k` +4.3 % |
+| 2 | variables read by position (`src/formula.rs`) | -3.5 % | 1 of 50: `batch.scalar_10` +3.5 % |
+
+The first was real and is fixed: solvers that evaluate an expression many times (`num.`, `ode.`,
+`optimize.`, `series.`) take less than half the time, with the same bits.
+
+For the second no cause was found in the code. Ten `math.add` take under 1 us of the 72 us
+round trip, the number of runtime threads makes no difference, and the case won 13 of 25 paired
+rounds; over six runs of three versions it read +1.2, +4.7, +2.7, -0.9, +0.1 and +3.5 %, and
+between copies of one program +3.3 to -2.2 %. The rule is not relaxed for that: the version stays
+on its branch until the gate passes or the rule is changed.

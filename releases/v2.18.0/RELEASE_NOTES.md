@@ -10,6 +10,9 @@ Theme **v2.18 Finance 2**: ten new operations, 1,623 in all.
 
 Rates are percent; bond rates are per period, as in `fin.bond_price`. Dates are `YYYY-MM-DD`.
 
+**Faster solvers:** integration, ODE, minimisation and series over an expression take less than half
+the time, with bit-identical results.
+
 Every new operation is checked against an independent reference (680 values, 185 error cases,
 8 laws). This version contains v2.16 (plain-English search) and v2.17 (installation, Linux and
 macOS); see their release notes.
