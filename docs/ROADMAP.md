@@ -43,13 +43,14 @@
 | v2.15.0 | 2026-12-26 | Performance: fix-layer routing |
 | v2.16.0 | 2026-12-26 | Discovery: plain-English requests; products at the edges of the range |
 | v2.17.0 | 2026-12-26 | Installation and platforms: `install`, `uninstall`, `doctor`; Linux and macOS |
+| v2.18.0 | 2026-12-26 | Finance 2: dated cash flows, day counts, bonds |
 
 ## Where it stands (2026-12-21, after v2.11.0)
 
 | Area | Measure | Now |
 |---|---|---|
-| Operations | registered | 1,613 (1,429 + 57 CAD + 127 v2) |
-| Correctness | visible operations value-checked (`value_coverage.py`) | 1,500 of 1,500 = 100 % after v2.17 (v2.0: 726 of 1,373) |
+| Operations | registered | 1,623 (1,429 + 57 CAD + 137 v2) |
+| Correctness | visible operations value-checked (`value_coverage.py`) | 1,510 of 1,510 = 100 % after v2.18 (v2.0: 726 of 1,373) |
 | Correctness | defects found and fixed by the theme references | 584 across v2.1 - v2.11 |
 | Discovery, general held-out | sentence / keyword top-1 | 73.9 % / 78.3 % (v1.5.0: 13.0 % / 65.2 %) |
 | Discovery, theme held-out sets | top-1 (v2.1 - v2.11) | math 74.0, numeric 47.7, stats 76.1, linalg 72.2, geometry 54.5, mechanics 72.7, electrical 81.8, thermofluids 68.2, waves/geodesy 77.3, data 77.3, finance 59.1 % |
@@ -72,7 +73,7 @@ Operations still without a value reference: `signal` 23 of 39, `udo` 7 of 7
 | v2.8 Thermofluids | unit-explicit ideal gas, phase change | v2.20 |
 | v2.9 Geodesy | Karney geodesics (antipode-robust), MGRS / UPS | v2.19 |
 | v2.10 Data | LCh colour, ISO week dates, Julian day numbers, time zones | colour items in v2.19, dates in v3.1 |
-| v2.11 Finance | XIRR / XNPV, day-count conventions, annuity due | v2.18 |
+| v2.11 Finance | XIRR / XNPV, day-count conventions, annuity due | v2.18 (done) |
 | v2.11 Finance | unit-conversion discovery at 59 % | v2.16 (done: 90.9 %; 68 % on the harder fresh set) |
 | v2.14 Expressions | expr / udo discovery from sentences at 58 % | v2.16 (done: 85.7 %; 64 % on the harder fresh set) |
 | v2.15 (`gaps_v215.py`) | `thermo.convection` and `thermo.thermal_stress` lose products whose partial product leaves the double range (31 recorded cases; scaled multiplication in `fixes_physics_v2.rs`) | v2.16 (done, for 39 operations) |
@@ -341,7 +342,6 @@ the weakest point), the later v2 themes moved by one, and v4 was planned.
 
 | Version | Theme | Size |
 |---|---|---|
-| v2.18 | Finance 2: XNPV, XIRR, day counts, bonds | M |
 | v2.19 | Geodesy 2 (Karney, MGRS, UPS) and colour 2 (LCh, CIELUV, CMC) | M |
 | v2.20 | Thermodynamics 2: ideal gas, phase change, moist air | S |
 | v2.21 | Hardening: fuzz, transport, dependency audit; closes v2 | L |

@@ -1,3 +1,16 @@
+# Yekaterina v2.18.0 (2026-12-26)
+
+Theme v2.18, Finance 2 (`docs/THEME_FINANCE2.md`). Release notes: `releases/v2.18.0/RELEASE_NOTES.md`. 1,623 operations; still 3 MCP tools, schema unchanged. Contains v2.16 and v2.17.
+
+**Added**
+- `fin.xnpv`, `fin.xirr`, `fin.day_count`, `fin.year_fraction`, `fin.annuity_due_pv`, `fin.annuity_due_fv`, `fin.accrued_interest`, `fin.bond_ytm`, `fin.bond_duration`, `fin.bond_convexity` (`src/fin_v2.rs`).
+
+**Changed**
+- `yk.find`: an operation named like another plus one word stands behind the plain one when nothing in the request points to the special case.
+
+**Verification**
+- `verify/themes/finance2.py`: 680 values, 185 errors and 8 laws, written without reading the implementation.
+
 # Yekaterina v2.17.0 (2026-12-26)
 
 Theme v2.17, Installation and platforms (`docs/THEME_INSTALL.md`). Release notes: `releases/v2.17.0/RELEASE_NOTES.md`. 1,613 operations (no new ones); still 3 MCP tools, schema unchanged. v2.16 (discovery) is held back: it did not pass the speed gate, and nothing of it is in this version.
