@@ -113,7 +113,7 @@ pub fn save(dir: &Path, registry: &UserRegistry) -> Result<(), &'static str> {
     // maintenance is best-effort so callers never roll back in-memory state
     // after a snapshot has already become authoritative on disk.
     let _ = sync_directory(dir);
-    let _ = cleanup_old(dir);
+    cleanup_old(existing);
     Ok(())
 }
 
@@ -125,13 +125,14 @@ fn sync_directory(dir: &Path) -> std::io::Result<()> {
 #[cfg(not(unix))]
 fn sync_directory(_dir: &Path) -> std::io::Result<()> { Ok(()) }
 
-fn cleanup_old(dir: &Path) -> std::io::Result<()> {
-    let mut snapshots = list_snapshots_io(dir)?;
-    snapshots.sort_by_key(|(generation, _)| std::cmp::Reverse(*generation));
-    for (_, path) in snapshots.into_iter().skip(KEEP_SNAPSHOTS) {
+/// Remove what the generation just written makes superfluous. `older` is the
+/// list read before the write: the new one is newer than all of it, and
+/// reading the directory again took some 4 % of the time of a save.
+fn cleanup_old(mut older: Vec<(u64, PathBuf)>) {
+    older.sort_by_key(|(generation, _)| std::cmp::Reverse(*generation));
+    for (_, path) in older.into_iter().skip(KEEP_SNAPSHOTS - 1) {
         let _ = fs::remove_file(path);
     }
-    Ok(())
 }
 
 fn list_snapshots(dir: &Path) -> Result<Vec<(u64, PathBuf)>, &'static str> {

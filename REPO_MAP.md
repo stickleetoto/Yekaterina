@@ -48,6 +48,9 @@ The live registry for v1.5. Re-exports the v1.4 aggregate and replaces only `arg
 - Holds the 57 CAD operation specs. `search` finds them by curated phrases (`CAD_HINTS`, word order kept) and then by `find_v2`; measured by `scripts/measure_cad_discovery.py`, see `docs/V15_CAD_3D.md`.
 - Gated by `scripts/static_audit_v15.py` and `scripts/verify_v15_signatures.py`.
 
+### `search_v1` — `src/search_v1.rs`
+- The search of the frozen v1.2 to v1.4 registries, answered from an index (v2.21.1). Same answers, held by a test.
+
 ### `find_v2` — `src/find_v2.rs`, `src/find_terms.tsv`
 Ranking of `yk.find` for plain-English requests: weighted fields, one line of search terms per visible operation, formulas and unit pairs read from the request. See `docs/THEME_DISCOVERY.md`.
 

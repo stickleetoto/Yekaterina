@@ -47,6 +47,7 @@
 | v2.19.0 | 2026-12-26 | Geodesy 2 and colour 2 |
 | v2.20.0 | 2026-12-26 | Thermodynamics 2: vapour pressure and moist air |
 | v2.21.0 | 2026-12-26 | Hardening |
+| v2.21.1 | 2026-12-26 | Hardening: a client may write all its requests first |
 
 ## Where it stands (2026-12-21, after v2.11.0)
 

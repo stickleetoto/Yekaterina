@@ -113,6 +113,8 @@ impl Env {
 /// this file checks both paths against each other.
 struct Program {
     code: Vec<Step>,
+    /// See [`operands`].
+    operands: usize,
 }
 
 enum Step {
@@ -139,55 +141,76 @@ fn compile(expr: &str, names: &[Box<str>]) -> Option<Program> {
     c.expr().ok()?;
     c.skip_ws();
     if c.pos != c.bytes.len() { return None; }
-    Some(Program { code: c.code })
+    Some(Program { operands: operands(&c.code), code: c.code })
+}
+
+/// The most operands that wait at the same time.
+fn operands(code: &[Step]) -> usize {
+    let (mut now, mut most) = (0usize, 0);
+    for step in code {
+        match step {
+            Step::Lit(_) | Step::Var(_) | Step::Unknown => now += 1,
+            Step::Neg => {}
+            _ => now = now.saturating_sub(1),
+        }
+        most = most.max(now);
+    }
+    most
 }
 
 /// Runs a compiled expression with [`eval`]'s arithmetic, checks and error order.
+///
+/// The newest operand is kept in `top`, the others wait in `stack`, whose
+/// length is settled before the first step.
 fn run(program: &Program, values: &[f64], stack: &mut Vec<f64>) -> Result<f64, &'static str> {
-    stack.clear();
+    if stack.len() <= program.operands {
+        stack.resize(program.operands + 1, 0.0);
+    }
+    let stack = stack.as_mut_slice();
+    let mut top = f64::NAN;
+    let mut waiting = 0;
     let mut overflowed = false;
     for step in &program.code {
         let v = match step {
-            Step::Lit(v) => {
-                if !v.is_finite() { overflowed = true; }
-                *v
-            }
-            Step::Var(at) => values[*at],
-            Step::Unknown => return Err("VAR"),
-            Step::Neg => -pop(stack),
-            Step::Rem => {
-                let rhs = pop(stack);
-                let lhs = pop(stack);
-                if rhs == 0.0 { return Err("DIV0"); }
-                lhs % rhs
-            }
-            op => {
-                let rhs = pop(stack);
-                let lhs = pop(stack);
-                let v = match op {
-                    Step::Add => lhs + rhs,
-                    Step::Sub => lhs - rhs,
-                    Step::Mul => lhs * rhs,
-                    Step::Div => {
-                        if rhs == 0.0 { return Err("DIV0"); }
-                        lhs / rhs
+            Step::Lit(_) | Step::Var(_) => {
+                stack[waiting] = top;
+                waiting += 1;
+                top = match step {
+                    Step::Var(at) => values[*at],
+                    Step::Lit(v) => {
+                        overflowed |= !v.is_finite();
+                        *v
                     }
-                    _ => lhs.powf(rhs),
+                    _ => f64::NAN,
                 };
-                if !v.is_finite() { overflowed = true; }
-                v
+                continue;
             }
+            Step::Unknown => return Err("VAR"),
+            Step::Neg => {
+                top = -top;
+                continue;
+            }
+            Step::Add => stack[waiting - 1] + top,
+            Step::Sub => stack[waiting - 1] - top,
+            Step::Mul => stack[waiting - 1] * top,
+            Step::Div => {
+                if top == 0.0 { return Err("DIV0"); }
+                stack[waiting - 1] / top
+            }
+            Step::Rem => {
+                if top == 0.0 { return Err("DIV0"); }
+                waiting -= 1;
+                top = stack[waiting] % top;
+                continue;
+            }
+            Step::Pow => stack[waiting - 1].powf(top),
         };
-        stack.push(v);
+        overflowed |= !v.is_finite();
+        waiting -= 1;
+        top = v;
     }
-    let v = pop(stack);
-    if overflowed || !v.is_finite() { return Err("NONFINITE"); }
-    Ok(v)
-}
-
-fn pop(stack: &mut Vec<f64>) -> f64 {
-    // A compiled program always has its operands on the stack.
-    stack.pop().unwrap_or(f64::NAN)
+    if overflowed || !top.is_finite() { return Err("NONFINITE"); }
+    Ok(top)
 }
 
 /// [`Parser`]'s grammar and limits, emitting steps instead of evaluating.
