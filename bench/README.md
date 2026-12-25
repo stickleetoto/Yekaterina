@@ -19,6 +19,8 @@ This harness replaces that gap with a versioned, deterministic, in-repo suite.
 | `workloads.py` | Frozen workload payloads. Same id means the same bytes forever. |
 | `bench_client.py` | Thin subclass of the frozen `golden/mcp_client.py`, adding argv passthrough (`--workers`) and process metrics. The golden client is a correctness-gate artifact and is never modified. |
 | `run_bench.py` | Driver: environment capture, cold start, workload timing, fingerprinting, reporting, baseline comparison. |
+| `paired_ab.py` | Interleaved paired A/B of two binaries; one verdict from the median of the case ratios. |
+| `ab_gate.py` | Paired A/B gate per case: ratio, pass/fail against `--threshold` (default 2 %), failing and missing cases, raw samples to JSON and CSV, `stateful.udo_formula_define` included; nonzero exit on failure. |
 
 ## Running
 

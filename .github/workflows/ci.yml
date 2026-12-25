@@ -88,6 +88,12 @@ jobs:
       # schema, deterministic responses, and bounded error envelopes.
       - run: python bench/run_bench.py --exe ./target/release/yekaterina --out ./bench_results/ci --runs 2 --cold-reps 3 --label "ci"
 
+      # Figures measured last (speed, release date) are placeholders on a release
+      # branch; none may reach main.
+      - name: No release placeholder on main
+        if: github.ref == 'refs/heads/main' || github.base_ref == 'main'
+        run: python scripts/check_release_ready.py
+
       - name: Upload verification artifacts
         if: always()
         uses: actions/upload-artifact@v4

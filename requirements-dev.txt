@@ -1,0 +1,9 @@
+# Python packages for the audits, references and benchmarks (not runtime
+# dependencies). Same lower bounds as .github/workflows/ci.yml, plus psutil for
+# bench/ab_gate.py (CPU pinning) and bench/stress.py.
+tiktoken>=0.7
+scipy>=1.11
+numpy>=1.26
+mpmath>=1.3
+statsmodels>=0.14
+psutil>=5.9

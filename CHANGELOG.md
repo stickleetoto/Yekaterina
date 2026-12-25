@@ -1,3 +1,20 @@
+# Yekaterina v2.15.0 (2026-12-26)
+
+Theme v2.15, Performance: fix-layer routing (`docs/THEME_PERF_ROUTING.md`). Release notes: `releases/v2.15.0/RELEASE_NOTES.md`. 1,613 operations (no new ones); still 3 MCP tools, schema unchanged.
+
+**Changed**
+- `src/engine_v15.rs`: one family match calls only the modules that own an opcode's family, in the previous priority order, instead of passing every request through every fix layer and theme module (about 400 string compares for `math.add` before). Hidden aliases skip work no layer can claim.
+- Results byte-identical to v2.14.0 on 194,208 requests (`scripts/identity_ab.py`: golden, full audit, every theme case, error probes, hidden aliases, `yk.spec`, udo); a test keeps the unrouted chain and requires every operation to answer identically.
+
+**Fixed**
+- A request line that is not UTF-8 gets a JSON-RPC parse error and the server keeps reading; before, it stopped the server with exit code 0 and later requests went unanswered (`src/main.rs`).
+
+**Verification**
+- `verify/themes/gaps_v215.py`: an independent reference for the ten operations that had no value check; value coverage is now 1,500 / 1,500. It found `thermo.convection` and `thermo.thermal_stress` losing products at extreme magnitudes (KNOWN_ISSUES; not fixed here, results are unchanged).
+- `scripts/check_release_ready.py` (CI, on `main`), `scripts/local_ci.py` and the release tools (`docs/DEV_SETUP.md`).
+
+**Speed** (`bench/ab_gate.py`, protocol `bench/GATE_PROTOCOL_V215.md`, fixed before measuring): against v2.5.0 the median of the 56 cases is 6.4 % faster and no decidable case is slower than the 2 % limit (`batch.scalar_10000_chunked` -11.8 %, the drift since v2.6 is gone); against v2.14.0 7.3 % faster. A first formal run the same day failed on one case (`bigarg.sum1000_x16` +4.0 %), which led to the request-line check without building the request in memory (`src/json_check.rs`).
+
 # Yekaterina v2.14.0 (2026-12-21)
 
 Theme v2.14, Expressions and stateful operations (`docs/THEME_EXPR_UDO.md`). Release notes: `releases/v2.14.0/RELEASE_NOTES.md`. 1,613 operations (no new ones); still 3 MCP tools, schema unchanged.
