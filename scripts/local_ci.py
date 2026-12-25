@@ -7,8 +7,11 @@ here too (a hand-kept copy of the list once missed one).
     python scripts/local_ci.py --list          # show the steps
     python scripts/local_ci.py --only themes   # steps whose command contains "themes"
 
-`pip install` steps are skipped (see requirements-dev.txt). Every server the
-steps start uses a temporary YEKATERINA_HOME, never the default store. The
+Steps up to the release build run in order; the checks after it run side by side
+(--jobs, default 6), except the benchmark, which runs last and alone.
+
+`pip install` steps are skipped (see requirements-dev.txt). Each step gets its
+own temporary YEKATERINA_HOME, never the default store. The
 output of each step is kept in dist/local_ci/. Exits 1 if any step fails.
 """
 from __future__ import annotations
@@ -22,6 +25,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -49,6 +53,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="run the CI steps locally")
     ap.add_argument("--list", action="store_true", help="print the steps and exit")
     ap.add_argument("--only", help="run only steps containing this text")
+    ap.add_argument("--jobs", type=int, default=6, help="checks run side by side after the build (default 6)")
     args = ap.parse_args()
     steps = [s for s in ci_steps() if not args.only or args.only in s]
     if args.list:
@@ -61,8 +66,12 @@ def main() -> int:
     logs.mkdir(parents=True)
     failed = []
     with tempfile.TemporaryDirectory(prefix="yk_local_ci_", ignore_cleanup_errors=True) as home:
-        env = {**os.environ, "YEKATERINA_HOME": home, "PYTHONUTF8": "1"}
-        for i, step in enumerate(steps, 1):
+
+        def run(item: tuple[int, str]) -> None:
+            i, step = item
+            own = Path(home) / f"{i:02d}"
+            own.mkdir()
+            env = {**os.environ, "YEKATERINA_HOME": str(own), "PYTHONUTF8": "1"}
             start = time.monotonic()
             r = subprocess.run(command(step), cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
             text = r.stdout.decode("utf-8", "replace")
@@ -72,8 +81,23 @@ def main() -> int:
             print(f"{state} [{time.monotonic() - start:4.0f}s] {i:02d} {step}\n       {last}", flush=True)
             if r.returncode:
                 failed.append(f"{i:02d} {step}")
+
+        numbered = list(enumerate(steps, 1))
+        built = max((i for i, s in numbered if s.startswith("cargo")), default=0)
+        alone = [x for x in numbered if x[0] > built and "run_bench.py" in x[1]]
+        # check_golden_result reads what run_golden wrote
+        chained = [x for x in numbered if x[0] > built and "golden" in x[1]]
+        free = [x for x in numbered if x[0] > built and x not in alone and x not in chained]
+        for x in numbered[:built]:
+            run(x)
+        with ThreadPoolExecutor(max(1, args.jobs)) as pool:
+            jobs = [pool.submit(lambda: [run(x) for x in chained])] + [pool.submit(run, x) for x in free]
+            for job in jobs:
+                job.result()
+        for x in alone:
+            run(x)
     print(f"\n{len(steps) - len(failed)} of {len(steps)} steps passed")
-    for f in failed:
+    for f in sorted(failed):
         print("FAILED:", f)
     return 1 if failed else 0
 
