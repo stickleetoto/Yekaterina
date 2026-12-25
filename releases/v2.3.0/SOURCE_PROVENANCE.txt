@@ -1,0 +1,23 @@
+Yekaterina v2.3.0 stable promotion source
+
+Development repository: stickleetoto/Yekaterina
+Source commit: c28b7af376294b46445b2cbc43a687d4e012af7e
+Source branch: dev/v2
+Release PR: stickleetoto/Yekaterina#38
+Source CI run: 50536660906
+Source CI: completed / success
+Theme: v2.3 Statistics and probability
+Selftest: 30/30
+Transport check: one reply per request line
+Value-checked visible operations: 981 of 1417
+Theme reference files: math_* (6), numeric_* (6), stats_* (6)
+Golden regression: 527/527
+Frozen v1.2 Full Capability Audit: 1410/1410 --strict
+Aggregate operation count: 1530
+MCP tools: 3
+MCP schema footprint: 412 tokens / 1725 bytes
+Package version: 2.3.0
+MCP advertised version: 1.0.0
+License: Apache-2.0
+Paired A/B against v2.2.0: no per-call difference outside +/-2 %; cold start ratio 0.980
+GitHub Release publication: automated by the promote workflow

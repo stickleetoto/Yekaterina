@@ -1,0 +1,24 @@
+Yekaterina v2.15.0 stable promotion source
+
+Development repository: stickleetoto/Yekaterina
+Source commit: 4b386fe3641800b5227b430a6b4b5227f1d1f478
+Source branch: dev/v2 (also merged into main by PR #74)
+Release PR: stickleetoto/Yekaterina#73
+Source CI run: 51820097030
+Source CI: completed / success
+Theme: v2.15 Performance: fix-layer routing
+Selftest: 30/30
+Transport check: one reply per request line, including lines that are not UTF-8
+Value-checked visible operations: 1500 of 1500
+Golden regression: 527/527
+Frozen v1.2 Full Capability Audit: 1410/1410 --strict
+Source integrity record: verified in CI (static_audit_v15)
+Formal paired A/B vs v2.5.0: median -6.4%, no decidable case slower than 2% (second run; the first failed on one case, docs/THEME_PERF_ROUTING.md)
+Formal paired A/B vs v2.14.0: median -7.3%, no decidable case slower than 2%
+Aggregate operation count: 1613
+MCP tools: 3
+MCP schema footprint: 412 tokens / 1725 bytes
+Package version: 2.15.0
+MCP advertised version: 1.0.0
+License: Apache-2.0
+GitHub Release publication: automated by the promote workflow
