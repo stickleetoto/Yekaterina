@@ -38,6 +38,10 @@ The integer operations were also compared with Python's integers at the ends of 
   that rmcp's reader of any message makes. Everything else goes through rmcp's reader, and a test
   compares the two. rmcp's own stream transport is no longer used: from 3.9 on it drops a line of
   more than 16 MB without a reply.
+- v2.21.0 kept at most 64 messages read ahead, so it stopped reading when a client did not read: after
+  some 350 requests both waited for ever. v2.21.1 has no such bound, as v2.15.0 had none, and
+  `scripts/verify_transport.py` writes 20,000 requests before it reads. The release checks compared
+  answers, never what happens when nobody takes them.
 - `scripts/verify_transport.py` now also sends 100,000 nested lists, lines of 5 MB, bytes that are
   not UTF-8, control characters, JSON that is no request, 5,000 requests before reading a reply, and
   a last line without its newline. Each session must still answer the valid requests around them.
