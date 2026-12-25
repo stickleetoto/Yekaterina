@@ -1,8 +1,8 @@
 # Error codes
 
 A failed operation answers `{"e":"CODE"}`. One code, no text: it costs a few tokens and says what
-to change. `src` is searched for new codes and every operation is fuzzed against this table in CI
-(`scripts/fuzz_operations.py`), so a code that is not listed here fails the build.
+to change. Every operation is fuzzed against this table in CI (`scripts/fuzz_operations.py`): a
+reply with a code that is not listed here, or with one of the last two, fails the build.
 
 ## The request
 
