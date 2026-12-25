@@ -142,7 +142,20 @@ fn stem(word: &str) -> String {
 /// The content words of lower-case text, stemmed, in order. A digit after a
 /// letter starts a new word; numbers are dropped, `2d` and `3d` are kept.
 fn words(text: &str) -> Vec<String> {
-    let text = text.replace("'s", "");
+    /// Names whose digits tell them apart; `sha-256` and `base 64` are read as one.
+    const WHOLE: &str = "md5 sha1 sha256 sha384 sha512 sha3 sha3256 sha3512 blake2b fnv1a base16 base32 base58 base64 base64url";
+    let mut text = text.replace("'s", "");
+    if ["sha", "base", "md", "fnv", "blake"].iter().any(|n| text.contains(n)) {
+        for (written, name) in [
+            ("sha3-", "sha3"), ("sha3 256", "sha3256"), ("sha3 512", "sha3512"), ("sha-", "sha"), ("sha 1", "sha1"),
+            ("sha 256", "sha256"), ("sha 384", "sha384"), ("sha 512", "sha512"), ("md-5", "md5"), ("md 5", "md5"),
+            ("fnv-1a", "fnv1a"), ("base-32", "base32"), ("base-58", "base58"), ("base-64", "base64"),
+            ("base 32", "base32"), ("base 58", "base58"), ("base 64", "base64"), ("base64 url", "base64url"),
+            ("base64-url", "base64url"),
+        ] {
+            text = text.replace(written, name);
+        }
+    }
     let mut out = Vec::new();
     let mut word = String::new();
     let mut close = |word: &mut String| {
@@ -154,13 +167,18 @@ fn words(text: &str) -> Vec<String> {
             word.clear();
         }
     };
-    for c in text.chars() {
+    for (at, c) in text.char_indices() {
         if !c.is_ascii_alphanumeric() {
             close(&mut word);
             continue;
         }
         if c.is_ascii_digit() && word.ends_with(|p: char| p.is_ascii_alphabetic()) {
-            close(&mut word);
+            let rest = &text[at..];
+            let end = at + rest.find(|c: char| !c.is_ascii_alphanumeric()).unwrap_or(rest.len());
+            let whole = &text[at - word.len()..end];
+            if !WHOLE.split(' ').any(|w| w == whole || w == word) {
+                close(&mut word);
+            }
         }
         word.push(c);
     }
@@ -504,6 +522,9 @@ fn is_date(word: &str) -> bool {
 fn hints(query: &str) -> Vec<&'static str> {
     let mut out = Vec::new();
     let mut parts = 0;
+    // "SHA-3 with 256 bits": the length is part of the name
+    let sha3 = ["sha3", "sha-3", "sha 3", "keccak", "fips 202"].iter().any(|n| query.contains(n));
+    let sha = sha3 || query.contains("sha");
     for word in query.split_whitespace() {
         let w = word.trim_matches(|c: char| !c.is_ascii_alphanumeric() && c != '+' && c != '-');
         let digits = w.bytes().all(|b| b.is_ascii_digit());
@@ -518,6 +539,14 @@ fn hints(query: &str) -> Vec<&'static str> {
             out.push("offset");
         } else if shaped(w, "0:00:00") || shaped(w, "00:00:00") {
             out.push("duration");
+        } else if sha && (shaped(w, "256") || shaped(w, "384") || shaped(w, "512")) {
+            out.push(match (&w[..3], sha3) {
+                ("256", true) => "sha3256",
+                ("512", true) => "sha3512",
+                ("256", _) => "sha256",
+                ("384", _) => "sha384",
+                _ => "sha512",
+            });
         } else if digits && w.len() == 10 && w.starts_with(['1', '2']) {
             out.push("epoch");
         }
@@ -729,10 +758,21 @@ mod tests {
             ("2d 4h 30min", vec!["duration"]),
             ("exp 1893456000", vec!["epoch"]),
             ("5 m of 2x4 at 20 deg, 12345", vec![]),
+            ("sha-3 with 256 bits", vec!["sha3256"]),
+            ("512-bit sha2", vec!["sha512"]),
+            ("256 levels", vec![]),
             ("\u{e9}t\u{e9} \u{1f600} +0", vec![]),
         ] {
             assert_eq!(hints(q), want, "{q}");
         }
+    }
+
+    #[test]
+    fn digits_of_a_name_are_kept() {
+        assert_eq!(words("sha-256 of a base 64 text"), ["sha256", "base64", "text"]);
+        assert_eq!(words("sha3-512, md5sum, base64url"), ["sha3512", "md5", "sum", "base64url"]);
+        assert_eq!(words("base10 x2"), ["base", "x"]);
+        assert_eq!(first("sha3-256 of a string"), "hash.sha3_256");
     }
 
     #[test]
