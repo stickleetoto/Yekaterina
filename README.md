@@ -6,21 +6,21 @@ Yekaterina is a deterministic compute engine for LLM agents over MCP. It keeps t
 
 ## Stable release
 
-**Yekaterina v2.22.0** adds dates and durations: calendar arithmetic, ISO weeks, working days with holidays, ages, Easter, Julian days, Unix time and UTC offsets. With v2.16 `yk.find` understands plain English, with v2.17 `yekaterina install` sets up Claude Desktop, Claude Code and Codex, and since v2.21 a call takes 16 % less time than in v2.15.
+**Yekaterina v2.23.0** adds dates and durations (v2.22) and hashes and encodings: calendar arithmetic, working days, Unix time; SHA-2, SHA-3, BLAKE2b, HMAC, Base64, Base58 and percent encoding. `yk.find` understands plain English, `yekaterina install` sets up Claude Desktop, Claude Code and Codex.
 
-| Metric | v2.22.0 |
+| Metric | v2.23.0 |
 |---|---:|
-| Operations | **1,669** (1,429 + 57 CAD + 183 v2) |
+| Operations | **1,691** (1,429 + 57 CAD + 205 v2) |
 | MCP tools | **3** |
 | MCP schema footprint | **412 tokens / 1,725 bytes** |
-| Value-checked operations | **1,556 / 1,556** (gated per family; see `scripts/value_coverage.py`) |
+| Value-checked operations | **1,578 / 1,578** (gated per family; see `scripts/value_coverage.py`) |
 | Golden regression corpus | **527/527** |
 | Frozen v1.2 Full Capability Audit | **1,410/1,410** |
 | Discovery from a sentence, general held-out set (69 requests, v1.5 operations) | **73.9 %** top-1, **91.3 %** top-5 (v1.5.0: 13.0 %) |
 | Discovery, the 20 theme held-out sets since v2.1 (670 requests) | **81.6 %** top-1, **96.4 %** top-5 |
 | CAD discovery, held-out requests | **84.2 %** top-1, **100 %** top-5 |
 | Default workers | **1** |
-| Package version | **2.22.0** |
+| Package version | **2.23.0** |
 | MCP advertised version | **1.0.0** (compatibility-gated) |
 
 The three MCP tools remain:
@@ -46,7 +46,7 @@ Standards tables are transcribed from the standards and checked in CI against a 
 
 v1.5.1 adds word matching over all operations and 983 descriptive summaries, so `yk.find` finds general operations from ordinary sentences, with every earlier result in its place.
 
-See [v2.22.0 release notes](releases/v2.22.0/RELEASE_NOTES.md), [v2.21.1 release notes](releases/v2.21.1/RELEASE_NOTES.md), [v2.21.0 release notes](releases/v2.21.0/RELEASE_NOTES.md), [v2.20.0 release notes](releases/v2.20.0/RELEASE_NOTES.md), [v2.19.0 release notes](releases/v2.19.0/RELEASE_NOTES.md), [v2.18.0 release notes](releases/v2.18.0/RELEASE_NOTES.md), [v2.17.0 release notes](releases/v2.17.0/RELEASE_NOTES.md), [v2.16.0 release notes](releases/v2.16.0/RELEASE_NOTES.md), [v2.15.0 release notes](releases/v2.15.0/RELEASE_NOTES.md), [v2.14.0 release notes](releases/v2.14.0/RELEASE_NOTES.md), [v2.13.0 release notes](releases/v2.13.0/RELEASE_NOTES.md), [v2.12.0 release notes](releases/v2.12.0/RELEASE_NOTES.md), [v2.11.0 release notes](releases/v2.11.0/RELEASE_NOTES.md), [v2.10.0 release notes](releases/v2.10.0/RELEASE_NOTES.md), [v2.9.0 release notes](releases/v2.9.0/RELEASE_NOTES.md), [v2.8.0 release notes](releases/v2.8.0/RELEASE_NOTES.md), [v2.7.0 release notes](releases/v2.7.0/RELEASE_NOTES.md), [v2.6.0 release notes](releases/v2.6.0/RELEASE_NOTES.md), [v2.5.0 release notes](releases/v2.5.0/RELEASE_NOTES.md), [v2.4.1 release notes](releases/v2.4.1/RELEASE_NOTES.md), [v2.4.0 release notes](releases/v2.4.0/RELEASE_NOTES.md), [v2.3.0 release notes](releases/v2.3.0/RELEASE_NOTES.md), [v2.2.0 release notes](releases/v2.2.0/RELEASE_NOTES.md), [v2.1.1 release notes](releases/v2.1.1/RELEASE_NOTES.md), [v2.1.0 release notes](releases/v2.1.0/RELEASE_NOTES.md), [v2.0.0 release notes](releases/v2.0.0/RELEASE_NOTES.md), [v1.5.1 release notes](releases/v1.5.1/RELEASE_NOTES.md) and [v1.5.0 release notes](releases/v1.5.0/RELEASE_NOTES.md).
+See [v2.23.0 release notes](releases/v2.23.0/RELEASE_NOTES.md), [v2.22.0 release notes](releases/v2.22.0/RELEASE_NOTES.md), [v2.21.1 release notes](releases/v2.21.1/RELEASE_NOTES.md), [v2.21.0 release notes](releases/v2.21.0/RELEASE_NOTES.md), [v2.20.0 release notes](releases/v2.20.0/RELEASE_NOTES.md), [v2.19.0 release notes](releases/v2.19.0/RELEASE_NOTES.md), [v2.18.0 release notes](releases/v2.18.0/RELEASE_NOTES.md), [v2.17.0 release notes](releases/v2.17.0/RELEASE_NOTES.md), [v2.16.0 release notes](releases/v2.16.0/RELEASE_NOTES.md), [v2.15.0 release notes](releases/v2.15.0/RELEASE_NOTES.md), [v2.14.0 release notes](releases/v2.14.0/RELEASE_NOTES.md), [v2.13.0 release notes](releases/v2.13.0/RELEASE_NOTES.md), [v2.12.0 release notes](releases/v2.12.0/RELEASE_NOTES.md), [v2.11.0 release notes](releases/v2.11.0/RELEASE_NOTES.md), [v2.10.0 release notes](releases/v2.10.0/RELEASE_NOTES.md), [v2.9.0 release notes](releases/v2.9.0/RELEASE_NOTES.md), [v2.8.0 release notes](releases/v2.8.0/RELEASE_NOTES.md), [v2.7.0 release notes](releases/v2.7.0/RELEASE_NOTES.md), [v2.6.0 release notes](releases/v2.6.0/RELEASE_NOTES.md), [v2.5.0 release notes](releases/v2.5.0/RELEASE_NOTES.md), [v2.4.1 release notes](releases/v2.4.1/RELEASE_NOTES.md), [v2.4.0 release notes](releases/v2.4.0/RELEASE_NOTES.md), [v2.3.0 release notes](releases/v2.3.0/RELEASE_NOTES.md), [v2.2.0 release notes](releases/v2.2.0/RELEASE_NOTES.md), [v2.1.1 release notes](releases/v2.1.1/RELEASE_NOTES.md), [v2.1.0 release notes](releases/v2.1.0/RELEASE_NOTES.md), [v2.0.0 release notes](releases/v2.0.0/RELEASE_NOTES.md), [v1.5.1 release notes](releases/v1.5.1/RELEASE_NOTES.md) and [v1.5.0 release notes](releases/v1.5.0/RELEASE_NOTES.md).
 
 ## Development
 

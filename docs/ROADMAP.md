@@ -47,14 +47,16 @@
 | v2.19.0 | 2026-12-26 | Geodesy 2 and colour 2 |
 | v2.20.0 | 2026-12-26 | Thermodynamics 2: vapour pressure and moist air |
 | v2.21.0 | 2026-12-26 | Hardening |
+| v2.21.1 | 2026-12-26 | Hardening: a client may write all its requests first |
 | v2.22.0 | 2026-12-26 | Dates and durations |
+| v2.23.0 | 2026-12-26 | Hashes and encodings |
 
 ## Where it stands (2026-12-21, after v2.11.0)
 
 | Area | Measure | Now |
 |---|---|---|
-| Operations | registered | 1,669 (1,429 + 57 CAD + 183 v2) |
-| Correctness | visible operations value-checked (`value_coverage.py`) | 1,556 of 1,556 = 100 % after v2.22 (v2.0: 726 of 1,373) |
+| Operations | registered | 1,691 (1,429 + 57 CAD + 205 v2) |
+| Correctness | visible operations value-checked (`value_coverage.py`) | 1,578 of 1,578 = 100 % after v2.23 (v2.0: 726 of 1,373) |
 | Correctness | defects found and fixed by the theme references | 584 across v2.1 - v2.11 |
 | Discovery, general held-out | sentence / keyword top-1 | 73.9 % / 78.3 % (v1.5.0: 13.0 % / 65.2 %) |
 | Discovery, theme held-out sets | top-1 (v2.1 - v2.11) | math 74.0, numeric 47.7, stats 76.1, linalg 72.2, geometry 54.5, mechanics 72.7, electrical 81.8, thermofluids 68.2, waves/geodesy 77.3, data 77.3, finance 59.1 % |
@@ -348,7 +350,6 @@ The same day dates moved forward from v3.1 to v2.22: they do not need the v3.0 e
 | Version | Theme | Size |
 |---|---|---|
 | v3.0 | One engine: one registry, one dispatcher, byte-identical results | L |
-| v3.2 | Hashes and encodings | M |
 | v3.3 | Strings and text | M |
 | v3.4 | Identifiers and versions | S |
 | v3.5 | Tables and aggregation | L |
