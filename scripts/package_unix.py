@@ -24,7 +24,7 @@ LICENCE = re.compile(r"^(LICENSE|LICENCE|COPYING|NOTICE|UNLICENSE)", re.I)
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--exe", required=True, type=Path)
-    ap.add_argument("--platform", required=True, choices=["linux-x64", "macos-arm64", "macos-x64"])
+    ap.add_argument("--platform", required=True, choices=["linux-x64", "macos-arm64"])
     ap.add_argument("--stable", required=True, type=Path)
     ap.add_argument("--out", required=True, type=Path)
     args = ap.parse_args()
