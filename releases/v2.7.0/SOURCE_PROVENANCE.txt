@@ -1,0 +1,23 @@
+Yekaterina v2.7.0 stable promotion source
+
+Development repository: stickleetoto/Yekaterina
+Source commit: a594460849d77a6630ea160f583be4b2cf93fe05
+Source branch: dev/v2
+Release PR: stickleetoto/Yekaterina#48
+Source CI run: 50545681575
+Source CI: completed / success
+Theme: v2.7 Electrical
+Selftest: 30/30
+Transport check: one reply per request line
+Value-checked visible operations: 1157 of 1450
+Golden regression: 527/527
+Frozen v1.2 Full Capability Audit: 1410/1410 --strict
+Source integrity record: verified in CI (static_audit_v15)
+Paired A/B vs v2.6.0: no difference outside +/-2%; cold start ratio 0.967
+Aggregate operation count: 1563
+MCP tools: 3
+MCP schema footprint: 412 tokens / 1725 bytes
+Package version: 2.7.0
+MCP advertised version: 1.0.0
+License: Apache-2.0
+GitHub Release publication: automated by the promote workflow

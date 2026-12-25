@@ -23,3 +23,6 @@ published advisory (RUSTSEC-2026-0650).
 Use "Report a vulnerability" on the Security tab of the repository if it is offered. Otherwise open
 an issue that says you have a security report, without the details, and a private way to send them
 will be arranged. Ordinary wrong results are ordinary issues.
+
+A report should say: the version, the operating system, the request that shows the problem, and what
+happened instead of what you expected.

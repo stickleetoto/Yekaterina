@@ -1,0 +1,22 @@
+Yekaterina v2.1.0 stable promotion source
+
+Development repository: stickleetoto/Yekaterina
+Source commit: 6bef6ea8e39215c21558186fa657bbb7d7ca6e62
+Source branch: dev/v2
+Release PR: stickleetoto/Yekaterina#32
+Source CI run: 50524895180
+Source CI: completed / success
+Theme: v2.1 Math
+Selftest: 24/24
+Value-checked visible operations: 812 of 1389
+Theme reference files: math_core, math_number_theory, math_exact, math_additions, math_fixes
+Golden regression: 527/527
+Frozen v1.2 Full Capability Audit: 1410/1410 --strict
+Aggregate operation count: 1502
+MCP tools: 3
+MCP schema footprint: 412 tokens / 1725 bytes
+Package version: 2.1.0
+MCP advertised version: 1.0.0
+License: Apache-2.0
+Paired A/B against v2.0.0 source 304f98a: no per-call difference outside +/-2 %; cold start ratio 0.999
+GitHub Release publication: automated by the promote workflow

@@ -2,9 +2,7 @@
 
 ## Status
 
-This document defines the release-facing compatibility target for the Yekaterina v1.4 free line.
-
-The contract becomes final when v1.4.0 is promoted. Until that release, changes on the finalization branch may tighten wording or fix contradictions, but should not broaden the public surface without explicit review.
+This document defines the stable compatibility contract for the Yekaterina v1.4 free line.
 
 ## Product role
 
@@ -61,26 +59,13 @@ The v1.4 free line preserves these release expectations:
 
 ## Verification requirements
 
-A v1.4.0 release candidate is not promotable unless the exact candidate source passes the v1.4 release gate, including:
-
-- v1.4 static audit;
-- final aggregate operation manifest validation;
-- locked Rust tests;
-- locked clippy;
-- locked release build;
-- MCP showcase demo;
-- v1.3 transformer runtime verification;
-- v1.4 math and semantic-discovery real-process verification;
-- retained v1.2 operation/statistics/multiplicity verification;
-- Golden regression corpus;
-- frozen v1.2 Full Capability Audit in strict mode;
-- benchmark invariants.
+The exact v1.4.0 source is promotable only after the full release gate passes, including static audit, manifest validation, locked Rust test/clippy/build, MCP demo, v1.3/v1.4 runtime verifiers, retained v1.2 reference verifiers, Golden regression, frozen Full Capability Audit, and benchmark invariants.
 
 The release package must then pass its packaged-binary smoke test before publication.
 
 ## Maintenance policy
 
-After v1.4.0 is released, the v1.4 free line is maintenance-oriented.
+After v1.4.0, the v1.4 free line is maintenance-oriented.
 
 Appropriate v1.4.x changes include:
 
@@ -94,6 +79,6 @@ New features belong to the v1.5+ line rather than being backported into v1.4.x b
 
 ## Boundary to v1.5+
 
-The final v1.4 release commit/tag is the v1.4.x maintenance boundary.
+The final v1.4 release source is the v1.4.x maintenance boundary.
 
 Updated 2026-12-10: v1.5+ is developed in the open, on public `dev/*` branches of this repository, under the Apache License 2.0. The earlier plan for a private commercial v1.5+ line was dropped. The operation-compatibility and MCP-surface rules above continue to apply to v1.5+.

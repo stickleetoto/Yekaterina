@@ -1,0 +1,22 @@
+Yekaterina v2.1.1 stable promotion source
+
+Development repository: stickleetoto/Yekaterina
+Source commit: 7fb0a7323752a417258be59570c2303841568519
+Source branch: dev/v2
+Release PR: stickleetoto/Yekaterina#33
+Source CI run: 50526405242
+Source CI: completed / success
+Theme: v2.1.1 Math (number theory, fractions, radix)
+Selftest: 24/24
+Value-checked visible operations: 822 of 1399
+Theme reference files: math_core, math_number_theory, math_exact, math_additions, math_fixes, math_v211
+Golden regression: 527/527
+Frozen v1.2 Full Capability Audit: 1410/1410 --strict
+Aggregate operation count: 1512
+MCP tools: 3
+MCP schema footprint: 412 tokens / 1725 bytes
+Package version: 2.1.1
+MCP advertised version: 1.0.0
+License: Apache-2.0
+Paired A/B against v2.1.0 source 6bef6ea: no per-call difference outside +/-2 %; cold start ratio 0.975
+GitHub Release publication: automated by the promote workflow
