@@ -1,8 +1,8 @@
 {
  "version": "2.14",
  "note": "Held-out requests for theme v2.14 Expressions and stateful operations (expr, udo), written 2026-12-21 before any discovery measurement or tuning for the theme. Never use it to tune yk.find. Measured once for v2.14.0: top-1 64.3%, top-5 64.3% (phrases 100%, sentences 58.3%): weak for sentences, a target of the v2.16 tuning set (separate from this one).",
- "floor_top1": 0.642,
- "floor_top5": 0.642,
+ "floor_top1": 0.85,
+ "floor_top5": 1.0,
  "queries": [
   [
    "evaluate the expression 3*(2+5)^2",

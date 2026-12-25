@@ -115,13 +115,13 @@ Not asserted (the contract does not say; observed behaviour):
   (JSON-RPC -32700 "numbers must fit in f64"), not by an engine error code; a
   JSON integer above 2^53 is rounded to the nearest double.
 
-Defects (KNOWN_DEFECTS at the end, kept out of CASES / ERRORS; 31 entries, one
-cause): thermo.convection and thermo.thermal_stress evaluate (a * b) * c, and
+Defects until v2.15 (FIXED at the end, 31 entries, one cause; fixed in v2.16 and
+asserted like every other case): thermo.convection and thermo.thermal_stress evaluate (a * b) * c, and
 the partial product a * b leaves the double range for extreme arguments whose
 exact product is an ordinary double: NONFINITE instead of the value (also for
 delta_t = 0, where the result is exactly 0), or a silent 0.0 / a value that has
 lost up to 1e-5 of relative accuracy when a * b underflows. The same arguments
-in another order answer correctly. Ordinary engineering magnitudes are not
+in another order answer correctly. Ordinary engineering magnitudes were not
 affected (it needs |a * b| > 1.8e308 or < 2.2e-308).
 """
 from __future__ import annotations
@@ -688,9 +688,11 @@ _err_code = {(op, repr(a)): code for op, a, code in _ALL_ERRORS}
 assert len(_err_code) == len(_ALL_ERRORS) and not set(_expected) & set(_err_code)
 _wrong = {(op, repr(a)) for op, a, _ in _ENGINE_WRONG}
 assert _wrong <= set(_expected) | set(_err_code)
-CASES = [c for c in _ALL_CASES if (c[0], repr(c[1])) not in _wrong]
-ERRORS = [e for e in _ALL_ERRORS if (e[0], repr(e[1])) not in _wrong]
-KNOWN_DEFECTS = [(op, a, eng,
+# Fixed in v2.16 (src/product_v2.rs): every case is asserted again, and the 31 are kept
+# as a record of what the engine answered until v2.15.
+CASES, ERRORS = _ALL_CASES, _ALL_ERRORS
+KNOWN_DEFECTS = []
+FIXED = [(op, a, eng,
                   _expected[(op, repr(a))] if (op, repr(a)) in _expected else ("err", _err_code[(op, repr(a))]),
                   _note(op, a, eng))
                  for op, a, eng in _ENGINE_WRONG]

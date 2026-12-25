@@ -24,7 +24,7 @@ pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> 
         "alg.mod_pow" => mod_pow(args),
         "alg.square_pyramidal" => square_pyramidal(args),
         "disc.triangular" | "disc.tetrahedral" | "disc.pentagonal" | "disc.hexagonal" | "disc.sum_squares"
-        | "disc.sum_cubes" => figurate(op, args),
+        | "disc.sum_cubes" | "disc.sum_n" => figurate(op, args),
         _ if op.starts_with("dec.") => decimal(op, args),
         _ => return None,
     };
@@ -212,7 +212,7 @@ fn figurate(op: &str, args: &[Value]) -> Result<Value, &'static str> {
     let n = BigUint::from(args[0].as_u64().ok_or("TYPE")?);
     let one = || BigUint::from(1u8);
     let x: BigUint = match op {
-        "disc.triangular" => &n * (&n + one()) / 2u8,
+        "disc.triangular" | "disc.sum_n" => &n * (&n + one()) / 2u8,
         "disc.tetrahedral" => &n * (&n + one()) * (&n + 2u8) / 6u8,
         "disc.pentagonal" => {
             if n == BigUint::from(0u8) { BigUint::from(0u8) } else { &n * (&n * 3u8 - one()) / 2u8 }

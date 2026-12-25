@@ -1,8 +1,8 @@
 {
  "version": "2.5",
  "note": "Held-out requests for theme v2.5 CAD geometry (geo, curve, predicate and the operations v2.5 adds), written 2026-12-20 before any discovery measurement or tuning for the theme. Never use it to tune yk.find. Measured once for v2.5.0: top-1 54.5%, top-5 68.2% (sentences 50.0%).",
- "floor_top1": 0.545,
- "floor_top5": 0.681,
+ "floor_top1": 0.72,
+ "floor_top5": 1.0,
  "queries": [
   [
    "is the point inside the polygon or on its edge",

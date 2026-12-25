@@ -1,4 +1,5 @@
 #[path = "../src/deep_linalg.rs"] mod deep_linalg;
+#[path = "../src/dist_large_v2.rs"] mod dist_large_v2;
 #[path = "../src/special_functions.rs"] mod special_functions;
 #[path = "../src/inference.rs"] mod inference;
 #[path = "../src/multiplicity.rs"] mod multiplicity;

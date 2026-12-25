@@ -1,0 +1,58 @@
+name: platforms
+
+# The engine and the installer on each system a binary is published for. The
+# complete gate set is ci.yml (Linux); this runs what can differ by platform:
+# the theme references (the system's math library), the installer's paths and
+# file handling, the transport and the user-defined operation store.
+
+on:
+  push:
+    branches: [main, dev/v2]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, target: x86_64-pc-windows-msvc }
+          - { os: macos-latest, target: aarch64-apple-darwin }
+          # The oldest supported system, so the program needs only its glibc (2.35).
+          # Not musl: its atan2 and pow miss three references in the last digits.
+          - { os: ubuntu-22.04, target: x86_64-unknown-linux-gnu }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      # Without rust-toolchain.toml: its rustfmt and clippy are not needed here, and
+      # installing them on demand can fail on a runner that has its own cargo-fmt.
+      RUSTUP_TOOLCHAIN: '1.98.0'
+      EXE: target/${{ matrix.target }}/release/yekaterina${{ startsWith(matrix.os, 'windows') && '.exe' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.98.0
+        with:
+          targets: ${{ matrix.target }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install 'scipy>=1.11' 'numpy>=1.26' 'mpmath>=1.3' 'statsmodels>=0.14'
+      - run: cargo build --locked --release --target ${{ matrix.target }}
+      - name: Self-test
+        run: '"$PWD/$EXE" --version && "$PWD/$EXE" selftest'
+      - name: Installer
+        run: python scripts/verify_install.py "$EXE"
+      - name: Transport
+        if: always()
+        run: python scripts/verify_transport.py "$(python -c 'import os,sys;print(os.path.abspath(sys.argv[1]))' "$EXE")"
+      - name: User-defined operations
+        if: always()
+        run: python scripts/verify_udo_state_v214.py "$(python -c 'import os,sys;print(os.path.abspath(sys.argv[1]))' "$EXE")" --skip-limits
+      - name: Theme references
+        if: always()
+        run: python scripts/verify_themes.py "$(python -c 'import os,sys;print(os.path.abspath(sys.argv[1]))' "$EXE")"

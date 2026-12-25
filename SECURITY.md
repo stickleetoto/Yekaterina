@@ -1,25 +1,28 @@
-# Security Policy
+# Security
 
-## Supported version
+## What the program can do
 
-| Version | Security fixes |
-|---|---|
-| 1.0.x | Yes |
+Yekaterina computes. It reads requests on standard input, answers on standard output, opens no
+network connection and starts no other program. It writes to disk in one place, its store of
+user-defined operations (`YEKATERINA_HOME`, or the per-user data folder). `yekaterina install`
+additionally changes the MCP configuration file of the host it is asked to set up, after copying it.
+CI checks these limits in the source (`scripts/static_audit_v15.py`).
 
-## Reporting a vulnerability
+A request is untrusted input. It must never end the server, block it for long, or produce a result
+that is not a number without saying so. Every operation is tested against damaged input
+(`scripts/fuzz_operations.py`), as are malformed lines (`scripts/verify_transport.py`), and the
+dependencies are pinned and checked against the RustSec database every week.
 
-Please do **not** publish exploit details in a normal public issue. Use GitHub's private vulnerability reporting / Security Advisory feature for this repository when available.
+## Supported versions
 
-Include:
+The latest release. Fixes go into the next one. Versions before v2.21.0 contain a serde_json with a
+published advisory (RUSTSEC-2026-0650).
 
-- affected Yekaterina version,
-- operating system,
-- reproduction steps,
-- expected vs observed behavior,
-- whether arbitrary code execution, filesystem access, network access, persistence, or denial of service is involved.
+## Reporting
 
-## Security boundary
+Use "Report a vulnerability" on the Security tab of the repository if it is offered. Otherwise open
+an issue that says you have a security report, without the details, and a private way to send them
+will be arranged. Ordinary wrong results are ordinary issues.
 
-Yekaterina v1 is designed as a local stdio MCP compute engine. Compute operations do not intentionally expose arbitrary shell execution, arbitrary network access, or arbitrary filesystem access. Resource limits exist for batches, pipelines, expression evaluation, user operations, and numerical workloads.
-
-No software security statement is an absolute guarantee. Security claims apply to the documented release and tested threat boundary.
+A report should say: the version, the operating system, the request that shows the problem, and what
+happened instead of what you expected.

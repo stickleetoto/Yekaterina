@@ -1,0 +1,8 @@
+# Branch targets start on a 32-byte boundary, so the speed of a short loop does
+# not depend on what else is linked into the program. Without it, adding the
+# installer (no change to the engine) made `optimize.*` on formulas 7 to 9 %
+# slower: docs/THEME_INSTALL.md, "Speed". Alignment changes no result.
+# Cargo reads this file from the directory it is started in: build from the
+# repository root, not with --manifest-path from elsewhere.
+[target.'cfg(target_arch = "x86_64")']
+rustflags = ["-C", "llvm-args=-align-all-nofallthru-blocks=5"]

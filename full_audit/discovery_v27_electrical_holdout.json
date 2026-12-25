@@ -1,8 +1,8 @@
 {
  "version": "2.7",
  "note": "Held-out requests for theme v2.7 Electrical (elec, eng electrical and the operations v2.7 adds), written 2026-12-20 before any discovery measurement or tuning for the theme. Never use it to tune yk.find. Measured once for v2.7.0: top-1 81.8%, top-5 86.4% (sentences 85.0%). 2026-12-21 (v2.13): this set's gate caught a regression - the new elec.ampacity outranked elec.mm2_to_awg for 'which awg is a 2.5 mm2 cable' - so that one request has been seen; the fix renamed the new operation's parameter size_mm2 to conductor_area (the term of IS 3961). Nothing else was changed against this set.",
- "floor_top1": 0.818,
- "floor_top5": 0.863,
+ "floor_top1": 1.0,
+ "floor_top5": 1.0,
  "queries": [
   [
    "impedance of a resistor inductor and capacitor in series at 50 hz",

@@ -14,7 +14,7 @@
 //! `full_audit/signatures_v15.json` by `scripts/gen_signatures_v15.py`;
 //! `scripts/static_audit_v15.py` checks that the two agree.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::sync::OnceLock;
 
 use crate::registry_v14 as legacy;
@@ -28,7 +28,7 @@ pub const V15_SIGNATURE_COUNT: usize = 320;
 
 pub const V14_BUILTIN_COUNT: usize = 1429;
 pub const V15_CAD_COUNT: usize = 57;
-pub const V2_COUNT: usize = 127;
+pub const V2_COUNT: usize = 160;
 pub const BUILTIN_COUNT: usize = V14_BUILTIN_COUNT + V15_CAD_COUNT + V2_COUNT;
 
 /// v1.5 2D CAD geometry, implemented in `src/cad_v15.rs`. Points are `[x, y]`,
@@ -485,6 +485,76 @@ pub const V2_OPERATIONS: &[OperationSpec] = &[
         "nearest standard gear module (ISO 54 series I and II) and whether a module is standard"),
     op("elec.ampacity", &["cable_current_rating", "ampacity"], &["conductor_area", "arrangement", "ambient_c", "protection", "circuits"], "object",
         "current rating in amperes of a copper PVC cable by cross-section and installation, with ambient and grouping factors (IS 3961)"),
+    // Theme v2.18 Finance 2 (docs/THEME_FINANCE2.md).
+    op("fin.day_count", &["days_between_convention", "bond_day_count"], &["start", "end", "convention"], "integer",
+        "days between two dates YYYY-MM-DD under a day count convention: 30/360, 30/360 US, 30E/360, ACT/360, ACT/365F or ACT/ACT (ISDA)"),
+    op("fin.year_fraction", &["yearfrac", "day_count_fraction"], &["start", "end", "convention"], "number",
+        "fraction of a year between two dates YYYY-MM-DD under a day count convention: 30/360, 30/360 US, 30E/360, ACT/360, ACT/365F or ACT/ACT (ISDA)"),
+    op("fin.xnpv", &["dated_npv", "npv_dates"], &["rate_percent", "flows", "dates"], "number",
+        "net present value of cash flows on irregular dates YYYY-MM-DD, discounted from the first date by (1+r)^(days/365), like spreadsheet XNPV"),
+    op("fin.xirr", &["dated_irr", "irr_dates"], &["flows", "dates"], "number",
+        "annual internal rate of return in percent of cash flows on irregular dates YYYY-MM-DD, like spreadsheet XIRR; of several roots the one nearest 10 percent"),
+    op("fin.annuity_due_pv", &["annuity_due_present_value"], &["payment", "rate_percent", "periods"], "number",
+        "present value of an annuity due: equal payments at the start of each period, such as rent or a lease paid in advance"),
+    op("fin.annuity_due_fv", &["annuity_due_future_value"], &["payment", "rate_percent", "periods"], "number",
+        "future value of an annuity due: equal payments at the start of each period"),
+    op("fin.accrued_interest", &["bond_accrued_interest"], &["face", "coupon_rate_percent", "last_coupon_date", "settlement_date", "convention"], "number",
+        "accrued interest of a bond since its last coupon date up to settlement, from the annual coupon rate and a day count convention"),
+    op("fin.bond_ytm", &["yield_to_maturity", "bond_yield"], &["price", "face", "coupon_rate_percent", "periods"], "number",
+        "yield to maturity in percent per period that a coupon bond gives at what it costs now"),
+    op("fin.bond_duration", &["macaulay_duration", "modified_duration"], &["face", "coupon_rate_percent", "market_rate_percent", "periods"], "object",
+        "Macaulay and modified duration in periods of a coupon bond: its sensitivity to rates"),
+    op("fin.bond_convexity", &["convexity"], &["face", "coupon_rate_percent", "market_rate_percent", "periods"], "number",
+        "convexity of a coupon bond in periods squared: the second-order price change with yield"),
+    // Theme v2.19 Geodesy 2 (docs/THEME_GEODESY2.md).
+    op("geod.geodesic_inverse", &["karney_inverse", "shortest_path_ellipsoid"], &["lat1", "lon1", "lat2", "lon2"], "object",
+        "shortest geodesic on the WGS84 ellipsoid between any two points, nearly antipodal ones too: distance in metres and azimuths in degrees"),
+    op("geod.geodesic_direct", &["karney_direct", "geodesic_endpoint"], &["lat", "lon", "azimuth", "distance"], "object",
+        "end point and azimuth of a WGS84 geodesic of any length from a start point, azimuth in degrees and distance in metres"),
+    op("geod.ups_forward", &["latlon_to_ups", "polar_stereographic"], &["lat", "lon"], "object",
+        "convert polar latitude and longitude to Universal Polar Stereographic (UPS) easting and northing with scale and convergence"),
+    op("geod.ups_inverse", &["ups_to_latlon", "polar_stereographic_inverse"], &["hemisphere", "easting", "northing"], "object",
+        "convert Universal Polar Stereographic (UPS) easting and northing to latitude and longitude in degrees"),
+    op("geod.mgrs_encode", &["latlon_to_mgrs", "to_mgrs"], &["lat", "lon", "digits?"], "string",
+        "MGRS military grid reference of a WGS84 latitude and longitude, with 0 to 5 digits per coordinate"),
+    op("geod.mgrs_decode", &["mgrs_to_latlon", "from_mgrs"], &["reference"], "object",
+        "latitude and longitude of the centre of an MGRS military grid square, with its UTM or UPS corner and size"),
+    // Theme v2.19 Colour 2 (docs/THEME_GEODESY2.md).
+    op("color.lab_to_lch", &["cielab_to_lch", "lab_to_cylindrical"], &["lab"], "number[]",
+        "lightness, chroma and hue angle (CIE LCh) of a CIE L*a*b* colour"),
+    op("color.lch_to_lab", &["lch_to_cielab"], &["lch"], "number[]",
+        "CIE L*a*b* colour of a lightness, chroma and hue angle (LCh)"),
+    op("color.rgb_to_xyz", &["srgb_to_xyz", "rgb_to_ciexyz"], &["rgb"], "number[]",
+        "CIE XYZ tristimulus values (D65, white Y = 1) of an sRGB colour with channels 0-255"),
+    op("color.xyz_to_rgb", &["xyz_to_srgb", "ciexyz_to_rgb"], &["xyz"], "number[]",
+        "sRGB colour with channels 0-255 of CIE XYZ tristimulus values (D65, white Y = 1); out-of-gamut colours are refused"),
+    op("color.xyz_to_luv", &["xyz_to_cieluv", "cieluv"], &["xyz", "white?"], "number[]",
+        "CIE L*u*v* (CIELUV) colour of XYZ tristimulus values, for a white point (default D65)"),
+    op("color.luv_to_xyz", &["cieluv_to_xyz"], &["luv", "white?"], "number[]",
+        "XYZ tristimulus values of a CIE L*u*v* (CIELUV) colour, for a white point (default D65)"),
+    op("color.delta_e_cmc", &["cmc_color_difference", "delta_e_cmc_lc"], &["lab_standard", "lab_sample", "l?", "c?"], "number",
+        "CMC l:c colour difference of a sample from a standard in CIE L*a*b*, for textiles (default 2:1)"),
+    // Theme v2.20 Thermodynamics 2 (docs/THEME_THERMO2.md).
+    op("thermo.ideal_gas_mass", &["gas_mass"], &["pressure_pa", "volume_m3", "temp_k", "molar_mass_g"], "number",
+        "mass in kg of an ideal gas from pressure in Pa, volume in m3, temperature in K and molar mass in g/mol"),
+    op("thermo.clausius_clapeyron", &["vapor_pressure_change"], &["p1", "t1_k", "t2_k", "latent_heat_molar"], "number",
+        "vapour pressure at a second temperature from one known point and the molar latent heat in J/mol (Clausius-Clapeyron)"),
+    op("thermo.antoine_pressure", &["antoine_equation", "antoine_vapor_pressure"], &["a", "b", "c", "temperature"], "number",
+        "vapour pressure from Antoine coefficients (log10 form) at a temperature, in the units of the coefficients"),
+    op("thermo.antoine_temperature", &["antoine_boiling_point"], &["a", "b", "c", "pressure"], "number",
+        "boiling temperature at a pressure from Antoine coefficients (log10 form), in the units of the coefficients"),
+    op("thermo.saturation_vapor_pressure", &["magnus_formula", "saturated_vapor_pressure"], &["temp_c", "over?"], "number",
+        "saturation vapour pressure of water in Pa over liquid water or ice at a temperature in degrees Celsius (Magnus formula, WMO)"),
+    op("thermo.dew_point", &["dewpoint", "dew_point_magnus"], &["temp_c", "relative_humidity"], "number",
+        "dew point in degrees Celsius from air temperature and relative humidity in percent"),
+    op("thermo.relative_humidity", &["rh_from_dew_point"], &["temp_c", "dew_point_c"], "number",
+        "relative humidity in percent from air temperature and dew point in degrees Celsius"),
+    op("thermo.humidity_ratio", &["mixing_ratio", "absolute_humidity_ratio"], &["temp_c", "relative_humidity", "pressure_pa?"], "number",
+        "humidity ratio of moist air in kg water per kg dry air from temperature in degrees Celsius, relative humidity and pressure (psychrometrics)"),
+    op("thermo.moist_air_density", &["humid_air_density", "air_density"], &["temp_c", "relative_humidity", "pressure_pa?"], "number",
+        "density of humid air in kg/m3 from temperature in degrees Celsius, relative humidity and pressure"),
+    op("thermo.wet_bulb", &["wet_bulb_temperature"], &["temp_c", "relative_humidity", "pressure_pa?"], "number",
+        "wet-bulb temperature in degrees Celsius from air temperature, relative humidity and pressure (psychrometer equation)"),
 ];
 
 const fn op(
@@ -613,6 +683,11 @@ const CAD_HINTS: &[(&str, &str)] = &[
     ("mass properties", "geo.mesh_properties"),
     ("volume of mesh", "geo.mesh_properties"),
     ("volume of stl", "geo.mesh_properties"),
+    // v2.16: requests the CAD word matcher used to settle
+    ("interference fit", "cad.fit"),
+    ("angle to dms", "unit.deg_to_dms"),
+    ("line segments intersect", "geo.segment_intersection"),
+    ("two circles intersect", "geo.circle_circle_intersection"),
 ];
 
 fn tokens(text: &str) -> Vec<String> {
@@ -621,226 +696,6 @@ fn tokens(text: &str) -> Vec<String> {
         .filter(|t| !t.is_empty())
         .map(str::to_owned)
         .collect()
-}
-
-/// Words that carry no meaning for choosing a CAD operation.
-const CAD_STOP: &[&str] = &[
-    "a", "an", "the", "of", "to", "for", "from", "on", "in", "at", "by", "with", "and", "or", "is",
-    "are", "do", "does", "these", "this", "that", "where", "what", "how", "which", "whether", "find",
-    "calculate", "compute", "get", "given", "value", "each", "other", "it", "its", "into", "onto",
-    "as", "be", "check", "convert", "some", "all", "my", "i", "me", "we", "need", "needed",
-    "defined", "express", "formed", "using", "via", "about", "around",
-];
-
-/// CAD synonyms folded onto the word the summaries and phrases use.
-const CAD_SYNONYMS: &[(&str, &str)] = &[
-    ("cross", "intersection"), ("crossing", "intersection"), ("intersect", "intersection"),
-    ("intersecting", "intersection"), ("hit", "intersection"), ("cut", "intersection"),
-    ("meet", "intersection"), ("overlap", "intersection"), ("millimetre", "mm"),
-    ("millimeter", "mm"), ("fractional", "fraction"), ("rotation", "rotate"),
-    ("reflection", "mirror"), ("reflect", "mirror"), ("enlarge", "scale"), ("inset", "offset"),
-    ("bevel", "chamfer"), ("circumscribed", "circle"), ("circumcircle", "circle"),
-    ("projection", "project"), ("perpendicular", "project"), ("stackup", "stack"),
-    ("endpoint", "end"), ("vertice", "point"), ("vertex", "vertex"), ("developed", "flat"),
-    ("tangency", "tangent"), ("microns", "micrometre"), ("micron", "micrometre"),
-    ("ibeam", "i"), ("beam", "i"), ("pipe", "tube"), ("hollow", "tube"), ("bar", "round"),
-    ("stl", "mesh"), ("perimeter", "length"), ("gap", "distance"), ("shift", "translate"),
-    ("move", "translate"), ("hull", "convex"), ("clockwise", "rotate"), ("counterclockwise", "rotate"),
-    ("far", "distance"), ("size", "diameter"), ("middle", "mid"), ("centre", "center"),
-];
-
-/// Lower-case word with a plural ending removed and a synonym folded in.
-fn cad_word(raw: &str) -> Option<String> {
-    static STOP: OnceLock<HashSet<&'static str>> = OnceLock::new();
-    static SYNONYMS: OnceLock<HashMap<&'static str, &'static str>> = OnceLock::new();
-    let stop = STOP.get_or_init(|| CAD_STOP.iter().copied().collect());
-    let synonyms = SYNONYMS.get_or_init(|| CAD_SYNONYMS.iter().copied().collect());
-    let mut w = raw.to_ascii_lowercase();
-    if w.is_empty() || stop.contains(w.as_str()) {
-        return None;
-    }
-    if w.bytes().any(|b| b.is_ascii_digit()) && w != "2d" && w != "3d" {
-        return None;
-    }
-    // Plural endings, removed in place.
-    let n = w.len();
-    if n > 4 && w.ends_with("ies") {
-        w.truncate(n - 3);
-        w.push('y');
-    } else if n > 4 && (w.ends_with("ches") || w.ends_with("shes") || w.ends_with("xes")) {
-        w.truncate(n - 2);
-    } else if n > 3 && w.ends_with('s') && !w.ends_with("ss") && !w.ends_with("us") {
-        w.truncate(n - 1);
-    }
-    match synonyms.get(w.as_str()) {
-        Some(to) => Some((*to).to_owned()),
-        None => Some(w),
-    }
-}
-
-fn cad_words(text: &str) -> Vec<String> {
-    let mut out: Vec<String> = text.split(|c: char| !c.is_ascii_alphanumeric()).filter_map(cad_word).collect();
-    out.sort();
-    out.dedup();
-    out
-}
-
-/// The words that describe one operation: its opcode, aliases, argument
-/// names, summary and, for CAD operations, the curated phrases.
-fn operation_words(spec: &OperationSpec) -> Vec<String> {
-    cad_words(&operation_text(spec))
-}
-
-fn operation_text(spec: &OperationSpec) -> String {
-    let mut text = format!("{} {} {} {}", spec.opcode, spec.aliases.join(" "), spec.args.join(" "), spec.summary);
-    for (phrase, opcode) in CAD_HINTS {
-        if *opcode == spec.opcode {
-            text.push(' ');
-            text.push_str(phrase);
-        }
-    }
-    text
-}
-
-/// CAD operations alone, weighted over the CAD layer only: the week-4 matcher,
-/// kept so CAD discovery is exactly as measured in v1.5.0.
-fn cad_word_matches(query: &str) -> Vec<&'static OperationSpec> {
-    let q = cad_words(query);
-    if q.is_empty() {
-        return Vec::new();
-    }
-    static DOCS: OnceLock<Vec<Vec<String>>> = OnceLock::new();
-    let docs = DOCS.get_or_init(|| V15_CAD_OPERATIONS.iter().map(operation_words).collect());
-    let n = docs.len() as f64;
-    let weight = |w: &String| {
-        let df = docs.iter().filter(|d| d.binary_search(w).is_ok()).count() as f64;
-        (n / (1.0 + df)).ln() + 1.0
-    };
-    let weights: Vec<f64> = q.iter().map(weight).collect();
-    let total: f64 = weights.iter().sum();
-    let lower = query.to_ascii_lowercase();
-    let split = lower.find(" to ").map(|at| (cad_words(&lower[..at]), cad_words(&lower[at + 4..])));
-    let direction = |opcode: &str| -> f64 {
-        let (Some((before, after)), Some(at)) = (&split, opcode.find("_to_")) else { return 0.0 };
-        let (ob, oa) = (cad_words(&opcode[..at]), cad_words(&opcode[at + 4..]));
-        let meets = |a: &[String], b: &[String]| a.iter().any(|w| b.contains(w));
-        if meets(before, &ob) && meets(after, &oa) { 0.25 } else { 0.0 }
-    };
-    let name_hits = |opcode: &str| -> usize {
-        opcode.split(|c: char| !c.is_ascii_alphanumeric()).filter_map(cad_word).filter(|w| q.contains(w)).count()
-    };
-    let mut scored: Vec<(f64, usize, usize)> = docs
-        .iter()
-        .enumerate()
-        .filter_map(|(i, doc)| {
-            let hit: f64 = q.iter().zip(&weights).filter(|(w, _)| doc.binary_search(w).is_ok()).map(|(_, x)| x).sum();
-            let op = V15_CAD_OPERATIONS[i].opcode;
-            (hit / total >= 0.5).then(|| (hit / total + direction(op), name_hits(op), i))
-        })
-        .collect();
-    scored.sort_by(|a, b| b.0.total_cmp(&a.0).then(b.1.cmp(&a.1)).then(a.2.cmp(&b.2)));
-    scored.into_iter().map(|(_, _, i)| &V15_CAD_OPERATIONS[i]).collect()
-}
-
-/// Words for the general matcher: as `cad_words`, but a letter followed by a
-/// digit starts a new word, so `midpoint2d` gives `midpoint` and `2d`, and
-/// `checksum8` gives `checksum`.
-fn general_words(text: &str) -> Vec<String> {
-    let mut spaced = String::with_capacity(text.len() + 8);
-    let mut prev = ' ';
-    for c in text.chars() {
-        if prev.is_ascii_alphabetic() && c.is_ascii_digit() {
-            spaced.push(' ');
-        }
-        spaced.push(c);
-        prev = c;
-    }
-    cad_words(&spaced)
-}
-
-/// Word index over every operation `yk.find` may show (hidden duplicates
-/// excluded), with the number of operations using each word. Built once.
-/// The words before and after `_to_` in a converter's opcode.
-type ConverterWords = (Vec<String>, Vec<String>);
-
-struct WordIndex {
-    entries: Vec<(&'static OperationSpec, Vec<String>)>,
-    /// Per entry: the words of the opcode itself, and for an `x_to_y`
-    /// converter the words before and after `_to_`.
-    names: Vec<(Vec<String>, Option<ConverterWords>)>,
-    df: HashMap<String, usize>,
-}
-
-fn word_index() -> &'static WordIndex {
-    static INDEX: OnceLock<WordIndex> = OnceLock::new();
-    INDEX.get_or_init(|| {
-        let mut entries = Vec::new();
-        let mut names = Vec::new();
-        let mut df: HashMap<String, usize> = HashMap::new();
-        for spec in OPERATIONS.iter() {
-            if hidden_canonical(spec.opcode).is_some() {
-                continue;
-            }
-            let words = general_words(&operation_text(spec));
-            for w in &words {
-                *df.entry(w.clone()).or_default() += 1;
-            }
-            let converter = spec
-                .opcode
-                .find("_to_")
-                .map(|at| (general_words(&spec.opcode[..at]), general_words(&spec.opcode[at + 4..])));
-            names.push((general_words(spec.opcode), converter));
-            entries.push((spec, words));
-        }
-        WordIndex { entries, names, df }
-    })
-}
-
-/// Operations ranked by the share of the query's words they contain, each
-/// word weighted by how few operations use it. At least half the weighted
-/// query must be covered. Ties go to the operation whose own name repeats
-/// more query words, then to the CAD layer, then to registry order; "x to y"
-/// prefers a converter named `x_to_y` and demotes one named `y_to_x`.
-fn word_matches(query: &str) -> Vec<(&'static OperationSpec, f64)> {
-    let q = general_words(query);
-    if q.is_empty() {
-        return Vec::new();
-    }
-    let index = word_index();
-    let n = index.entries.len() as f64;
-    let weights: Vec<f64> = q
-        .iter()
-        .map(|w| (n / (1.0 + *index.df.get(w).unwrap_or(&0) as f64)).ln() + 1.0)
-        .collect();
-    let total: f64 = weights.iter().sum();
-    let lower = query.to_ascii_lowercase();
-    let split = lower.find(" to ").map(|at| (general_words(&lower[..at]), general_words(&lower[at + 4..])));
-    let direction = |i: usize| -> f64 {
-        let (Some((before, after)), Some((ob, oa))) = (&split, &index.names[i].1) else { return 0.0 };
-        let meets = |a: &[String], b: &[String]| a.iter().any(|w| b.contains(w));
-        if meets(before, ob) && meets(after, oa) {
-            0.25
-        } else if meets(before, oa) && meets(after, ob) {
-            -0.25
-        } else {
-            0.0
-        }
-    };
-    let name_hits = |i: usize| -> usize { index.names[i].0.iter().filter(|w| q.contains(w)).count() };
-    let mut scored: Vec<(f64, usize, bool, usize)> = index
-        .entries
-        .iter()
-        .enumerate()
-        .filter_map(|(i, (spec, doc))| {
-            let hit: f64 = q.iter().zip(&weights).filter(|(w, _)| doc.binary_search(w).is_ok()).map(|(_, x)| x).sum();
-            let checked = cad_spec(spec.opcode).is_some();
-            (hit / total >= 0.5).then(|| (hit / total + direction(i), name_hits(i), checked, i))
-        })
-        .collect();
-    // Remaining ties go to the v1.5 CAD operations, whose results are checked
-    // against the standards, then to registry order.
-    scored.sort_by(|a, b| b.0.total_cmp(&a.0).then(b.1.cmp(&a.1)).then(b.2.cmp(&a.2)).then(a.3.cmp(&b.3)));
-    scored.into_iter().map(|(score, _, _, i)| (index.entries[i].0, score)).collect()
 }
 
 /// `CAD_HINTS` with each phrase split into words once.
@@ -915,6 +770,10 @@ pub fn cost_code(opcode: &str) -> &'static str {
         "data.crc" | "data.internet_checksum" | "data.luhn_valid" | "data.luhn_digit" | "net.cidr_split" | "net.cidr_merge" => "n",
         "signal.iir_filter" | "signal.freq_response" | "signal.fir_design" | "signal.window_kaiser" | "control.bode" => "n",
         "control.second_order_metrics" => "h",
+        "fin.xnpv" | "fin.bond_duration" | "fin.bond_convexity" => "n",
+        "fin.xirr" | "fin.bond_ytm" => "h",
+        "geod.geodesic_inverse" | "geod.geodesic_direct" => "h",
+        "thermo.wet_bulb" => "h",
         _ if cad_spec(opcode).is_some() || v2_spec(opcode).is_some() => "1",
         _ => legacy::cost_code(opcode),
     }
@@ -2489,8 +2348,8 @@ fn push_unique(out: &mut Vec<&'static OperationSpec>, spec: &'static OperationSp
 
 /// `yk.find` ranking: exact names first, then curated CAD phrases, then the
 /// v1.4 results in their original order (argument names laid over them;
-/// ranking never sees the new names), then CAD operations whose opcode, alias
-/// or summary contains the query.
+/// ranking never sees the new names), then `find_v2` for plain English, then
+/// added operations whose opcode, alias or summary contains the query.
 ///
 /// A hidden duplicate is replaced by its canonical operation in place, unless
 /// the query is the hidden operation's full opcode. A generic alias owned by a
@@ -2540,15 +2399,10 @@ fn ranked(query: &str, limit: usize) -> Vec<&'static OperationSpec> {
 
     for spec in legacy::search(q, limit) { push_unique(&mut out, overlay(spec), limit); }
 
-    // Then word overlap, for phrasings neither a phrase nor the whole-query
-    // search covers, after the general search so it never displaces a general
-    // match: first among CAD operations (weighted over the CAD layer, exactly
-    // as measured in v1.5.0), then among all operations. Letting a better
-    // general match go ahead of a partial CAD match fixed queries such as
-    // "midpoint of two 2d points" but cost one CAD held-out request, so CAD
-    // keeps its place (docs/V15_DISCOVERY_MEASUREMENT.md).
-    for spec in cad_word_matches(q) { push_unique(&mut out, spec, limit); }
-    for (spec, _) in word_matches(q) { push_unique(&mut out, spec, limit); }
+    // Then the ranking for plain English (v2.16), which replaced the v1.5 word
+    // matchers: after the whole-query search, so an exact name, alias or
+    // summary text still comes first.
+    for spec in crate::find_v2::search(q, limit) { push_unique(&mut out, spec, limit); }
 
     let lower = q.to_ascii_lowercase();
     for spec in added_operations() {
@@ -2623,11 +2477,6 @@ mod tests {
         ] {
             assert_eq!(search(query, 5).first().map(|s| s.opcode), Some(expected), "{query:?}");
         }
-        // Hidden duplicates never come back through word matching.
-        let index = word_index();
-        assert!(index.entries.iter().all(|(spec, _)| hidden_canonical(spec.opcode).is_none()));
-        assert_eq!(index.entries.len(), OPERATIONS.iter().count() - V15_HIDDEN.len());
-        assert_eq!(general_words("geo.midpoint2d checksum8"), vec!["2d", "checksum", "geo", "midpoint"]);
     }
 
     #[test]
@@ -2667,8 +2516,8 @@ mod tests {
         assert_eq!(legacy::OPERATIONS.len(), V14_BUILTIN_COUNT);
         assert_eq!(V15_CAD_OPERATIONS.len(), V15_CAD_COUNT);
         assert_eq!(V2_OPERATIONS.len(), V2_COUNT);
-        assert_eq!(OPERATIONS.len(), 1613);
-        assert_eq!(OPERATIONS.iter().count(), 1613);
+        assert_eq!(OPERATIONS.len(), 1646);
+        assert_eq!(OPERATIONS.iter().count(), 1646);
         let left: Vec<&str> = OPERATIONS
             .iter()
             .filter(|spec| spec.args == UNNAMED_ARGS)
