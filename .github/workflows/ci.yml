@@ -42,6 +42,7 @@ jobs:
       - run: ./target/release/yekaterina --version
       - run: ./target/release/yekaterina selftest
       - run: python scripts/verify_transport.py ./target/release/yekaterina
+      - run: python scripts/verify_install.py ./target/release/yekaterina
       - run: python tools/demo.py ./target/release/yekaterina
       - run: python scripts/verify_v13_transformer_runtime.py ./target/release/yekaterina
       # v1.4 gate: additive common math plus natural-language yk.find ranking.
