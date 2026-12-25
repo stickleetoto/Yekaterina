@@ -28,7 +28,7 @@ pub const V15_SIGNATURE_COUNT: usize = 320;
 
 pub const V14_BUILTIN_COUNT: usize = 1429;
 pub const V15_CAD_COUNT: usize = 57;
-pub const V2_COUNT: usize = 183;
+pub const V2_COUNT: usize = 205;
 pub const BUILTIN_COUNT: usize = V14_BUILTIN_COUNT + V15_CAD_COUNT + V2_COUNT;
 
 /// v1.5 2D CAD geometry, implemented in `src/cad_v15.rs`. Points are `[x, y]`,
@@ -602,6 +602,51 @@ pub const V2_OPERATIONS: &[OperationSpec] = &[
         "seconds in a duration written as 1 h 30 min, 01:30:00 or PT1H30M"),
     op("date.duration_format", &["format_duration", "seconds_to_hms"], &["seconds", "style?"], "string",
         "write seconds as days, hours, minutes and seconds, as a clock (h:mm:ss) or as ISO 8601"),
+    // Theme v2.23 Hashes and encodings (docs/THEME_HASHES.md).
+    op("hash.md5", &["md5"], &["data", "form?"], "string",
+        "MD5 digest of text or bytes in hexadecimal (broken: for checksums only)"),
+    op("hash.sha1", &["sha1"], &["data", "form?"], "string",
+        "SHA-1 digest of text or bytes in hexadecimal (broken: for checksums only)"),
+    op("hash.sha256", &["sha256"], &["data", "form?"], "string",
+        "SHA-256 digest of text or bytes in hexadecimal"),
+    op("hash.sha384", &["sha384"], &["data", "form?"], "string",
+        "SHA-384 digest of text or bytes in hexadecimal"),
+    op("hash.sha512", &["sha512"], &["data", "form?"], "string",
+        "SHA-512 digest of text or bytes in hexadecimal"),
+    op("hash.sha3_256", &["sha3_256"], &["data", "form?"], "string",
+        "SHA3-256 digest (Keccak, FIPS 202) of text or bytes in hexadecimal"),
+    op("hash.sha3_512", &["sha3_512"], &["data", "form?"], "string",
+        "SHA3-512 digest (Keccak, FIPS 202) of text or bytes in hexadecimal"),
+    op("hash.blake2b", &["blake2b"], &["data", "size?", "form?"], "string",
+        "BLAKE2b digest of 1 to 64 bytes in hexadecimal"),
+    op("hash.hmac", &["hmac"], &["key", "data", "algorithm?", "form?"], "string",
+        "HMAC message authentication code with a key (SHA-256 by default)"),
+    op("hash.fnv1a", &["fnv1a"], &["data", "bits?", "form?"], "string",
+        "FNV-1a hash of 32 or 64 bits, fast and not cryptographic"),
+    op("enc.base16_encode", &["hex_encode"], &["data", "form?"], "string",
+        "write text as hexadecimal bytes (base16)"),
+    op("enc.base16_decode", &["hex_decode"], &["text", "form?"], "string",
+        "read hexadecimal bytes (base16) back into text"),
+    op("enc.base32_encode", &["base32_encode"], &["data", "form?"], "string",
+        "Base32 encode text or bytes (RFC 4648)"),
+    op("enc.base32_decode", &["base32_decode"], &["text", "form?"], "string",
+        "Base32 decode to text or bytes"),
+    op("enc.base58_encode", &["base58_encode"], &["data", "form?"], "string",
+        "Base58 encode text or bytes (Bitcoin alphabet)"),
+    op("enc.base58_decode", &["base58_decode"], &["text", "form?"], "string",
+        "Base58 decode to text or bytes (Bitcoin alphabet)"),
+    op("enc.base64_encode", &["base64_encode"], &["data", "form?"], "string",
+        "Base64 encode text or bytes"),
+    op("enc.base64_decode", &["base64_decode"], &["text", "form?"], "string",
+        "Base64 decode to text or bytes"),
+    op("enc.base64url_encode", &["base64url_encode"], &["data", "form?"], "string",
+        "Base64url encode text or bytes, safe in URLs and file names, without padding"),
+    op("enc.base64url_decode", &["base64url_decode"], &["text", "form?"], "string",
+        "Base64url decode (URL-safe Base64, JWT parts) to text or bytes"),
+    op("enc.percent_encode", &["url_encode"], &["data", "form?"], "string",
+        "percent-encode text for a URL (RFC 3986)"),
+    op("enc.percent_decode", &["url_decode"], &["text", "form?"], "string",
+        "decode percent-encoded URL text"),
 ];
 
 const fn op(
@@ -822,6 +867,7 @@ pub fn cost_code(opcode: &str) -> &'static str {
         "geod.geodesic_inverse" | "geod.geodesic_direct" => "h",
         "thermo.wet_bulb" => "h",
         "date.business_days" | "date.add_business_days" => "n",
+        "hash.md5" | "hash.sha1" | "hash.sha256" | "hash.sha384" | "hash.sha512" | "hash.sha3_256" | "hash.sha3_512" | "hash.blake2b" | "hash.hmac" | "hash.fnv1a" | "enc.base16_encode" | "enc.base16_decode" | "enc.base32_encode" | "enc.base32_decode" | "enc.base58_encode" | "enc.base58_decode" | "enc.base64_encode" | "enc.base64_decode" | "enc.base64url_encode" | "enc.base64url_decode" | "enc.percent_encode" | "enc.percent_decode" => "n",
         _ if cad_spec(opcode).is_some() || v2_spec(opcode).is_some() => "1",
         _ => legacy::cost_code(opcode),
     }
@@ -2600,8 +2646,8 @@ mod tests {
         assert_eq!(legacy::OPERATIONS.len(), V14_BUILTIN_COUNT);
         assert_eq!(V15_CAD_OPERATIONS.len(), V15_CAD_COUNT);
         assert_eq!(V2_OPERATIONS.len(), V2_COUNT);
-        assert_eq!(OPERATIONS.len(), 1669);
-        assert_eq!(OPERATIONS.iter().count(), 1669);
+        assert_eq!(OPERATIONS.len(), 1691);
+        assert_eq!(OPERATIONS.iter().count(), 1691);
         let left: Vec<&str> = OPERATIONS
             .iter()
             .filter(|spec| spec.args == UNNAMED_ARGS)
