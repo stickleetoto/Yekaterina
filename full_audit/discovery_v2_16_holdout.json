@@ -1,6 +1,8 @@
 {
  "version": "2.16",
- "note": "Fresh held-out requests for theme v2.16 Discovery (numerics, units, geometry, finance, expressions and user operations, thermofluids; 25 each), written 2026-12-26 by an agent that saw only operation names and arguments, and committed before any v2.16 change to the search. The author of the search changes has not read it. Never use it to tune yk.find.",
+ "note": "Fresh held-out requests for theme v2.16 Discovery (numerics, units, geometry, finance, expressions and user operations, thermofluids; 25 each), written 2026-12-26 by an agent that saw only operation names and arguments, and committed before any v2.16 change to the search. The author of the search changes has not read it. Never use it to tune yk.find. Measured once, on 2026-12-26: top-1 74.7 %, top-5 92.0 % (v2.14.0: 4.0 % and 5.3 %).",
+ "floor_top1": 0.74,
+ "floor_top5": 0.92,
  "queries": [
   [
    "My sensor logged velocity at irregular timestamps; how do I get the running distance travelled at every sample?",

@@ -42,7 +42,9 @@ pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> 
         let mut full = args.to_vec();
         full.extend(extra.iter().map(|x| json!(x)));
         if let Some(result) = execute_canonical(canonical, &full) {
-            return Some(result);
+            // The canonical operation's sign guard has not seen these arguments:
+            // the dispatcher checked the alias's own name. Errors keep their order.
+            return Some(result.and_then(|value| crate::guards_v15::check(canonical, &full).map(|()| value)));
         }
     }
     if !fixed_family {
@@ -690,6 +692,13 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn an_alias_keeps_the_sign_guard_of_its_canonical_operation() {
+        let args = [json!(-2.0), json!(2.0), json!(2.0), json!(2.0)];
+        assert_eq!(crate::engine::execute("eng.reynolds", &args), Err("DOMAIN"));
+        assert_eq!(crate::engine::execute("fluid.reynolds", &args), Err("DOMAIN"));
     }
 
     fn run(op: &str, args: Value) -> Result<Value, &'static str> {

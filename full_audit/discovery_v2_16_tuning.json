@@ -1,6 +1,8 @@
 {
  "version": "2.16",
- "note": "TUNING requests for theme v2.16 Discovery (the same six themes, 35 each), written 2026-12-26 by a separate agent from operation names and arguments. The search may be tuned on these; scripts/check_discovery_sets.py keeps them apart from every held-out set. Five requests too close to a held-out one were removed.",
+ "note": "TUNING requests for theme v2.16 Discovery (the same six themes, 35 each), written 2026-12-26 by a separate agent from operation names and arguments. The search may be tuned on these; scripts/check_discovery_sets.py keeps them apart from every held-out set. Five requests too close to a held-out one were removed. v2.15: 21.5 % and 24.4 %; v2.16: 83.4 % and 98.5 %.",
+ "floor_top1": 0.83,
+ "floor_top5": 0.98,
  "queries": [
   [
    "find where x^3 - 2x - 5 crosses zero somewhere between 2 and 3, using a robust bracketing solver",
