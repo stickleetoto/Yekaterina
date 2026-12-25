@@ -110,6 +110,7 @@ pub mod registry_v14;
 #[path = "registry_v15.rs"]
 pub mod registry;
 pub mod safety;
+pub mod search_v1;
 pub mod scheduler;
 pub mod series;
 pub mod server;

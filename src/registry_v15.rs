@@ -2433,7 +2433,7 @@ fn ranked(query: &str, limit: usize) -> Vec<&'static OperationSpec> {
     }
 
 
-    for spec in legacy::search(q, limit) { push_unique(&mut out, overlay(spec), limit); }
+    for spec in crate::search_v1::search(q, limit) { push_unique(&mut out, overlay(spec), limit); }
 
     // Then the ranking for plain English (v2.16), which replaced the v1.5 word
     // matchers: after the whole-query search, so an exact name, alias or
