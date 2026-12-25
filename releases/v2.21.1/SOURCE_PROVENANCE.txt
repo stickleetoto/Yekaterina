@@ -1,0 +1,24 @@
+Yekaterina v2.21.1 stable promotion source
+
+Development repository: stickleetoto/Yekaterina
+Source commit: 4d5b208cd89406c4453702da033e724065460ab9
+Source branch: dev/v2 (also merged into main by PR #86)
+Release PR: stickleetoto/Yekaterina#85
+Source CI run: 51857107512
+Source CI: completed / success
+Theme: v2.21.1 Hardening, fix: the server keeps reading while the client does not read its replies
+Selftest: 30/30
+Transport check: one reply per request line; damaged lines; 20,000 requests written before the first read
+Property fuzz: 1640 operations, damaged input, no undocumented error, no null result
+Value-checked visible operations: 1533 of 1533
+Golden regression: 527/527
+Frozen v1.2 Full Capability Audit: 1410/1410 --strict
+Source integrity record: verified in CI (static_audit_v15)
+Formal paired A/B vs v2.21.0: median -2.2%, no decidable case slower than 2% (third measurement; two earlier builds did not pass, each was changed before it was measured again)
+Aggregate operation count: 1646
+MCP tools: 3
+MCP schema footprint: 412 tokens / 1725 bytes
+Package version: 2.21.1
+MCP advertised version: 1.0.0
+License: Apache-2.0
+GitHub Release publication: automated by the promote workflow
