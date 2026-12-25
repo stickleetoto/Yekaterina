@@ -81,6 +81,11 @@ def operations() -> list[str]:
     return sorted(op for op in ops if not op.startswith(STATEFUL))
 
 
+# As in verify_themes.py: exact references print integers of more than 4,300 digits.
+if hasattr(sys, "set_int_max_str_digits"):
+    sys.set_int_max_str_digits(0)
+
+
 def valid_requests() -> dict[str, list]:
     seeds: dict[str, list] = {}
     for path in sorted((ROOT / "verify/themes").glob("*.py")):
