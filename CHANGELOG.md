@@ -8,7 +8,7 @@ Theme v2.21, Hardening (`docs/THEME_HARDENING.md`). Release notes: `releases/v2.
 **Changed**
 - A value outside the double range is `NONFINITE` in some fifty operations that answered `null`.
 - `disc.multiset` and `disc.weak_compositions` answer `LIMIT`, not `DOMAIN`, past 64 bits.
-- New stdin and stdout transport (`src/stdio.rs`): a call takes about 20 % less time, a batch of 100 about 45 % less.
+- New stdin and stdout transport (`src/stdio.rs`): in the formal run a single call takes 16 % less time than in v2.15.0, a batch of 100 takes 23 % less, one of 10,000 takes 30 % less.
 - rmcp 3.9.0, serde_json 1.0.157, tokio 1.53.4, serde 1.0.230.
 - Factorials, binomials, permutations and Bell numbers are 8 to 190 times faster.
 
