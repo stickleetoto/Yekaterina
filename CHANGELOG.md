@@ -4,11 +4,15 @@ Theme v2.17, Installation and platforms (`docs/THEME_INSTALL.md`). Release notes
 
 **Added**
 - `yekaterina install [host]`, `uninstall [host]` and `doctor` for Claude Desktop, Claude Code and Codex (`src/install.rs`). The configuration is edited as text, a copy is kept, and a file that cannot be read with certainty is left alone.
-- Release archives for Linux x64 (glibc 2.35 or later), macOS arm64 and macOS x64 beside Windows x64.
+- Release archives for Linux x64 (glibc 2.35 or later) and macOS arm64 beside Windows x64.
+
+**Changed**
+- Release builds for x86-64 align branch targets to 32 bytes (`.cargo/config.toml`), so that the speed of a short loop no longer depends on unrelated code. The Windows program grows by 0.7 MB.
+- The service reads stdin through the line filter directly instead of through a task and an in-memory pipe; input arrives in pieces of 64 KB instead of 8.
 
 **Verification**
 - `scripts/verify_install.py` (CI): the real program in temporary homes.
-- `.github/workflows/platforms.yml`: every theme reference on Windows, macOS (both processors) and Linux.
+- `.github/workflows/platforms.yml`: every theme reference on Windows, macOS arm64 and Linux.
 
 # Yekaterina v2.15.0 (2026-12-26)
 

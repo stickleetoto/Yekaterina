@@ -90,7 +90,7 @@ There is no separate private implementation line.
 
 ## Download
 
-Programs for Windows x64, Linux x64, macOS arm64 and macOS x64 are on
+Programs for Windows x64, Linux x64 and macOS arm64 are on
 [GitHub Releases](https://github.com/stickleetoto/Yekaterina/releases/latest), each with a
 SHA-256 file. Verify the checksum, extract the archive where the program should stay, then:
 

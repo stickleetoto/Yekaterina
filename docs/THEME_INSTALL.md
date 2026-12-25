@@ -49,13 +49,13 @@ Unix): all variables that lead to a configuration point there, so no real config
 read. Results are read back with Python's own JSON and TOML parsers, and the server is
 started from the path that was written.
 
-`.github/workflows/platforms.yml` runs it on Windows x64, macOS arm64, macOS x64 and Linux
+`.github/workflows/platforms.yml` runs it on Windows x64, macOS arm64 and Linux
 x64 (Ubuntu 22.04), together with the self-test, the transport check, the user-defined
 operation store and **every theme reference**.
 
 ## Downloads
 
-Windows x64 (ZIP), Linux x64 (glibc 2.35 or later), macOS arm64 and macOS x64 (`.tar.gz`), each with a
+Windows x64 (ZIP), Linux x64 (glibc 2.35 or later), macOS arm64 (`.tar.gz`), each with a
 SHA-256 file and the third-party licences. Every program runs its self-test, the installer
 check and the MCP smoke test on its own system before it is packed. The programs are not
 signed: macOS asks for confirmation on the first start of a downloaded file.
@@ -63,6 +63,39 @@ signed: macOS asks for confirmation on the first start of a downloaded file.
 A static Linux program (musl) was planned and built first. Three of the engine's references
 failed on it: `atan2` beside the imaginary axis for a subnormal real part (2 ulp) and an ODE
 step count that depends on `pow`. The glibc program passes all of them.
+
+Intel Macs were built and left out: with that system's math library `math.hypot` is not
+symmetric in its arguments and one geodesic azimuth over 1 m is 3.5e-8 degrees off (tolerance
+1e-8). A program is published only for a system on which every reference passes.
+
+## Speed
+
+The first full measurement against v2.15.0 (2026-12-26, `bench/GATE_PROTOCOL_V215.md`)
+**failed**: 17 of 52 decidable cases were more than 2 % slower, `single.optimize_argmin_100k` by
+7.6 % and `heavy.optimize_gd2d_x32` by 6.4 %, although no code they run had changed.
+
+The cause is code placement. In a separate diagnosis the two cases were slower again (+9.1 %
+and +7.5 %); the same source with branch targets aligned to 32 bytes was not (-0.8 % and
+-2.1 %). The new module had moved short loops across 32-byte boundaries. Release builds for
+x86-64 now align them (`.cargo/config.toml`).
+
+**All three full runs failed; the version is held.** Each followed a code change, and each is
+reported here. Decidable cases more than 2 % slower than v2.15.0:
+
+| Run | Change before it | Median, 56 cases | Over 2 % | Largest |
+|---|---|---|---|---|
+| 1 | - | +1.2 % | 17 of 52 | `single.optimize_argmin_100k` +7.6 % |
+| 2 | aligned branch targets | +0.7 % | 13 of 49 | `pipeline.cumsum100_all_10` +4.6 % |
+| 3 | the service reads stdin through the line filter directly (one copy and one task switch less per request) | -0.9 % | 6 of 52 | `protocol.spec` +3.2 % |
+
+Only `pipeline.cumsum100_all_10` is over the limit in all three (+2.2, +4.6, +3.0 %); it may be
+a real slowdown and is open.
+
+What the gate can decide: the A/A runs of 2026-12-26 compare one program with itself. Taking
+one run to select the decidable cases and another as the comparison (12 pairs), the
+**identical program passes 3 times of 12**; the others report 1 to 8 cases over 2 %. A single
+run therefore cannot tell a version of equal speed from a slower one. v2.15 passed because
+its median was 6 to 7 % faster. The limit is the maintainer's decision and was not changed.
 
 ## Limits
 

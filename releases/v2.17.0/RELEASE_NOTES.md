@@ -23,8 +23,9 @@ the hosts, for example an entry that points to a program that was moved.
 
 ## Linux and macOS
 
-Downloads for Linux x64 (glibc 2.35 or later, as in Ubuntu 22.04), macOS arm64 and macOS x64 join Windows
-x64. Every value reference of the engine is checked on all four in CI. The programs are not
+Downloads for Linux x64 (glibc 2.35 or later, as in Ubuntu 22.04) and macOS arm64 join Windows x64. Every
+value reference of the engine passes on all three in CI. Intel Macs are not included: two
+references miss their tolerance there. The programs are not
 signed; macOS asks for confirmation the first time.
 
 ## Not in this version
