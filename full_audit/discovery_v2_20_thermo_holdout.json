@@ -1,0 +1,51 @@
+{
+ "version": "2.20",
+ "note": "Held-out requests for theme v2.20 Thermodynamics 2 (thermo), written 2026-12-26 before the operations existed. Never use it to tune yk.find.",
+ "floor_top1": 0,
+ "floor_top5": 0,
+ "queries": [
+  ["gas mass in tank", "thermo.ideal_gas_mass", "keyword"],
+  ["How many kilograms of nitrogen are in a 50 litre cylinder at 200 bar and 20 degrees?", "thermo.ideal_gas_mass", "sentence"],
+  ["I know the pressure, volume and temperature of the helium in my balloon and want to know what it weighs", "thermo.ideal_gas_mass", "sentence"],
+
+  ["gas density from pressure", "thermo.ideal_gas_density", "keyword"],
+  ["What is the density of methane at 5 bar and 300 K if I treat it as an ideal gas?", "thermo.ideal_gas_density", "sentence"],
+  ["How heavy is one cubic metre of carbon dioxide at room temperature and atmospheric pressure?", "thermo.ideal_gas_density", "sentence"],
+
+  ["Clausius-Clapeyron equation", "thermo.clausius_clapeyron", "keyword"],
+  ["Estimate the vapour pressure of ethanol at 60 C from its value at 25 C and the enthalpy of vaporization", "thermo.clausius_clapeyron", "sentence"],
+  ["A solvent boils at 353 K at 1 atm and I have its molar latent heat; what pressure does its vapour exert at 320 K?", "thermo.clausius_clapeyron", "sentence"],
+
+  ["Antoine equation vapor pressure", "thermo.antoine_pressure", "keyword"],
+  ["Use the Antoine coefficients for toluene to get its vapor pressure at 80 degrees", "thermo.antoine_pressure", "sentence"],
+  ["I have the A, B and C constants from a handbook for a pure liquid and need how many mmHg its vapour reaches at a given temperature", "thermo.antoine_pressure", "sentence"],
+
+  ["boiling point Antoine constants", "thermo.antoine_temperature", "keyword"],
+  ["How hot does acetone have to get to boil under a 200 mmHg vacuum, given its A, B, C constants?", "thermo.antoine_temperature", "sentence"],
+  ["Invert the Antoine equation to find the temperature that corresponds to a known vapor pressure", "thermo.antoine_temperature", "sentence"],
+
+  ["saturation vapour pressure water", "thermo.saturation_vapor_pressure", "keyword"],
+  ["What is the saturation vapor pressure over ice at minus 20 Celsius?", "thermo.saturation_vapor_pressure", "sentence"],
+  ["How much moisture, in pascals, can air at 30 C hold before it starts to condense?", "thermo.saturation_vapor_pressure", "sentence"],
+
+  ["dew point calculator", "thermo.dew_point", "keyword"],
+  ["Find the dew point for a room at 22 C with 55 percent relative humidity", "thermo.dew_point", "sentence"],
+  ["My bedroom is at 20 degrees and 65% humidity; how cold does the window glass have to be before it fogs up?", "thermo.dew_point", "sentence"],
+
+  ["RH from dewpoint", "thermo.relative_humidity", "keyword"],
+  ["The weather station reports 28 C air temperature and a dew point of 19 C, so what is the relative humidity?", "thermo.relative_humidity", "sentence"],
+  ["How close to saturated is the air, in percent, when it is 15 C outside and moisture would condense at 9 C?", "thermo.relative_humidity", "sentence"],
+
+  ["humidity ratio moist air", "thermo.humidity_ratio", "keyword"],
+  ["How many grams of water are there per kilogram of dry air at 25 C and 60% RH?", "thermo.humidity_ratio", "sentence"],
+  ["For an air conditioning load calculation I need the humidity ratio of outdoor air at 35 C, 40 percent RH and 90 kPa", "thermo.humidity_ratio", "sentence"],
+
+  ["humid air density", "thermo.moist_air_density", "keyword"],
+  ["Compute the density of moist air at 30 C, 80% relative humidity and 1000 hPa", "thermo.moist_air_density", "sentence"],
+  ["How much does a cubic metre of the atmosphere weigh on a hot muggy day, counting the water vapour in it?", "thermo.moist_air_density", "sentence"],
+
+  ["wet bulb temperature", "thermo.wet_bulb", "keyword"],
+  ["What wet-bulb temperature goes with 38 C and 50 percent relative humidity at sea level?", "thermo.wet_bulb", "sentence"],
+  ["How cool can evaporation alone get the air from a swamp cooler when it is 40 degrees and 15% humidity outside?", "thermo.wet_bulb", "sentence"]
+ ]
+}
