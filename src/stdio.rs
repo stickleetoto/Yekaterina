@@ -51,7 +51,9 @@ impl Transport<RoleServer> for Stdio {
     type Error = Error;
 
     fn send(&mut self, message: ServerJsonRpcMessage) -> impl Future<Output = Result<(), Error>> + Send + 'static {
-        async move { write_line(serde_json::to_vec(&message)?) }
+        // Written here, not in the future: rmcp runs that as a task of its own,
+        // and starting a task wakes another thread before the reply is out.
+        std::future::ready(serde_json::to_vec(&message).map_err(Error::from).and_then(write_line))
     }
 
     fn receive(&mut self) -> impl Future<Output = Option<ClientJsonRpcMessage>> + Send {
