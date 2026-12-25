@@ -1,32 +1,15 @@
-# Installation — Windows x64
+# Installation
 
-1. Download the official `Yekaterina_v1.3.0_windows-x64.zip` release asset from GitHub Releases.
-2. Download the accompanying `.sha256.txt` checksum file.
-3. Verify the archive checksum before use.
-4. Extract to a stable local directory, for example:
+1. Download the archive for your system and its `.sha256.txt` file from
+   [GitHub Releases](https://github.com/stickleetoto/Yekaterina/releases/latest):
+   `windows-x64.zip`, and from v2.17.0 on `linux-x64.tar.gz` (glibc 2.35 or later) and
+   `macos-arm64.tar.gz`.
+2. Verify the checksum.
+3. Extract the archive to the directory where the program should stay, for example
+   `C:\Tools\Yekaterina`.
+4. From v2.17.0 on, run `yekaterina install` there: it adds the server to Claude Desktop,
+   Claude Code and Codex, where found (`--dry-run` shows the change first). For another MCP
+   host, or an older version, see [MCP setup](MCP_SETUP.md).
 
-```text
-C:\Tools\Yekaterina\v1.3.0\
-```
-
-5. Configure your MCP host to launch `yekaterina.exe` over stdio.
-
-Yekaterina does not require the public GitHub repository to remain present after installation.
-
-## Verification
-
-Official release archives include `SMOKE_TEST_WINDOWS.bat` and `tools/smoke_test.py`. With Python 3 available, run the smoke test against the packaged executable:
-
-```powershell
-.\SMOKE_TEST_WINDOWS.bat .\yekaterina.exe
-```
-
-Expected minimum result:
-
-```text
-MCP tools: yk.compute, yk.find, yk.spec
-math.add smoke: 42
-PASS
-```
-
-For the full v1.3.0 promotion evidence, see [Verification](VERIFICATION.md) and the [v1.3.0 release notes](../releases/v1.3.0/RELEASE_NOTES.md).
+`yekaterina selftest` checks fixed operations against known values; `yekaterina doctor`
+(v2.17.0) also checks the store and the entries of the hosts.
