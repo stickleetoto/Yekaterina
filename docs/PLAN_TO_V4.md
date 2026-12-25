@@ -143,6 +143,8 @@ Proleptic Gregorian, years 1 to 9999, fixed offsets only: no time-zone database.
 
 ## v3.2 Hashes and encodings (M)
 
+Done as v2.23 on 2026-12-26 (`docs/THEME_HASHES.md`).
+
 `hash.md5`, `hash.sha1`, `hash.sha256`, `hash.sha512`, `hash.sha3_256`, `hash.blake2b`,
 `hash.hmac_sha256`, `hash.fnv1a`, `enc.base16`, `enc.base32`, `enc.base58`, `enc.base64`,
 `enc.base64url`, `enc.percent` and their decoders. Input is UTF-8 text or hex bytes, never

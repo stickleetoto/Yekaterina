@@ -12,6 +12,18 @@ Theme v2.22, Dates and durations (`docs/THEME_DATES.md`). Release notes: `releas
 **Verification**
 - `verify/themes/dates.py`: 1,603 values, 1,014 errors and 16 laws, written without reading the implementation.
 
+# Yekaterina v2.21.1 (2026-12-26)
+
+A fix of v2.21.0 (`docs/THEME_HARDENING.md`). Release notes: `releases/v2.21.1/RELEASE_NOTES.md`. No operation added or changed.
+
+**Fixed**
+- v2.21.0 stopped reading requests while some 350 replies were waiting to be read. A client that writes all its requests before it reads the first reply waited for ever. Until v2.15.0 this worked; it works again and is tested with 20,000 requests.
+
+**Changed**
+- A search by a phrase takes about a tenth of the time (1.1 ms before, 0.12 ms now) with the same answers.
+- A solver evaluates a formula some 10 % faster (no list growth check per operand).
+- A call takes about 4 % less time (replies are written without starting a task first; faster lookup of operation names), a stored operation is saved with one directory scan less.
+
 # Yekaterina v2.21.0 (2026-12-26)
 
 Theme v2.21, Hardening (`docs/THEME_HARDENING.md`). Release notes: `releases/v2.21.0/RELEASE_NOTES.md`. 1,646 operations; still 3 MCP tools, schema unchanged. Contains v2.16 to v2.20.

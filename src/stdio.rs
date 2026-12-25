@@ -30,18 +30,18 @@ use tokio::sync::mpsc;
 use crate::{json_check, pool};
 
 const INPUT_BUFFER: usize = 1 << 16;
-/// Messages read ahead of the service; beyond it the client waits, as it does
-/// when the pipe is full.
-const AHEAD: usize = 64;
 
 pub struct Stdio {
-    messages: mpsc::Receiver<ClientJsonRpcMessage>,
+    /// Not bounded: a client may write all its requests before it reads the
+    /// first reply. With a bound (v2.21.0) the pipe to the server filled up
+    /// while the server waited for room in the pipe back, and both stood still.
+    messages: mpsc::UnboundedReceiver<ClientJsonRpcMessage>,
 }
 
 impl Stdio {
     /// Starts the thread that reads stdin.
     pub fn start() -> std::io::Result<Stdio> {
-        let (sender, messages) = mpsc::channel(AHEAD);
+        let (sender, messages) = mpsc::unbounded_channel();
         pool::spawn_detached("stdin", move || read_messages(std::io::stdin(), &sender, write_line))?;
         Ok(Stdio { messages })
     }
@@ -53,6 +53,7 @@ impl Transport<RoleServer> for Stdio {
     fn send(&mut self, message: ServerJsonRpcMessage) -> impl Future<Output = Result<(), Error>> + Send + 'static {
         // Written here, not in the future: rmcp runs that as a task of its own,
         // and starting a task wakes another thread before the reply is out.
+        // A client that does not read holds up the replies, never the reading.
         std::future::ready(serde_json::to_vec(&message).map_err(Error::from).and_then(write_line))
     }
 
@@ -78,7 +79,7 @@ fn write_line(mut line: Vec<u8>) -> std::io::Result<()> {
 
 fn read_messages(
     input: impl Read,
-    messages: &mpsc::Sender<ClientJsonRpcMessage>,
+    messages: &mpsc::UnboundedSender<ClientJsonRpcMessage>,
     reply: impl Fn(Vec<u8>) -> std::io::Result<()>,
 ) {
     let mut input = BufReader::with_capacity(INPUT_BUFFER, input);
@@ -90,7 +91,7 @@ fn read_messages(
         let ended = !matches!(input.read_until(b'\n', &mut line), Ok(n) if n > 0);
         match read_line(&line) {
             Line::Message(message) => {
-                if messages.blocking_send(*message).is_err() {
+                if messages.send(*message).is_err() {
                     return; // the service has ended
                 }
             }
@@ -246,7 +247,7 @@ mod tests {
 
     /// The messages the service gets, as JSON, and the replies written here.
     fn read(input: &[u8], piece: usize) -> (Vec<String>, Vec<String>) {
-        let (sender, mut messages) = mpsc::channel(100);
+        let (sender, mut messages) = mpsc::unbounded_channel();
         let replies = RefCell::new(Vec::new());
         read_messages(Pieces(input, piece), &sender, |line| {
             replies.borrow_mut().push(String::from_utf8(line).unwrap());

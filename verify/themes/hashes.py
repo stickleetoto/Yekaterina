@@ -394,3 +394,13 @@ def round_trip(name, seed):
 
 
 PROPERTIES = [round_trip(_name, 22310 + _i) for _i, _name in enumerate(ENC)]
+
+# The names are put together above; this is the list scripts/value_coverage.py reads.
+assert {c[0] for c in CASES} == {
+    "hash.md5", "hash.sha1", "hash.sha256", "hash.sha384",
+    "hash.sha512", "hash.sha3_256", "hash.sha3_512", "hash.blake2b",
+    "hash.hmac", "hash.fnv1a", "enc.base16_encode", "enc.base16_decode",
+    "enc.base32_encode", "enc.base32_decode", "enc.base58_encode", "enc.base58_decode",
+    "enc.base64_encode", "enc.base64_decode", "enc.base64url_encode", "enc.base64url_decode",
+    "enc.percent_encode", "enc.percent_decode",
+}

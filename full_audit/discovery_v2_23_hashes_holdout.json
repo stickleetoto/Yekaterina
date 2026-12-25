@@ -1,4 +1,4 @@
-{"version":"2.23","note":"Held-out requests for theme v2.23 Hashes and encodings (hash, enc), written from the contract only. Never use it to tune yk.find.","queries":[
+{"version":"2.23","note":"Held-out requests for theme v2.23 Hashes and encodings (hash, enc), written from the contract only. Never use it to tune yk.find.","floor_top1":0.81,"floor_top5":0.95,"queries":[
 ["Gravatar wants the MD5 of my lowercased email address, what is it for jane.doe@example.com?",["hash.md5"],"sentence"],
 ["md5 checksum of a string",["hash.md5"],"keyword"],
 ["What SHA-1 would git compute over the bytes \"blob 5\\u0000hello\"?",["hash.sha1"],"sentence"],

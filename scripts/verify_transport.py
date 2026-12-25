@@ -9,6 +9,8 @@
 - An operation that used to panic answers, and the server keeps serving
   (a panic is the error INTERNAL; unit-tested in engine_v15).
 - Closing stdin ends the server with exit code 0.
+- A client may write all its requests before it reads the first reply (v2.21.1;
+  v2.21.0 stopped reading after some 350, and both sides waited for ever).
 
 Usage: python scripts/verify_transport.py <yekaterina binary>
 """
@@ -64,6 +66,32 @@ def stress(exe: str) -> list[str]:
         if wrong or p.returncode != 0:
             failures.append(f"{name}: exit code {p.returncode}, {len(wrong)} valid requests without their answer")
     return failures
+
+
+def write_all_then_read(exe: str, count: int = 20_000) -> list[str]:
+    """A client that reads nothing until every request is written."""
+    p = subprocess.Popen([exe], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+    lines = [{"jsonrpc": "2.0", "id": 0, "method": "initialize", "params": {
+        "protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "t", "version": "1"}}},
+        {"jsonrpc": "2.0", "method": "notifications/initialized"}]
+    lines += [{"jsonrpc": "2.0", "id": i, "method": "tools/call", "params": {
+        "name": "yk.compute", "arguments": {"op": "math.add", "a": [i, 1]}}} for i in range(1, count + 1)]
+    watchdog = threading.Timer(20, p.kill)
+    watchdog.start()
+    try:
+        for m in lines:
+            p.stdin.write(json.dumps(m).encode() + b"\n")
+        p.stdin.flush()
+    except OSError:
+        return [f"{count} requests before the first read: the server stopped reading"]
+    ids = set()
+    for line in p.stdout:
+        ids.add(json.loads(line)["id"])
+        if len(ids) == count + 1:
+            break
+    watchdog.cancel()
+    p.kill()
+    return [] if len(ids) == count + 1 else [f"{count} requests before the first read: {len(ids)} replies"]
 
 
 def main() -> int:
@@ -136,6 +164,7 @@ def main() -> int:
     if code != 0:
         failures.append(f"exit code after stdin closed: {code}")
     failures += stress(exe)
+    failures += write_all_then_read(exe)
     for f in failures:
         print("FAIL:", f)
     print("TRANSPORT PASS" if not failures else f"TRANSPORT FAIL: {len(failures)}")
