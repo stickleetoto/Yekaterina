@@ -6,12 +6,13 @@ The release keeps the model-facing surface at exactly three MCP tools while impr
 
 ## Highlights
 
-- **1,429** built-in/control operations in the final target manifest.
+- **1,429** built-in/control operations.
 - Exactly **3 MCP tools**: `yk.compute`, `yk.find`, `yk.spec`.
 - Four focused Core Math additions.
-- Expanded semantic discovery for already-existing statistics, percentage, finance, matrix, interpolation and numerical operations.
+- Expanded semantic discovery for already-existing statistics, percentage, finance, matrix, interpolation, and numerical operations.
 - Frozen v1.2 and v1.3 implementation layers remain separately auditable.
 - v1.4 becomes maintenance-oriented after release.
+- v1.5+ feature development moves to a private commercial line.
 
 ## New Core Math operations
 
@@ -22,7 +23,7 @@ The release keeps the model-facing surface at exactly three MCP tools while impr
 
 ## Agent discovery improvements
 
-`yk.find` now recognizes more common intent phrases without adding a new MCP tool or duplicating operations that already exist.
+`yk.find` recognizes more common intent phrases without adding a new MCP tool or duplicating operations that already exist.
 
 Representative mappings include:
 
@@ -57,11 +58,9 @@ The v1.4 Free line keeps the following expectations stable across maintenance re
 - additive discovery hints may improve reachability without changing execution semantics;
 - MCP initialize identity remains compatibility-gated rather than mirroring the package version automatically.
 
-See `docs/V14_FREE_COMPATIBILITY_CONTRACT.md` for the complete contract.
+## Verification gate
 
-## Verification requirements
-
-The exact final source is promotable only after all release gates pass:
+The exact source recorded in `SOURCE_PROVENANCE.txt` must pass the full v1.4 CI gate before publication, including:
 
 ```text
 static_audit_v14                         PASS
@@ -76,17 +75,13 @@ v1.2 independent operation verifier       PASS
 statistics reference verifier             PASS
 multiplicity reference verifier           PASS
 Golden regression                         527/527
-frozen v1.2 Full Capability Audit          1410/1410 --strict
+frozen v1.2 Full Capability Audit          1,410/1,410 --strict
 benchmark invariants                       PASS
 packaged-binary smoke test                 PASS
 ```
 
 ## Free-line policy
 
-v1.4.0 is intended as the final public feature-development baseline. The v1.4.x line is maintenance-oriented and may receive correctness, security, compatibility, packaging and discovery-only fixes.
+v1.4.0 is the final public feature-development baseline. The v1.4.x line is maintenance-oriented and may receive correctness, security, compatibility, packaging, and discovery-only fixes.
 
-The next feature line is developed separately from this public baseline.
-
-## Release-candidate note
-
-These notes are prepared during finalization. The release is not considered published until package metadata is promoted to `1.4.0`, the exact candidate passes every gate above, the Windows x64 package and checksum are produced, and the packaged binary passes its smoke test.
+Post-v1.4 feature development proceeds in the private commercial core.

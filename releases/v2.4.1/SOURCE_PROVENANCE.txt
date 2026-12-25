@@ -1,0 +1,21 @@
+Yekaterina v2.4.1 stable promotion source
+
+Development repository: stickleetoto/Yekaterina
+Source commit: 1c8824980e1c763ba9a55cd2bf8ee5c0092d996f
+Source branch: dev/v2
+Release PR: stickleetoto/Yekaterina#42
+Source CI run: 50538599393
+Source CI: completed / success
+Theme: v2.4.1 Linear algebra (matrix exponential, rotations)
+Selftest: 30/30
+Transport check: one reply per request line
+Value-checked visible operations: 1025 of 1423
+Golden regression: 527/527
+Frozen v1.2 Full Capability Audit: 1410/1410 --strict
+Aggregate operation count: 1536
+MCP tools: 3
+MCP schema footprint: 412 tokens / 1725 bytes
+Package version: 2.4.1
+MCP advertised version: 1.0.0
+License: Apache-2.0
+GitHub Release publication: automated by the promote workflow

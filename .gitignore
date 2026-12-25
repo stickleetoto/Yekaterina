@@ -75,3 +75,15 @@ snapshot-*.json
 
 /golden_results
 /full_audit_results
+
+# ---------------------------------------------------------------- release binaries
+# (from the former distribution-only main)
+*.exe
+*.dll
+*.7z
+*.tar
+*.gz
+*.msi
+*.msix
+release_build/
+.tmp/
