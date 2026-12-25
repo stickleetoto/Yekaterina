@@ -12,8 +12,15 @@
 use serde_json::{json, Value};
 
 use crate::engine_v14;
+use crate::product_v2::{self, Form, F::{A, C}};
 
 const TAU: f64 = std::f64::consts::TAU;
+/// The gas constant of the frozen code (src/thermodynamics.rs, src/chemistry.rs).
+const GAS_R: f64 = 8.31446261815324;
+
+const ABC: Form = Form { num: &[A(0), A(1), A(2)], den: &[] };
+const AB_C: Form = Form { num: &[A(0), A(1)], den: &[A(2)] };
+const A_BC: Form = Form { num: &[A(0)], den: &[A(1), A(2)] };
 
 pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> {
     // A hidden alias (V15_HIDDEN) must answer exactly as its canonical operation
@@ -105,9 +112,29 @@ fn execute_canonical(op: &str, args: &[Value]) -> Option<Result<Value, &'static 
         "fluid.orifice_flow" => return Some(refuse_negative(op, args, &[2, 3])),
         "fluid.terminal_velocity_stokes" => return Some(refuse_negative(op, args, &[0])),
         "fluid.area" => return Some(refuse_negative(op, args, &[0, 1])),
-        "thermo.thermal_resistance" => return Some(refuse_negative(op, args, &[0])),
         "chem.moles_from_mass" => return Some(refuse_negative(op, args, &[0])),
-        "chem.dilution_v2" | "chem.dilution_c2" => return Some(refuse_negative(op, args, &[0, 1])),
+        // products whose partial results leave the range (theme v2.16)
+        "thermo.convection" | "thermo.thermal_stress" | "thermo.heat" | "thermo.linear_expansion" | "thermo.volume_expansion"
+        | "eng.thermal_energy" | "phys.potential_energy" | "mech.output_torque" | "fluid.hydrostatic_pressure" | "fluid.buoyant_force"
+        | "chem.beer_lambert" | "chem.boiling_point_elevation" | "chem.freezing_point_depression" | "optics.beer_lambert" =>
+            return Some(product_v2::execute(op, args, &ABC)),
+        "thermo.area_expansion" => return Some(product_v2::execute(op, args, &Form { num: &[C(2.0), A(0), A(1), A(2)], den: &[] })),
+        "fluid.stokes_drag" =>
+            return Some(product_v2::execute(op, args, &Form { num: &[C(6.0 * std::f64::consts::PI), A(0), A(1), A(2)], den: &[] })),
+        "chem.osmotic_pressure" => return Some(product_v2::execute(op, args, &Form { num: &[A(2), A(0), C(GAS_R), A(1)], den: &[] })),
+        "eng.hydraulic_power" => return Some(product_v2::execute(op, args, &Form { num: &[A(0), A(1), A(2), A(3)], den: &[] })),
+        "fluid.pump_power" => return Some(product_v2::execute(op, args, &Form { num: &[A(0), A(1), A(2), A(3)], den: &[A(4)] })),
+        "thermo.conduction" | "fluid.reynolds" => return Some(product_v2::execute(op, args, &Form { num: &[A(0), A(1), A(2)], den: &[A(3)] })),
+        "thermo.specific_heat" | "thermo.delta_t" | "thermo.thermal_diffusivity" | "fluid.pressure_head" | "fluid.bulk_velocity" =>
+            return Some(product_v2::execute(op, args, &A_BC)),
+        "thermo.thermal_resistance" => return Some(refused(args, &[0]).unwrap_or_else(|| product_v2::execute(op, args, &A_BC))),
+        "chem.dilution_v2" | "chem.dilution_c2" => return Some(refused(args, &[0, 1]).unwrap_or_else(|| product_v2::execute(op, args, &AB_C))),
+        "fluid.continuity_velocity2" | "elec.resistivity" | "elec.resistance_from_resistivity" | "elec.transformer_current" =>
+            return Some(product_v2::execute(op, args, &AB_C)),
+        "thermo.ideal_gas_pressure" | "thermo.ideal_gas_volume" =>
+            return Some(product_v2::execute(op, args, &Form { num: &[A(0), C(GAS_R), A(1)], den: &[A(2)] })),
+        "thermo.ideal_gas_moles" | "thermo.ideal_gas_temp" | "fluid.ideal_gas_density" =>
+            return Some(product_v2::execute(op, args, &Form { num: &[A(0), A(1)], den: &[C(GAS_R), A(2)] })),
         // waves and optics (theme v2.9)
         "wave.db_intensity" => |a| Some(10.0 * (a[0].log10() - a[1].log10())),
         "wave.db_amplitude" | "wave.sound_pressure_level" => |a| Some(20.0 * (a[0].log10() - a[1].log10())),
@@ -400,12 +427,12 @@ fn fourier(op: &str, args: &[Value]) -> Result<Value, &'static str> {
 /// Physical magnitudes the frozen code let through negative (a length, a mass,
 /// a concentration, a head) while its siblings refuse them.
 fn refuse_negative(op: &str, args: &[Value], idx: &[usize]) -> Result<Value, &'static str> {
-    if let Some(a) = numbers(args) {
-        if a.len() > *idx.iter().max().unwrap() && idx.iter().any(|&i| a[i] < 0.0) {
-            return Err("DOMAIN");
-        }
-    }
-    engine_v14::execute(op, args)
+    refused(args, idx).unwrap_or_else(|| engine_v14::execute(op, args))
+}
+
+fn refused(args: &[Value], idx: &[usize]) -> Option<Result<Value, &'static str>> {
+    let a = numbers(args)?;
+    (a.len() > *idx.iter().max()? && idx.iter().any(|&i| a[i] < 0.0)).then_some(Err("DOMAIN"))
 }
 
 /// DOMAIN when `refuse` holds (a sign or range a sibling operation already
