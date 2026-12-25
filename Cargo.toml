@@ -1,6 +1,6 @@
 [package]
 name = "yekaterina"
-version = "2.21.1"
+version = "2.23.0"
 edition = "2024"
 description = "Token-efficient compute engine for LLMs over MCP"
 license = "Apache-2.0"
