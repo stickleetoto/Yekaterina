@@ -1,0 +1,426 @@
+{
+ "version": "2.23",
+ "note": "Tuning requests for theme v2.23 Hashes and encodings (hash, enc), written from the contract only.",
+ "queries": [
+  [
+   "The download page lists an MD5 checksum, so what is the MD5 of the string 'release-4.1.2'?",
+   [
+    "hash.md5"
+   ],
+   "sentence"
+  ],
+  [
+   "I need the old-style 128-bit MD5 fingerprint of the bytes de ad be ef for a legacy cache key.",
+   [
+    "hash.md5"
+   ],
+   "sentence"
+  ],
+  [
+   "Git-style tooling here expects SHA-1, so please give me the SHA-1 of the text 'hello world'.",
+   [
+    "hash.sha1"
+   ],
+   "sentence"
+  ],
+  [
+   "Can you work out the 160-bit SHA1 digest for these hex bytes: 0a1b2c3d4e5f?",
+   [
+    "hash.sha1"
+   ],
+   "sentence"
+  ],
+  [
+   "sha1 digest",
+   [
+    "hash.sha1"
+   ],
+   "keyword"
+  ],
+  [
+   "What's the SHA-256 of 'correct horse battery staple'?",
+   [
+    "hash.sha256"
+   ],
+   "sentence"
+  ],
+  [
+   "I want to verify a firmware blob given as hex 7f454c4602010100 against its published SHA-2 256-bit digest, so calculate it.",
+   [
+    "hash.sha256"
+   ],
+   "sentence"
+  ],
+  [
+   "sha256 sum of text",
+   [
+    "hash.sha256"
+   ],
+   "keyword"
+  ],
+  [
+   "Our subresource integrity setup calls for SHA-384, so what does it give for the script text 'console.log(1)'?",
+   [
+    "hash.sha384"
+   ],
+   "sentence"
+  ],
+  [
+   "Please compute the 384-bit SHA-2 digest of the message 'audit record 58'.",
+   [
+    "hash.sha384"
+   ],
+   "sentence"
+  ],
+  [
+   "sha384 of string",
+   [
+    "hash.sha384"
+   ],
+   "keyword"
+  ],
+  [
+   "Give me the SHA-512 digest of the sentence 'The quick brown fox jumps over the lazy dog'.",
+   [
+    "hash.sha512"
+   ],
+   "sentence"
+  ],
+  [
+   "For a config entry I have to store the 512-bit SHA-2 value of 'admin-salt-2026'; what is it?",
+   [
+    "hash.sha512"
+   ],
+   "sentence"
+  ],
+  [
+   "sha512 checksum",
+   [
+    "hash.sha512"
+   ],
+   "keyword"
+  ],
+  [
+   "What is the SHA-3 256-bit digest of the word 'ledger'?",
+   [
+    "hash.sha3_256"
+   ],
+   "sentence"
+  ],
+  [
+   "The spec says to use FIPS 202 with a 256-bit output on the hex input 616263, so what comes out?",
+   [
+    "hash.sha3_256"
+   ],
+   "sentence"
+  ],
+  [
+   "I need a 512-bit SHA-3 digest of 'genesis block' for my test vectors.",
+   [
+    "hash.sha3_512"
+   ],
+   "sentence"
+  ],
+  [
+   "Could you hash the string 'abc' with the Keccak-based SHA-3 standard at 512 bits?",
+   [
+    "hash.sha3_512"
+   ],
+   "sentence"
+  ],
+  [
+   "sha3 512 digest",
+   [
+    "hash.sha3_512"
+   ],
+   "keyword"
+  ],
+  [
+   "Can you get the BLAKE2b digest of 'chunk-0042' truncated to a 20-byte output length?",
+   [
+    "hash.blake2b"
+   ],
+   "sentence"
+  ],
+  [
+   "What does BLAKE2b produce for an empty input at its default 64-byte size?",
+   [
+    "hash.blake2b"
+   ],
+   "sentence"
+  ],
+  [
+   "blake2b 32 byte hash",
+   [
+    "hash.blake2b"
+   ],
+   "keyword"
+  ],
+  [
+   "My webhook uses a shared secret 'whsec_test' and I need the HMAC-SHA256 signature of the body '{\"id\":7}'.",
+   [
+    "hash.hmac"
+   ],
+   "sentence"
+  ],
+  [
+   "How do I get a keyed message authentication code with SHA-1 for the message 'counter=12' using key 'k3y'?",
+   [
+    "hash.hmac"
+   ],
+   "sentence"
+  ],
+  [
+   "hmac signature with secret key",
+   [
+    "hash.hmac"
+   ],
+   "keyword"
+  ],
+  [
+   "For bucketing I need the 32-bit FNV-1a value of the username 'mira_k'.",
+   [
+    "hash.fnv1a"
+   ],
+   "sentence"
+  ],
+  [
+   "What is the Fowler-Noll-Vo 1a hash of 'config/path.yml' in 64 bits?",
+   [
+    "hash.fnv1a"
+   ],
+   "sentence"
+  ],
+  [
+   "fnv-1a hash",
+   [
+    "hash.fnv1a"
+   ],
+   "keyword"
+  ],
+  [
+   "Show me the bytes of 'Hi there!' written out as uppercase hex digits.",
+   [
+    "enc.base16_encode"
+   ],
+   "sentence"
+  ],
+  [
+   "I have to paste the word 'café' into a hex editor, so convert its UTF-8 bytes to hexadecimal.",
+   [
+    "enc.base16_encode"
+   ],
+   "sentence"
+  ],
+  [
+   "The authenticator app wants the secret 'topsecret123' in Base32; what does it look like?",
+   [
+    "enc.base32_encode"
+   ],
+   "sentence"
+  ],
+  [
+   "Please turn the hex bytes ff00aa into a base32 string with its padding.",
+   [
+    "enc.base32_encode"
+   ],
+   "sentence"
+  ],
+  [
+   "base32 encode",
+   [
+    "enc.base32_encode"
+   ],
+   "keyword"
+  ],
+  [
+   "What is the Base58 form, Bitcoin style, of the bytes 0000287fb4cd?",
+   [
+    "enc.base58_encode"
+   ],
+   "sentence"
+  ],
+  [
+   "I want a short ID without look-alike characters, so convert 'order-9913' to base58.",
+   [
+    "enc.base58_encode"
+   ],
+   "sentence"
+  ],
+  [
+   "I'm building a Basic auth header and need 'alice:s3cret' in standard Base64.",
+   [
+    "enc.base64_encode"
+   ],
+   "sentence"
+  ],
+  [
+   "How would the hex data 89504e470d0a1a0a appear as ordinary padded base64?",
+   [
+    "enc.base64_encode"
+   ],
+   "sentence"
+  ],
+  [
+   "base64 encode string",
+   [
+    "enc.base64_encode"
+   ],
+   "keyword"
+  ],
+  [
+   "For a JWT header segment, encode '{\"alg\":\"HS256\"}' in the URL-safe base64 variant with no padding.",
+   [
+    "enc.base64url_encode"
+   ],
+   "sentence"
+  ],
+  [
+   "Can you make a filename-safe base64 version of the bytes fbffbe, using dashes and underscores?",
+   [
+    "enc.base64url_encode"
+   ],
+   "sentence"
+  ],
+  [
+   "url-safe base64 encode",
+   [
+    "enc.base64url_encode"
+   ],
+   "keyword"
+  ],
+  [
+   "I need to put 'rock & roll / 50%' safely into a query parameter, so escape it for a URL.",
+   [
+    "enc.percent_encode"
+   ],
+   "sentence"
+  ],
+  [
+   "How should the search phrase 'naïve bayes?' be written with %XX escapes under RFC 3986?",
+   [
+    "enc.percent_encode"
+   ],
+   "sentence"
+  ],
+  [
+   "urlencode a string",
+   [
+    "enc.percent_encode"
+   ],
+   "keyword"
+  ],
+  [
+   "A log shows the hex string 48656C6C6F21; what text does it spell?",
+   [
+    "enc.base16_decode"
+   ],
+   "sentence"
+  ],
+  [
+   "Please turn 7b226f6b223a747275657d from hexadecimal back into readable characters.",
+   [
+    "enc.base16_decode"
+   ],
+   "sentence"
+  ],
+  [
+   "Someone sent me JBSWY3DPEBLW64TMMQ====== and I want to know what it says in plain text.",
+   [
+    "enc.base32_decode"
+   ],
+   "sentence"
+  ],
+  [
+   "Can you recover the raw bytes, shown as hex, from the Base32 secret MFRGGZDFMZTWQ2LK?",
+   [
+    "enc.base32_decode"
+   ],
+   "sentence"
+  ],
+  [
+   "base32 decode",
+   [
+    "enc.base32_decode"
+   ],
+   "keyword"
+  ],
+  [
+   "What bytes are behind the Bitcoin-alphabet string 2NEpo7TZRRrLZSi2U? Give them as text.",
+   [
+    "enc.base58_decode"
+   ],
+   "sentence"
+  ],
+  [
+   "I need the hex payload of the base58 value 1BoatSLRHtKNngkdXEeobR76b53LETtpyT.",
+   [
+    "enc.base58_decode"
+   ],
+   "sentence"
+  ],
+  [
+   "The email attachment header holds cGFzc3dvcmQgcmVzZXQ=, so what is the original text?",
+   [
+    "enc.base64_decode"
+   ],
+   "sentence"
+  ],
+  [
+   "Please decode the standard base64 string 3q2+7w== and show me the bytes in hex.",
+   [
+    "enc.base64_decode"
+   ],
+   "sentence"
+  ],
+  [
+   "base64 decode",
+   [
+    "enc.base64_decode"
+   ],
+   "keyword"
+  ],
+  [
+   "I copied the middle part of a token, eyJzdWIiOiI0MiJ9, which is URL-safe base64; what does it contain?",
+   [
+    "enc.base64url_decode"
+   ],
+   "sentence"
+  ],
+  [
+   "How do I read back the unpadded string PDw_Pz8-Pg that uses - and _ instead of + and /?",
+   [
+    "enc.base64url_decode"
+   ],
+   "sentence"
+  ],
+  [
+   "base64url decode",
+   [
+    "enc.base64url_decode"
+   ],
+   "keyword"
+  ],
+  [
+   "What does the URL fragment name%3DJos%C3%A9%20Silva look like once unescaped?",
+   [
+    "enc.percent_decode"
+   ],
+   "sentence"
+  ],
+  [
+   "My server received q=a%2Bb+c%26d and I want the real characters behind the percent escapes.",
+   [
+    "enc.percent_decode"
+   ],
+   "sentence"
+  ],
+  [
+   "urldecode",
+   [
+    "enc.percent_decode"
+   ],
+   "keyword"
+  ]
+ ]
+}

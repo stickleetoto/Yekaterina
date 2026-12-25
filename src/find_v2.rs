@@ -11,6 +11,8 @@
 //! - a formula in it (`x^3 - 2x - 5`) is taken out, and a request that is only
 //!   a formula is one for `expr.eval`;
 //! - two units of one quantity (`km` and `miles`) make it a conversion;
+//! - a date, a clock time, a UTC offset or an epoch number in it counts as that word;
+//! - two dates, or `between ... dates`, make it one about the time between them;
 //! - a unit after a number (`5 kg`) says little about the operation wanted.
 //!
 //! The weights were chosen on the tuning sets only (`docs/THEME_DISCOVERY.md`).
@@ -38,6 +40,11 @@ const PHRASE: f64 = 0.5;
 const DIRECTION: f64 = 0.35;
 const CONVERSION: f64 = 2.5;
 const FORMULA: f64 = 3.0;
+/// A word standing for the form of a value in the request (`hints`).
+const HINT: f64 = 0.6;
+/// For the operations on a pair of dates, when the request holds one.
+const PERIOD: f64 = 0.8;
+const PERIODS: &[&str] = &["date.diff", "date.business_days", "date.age", "fin.day_count", "fin.year_fraction"];
 const UNIT_AFTER_NUMBER: f64 = 0.35;
 /// Results scoring below this share of the best one are left out: they cost
 /// the reader tokens and are almost never the answer.
@@ -135,7 +142,20 @@ fn stem(word: &str) -> String {
 /// The content words of lower-case text, stemmed, in order. A digit after a
 /// letter starts a new word; numbers are dropped, `2d` and `3d` are kept.
 fn words(text: &str) -> Vec<String> {
-    let text = text.replace("'s", "");
+    /// Names whose digits tell them apart; `sha-256` and `base 64` are read as one.
+    const WHOLE: &str = "md5 sha1 sha256 sha384 sha512 sha3 sha3256 sha3512 blake2b fnv1a base16 base32 base58 base64 base64url";
+    let mut text = text.replace("'s", "");
+    if ["sha", "base", "md", "fnv", "blake"].iter().any(|n| text.contains(n)) {
+        for (written, name) in [
+            ("sha3-", "sha3"), ("sha3 256", "sha3256"), ("sha3 512", "sha3512"), ("sha-", "sha"), ("sha 1", "sha1"),
+            ("sha 256", "sha256"), ("sha 384", "sha384"), ("sha 512", "sha512"), ("md-5", "md5"), ("md 5", "md5"),
+            ("fnv-1a", "fnv1a"), ("base-32", "base32"), ("base-58", "base58"), ("base-64", "base64"),
+            ("base 32", "base32"), ("base 58", "base58"), ("base 64", "base64"), ("base64 url", "base64url"),
+            ("base64-url", "base64url"),
+        ] {
+            text = text.replace(written, name);
+        }
+    }
     let mut out = Vec::new();
     let mut word = String::new();
     let mut close = |word: &mut String| {
@@ -147,13 +167,18 @@ fn words(text: &str) -> Vec<String> {
             word.clear();
         }
     };
-    for c in text.chars() {
+    for (at, c) in text.char_indices() {
         if !c.is_ascii_alphanumeric() {
             close(&mut word);
             continue;
         }
         if c.is_ascii_digit() && word.ends_with(|p: char| p.is_ascii_alphabetic()) {
-            close(&mut word);
+            let rest = &text[at..];
+            let end = at + rest.find(|c: char| !c.is_ascii_alphanumeric()).unwrap_or(rest.len());
+            let whole = &text[at - word.len()..end];
+            if !WHOLE.split(' ').any(|w| w == whole || w == word) {
+                close(&mut word);
+            }
         }
         word.push(c);
     }
@@ -161,9 +186,11 @@ fn words(text: &str) -> Vec<String> {
     out
 }
 
-/// Lower case, `1,250` as one number, `%` as the word.
+/// Lower case, `1,250` as one number, `%` as the word, `30/360` as a name.
 fn normalise(query: &str) -> String {
-    let c: Vec<char> = query.to_lowercase().chars().collect();
+    // the names of day-count conventions, not fractions
+    let query = query.to_lowercase().replace("30/360", " thirtythreesixty ").replace("30e/360", " thirtythreesixty ");
+    let c: Vec<char> = query.chars().collect();
     let mut out = String::with_capacity(c.len() + 8);
     for (i, &ch) in c.iter().enumerate() {
         match ch {
@@ -436,7 +463,10 @@ fn build() -> Index {
         };
         let spaced = |s: &str| s.replace(['.', '_'], " ");
         let name = spec.opcode.split_once('.').map_or(spec.opcode, |(_, n)| n);
-        add(&set(&spaced(spec.opcode)), NAME);
+        // Every `date.*` name holds the word people use for the input of finance
+        // and other operations too; it says what is given, as an argument does.
+        let named = if spec.opcode.starts_with("date.") { name } else { spec.opcode };
+        add(&set(&spaced(named)), NAME);
         add(&set(&spaced(&spec.aliases.join(" "))), ALIAS);
         add(&set(&spec.summary.to_lowercase()), SUMMARY);
         add(&set(&spaced(&spec.args.join(" "))), ARGS);
@@ -475,6 +505,70 @@ fn build() -> Index {
         });
     }
     Index { entries, ids, idf, postings, average_length, position }
+}
+
+/// Whether a word begins like the pattern, in which `0` stands for a digit.
+fn shaped(word: &str, pattern: &str) -> bool {
+    word.len() >= pattern.len() && word.bytes().zip(pattern.bytes()).all(|(w, p)| if p == b'0' { w.is_ascii_digit() } else { w == p })
+}
+
+fn is_date(word: &str) -> bool {
+    const MONTHS: &str = "january february march april june july august september october november december";
+    shaped(word, "0000-00-00") || (word.len() > 3 && MONTHS.split(' ').any(|m| m == word))
+}
+
+/// What the values in a request are, as words: numbers are not matched, but
+/// their form says as much as a word does.
+fn hints(query: &str) -> Vec<&'static str> {
+    let mut out = Vec::new();
+    let mut parts = 0;
+    // "SHA-3 with 256 bits": the length is part of the name
+    let sha3 = ["sha3", "sha-3", "sha 3", "keccak", "fips 202"].iter().any(|n| query.contains(n));
+    let sha = sha3 || query.contains("sha");
+    for word in query.split_whitespace() {
+        let w = word.trim_matches(|c: char| !c.is_ascii_alphanumeric() && c != '+' && c != '-');
+        let digits = w.bytes().all(|b| b.is_ascii_digit());
+        if is_date(w) {
+            out.push("date");
+            if w.as_bytes().get(10) == Some(&b't') {
+                out.push("timestamp");
+            }
+        } else if ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"].contains(&w) {
+            out.push("weekday");
+        } else if shaped(w, "+00:00") || shaped(w, "-00:00") || shaped(w, "utc+0") || shaped(w, "utc-0") {
+            out.push("offset");
+        } else if shaped(w, "0:00:00") || shaped(w, "00:00:00") {
+            out.push("duration");
+        } else if sha && (shaped(w, "256") || shaped(w, "384") || shaped(w, "512")) {
+            out.push(match (&w[..3], sha3) {
+                ("256", true) => "sha3256",
+                ("512", true) => "sha3512",
+                ("256", _) => "sha256",
+                ("384", _) => "sha384",
+                _ => "sha512",
+            });
+        } else if digits && w.len() == 10 && w.starts_with(['1', '2']) {
+            out.push("epoch");
+        }
+        // `2d 4h 30min`
+        let unit = w.trim_start_matches(|c: char| c.is_ascii_digit());
+        if unit.len() < w.len() && ["d", "h", "hr", "m", "min", "s", "sec"].contains(&unit) {
+            parts += 1;
+        }
+    }
+    if parts >= 2 {
+        out.push("duration");
+    }
+    out
+}
+
+/// Whether the request holds two dates, or speaks of the time between dates.
+fn two_dates(query: &str) -> bool {
+    let words = || query.split(|c: char| !c.is_ascii_alphanumeric() && c != '-');
+    if words().filter(|w| is_date(w)).count() >= 2 {
+        return true;
+    }
+    words().skip_while(|w| *w != "between").any(|w| w == "dates")
 }
 
 /// The text before and after the first of the words to, into, in, as.
@@ -516,6 +610,13 @@ pub fn search(query: &str, limit: usize) -> Vec<&'static OperationSpec> {
         weight[i as usize] = index.idf[i as usize] * if measured { UNIT_AFTER_NUMBER } else { 1.0 };
         asked.push(i);
     }
+    for hint in hints(&query) {
+        let Some(&i) = index.ids.get(&stem(hint)) else { continue };
+        if weight[i as usize] == 0.0 {
+            weight[i as usize] = index.idf[i as usize] * HINT;
+            asked.push(i);
+        }
+    }
     let total: f64 = asked.iter().map(|&w| weight[w as usize]).sum();
     if total > 0.0 {
         for &w in &asked {
@@ -541,6 +642,13 @@ pub fn search(query: &str, limit: usize) -> Vec<&'static OperationSpec> {
                 } else if meets(before, y) && meets(after, x) {
                     *s -= DIRECTION;
                 }
+            }
+        }
+    }
+    if two_dates(&query) {
+        for i in PERIODS.iter().filter_map(|o| index.position.get(o)) {
+            if score[*i] > 0.0 {
+                score[*i] += PERIOD;
             }
         }
     }
@@ -639,6 +747,44 @@ mod tests {
         assert_eq!(cut("points (1,2) and (4,6)").1, false);
         assert_eq!(normalise("15% of 1,250"), "15 percent  of 1250");
         assert_eq!(unit_tokens("5kg at 3.5 m/s2, ft-lbs"), ["5", "kg", "at", "3.5", "m/s2", "ft-lb"]);
+    }
+
+    #[test]
+    fn values_hint_at_what_they_are() {
+        for (q, want) in [
+            ("due 2026-05-10, a friday", vec!["date", "weekday"]),
+            ("2026-05-12t16:00:00-07:00 at +05:30?", vec!["date", "timestamp", "offset"]),
+            ("a time of 3:42:18.6", vec!["duration"]),
+            ("2d 4h 30min", vec!["duration"]),
+            ("exp 1893456000", vec!["epoch"]),
+            ("5 m of 2x4 at 20 deg, 12345", vec![]),
+            ("sha-3 with 256 bits", vec!["sha3256"]),
+            ("512-bit sha2", vec!["sha512"]),
+            ("256 levels", vec![]),
+            ("\u{e9}t\u{e9} \u{1f600} +0", vec![]),
+        ] {
+            assert_eq!(hints(q), want, "{q}");
+        }
+    }
+
+    #[test]
+    fn digits_of_a_name_are_kept() {
+        assert_eq!(words("sha-256 of a base 64 text"), ["sha256", "base64", "text"]);
+        assert_eq!(words("sha3-512, md5, base64url"), ["sha3512", "md5", "base64url"]);
+        assert_eq!(words("base10 x2"), ["bas", "x"]);
+        assert_eq!(first("sha3-256 of a string"), "hash.sha3_256");
+    }
+
+    #[test]
+    fn a_pair_of_dates_is_seen() {
+        for q in ["days between 2024-01-01 and 2024-03-01", "from january 3 to march 5", "weeks between these dates"] {
+            assert!(two_dates(q), "{q}");
+        }
+        for q in ["30 days after 2024-01-01", "distance between two points", "dates of the project between", "may i march in may"] {
+            assert!(!two_dates(q), "{q}");
+        }
+        assert_eq!(first("how many weeks between two dates"), "date.diff");
+        assert_eq!(first("days between two dates under 30/360"), "fin.day_count");
     }
 
     #[test]

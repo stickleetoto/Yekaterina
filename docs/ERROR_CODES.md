@@ -38,6 +38,7 @@ reply with a code that is not listed here, or with one of the last two, fails th
 | `COLOR` | not a colour | |
 | `UNIT` | unknown temperature or numeral symbol | |
 | `DATE` | not a calendar date | |
+| `ENC` | text that does not follow the encoding it is given as (hexadecimal, Base64, ...), or bytes that are not UTF-8 | ask for `hex` output, or check the text |
 | `FRAME` | frames of reference that do not fit together, or not a rotation | |
 
 ## Stored operations (`udo.*`)

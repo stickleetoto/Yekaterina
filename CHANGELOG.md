@@ -1,3 +1,32 @@
+# Yekaterina v2.23.0 (2026-12-26)
+
+Theme v2.23, Hashes and encodings (`docs/THEME_HASHES.md`), published together with v2.22. Release notes: `releases/v2.23.0/RELEASE_NOTES.md`. 1,691 operations; still 3 MCP tools, schema unchanged.
+
+**Added**
+- `hash.md5`, `hash.sha1`, `hash.sha256`, `hash.sha384`, `hash.sha512`, `hash.sha3_256`, `hash.sha3_512`, `hash.blake2b`, `hash.hmac`, `hash.fnv1a` (`src/hash_v2.rs`).
+- `enc.base16_encode`, `enc.base32_encode`, `enc.base58_encode`, `enc.base64_encode`, `enc.base64url_encode`, `enc.percent_encode` and their `_decode`.
+- The error code `ENC`: text that does not follow its encoding.
+
+**Changed**
+- `yk.find` reads names with digits, such as `sha-256` and `base 64`, as one word.
+
+**Verification**
+- `verify/themes/hashes.py`: 1,552 values, 1,084 errors and 6 laws, written without reading the implementation.
+
+# Yekaterina v2.22.0 (2026-12-26)
+
+Theme v2.22, Dates and durations (`docs/THEME_DATES.md`). Release notes: `releases/v2.22.0/RELEASE_NOTES.md`. 1,669 operations; still 3 MCP tools, schema unchanged.
+
+**Added**
+- `date.parse`, `date.format`, `date.add`, `date.diff`, `date.age`, `date.weekday`, `date.next_weekday`, `date.nth_weekday`, `date.iso_week`, `date.from_iso_week`, `date.day_of_year`, `date.from_day_of_year`, `date.month_end`, `date.business_days`, `date.add_business_days`, `date.easter`, `date.julian_day`, `date.from_julian_day`, `date.to_unix`, `date.from_unix`, `date.to_offset`, `date.duration_parse`, `date.duration_format` (`src/date_v2.rs`).
+
+**Changed**
+- `yk.find` uses the form of a value: a date, weekday, UTC offset, clock time or epoch number in a request counts as that word, and two dates make it a request about the time between them.
+- Batches are a few percent faster (hash of operation names), stored operations are saved with one directory scan less.
+
+**Verification**
+- `verify/themes/dates.py`: 1,603 values, 1,014 errors and 16 laws, written without reading the implementation.
+
 # Yekaterina v2.21.1 (2026-12-26)
 
 A fix of v2.21.0 (`docs/THEME_HARDENING.md`). Release notes: `releases/v2.21.1/RELEASE_NOTES.md`. No operation added or changed.
