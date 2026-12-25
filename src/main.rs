@@ -22,7 +22,7 @@ use std::task::{Context, Poll};
 
 use rmcp::ServiceExt;
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
-use yekaterina::{json_check, pool, server::Yekaterina};
+use yekaterina::{install, json_check, pool, server::Yekaterina, storage};
 
 /// Workers used when nothing is configured.
 ///
@@ -60,8 +60,16 @@ Yekaterina - deterministic compute engine for LLM agents over MCP (stdio).
 Usage:
   yekaterina [--workers N|auto]   run the MCP server on stdin/stdout
   yekaterina selftest             check fixed operations against known values
+  yekaterina install [host]       add this program to the MCP configuration of a host
+  yekaterina uninstall [host]     remove that entry
+  yekaterina doctor               check the program, its store and the hosts
   yekaterina --version            print the version
   yekaterina --help               print this help
+
+Hosts: claude-desktop, claude-code, codex; without one, every host found.
+install and uninstall take --dry-run (show the change only) and --config PATH
+(another file, with a host); install takes --print (show the entry to paste).
+A changed file is copied beside itself first; other entries are not touched.
 
 Environment: YEKATERINA_WORKERS=N|auto sets the worker count.";
 
@@ -95,6 +103,12 @@ fn command_line_action() -> Option<i32> {
                 env!("CARGO_PKG_VERSION")
             );
             Some(if failed == 0 { 0 } else { 1 })
+        }
+        Some(action @ ("install" | "uninstall")) => {
+            Some(install::run(action == "install", &args[1..], &install::Places::from_env()))
+        }
+        Some("doctor") if args.len() == 1 => {
+            Some(install::doctor(&install::Places::from_env(), &storage::default_store_dir()))
         }
         Some(other) if !other.starts_with("--workers") => {
             eprintln!("yekaterina: unknown argument {other:?}\n\n{USAGE}");

@@ -62,6 +62,7 @@ pub mod guards_v15;
 pub mod inference;
 pub mod information;
 pub mod limits;
+pub mod install;
 pub mod json_check;
 pub mod math_v14;
 pub mod expr_v2;
