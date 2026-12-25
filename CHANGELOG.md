@@ -1,3 +1,14 @@
+# Yekaterina v2.19.0 (2026-12-26)
+
+Theme v2.19, Geodesy 2 and colour 2 (`docs/THEME_GEODESY2.md`). Release notes: `releases/v2.19.0/RELEASE_NOTES.md`. 1,636 operations; still 3 MCP tools, schema unchanged. Contains v2.16 to v2.18.
+
+**Added**
+- `geod.geodesic_inverse`, `geod.geodesic_direct`, `geod.ups_forward`, `geod.ups_inverse`, `geod.mgrs_encode`, `geod.mgrs_decode` (`src/geodesic_v2.rs`).
+- `color.lab_to_lch`, `color.lch_to_lab`, `color.rgb_to_xyz`, `color.xyz_to_rgb`, `color.xyz_to_luv`, `color.luv_to_xyz`, `color.delta_e_cmc` (`src/colour_v2.rs`).
+
+**Verification**
+- `verify/themes/geodesy2.py` and `colour2.py`: 2,316 values, 481 errors and 16 laws, written without reading the implementation.
+
 # Yekaterina v2.18.0 (2026-12-26)
 
 Theme v2.18, Finance 2 (`docs/THEME_FINANCE2.md`). Release notes: `releases/v2.18.0/RELEASE_NOTES.md`. 1,623 operations; still 3 MCP tools, schema unchanged. Contains v2.16 and v2.17.
