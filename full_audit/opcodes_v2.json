@@ -1,6 +1,6 @@
 {
  "version": "2",
- "count": 160,
+ "count": 183,
  "registry_status": "registered",
  "note": "Operations added by the v2 themes (docs/ROADMAP.md), registered in src/registry_v15.rs V2_OPERATIONS in this order. modules names the file that dispatches each theme's operations; values are checked by verify/themes/.",
  "themes": {
@@ -258,6 +258,34 @@
     "thermo.moist_air_density",
     "thermo.wet_bulb"
    ]
+  },
+  "v2.22 Dates and durations": {
+   "module": "src/date_v2.rs",
+   "opcodes": [
+    "date.parse",
+    "date.format",
+    "date.add",
+    "date.diff",
+    "date.age",
+    "date.weekday",
+    "date.next_weekday",
+    "date.nth_weekday",
+    "date.iso_week",
+    "date.from_iso_week",
+    "date.day_of_year",
+    "date.from_day_of_year",
+    "date.month_end",
+    "date.business_days",
+    "date.add_business_days",
+    "date.easter",
+    "date.julian_day",
+    "date.from_julian_day",
+    "date.to_unix",
+    "date.from_unix",
+    "date.to_offset",
+    "date.duration_parse",
+    "date.duration_format"
+   ]
   }
  },
  "opcodes": [
@@ -420,6 +448,29 @@
   "thermo.relative_humidity",
   "thermo.humidity_ratio",
   "thermo.moist_air_density",
-  "thermo.wet_bulb"
+  "thermo.wet_bulb",
+  "date.parse",
+  "date.format",
+  "date.add",
+  "date.diff",
+  "date.age",
+  "date.weekday",
+  "date.next_weekday",
+  "date.nth_weekday",
+  "date.iso_week",
+  "date.from_iso_week",
+  "date.day_of_year",
+  "date.from_day_of_year",
+  "date.month_end",
+  "date.business_days",
+  "date.add_business_days",
+  "date.easter",
+  "date.julian_day",
+  "date.from_julian_day",
+  "date.to_unix",
+  "date.from_unix",
+  "date.to_offset",
+  "date.duration_parse",
+  "date.duration_format"
  ]
 }

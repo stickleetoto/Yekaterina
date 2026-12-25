@@ -28,7 +28,7 @@ pub const V15_SIGNATURE_COUNT: usize = 320;
 
 pub const V14_BUILTIN_COUNT: usize = 1429;
 pub const V15_CAD_COUNT: usize = 57;
-pub const V2_COUNT: usize = 160;
+pub const V2_COUNT: usize = 183;
 pub const BUILTIN_COUNT: usize = V14_BUILTIN_COUNT + V15_CAD_COUNT + V2_COUNT;
 
 /// v1.5 2D CAD geometry, implemented in `src/cad_v15.rs`. Points are `[x, y]`,
@@ -555,6 +555,53 @@ pub const V2_OPERATIONS: &[OperationSpec] = &[
         "density of humid air in kg/m3 from temperature in degrees Celsius, relative humidity and pressure"),
     op("thermo.wet_bulb", &["wet_bulb_temperature"], &["temp_c", "relative_humidity", "pressure_pa?"], "number",
         "wet-bulb temperature in degrees Celsius from air temperature, relative humidity and pressure (psychrometer equation)"),
+    // Theme v2.22 Dates and durations (docs/THEME_DATES.md).
+    op("date.parse", &["date_parse", "parse_date"], &["date"], "object",
+        "read an ISO 8601 date or timestamp into year, month, day, weekday, ISO week, day of year, quarter, time and UTC offset"),
+    op("date.format", &["date_format", "strftime"], &["date", "pattern"], "string",
+        "write a date or timestamp with a strftime pattern such as %d %B %Y"),
+    op("date.add", &["date_add", "add_days"], &["start", "amount", "unit?"], "string",
+        "date after adding days, weeks, months, years, hours, minutes, seconds or an ISO duration (month ends are kept inside the month)"),
+    op("date.diff", &["date_diff", "days_between"], &["start", "end", "unit?"], "number",
+        "time from one date to another in days (default), weeks, hours, minutes, seconds, or complete months or years"),
+    op("date.age", &["date_age", "age_on"], &["birth", "on"], "object",
+        "age on a date in complete years, months and days"),
+    op("date.weekday", &["day_of_week"], &["date"], "string",
+        "day of the week of a date (Monday to Sunday)"),
+    op("date.next_weekday", &["following_weekday"], &["date", "weekday", "count?"], "string",
+        "next or previous given weekday after a date"),
+    op("date.nth_weekday", &["nth_weekday_of_month"], &["year", "month", "weekday", "n"], "string",
+        "date of the n-th or last given weekday of a month"),
+    op("date.iso_week", &["week_number"], &["date"], "object",
+        "ISO 8601 week number and week year of a date"),
+    op("date.from_iso_week", &["iso_week_date"], &["year", "week", "weekday?"], "string",
+        "date of a weekday in an ISO 8601 week"),
+    op("date.day_of_year", &["ordinal_day"], &["date"], "integer",
+        "day number of a date within its year, 1 to 366"),
+    op("date.from_day_of_year", &["ordinal_date"], &["year", "day"], "string",
+        "date of the n-th day of a year"),
+    op("date.month_end", &["end_of_month"], &["date"], "string",
+        "last day of the month of a date"),
+    op("date.business_days", &["networkdays", "working_days"], &["start", "end", "holidays?", "weekend?"], "integer",
+        "working days from one date to another, both included, without weekends and holidays"),
+    op("date.add_business_days", &["workday"], &["start", "count", "holidays?", "weekend?"], "string",
+        "date a number of working days after or before a date, skipping weekends and holidays"),
+    op("date.easter", &["easter_sunday"], &["year", "church?"], "string",
+        "date of Easter Sunday, western or orthodox"),
+    op("date.julian_day", &["julian_date"], &["date"], "number",
+        "astronomical Julian day number of a date and time in UTC"),
+    op("date.from_julian_day", &["julian_to_date"], &["julian_day"], "string",
+        "calendar date and time of a Julian day number"),
+    op("date.to_unix", &["unix_timestamp"], &["date"], "number",
+        "Unix timestamp (seconds since 1970) of a date and time"),
+    op("date.from_unix", &["unix_to_date"], &["seconds", "offset?"], "string",
+        "date and time of a Unix timestamp, at a UTC offset"),
+    op("date.to_offset", &["convert_offset"], &["date", "offset"], "string",
+        "same moment written at another UTC offset"),
+    op("date.duration_parse", &["parse_duration"], &["text"], "number",
+        "seconds in a duration written as 1 h 30 min, 01:30:00 or PT1H30M"),
+    op("date.duration_format", &["format_duration"], &["seconds", "style?"], "string",
+        "write seconds as days, hours, minutes and seconds, as a clock or as ISO 8601"),
 ];
 
 const fn op(
@@ -774,6 +821,7 @@ pub fn cost_code(opcode: &str) -> &'static str {
         "fin.xirr" | "fin.bond_ytm" => "h",
         "geod.geodesic_inverse" | "geod.geodesic_direct" => "h",
         "thermo.wet_bulb" => "h",
+        "date.business_days" | "date.add_business_days" => "n",
         _ if cad_spec(opcode).is_some() || v2_spec(opcode).is_some() => "1",
         _ => legacy::cost_code(opcode),
     }
@@ -2516,8 +2564,8 @@ mod tests {
         assert_eq!(legacy::OPERATIONS.len(), V14_BUILTIN_COUNT);
         assert_eq!(V15_CAD_OPERATIONS.len(), V15_CAD_COUNT);
         assert_eq!(V2_OPERATIONS.len(), V2_COUNT);
-        assert_eq!(OPERATIONS.len(), 1646);
-        assert_eq!(OPERATIONS.iter().count(), 1646);
+        assert_eq!(OPERATIONS.len(), 1669);
+        assert_eq!(OPERATIONS.iter().count(), 1669);
         let left: Vec<&str> = OPERATIONS
             .iter()
             .filter(|spec| spec.args == UNNAMED_ARGS)
