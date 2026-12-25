@@ -15,7 +15,8 @@ dependencies are pinned and checked against the RustSec database every week.
 
 ## Supported versions
 
-The latest release. Fixes go into the next one.
+The latest release. Fixes go into the next one. Versions before v2.21.0 contain a serde_json with a
+published advisory (RUSTSEC-2026-0650).
 
 ## Reporting
 

@@ -6,8 +6,10 @@ Theme **v2.21 Hardening**: no new operation (1,646), but every one of them holds
   way. They answer `NONFINITE` now.
 - **Distributions at any size.** The F, t and chi-square distributions are right with 1e10 and more
   degrees of freedom, where they drifted, returned nonsense or gave up.
-- **Faster.** Requests make a shorter way through the program; large factorials and binomials take
-  milliseconds instead of a second.
+- **Faster.** A call takes about 20 % less time than in v2.15.0, a batch of 100 calls about 45 %
+  less; large factorials and binomials take milliseconds instead of a second.
+- **Patched dependencies.** Among them serde_json, whose advisory RUSTSEC-2026-0650 concerns
+  untrusted input. Updating from an earlier version is recommended.
 - **Tested against damage.** Twelve million damaged requests while the theme was written, 164,000 in
   every CI run; broken, huge and deeply nested lines; dependencies checked weekly.
 

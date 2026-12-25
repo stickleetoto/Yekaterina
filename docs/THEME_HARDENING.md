@@ -33,23 +33,36 @@ The integer operations were also compared with Python's integers at the ends of 
 
 ## Transport
 
-- Standard input is read on a thread of its own (`read_lines` in `src/main.rs`). Each line used to
-  be a job for the runtime's pool, queued and woken before the request was worked on; round trips
-  are about 5 % shorter.
+- `src/stdio.rs` is the transport. A thread that does nothing else reads the lines and turns each
+  into a message; a `tools/call` with the usual fields is read straight into it, without the copies
+  that rmcp's reader of any message makes. Everything else goes through rmcp's reader, and a test
+  compares the two. rmcp's own stream transport is no longer used: from 3.9 on it drops a line of
+  more than 16 MB without a reply.
 - `scripts/verify_transport.py` now also sends 100,000 nested lists, lines of 5 MB, bytes that are
   not UTF-8, control characters, JSON that is no request, 5,000 requests before reading a reply, and
   a last line without its newline. Each session must still answer the valid requests around them.
 
 ## Speed
 
-One full run against v2.15.0 on 2026-12-26 (`bench/GATE_PROTOCOL_V215.md`; CPU 3.0 % and 7.1 %
-before A/A and A/B): **passed.** Median -4.2 % over 56 cases, 54 decidable, none more than 2 %
-slower; `yk.find` 33 % faster. Undecidable: `heavy.fft512_x8` (-2.9 %) and
-`pipeline.cumsum100_all_10` (+0.5 %). It is the first version since v2.15 to pass, and the five
-before it, v2.16 to v2.20, are published with it.
+Two full runs against v2.15.0 on 2026-12-26 (`bench/GATE_PROTOCOL_V215.md`), code changes between
+them, both **passed**:
+
+| Run | Build | Median, 56 cases | Decidable | Over +2 % |
+|---|---|---|---|---|
+| 1 | reader thread | -4.2 % | 54 | none |
+| 2 | patched dependencies, `src/stdio.rs` (the released program) | -20.5 % | 54 | none |
+
+CPU before A/A and A/B: 3.0 and 7.1 %, then 6.5 and 7.8 %. `yk.find` is 35 % faster. Undecidable in
+run 2: `bigarg.sum10000_x4` (-33 %) and `single.stat_mean_100` (-17 %). It is the first version
+since v2.15 to pass, and the five before it, v2.16 to v2.20, are published with it.
 
 ## Dependencies and documents
 
+- The first run of the audit failed: serde_json 1.0.151 (RUSTSEC-2026-0650, a stack overflow on
+  untrusted input, and two more), tokio 1.53.1 (RUSTSEC-2026-0386), rmcp 3.2.0 (three advisories in
+  its HTTP parts, which are not compiled in), and withdrawn versions of serde and pin-project-lite.
+  All are at patched versions now. rmcp needs chrono, which is no longer maintained
+  (RUSTSEC-2026-0543); no advisory of a defect exists for it, and the audit reports it as a warning.
 - `.github/workflows/audit.yml` checks the pinned crates against RustSec weekly and on every change
   of `Cargo.lock`. `SECURITY.md` states what the program may do and how to report.
 - `docs/ERROR_CODES.md` lists every error code.

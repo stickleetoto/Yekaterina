@@ -8,16 +8,20 @@ Theme v2.21, Hardening (`docs/THEME_HARDENING.md`). Release notes: `releases/v2.
 **Changed**
 - A value outside the double range is `NONFINITE` in some fifty operations that answered `null`.
 - `disc.multiset` and `disc.weak_compositions` answer `LIMIT`, not `DOMAIN`, past 64 bits.
-- Standard input is read on its own thread; round trips are about 5 % shorter.
+- New stdin and stdout transport (`src/stdio.rs`): a call takes about 20 % less time, a batch of 100 about 45 % less.
+- rmcp 3.9.0, serde_json 1.0.157, tokio 1.53.4, serde 1.0.230.
 - Factorials, binomials, permutations and Bell numbers are 8 to 190 times faster.
 
 **Fixed**
 - `prob.f_cdf`, `prob.f_sf`, `prob.f_ppf`, `prob.t_ppf`, `prob.chi2_*` and `special.gamma_*` at large degrees of freedom; `special.gamma_q` for small arguments; `disc.sum_n(2^64 - 1)`.
 
+**Security**
+- Dependencies with published advisories moved to patched versions, among them RUSTSEC-2026-0650 (serde_json, stack overflow on untrusted input).
+
 **Verification**
 - `verify/themes/hardening_v221.py`: 319 values, 21 errors and 2 laws.
 
-**Speed** (`bench/GATE_PROTOCOL_V215.md`): against v2.15.0 the median of the 56 cases is 4.2 % faster and none of the 54 decidable cases is more than 2 % slower (one run). v2.16, v2.17, v2.18 and v2.20 did not pass this gate; their runs are in their theme documents.
+**Speed** (`bench/GATE_PROTOCOL_V215.md`): against v2.15.0 the median of the 56 cases is 20.5 % faster and none of the 54 decidable cases is more than 2 % slower (second run; the first, before the dependency updates, passed with -4.2 %). v2.16, v2.17, v2.18 and v2.20 did not pass this gate; their runs are in their theme documents.
 
 # Yekaterina v2.20.0 (2026-12-26)
 
