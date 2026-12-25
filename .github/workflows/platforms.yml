@@ -1,0 +1,53 @@
+name: platforms
+
+# The engine and the installer on each system a binary is published for. The
+# complete gate set is ci.yml (Linux); this runs what can differ by platform:
+# the theme references (the system's math library), the installer's paths and
+# file handling, the transport and the user-defined operation store.
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, target: x86_64-pc-windows-msvc }
+          - { os: macos-latest, target: aarch64-apple-darwin }
+          - { os: macos-15-intel, target: x86_64-apple-darwin }
+          - { os: ubuntu-latest, target: x86_64-unknown-linux-musl }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      EXE: target/${{ matrix.target }}/release/yekaterina${{ startsWith(matrix.os, 'windows') && '.exe' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.98.0
+        with:
+          targets: ${{ matrix.target }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install 'scipy>=1.11' 'numpy>=1.26' 'mpmath>=1.3' 'statsmodels>=0.14'
+      - run: cargo build --locked --release --target ${{ matrix.target }}
+      - name: Self-test
+        run: '"$PWD/$EXE" --version && "$PWD/$EXE" selftest'
+      - name: Installer
+        run: python scripts/verify_install.py "$EXE"
+      - name: Transport
+        if: always()
+        run: python scripts/verify_transport.py "$(python -c 'import os,sys;print(os.path.abspath(sys.argv[1]))' "$EXE")"
+      - name: User-defined operations
+        if: always()
+        run: python scripts/verify_udo_state_v214.py "$(python -c 'import os,sys;print(os.path.abspath(sys.argv[1]))' "$EXE")" --skip-limits
+      - name: Theme references
+        if: always()
+        run: python scripts/verify_themes.py "$(python -c 'import os,sys;print(os.path.abspath(sys.argv[1]))' "$EXE")"
