@@ -14,6 +14,8 @@
 //! and a line that is not UTF-8 gets the same parse error and the server
 //! keeps reading. Before, it ended the input loop: the server exited with
 //! code 0 and the requests after that line were never answered.
+//!
+//! v2.17: the service reads through the filter directly (`LineFilter`).
 
 use std::io::Write;
 use std::pin::Pin;
@@ -21,7 +23,7 @@ use std::sync::{Arc, Mutex};
 use std::task::{Context, Poll};
 
 use rmcp::ServiceExt;
-use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
+use tokio::io::{AsyncBufRead, BufReader, ReadBuf};
 use yekaterina::{install, json_check, pool, server::Yekaterina, storage};
 
 /// Workers used when nothing is configured.
@@ -131,57 +133,108 @@ async fn main() -> anyhow::Result<()> {
             std::process::exit(2);
         }
     };
-    // stdin -> filter -> service input. Service output goes straight to
-    // stdout through a line-buffered writer shared with the filter's parse
-    // errors, so a reply is never interleaved within another.
-    let (mut to_service, service_in) = tokio::io::duplex(1 << 20);
+    // The service reads stdin through the line filter and writes to stdout
+    // through a line-buffered writer shared with the filter's parse errors, so
+    // a reply is never interleaved within another.
     let stdout = Arc::new(Mutex::new(LineOut { pending: Vec::new(), out: std::io::stdout() }));
     let service_out = SharedStdout(stdout.clone());
-    tokio::spawn(async move {
-        let mut stdin = BufReader::new(tokio::io::stdin());
-        loop {
-            // Lines are read as bytes: `lines()` ends on a line that is not
-            // UTF-8, which stopped the server without a word (until v2.15).
-            let mut raw = Vec::new();
-            match stdin.read_until(b'\n', &mut raw).await {
-                Ok(0) | Err(_) => break,
-                Ok(_) => {}
-            }
-            if raw.last() == Some(&b'\n') {
-                raw.pop();
-                if raw.last() == Some(&b'\r') {
-                    raw.pop();
-                }
-            }
-            let line = match String::from_utf8(raw) {
-                Ok(line) => line,
-                Err(bad) => {
-                    let reply = not_utf8_error(&String::from_utf8_lossy(bad.as_bytes()));
-                    let mut out = stdout.lock().unwrap_or_else(|e| e.into_inner());
-                    let _ = out.line(reply.as_bytes());
-                    continue;
-                }
-            };
-            // A full parse that keeps nothing (json_check): the service parses
-            // the line again, so building a Value here did the work twice.
-            if line.trim().is_empty() || json_check::is_value(&line) {
-                let mut bytes = line.into_bytes();
-                bytes.push(b'\n');
-                if to_service.write_all(&bytes).await.is_err() {
-                    break;
-                }
-            } else {
-                let reply = parse_error(&line);
-                let mut out = stdout.lock().unwrap_or_else(|e| e.into_inner());
-                let _ = out.line(reply.as_bytes());
-            }
-        }
-        let _ = to_service.shutdown().await;
-    });
+    let service_in = LineFilter::new(tokio::io::stdin(), stdout);
 
     let service = Yekaterina::with_workers(workers).serve((service_in, service_out)).await?;
     service.waiting().await?;
     Ok(())
+}
+
+/// stdin with only the lines the service can read: a line that is not JSON or
+/// not UTF-8 is answered here and left out. Until v2.17 this was a task of its
+/// own that passed each line through an in-memory pipe, so every request paid
+/// for one more copy and one more task switch.
+struct LineFilter<R> {
+    input: BufReader<R>,
+    /// The line being read, then the checked line being handed on from `sent`.
+    line: Vec<u8>,
+    sent: usize,
+    checked: bool,
+    ended: bool,
+    replies: Arc<Mutex<LineOut>>,
+}
+
+/// Large requests arrive in pieces of up to this size; each piece costs a trip
+/// to the thread that reads stdin.
+const INPUT_BUFFER: usize = 1 << 16;
+
+impl<R: tokio::io::AsyncRead + Unpin> LineFilter<R> {
+    fn new(input: R, replies: Arc<Mutex<LineOut>>) -> Self {
+        let input = BufReader::with_capacity(INPUT_BUFFER, input);
+        LineFilter { input, line: Vec::new(), sent: 0, checked: false, ended: false, replies }
+    }
+
+    /// Check the whole line in `line`: true when the service should get it.
+    /// Lines are read as bytes: a line that is not UTF-8 used to end the
+    /// server without a word (until v2.15).
+    fn check(&mut self) -> bool {
+        if self.line.last() == Some(&b'\n') {
+            self.line.pop();
+            if self.line.last() == Some(&b'\r') {
+                self.line.pop();
+            }
+        }
+        let reply = match std::str::from_utf8(&self.line) {
+            // A full parse that keeps nothing (json_check): the service parses
+            // the line again, so building a Value here did the work twice.
+            Ok(line) if line.trim().is_empty() || json_check::is_value(line) => {
+                self.line.push(b'\n');
+                return true;
+            }
+            Ok(line) => parse_error(line),
+            Err(_) => not_utf8_error(&String::from_utf8_lossy(&self.line)),
+        };
+        let mut out = self.replies.lock().unwrap_or_else(|e| e.into_inner());
+        let _ = out.line(reply.as_bytes());
+        false
+    }
+}
+
+impl<R: tokio::io::AsyncRead + Unpin> tokio::io::AsyncRead for LineFilter<R> {
+    fn poll_read(self: Pin<&mut Self>, cx: &mut Context<'_>, buf: &mut ReadBuf<'_>) -> Poll<std::io::Result<()>> {
+        let this = self.get_mut();
+        loop {
+            if this.checked {
+                let n = (this.line.len() - this.sent).min(buf.remaining());
+                buf.put_slice(&this.line[this.sent..this.sent + n]);
+                this.sent += n;
+                if this.sent == this.line.len() {
+                    this.line.clear();
+                    this.sent = 0;
+                    this.checked = false;
+                }
+                return Poll::Ready(Ok(()));
+            }
+            if this.ended {
+                return Poll::Ready(Ok(()));
+            }
+            let available = match Pin::new(&mut this.input).poll_fill_buf(cx) {
+                Poll::Pending => return Poll::Pending,
+                // A read error ends the input, as the end of the stream does.
+                Poll::Ready(read) => read.unwrap_or_default(),
+            };
+            let used = if available.is_empty() {
+                this.ended = true;
+                0
+            } else {
+                available.iter().position(|&b| b == b'\n').map_or(available.len(), |at| at + 1)
+            };
+            this.line.extend_from_slice(&available[..used]);
+            Pin::new(&mut this.input).consume(used);
+            let whole = if this.ended { !this.line.is_empty() } else { this.line.last() == Some(&b'\n') };
+            if whole {
+                this.checked = this.check();
+                if !this.checked {
+                    this.line.clear();
+                }
+            }
+        }
+    }
 }
 
 /// stdout with whole-line writes: bytes from the service are held until a
@@ -267,4 +320,46 @@ fn request_id(line: &str) -> serde_json::Value {
     }
     let digits: String = rest.chars().take_while(|c| c.is_ascii_digit() || *c == '-').collect();
     digits.parse::<i64>().map(serde_json::Value::from).unwrap_or(serde_json::Value::Null)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tokio::io::AsyncReadExt;
+
+    /// What the service reads when stdin delivers `input` in pieces of `piece` bytes.
+    async fn filtered(input: &[u8], piece: usize, take: usize) -> Vec<u8> {
+        let (mut to, from) = tokio::io::duplex(piece);
+        let input = input.to_vec();
+        tokio::spawn(async move {
+            let _ = tokio::io::AsyncWriteExt::write_all(&mut to, &input).await;
+        });
+        let out = Arc::new(Mutex::new(LineOut { pending: Vec::new(), out: std::io::stdout() }));
+        let mut filter = LineFilter::new(from, out);
+        let (mut all, mut buf) = (Vec::new(), vec![0u8; take]);
+        loop {
+            match filter.read(&mut buf).await {
+                Ok(0) | Err(_) => return all,
+                Ok(n) => all.extend_from_slice(&buf[..n]),
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn the_service_gets_the_json_lines_and_nothing_else() {
+        let input = b"{\"a\": 1}\r\nnot json\n\n[1, 2]\n\xff\xfe\n{\"b\": \"\xec\x98\x88\"}\n1e400\n{\"last\": true}";
+        let want = b"{\"a\": 1}\n\n[1, 2]\n{\"b\": \"\xec\x98\x88\"}\n{\"last\": true}\n";
+        for piece in [1, 3, 7, 4096] {
+            for take in [1, 5, 8192] {
+                assert_eq!(filtered(input, piece, take).await, want, "{piece} {take}");
+            }
+        }
+        assert!(filtered(b"", 16, 16).await.is_empty());
+    }
+
+    #[tokio::test]
+    async fn a_line_longer_than_the_buffers_is_whole() {
+        let line = format!("[{}1]\n", "1,".repeat(200_000));
+        assert_eq!(filtered(line.as_bytes(), 5000, 8192).await, line.as_bytes());
+    }
 }
