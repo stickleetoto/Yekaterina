@@ -1,0 +1,24 @@
+Yekaterina v2.21.0 stable promotion source
+
+Development repository: stickleetoto/Yekaterina
+Source commit: 72efafc0cb8af26c3e7f1eb30d86237fd74234f9
+Source branch: dev/v2 (also merged into main by PR #81)
+Release PR: stickleetoto/Yekaterina#82
+Source CI run: 51848996192
+Source CI: completed / success
+Theme: v2.21 Hardening; contains v2.16 Discovery, v2.17 Installation, v2.18 Finance 2, v2.19 Geodesy 2 and colour 2, v2.20 Thermodynamics 2
+Selftest: 30/30
+Transport check: one reply per request line; malformed, huge and deeply nested lines
+Property fuzz: 1640 operations, damaged input, no undocumented error, no null result
+Value-checked visible operations: 1533 of 1533
+Golden regression: 527/527
+Frozen v1.2 Full Capability Audit: 1410/1410 --strict
+Source integrity record: verified in CI (static_audit_v15)
+Formal paired A/B vs v2.15.0: median -20.5%, no decidable case slower than 2%
+Aggregate operation count: 1646
+MCP tools: 3
+MCP schema footprint: 412 tokens / 1725 bytes
+Package version: 2.21.0
+MCP advertised version: 1.0.0
+License: Apache-2.0
+GitHub Release publication: automated by the promote workflow
