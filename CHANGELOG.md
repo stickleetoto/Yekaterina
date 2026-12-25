@@ -1,3 +1,13 @@
+# Yekaterina v2.20.0 (2026-12-26)
+
+Theme v2.20, Thermodynamics 2 (`docs/THEME_THERMO2.md`). Release notes: `releases/v2.20.0/RELEASE_NOTES.md`. 1,646 operations; still 3 MCP tools, schema unchanged. Contains v2.16 to v2.19.
+
+**Added**
+- `thermo.ideal_gas_mass`, `thermo.clausius_clapeyron`, `thermo.antoine_pressure`, `thermo.antoine_temperature`, `thermo.saturation_vapor_pressure`, `thermo.dew_point`, `thermo.relative_humidity`, `thermo.humidity_ratio`, `thermo.moist_air_density`, `thermo.wet_bulb` (`src/thermo2_v2.rs`).
+
+**Verification**
+- `verify/themes/thermo2.py`: 562 values, 225 errors and 11 laws, written without reading the implementation.
+
 # Yekaterina v2.19.0 (2026-12-26)
 
 Theme v2.19, Geodesy 2 and colour 2 (`docs/THEME_GEODESY2.md`). Release notes: `releases/v2.19.0/RELEASE_NOTES.md`. 1,636 operations; still 3 MCP tools, schema unchanged. Contains v2.16 to v2.18.
