@@ -1,3 +1,18 @@
+# Yekaterina v2.16.0 (2026-12-26)
+
+Theme v2.16, Discovery (`docs/THEME_DISCOVERY.md`). Release notes: `releases/v2.16.0/RELEASE_NOTES.md`. 1,613 operations (no new ones); still 3 MCP tools, schema unchanged.
+
+**Changed**
+- `yk.find` ranks plain-English requests over weighted fields and a new table of search terms, one line per visible operation (`src/find_v2.rs`, `src/find_terms.tsv`). Fresh held-out set (150 requests, written before the change, measured once): top-1 4.0 -> 74.7 %, top-5 5.3 -> 92.0 %. No older held-out set dropped; 17 of 18 improved at top-1.
+- Formulas in a request are set apart, two units of one quantity make it a conversion, unknown words no longer count against every operation, and results scoring below half of the best are left out.
+
+**Fixed**
+- 39 operations of the form `a b c`, `a b / c` or `a / (b c)` in thermo, fluid, chem, mech, elec, phys, eng, optics and geo answered NONFINITE, 0 or a value short of digits when a partial product left the double range although the result did not (`src/product_v2.rs`). Other results are unchanged.
+
+**Verification**
+- `verify/themes/products_v216.py` (exact rational references); the 31 defects recorded in `gaps_v215.py` are asserted again.
+- `scripts/check_discovery_sets.py` (CI) keeps tuning and held-out requests apart; every discovery floor raised to the new level.
+
 # Yekaterina v2.15.0 (2026-12-26)
 
 Theme v2.15, Performance: fix-layer routing (`docs/THEME_PERF_ROUTING.md`). Release notes: `releases/v2.15.0/RELEASE_NOTES.md`. 1,613 operations (no new ones); still 3 MCP tools, schema unchanged.

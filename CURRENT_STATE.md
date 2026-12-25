@@ -1,19 +1,19 @@
 # CURRENT_STATE.md
 
-> Snapshot for Yekaterina v2.11, as of 2026-12-20.
+> Snapshot for Yekaterina v2.16, as of 2026-12-26.
 
 ## Current milestone
 
-**v2.15.0 released** (theme: Performance: fix-layer routing, `docs/THEME_PERF_ROUTING.md`). Development line `dev/v2`; next theme v2.16 Discovery: tuning set for the weak themes (`docs/ROADMAP.md`).
+**v2.16.0 released** (theme: Discovery: plain-English requests; products at the edges of the range, `docs/THEME_DISCOVERY.md`). Development line `dev/v2`; next theme v2.17 Installation and platforms (`docs/ROADMAP.md`).
 
 v1.5.0 (2026-12-14) was the first release under the Apache License 2.0. Development has been open on this repository since; the earlier plan to move post-v1.4 development to a private commercial line was dropped on 2026-12-10.
 
 | Item | State |
 |---|---|
-| Published stable | **v2.15.0** (2026-12-26); previous v2.14.0 (2026-12-21) |
+| Published stable | **v2.16.0** (2026-12-26); previous v2.15.0 (2026-12-26) |
 | Development branch | **`dev/v2`**; theme work on short `feat/*` branches, deleted once merged |
 | `main` | carries the full source since 2026-12-20 (PR #57 merged `dev/v2` into the former distribution-only `main`); a release adds `releases/vX.Y.Z/SOURCE_PROVENANCE.txt` on `main`, which triggers the promote workflow |
-| Package metadata | `2.15.0` |
+| Package metadata | `2.16.0` |
 | MCP initialize identity | `1.0.0` (hash-pinned, see `CLAUDE.md`) |
 | Operations | **1,613** (1,429 + 57 CAD + 127 v2) |
 | MCP tools | **3** — `yk.compute`, `yk.find`, `yk.spec` |
