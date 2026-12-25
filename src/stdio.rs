@@ -51,7 +51,7 @@ impl Transport<RoleServer> for Stdio {
     type Error = Error;
 
     fn send(&mut self, message: ServerJsonRpcMessage) -> impl Future<Output = Result<(), Error>> + Send + 'static {
-        async move { write_line(&serde_json::to_vec(&message)?) }
+        async move { write_line(serde_json::to_vec(&message)?) }
     }
 
     fn receive(&mut self) -> impl Future<Output = Option<ClientJsonRpcMessage>> + Send {
@@ -65,18 +65,19 @@ impl Transport<RoleServer> for Stdio {
 }
 
 /// One line, written and flushed under the lock of stdout, so that lines never
-/// mix.
-fn write_line(line: &[u8]) -> std::io::Result<()> {
+/// mix. Line and end go out in one write: with two, a reply longer than the
+/// buffer of stdout woke the client before its end had come.
+fn write_line(mut line: Vec<u8>) -> std::io::Result<()> {
+    line.push(b'\n');
     let mut out = std::io::stdout().lock();
-    out.write_all(line)?;
-    out.write_all(b"\n")?;
+    out.write_all(&line)?;
     out.flush()
 }
 
 fn read_messages(
     input: impl Read,
     messages: &mpsc::Sender<ClientJsonRpcMessage>,
-    reply: impl Fn(&[u8]) -> std::io::Result<()>,
+    reply: impl Fn(Vec<u8>) -> std::io::Result<()>,
 ) {
     let mut input = BufReader::with_capacity(INPUT_BUFFER, input);
     let mut line = Vec::new();
@@ -92,7 +93,7 @@ fn read_messages(
                 }
             }
             Line::Error(error) => {
-                let _ = reply(&error);
+                let _ = reply(error);
             }
             Line::Nothing => {}
         }
@@ -246,7 +247,7 @@ mod tests {
         let (sender, mut messages) = mpsc::channel(100);
         let replies = RefCell::new(Vec::new());
         read_messages(Pieces(input, piece), &sender, |line| {
-            replies.borrow_mut().push(String::from_utf8(line.to_vec()).unwrap());
+            replies.borrow_mut().push(String::from_utf8(line).unwrap());
             Ok(())
         });
         let got = std::iter::from_fn(|| messages.try_recv().ok());
