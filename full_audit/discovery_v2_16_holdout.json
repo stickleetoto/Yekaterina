@@ -1,0 +1,918 @@
+{
+ "version": "2.16",
+ "note": "Fresh held-out requests for theme v2.16 Discovery (numerics, units, geometry, finance, expressions and user operations, thermofluids; 25 each), written 2026-12-26 by an agent that saw only operation names and arguments, and committed before any v2.16 change to the search. The author of the search changes has not read it. Never use it to tune yk.find. Measured once, on 2026-12-26: top-1 74.7 %, top-5 92.0 % (v2.14.0: 4.0 % and 5.3 %).",
+ "floor_top1": 0.74,
+ "floor_top5": 0.92,
+ "queries": [
+  [
+   "My sensor logged velocity at irregular timestamps; how do I get the running distance travelled at every sample?",
+   "num.cumulative_trapezoid",
+   "sentence",
+   "numerics"
+  ],
+  [
+   "Find where x^3 - 2x - 5 crosses zero somewhere between 2 and 3, I don't have its derivative",
+   [
+    "num.root_brent",
+    "num.bisect",
+    "num.false_position"
+   ],
+   "sentence",
+   "numerics"
+  ],
+  [
+   "I only know the function value a little to the left and a little to the right of a point. What is the slope at that point?",
+   [
+    "num.derivative3",
+    "num.central_diff"
+   ],
+   "sentence",
+   "numerics"
+  ],
+  [
+   "Report 0.0045678 with only three meaningful digits",
+   "num.round_sigfig",
+   "sentence",
+   "numerics"
+  ],
+  [
+   "Rescale a 0-1023 ADC reading onto 0 to 5 volts",
+   "num.map_range",
+   "sentence",
+   "numerics"
+  ],
+  [
+   "Give me 12 numbers from 3 to 3000 where each one is a constant multiple of the one before",
+   "num.geomspace",
+   "sentence",
+   "numerics"
+  ],
+  [
+   "I measured g as 9.72 but the accepted value is 9.81, how many percent off am I?",
+   "num.percent_error",
+   "sentence",
+   "numerics"
+  ],
+  [
+   "A cup of tea cools as dT/dt = -0.1(T-20) starting at 90 degrees. When does it hit 60?",
+   "ode.event_target",
+   "sentence",
+   "numerics"
+  ],
+  [
+   "Solve y' = -50y + x from y(0)=1 and let the solver pick its own step size to keep the error under 1e-8",
+   "ode.rk45",
+   "sentence",
+   "numerics"
+  ],
+  [
+   "I want to see how Euler, Heun, midpoint and Runge-Kutta answers differ on the same initial value problem",
+   "ode.compare_methods",
+   "sentence",
+   "numerics"
+  ],
+  [
+   "How can I check that the classical Runge-Kutta scheme really shows order 4 on my equation when the step is halved repeatedly?",
+   "ode.convergence_rk4",
+   "sentence",
+   "numerics"
+  ],
+  [
+   "Minimise the Rosenbrock function starting from (-1.2, 1) with a quasi-Newton method",
+   "optimize.bfgs2d",
+   "sentence",
+   "numerics"
+  ],
+  [
+   "derivative-free simplex search, two variables",
+   "optimize.nelder_mead2d",
+   "keyword",
+   "numerics"
+  ],
+  [
+   "I believe x = 1.5 is a minimum of this function. Can you confirm the slope vanishes and it curves upward there?",
+   "optimize.audit_minimum",
+   "sentence",
+   "numerics"
+  ],
+  [
+   "numerical matrix of second partial derivatives f(x,y)",
+   "optimize.finite_diff_hessian2d",
+   "keyword",
+   "numerics"
+  ],
+  [
+   "Adding up a long list of tiny and huge floats loses digits; how do I total them without the rounding drift?",
+   "series.kahan_sum",
+   "sentence",
+   "numerics"
+  ],
+  [
+   "My iterates 1.0, 1.5, 1.7, 1.78 creep towards a limit linearly. Can I accelerate them to guess where they end up?",
+   "series.aitken",
+   "sentence",
+   "numerics"
+  ],
+  [
+   "What does e^0.3 come out as if I keep only the first five terms of its Maclaurin expansion?",
+   "series.taylor_exp",
+   "sentence",
+   "numerics"
+  ],
+  [
+   "harmonic amplitudes of one sampled waveform period",
+   "series.fourier_coefficients",
+   "keyword",
+   "numerics"
+  ],
+  [
+   "What does 5 + 2.5 + 1.25 + ... add up to if it never ends?",
+   "series.geometric_sum",
+   "sentence",
+   "numerics"
+  ],
+  [
+   "total length of a path through track points",
+   "curve.arc_length",
+   "keyword",
+   "numerics"
+  ],
+  [
+   "Does this toolpath outline cross over itself anywhere, and at which places?",
+   "curve.self_intersections",
+   "sentence",
+   "numerics"
+  ],
+  [
+   "clockwise or counterclockwise contour check",
+   "curve.orientation",
+   "keyword",
+   "numerics"
+  ],
+  [
+   "gap between first and last vertex of an outline",
+   "curve.closure_error",
+   "keyword",
+   "numerics"
+  ],
+  [
+   "Where am I on this polyline after travelling 30 % of the way along it?",
+   "curve.point_at_fraction",
+   "sentence",
+   "numerics"
+  ],
+  [
+   "The compressor spec sheet says 45 psi, what is that in bar?",
+   "unit.pressure",
+   "sentence",
+   "units"
+  ],
+  [
+   "How many newton metres is 25 ft-lb? I'm tightening wheel bolts.",
+   "unit.torque",
+   "sentence",
+   "units"
+  ],
+  [
+   "350 °F oven in Celsius",
+   "unit.temp",
+   "keyword",
+   "units"
+  ],
+  [
+   "The pump is rated at 15 gallons per minute but I need litres per second",
+   "unit.flow",
+   "sentence",
+   "units"
+  ],
+  [
+   "Which imperial drill bit is closest to 9.5 mm, to the nearest 64th?",
+   "unit.mm_to_inch_fraction",
+   "sentence",
+   "units"
+  ],
+  [
+   "The drawing calls out 5/8\" plate; how thick is that in millimetres?",
+   "unit.inch_fraction_to_mm",
+   "sentence",
+   "units"
+  ],
+  [
+   "My GPS shows latitude 37.7749 but the nautical chart wants minutes and seconds",
+   "unit.deg_to_dms",
+   "sentence",
+   "units"
+  ],
+  [
+   "48° 51' 24\" as a decimal",
+   "unit.dms_to_deg",
+   "keyword",
+   "units"
+  ],
+  [
+   "How many joules are there in 2.5 kWh?",
+   "unit.energy",
+   "sentence",
+   "units"
+  ],
+  [
+   "150 horsepower to kilowatts",
+   "unit.power",
+   "keyword",
+   "units"
+  ],
+  [
+   "A shaft spins at 3600 rpm, what is that in hertz?",
+   "unit.frequency",
+   "sentence",
+   "units"
+  ],
+  [
+   "The building plot is 2.3 acres, how many square metres do I tell the architect?",
+   "unit.area",
+   "sentence",
+   "units"
+  ],
+  [
+   "If a cell holds 2200 mAh, how many coulombs is that?",
+   "unit.charge",
+   "sentence",
+   "units"
+  ],
+  [
+   "My disk is sold as 500 GB, so why does the computer say fewer GiB, and how many exactly?",
+   "unit.data",
+   "sentence",
+   "units"
+  ],
+  [
+   "500 lux in foot-candles",
+   "unit.illuminance",
+   "keyword",
+   "units"
+  ],
+  [
+   "Steel is 7.85 g/cm3. Please give me that in pounds per cubic foot.",
+   "unit.density",
+   "sentence",
+   "units"
+  ],
+  [
+   "How many metres per second squared does a 3 g launch correspond to?",
+   "unit.acceleration",
+   "sentence",
+   "units"
+  ],
+  [
+   "The sign says 65 mph, what should my km/h dial read?",
+   "unit.speed",
+   "sentence",
+   "units"
+  ],
+  [
+   "Rent went from 1200 to 1350, by what percentage did it rise?",
+   "pct.change",
+   "sentence",
+   "units"
+  ],
+  [
+   "I paid 68 for a jacket after 15 % off. What was on the original tag?",
+   "pct.reverse",
+   "sentence",
+   "units"
+  ],
+  [
+   "The mortgage rate moved from 3.5 % to 4.25 %; how many points is that, not the relative rise?",
+   "pct.point_change",
+   "sentence",
+   "units"
+  ],
+  [
+   "37 of 52 tests passed, as a percentage",
+   "pct.ratio",
+   "keyword",
+   "units"
+  ],
+  [
+   "Two scales read 10.2 and 9.8 and neither is the reference. How far apart are they relative to their average?",
+   "pct.diff",
+   "sentence",
+   "units"
+  ],
+  [
+   "Something worth 200 goes up 10 %, then drops 10 %, then gains 5 %. Where does it end?",
+   "pct.apply",
+   "sentence",
+   "units"
+  ],
+  [
+   "18 % tip amount on a 74.50 bill",
+   "pct.of",
+   "keyword",
+   "units"
+  ],
+  [
+   "I need the coordinates for 8 holes equally spaced around a flange with a 120 mm pitch diameter",
+   "geo.bolt_circle",
+   "sentence",
+   "geometry"
+  ],
+  [
+   "I probed three spots on the wall of a bore; where is its centre and what is its radius?",
+   "geo.circle_from_3_points",
+   "sentence",
+   "geometry"
+  ],
+  [
+   "How much sheet metal covers a closed round tank, radius 1.2 m and 3 m tall, lids included?",
+   "geo.cylinder_area",
+   "sentence",
+   "geometry"
+  ],
+  [
+   "outer skin of a doughnut shape",
+   "geo.torus_area",
+   "keyword",
+   "geometry"
+  ],
+  [
+   "What are the second moment of area and section modulus of a wide-flange beam 200 mm deep with 10 mm flanges and a 6 mm web?",
+   "geo.i_section",
+   "sentence",
+   "geometry"
+  ],
+  [
+   "volume and centre of mass, closed triangulated surface",
+   "geo.mesh_properties",
+   "keyword",
+   "geometry"
+  ],
+  [
+   "Round off the sharp corner between two edges with a 5 mm radius and tell me where the arc begins and ends",
+   "geo.fillet",
+   "sentence",
+   "geometry"
+  ],
+  [
+   "My DXF outline has some curved sides stored as bulge values. How much surface does it enclose?",
+   "geo.bulge_polyline_area",
+   "sentence",
+   "geometry"
+  ],
+  [
+   "From a spot outside a circle, at which places do lines that just graze it touch?",
+   "geo.tangent_points",
+   "sentence",
+   "geometry"
+  ],
+  [
+   "A triangular garden has sides of 7, 8 and 9 m and I don't know any height. How big is it?",
+   "geo.triangle_area",
+   "sentence",
+   "geometry"
+  ],
+  [
+   "Shrink this closed outline inward by 3 mm to allow for the cutter radius",
+   "geo.offset_polygon",
+   "sentence",
+   "geometry"
+  ],
+  [
+   "how far a 3D point sits off a flat surface",
+   "geo.point_plane_distance",
+   "keyword",
+   "geometry"
+  ],
+  [
+   "If I drop the point (1, 2, 3) at right angles onto a tilted plane, what are the coordinates where it lands?",
+   "geo.project_point_plane",
+   "sentence",
+   "geometry"
+  ],
+  [
+   "Two straight pipes run through a plant room as centrelines in space; what is the smallest gap between them?",
+   "geo.segment_distance3d",
+   "sentence",
+   "geometry"
+  ],
+  [
+   "rubber band outline around scattered points",
+   "geo.convex_hull",
+   "keyword",
+   "geometry"
+  ],
+  [
+   "What is the area of a pizza slice with a 15 cm radius and an opening of 0.8 rad?",
+   "geo.circle_sector_area",
+   "sentence",
+   "geometry"
+  ],
+  [
+   "How long is the edging strip for an oval table with semi-axes of 1 m and 0.6 m?",
+   "geo.ellipse_perimeter",
+   "sentence",
+   "geometry"
+  ],
+  [
+   "Will a round hole of 10 mm radius at this position lie completely within my irregular plate outline?",
+   "predicate.circle_in_polygon",
+   "sentence",
+   "geometry"
+  ],
+  [
+   "Do these two axis-aligned bounding boxes overlap, or can the collision broad phase skip them?",
+   "predicate.aabb_intersects",
+   "sentence",
+   "geometry"
+  ],
+  [
+   "For a Delaunay edge flip I must know whether the fourth vertex falls within the circumcircle of the other three",
+   "predicate.incircle",
+   "sentence",
+   "geometry"
+  ],
+  [
+   "Is the robot's current position within the geofence given by these corner coordinates?",
+   [
+    "predicate.point_in_polygon",
+    "predicate.point_in_polygon_exact"
+   ],
+   "sentence",
+   "geometry"
+  ],
+  [
+   "bounce a ray off a wall with a given normal",
+   "vec.reflect",
+   "keyword",
+   "geometry"
+  ],
+  [
+   "By how many radians do the directions (1,2,2) and (2,0,1) differ?",
+   "vec.angle",
+   "sentence",
+   "geometry"
+  ],
+  [
+   "I need a direction that is perpendicular to both (1,0,2) and (0,3,1)",
+   "vec.cross3",
+   "sentence",
+   "geometry"
+  ],
+  [
+   "city block / taxicab distance",
+   "vec.manhattan",
+   "keyword",
+   "geometry"
+  ],
+  [
+   "What will I pay every month on a 250000 mortgage at 6.2 % over 30 years?",
+   "fin.loan_payment",
+   "sentence",
+   "finance"
+  ],
+  [
+   "I took a 20-year loan and have made 60 payments. How much do I still owe?",
+   "fin.loan_balance",
+   "sentence",
+   "finance"
+  ],
+  [
+   "Of my 14th car-loan instalment, how much goes to the bank as its fee instead of reducing what I owe?",
+   "fin.amort_interest",
+   "sentence",
+   "finance"
+  ],
+  [
+   "How much of mortgage payment number 60 actually reduces the debt?",
+   "fin.amort_principal",
+   "sentence",
+   "finance"
+  ],
+  [
+   "By the time a 15000 loan at 7 % over 5 years is paid off, what did borrowing cost me on top of the amount borrowed?",
+   "fin.loan_total_interest",
+   "sentence",
+   "finance"
+  ],
+  [
+   "If I put away 300 each month earning 0.4 % per month, what will I have after 120 deposits?",
+   "fin.annuity_fv",
+   "sentence",
+   "finance"
+  ],
+  [
+   "What lump sum today is as good as receiving 1000 every year for 15 years, at 5 %?",
+   "fin.annuity_pv",
+   "sentence",
+   "finance"
+  ],
+  [
+   "fair value, 4 % coupon note when yields are 5 %",
+   "fin.bond_price",
+   "keyword",
+   "finance"
+  ],
+  [
+   "How many cups of coffee must I sell to cover 2400 of rent if each sells for 4 and costs me 1.50?",
+   "fin.break_even_units",
+   "sentence",
+   "finance"
+  ],
+  [
+   "Revenue grew from 2.1M to 5.6M in four years; what is the smoothed yearly growth?",
+   "fin.cagr",
+   "sentence",
+   "finance"
+  ],
+  [
+   "I deposit 5000 at 3 % a year with interest credited monthly. What is in the account after 7 years?",
+   "fin.compound",
+   "sentence",
+   "finance"
+  ],
+  [
+   "double declining balance write-off for year 3",
+   "fin.depreciation_declining",
+   "keyword",
+   "finance"
+  ],
+  [
+   "An 18000 machine loses value evenly down to 3000 over 6 years. What expense do I book each year?",
+   "fin.depreciation_straight",
+   "sentence",
+   "finance"
+  ],
+  [
+   "accelerated asset write-down weighted 5/15, 4/15, 3/15",
+   "fin.depreciation_syd",
+   "keyword",
+   "finance"
+  ],
+  [
+   "My card quotes 19.9 % APR compounded monthly, what does it truly cost over a year?",
+   "fin.effective_rate",
+   "sentence",
+   "finance"
+  ],
+  [
+   "To end up with an APY of exactly 5 %, what yearly rate should be quoted if it compounds monthly?",
+   "fin.nominal_rate",
+   "sentence",
+   "finance"
+  ],
+  [
+   "Which discount rate makes the cash flows -1000, 300, 420 and 680 net out to zero?",
+   "fin.irr",
+   "sentence",
+   "finance"
+  ],
+  [
+   "Is this investment worth it at a 9 % cost of capital, given an outlay of 5000 and these yearly inflows?",
+   "fin.npv",
+   "sentence",
+   "finance"
+  ],
+  [
+   "How long until a 12000 solar installation has earned back its cost from the yearly savings?",
+   "fin.payback_period",
+   "sentence",
+   "finance"
+  ],
+  [
+   "worth today of a fixed payment that never stops",
+   "fin.perpetuity_pv",
+   "keyword",
+   "finance"
+  ],
+  [
+   "How much must I set aside once, now, to have 40000 in ten years at 4 %?",
+   "fin.present_value",
+   "sentence",
+   "finance"
+  ],
+  [
+   "My savings earn 4.5 % but prices rise 3 % a year. What am I gaining in purchasing power?",
+   "fin.real_rate",
+   "sentence",
+   "finance"
+  ],
+  [
+   "mental shortcut, years for money to double",
+   "fin.rule72",
+   "keyword",
+   "finance"
+  ],
+  [
+   "I buy an item for 40 and sell it for 65; what share of the selling price is profit?",
+   "fin.margin",
+   "sentence",
+   "finance"
+  ],
+  [
+   "percentage added on top of wholesale cost",
+   "fin.markup",
+   "keyword",
+   "finance"
+  ],
+  [
+   "What is (3 + 4*2)^2 / 7?",
+   "expr.eval",
+   "sentence",
+   "expressions and user operations"
+  ],
+  [
+   "Plug x = 2.5 and y = -1 into x^2*y + 3*y and give me the number",
+   "expr.eval",
+   "sentence",
+   "expressions and user operations"
+  ],
+  [
+   "sqrt(2)*sin(0.7) + ln(5)",
+   "expr.eval",
+   "keyword",
+   "expressions and user operations"
+  ],
+  [
+   "I have an arbitrary algebraic formula as text plus values for its variables, and I just want the result once",
+   "expr.eval",
+   "sentence",
+   "expressions and user operations"
+  ],
+  [
+   "How do I work out 1.07^12 * 850 - 120 in a single call?",
+   "expr.eval",
+   "sentence",
+   "expressions and user operations"
+  ],
+  [
+   "I keep typing the same equation w*l^2/8; can I save it under my own name and call it later?",
+   "udo.formula",
+   "sentence",
+   "expressions and user operations"
+  ],
+  [
+   "Teach the engine a new calculation described by a one-line equation with named inputs",
+   "udo.formula",
+   "sentence",
+   "expressions and user operations"
+  ],
+  [
+   "Our company has its own bolt tightening rule, k*d*F. How can I register it so later requests can call it by name?",
+   "udo.formula",
+   "sentence",
+   "expressions and user operations"
+  ],
+  [
+   "Can I chain several built-in calculations so the output of one feeds the next, and keep the chain as a single command?",
+   "udo.composite",
+   "sentence",
+   "expressions and user operations"
+  ],
+  [
+   "I always convert the units, then get the Reynolds number, then the friction factor. Bundle those steps into one reusable operation.",
+   "udo.composite",
+   "sentence",
+   "expressions and user operations"
+  ],
+  [
+   "save multi-step pipeline as one callable macro",
+   "udo.composite",
+   "keyword",
+   "expressions and user operations"
+  ],
+  [
+   "Is there a way to build a new operation out of operations that already exist, rather than from an equation?",
+   "udo.composite",
+   "sentence",
+   "expressions and user operations"
+  ],
+  [
+   "How can I hand the custom calculations I defined to a colleague so she can use them too?",
+   "udo.export",
+   "sentence",
+   "expressions and user operations"
+  ],
+  [
+   "Pack up my saved formulas into something shareable called bridge-tools",
+   "udo.export",
+   "sentence",
+   "expressions and user operations"
+  ],
+  [
+   "back up my own definitions as portable text",
+   "udo.export",
+   "keyword",
+   "expressions and user operations"
+  ],
+  [
+   "A teammate sent me a pack of their formulas; how do I load it here?",
+   "udo.import",
+   "sentence",
+   "expressions and user operations"
+  ],
+  [
+   "install someone else's shared operation bundle",
+   "udo.import",
+   "keyword",
+   "expressions and user operations"
+  ],
+  [
+   "I saved my definitions to a pack on the laptop yesterday and now want them available in this session",
+   "udo.import",
+   "sentence",
+   "expressions and user operations"
+  ],
+  [
+   "Which custom operations have I defined so far?",
+   "udo.list",
+   "sentence",
+   "expressions and user operations"
+  ],
+  [
+   "show all my saved formulas",
+   "udo.list",
+   "keyword",
+   "expressions and user operations"
+  ],
+  [
+   "Before adding another one I want to see which user-defined names are already taken",
+   "udo.list",
+   "sentence",
+   "expressions and user operations"
+  ],
+  [
+   "I made a mistake in one of my custom formulas and want to delete just that one",
+   "udo.remove",
+   "sentence",
+   "expressions and user operations"
+  ],
+  [
+   "One operation from the pack I loaded is wrong; get rid of it but keep the rest of the pack",
+   "udo.remove",
+   "sentence",
+   "expressions and user operations"
+  ],
+  [
+   "I no longer need anything that came with the steel-design pack, take the whole set out",
+   "udo.uninstall",
+   "sentence",
+   "expressions and user operations"
+  ],
+  [
+   "delete an installed bundle and everything in it",
+   "udo.uninstall",
+   "keyword",
+   "expressions and user operations"
+  ],
+  [
+   "How much longer does a 30 m steel rail get between a 0 °C night and a 40 °C afternoon?",
+   "thermo.linear_expansion",
+   "sentence",
+   "thermofluids"
+  ],
+  [
+   "What stress builds up in a steel bar clamped rigidly at both ends when it warms by 50 K?",
+   "thermo.thermal_stress",
+   "sentence",
+   "thermofluids"
+  ],
+  [
+   "How many watts leak through a 12 m² brick wall 20 cm thick with 18 degrees between its two faces?",
+   "thermo.conduction",
+   "sentence",
+   "thermofluids"
+  ],
+  [
+   "How many joules does it take to bring 2 kg of water from 15 to 80 °C?",
+   "thermo.heat",
+   "sentence",
+   "thermofluids"
+  ],
+  [
+   "How much energy melts 500 g of ice that is already at 0 °C?",
+   "thermo.latent_heat",
+   "sentence",
+   "thermofluids"
+  ],
+  [
+   "I pour 50 g of milk at 5 °C into 200 g of coffee at 90 °C. How warm is the drink?",
+   "thermo.mix_temperature",
+   "sentence",
+   "thermofluids"
+  ],
+  [
+   "mean driving temperature difference, counterflow exchanger, 40 K and 15 K ends",
+   "thermo.lmtd",
+   "keyword",
+   "thermofluids"
+  ],
+  [
+   "best possible heat engine between 800 K and 300 K",
+   "thermo.carnot_efficiency",
+   "keyword",
+   "thermofluids"
+  ],
+  [
+   "At what wavelength does a 5800 K star shine brightest?",
+   "thermo.wien_peak",
+   "sentence",
+   "thermofluids"
+  ],
+  [
+   "3 mol of nitrogen sit in a sealed 10 litre vessel at 350 K; what will the gauge need to withstand?",
+   "thermo.ideal_gas_pressure",
+   "sentence",
+   "thermofluids"
+  ],
+  [
+   "Is water moving at 1.5 m/s in a 50 mm pipe laminar or turbulent?",
+   "fluid.reynolds",
+   "sentence",
+   "thermofluids"
+  ],
+  [
+   "jet speed from a hole 3 m below tank surface",
+   "fluid.torricelli_velocity",
+   "keyword",
+   "thermofluids"
+  ],
+  [
+   "How big a motor do I need to lift 40 m³/h of water by 25 m if the pump is 70 % efficient?",
+   "fluid.pump_power",
+   "sentence",
+   "thermofluids"
+  ],
+  [
+   "I know the water properties, the speed, the bore and the wall roughness of 200 m of steel pipe. What pressure do I lose along it?",
+   "fluid.pipe_pressure_drop",
+   "sentence",
+   "thermofluids"
+  ],
+  [
+   "How much pressure does the water add on a diver 12 m down in a lake?",
+   "fluid.hydrostatic_pressure",
+   "sentence",
+   "thermofluids"
+  ],
+  [
+   "A duct narrows from 80 cm² to 20 cm². The flow enters at 1.2 m/s, how fast is it in the narrow part?",
+   "fluid.continuity_velocity2",
+   "sentence",
+   "thermofluids"
+  ],
+  [
+   "How fast does a tiny sand grain end up sinking through still oil?",
+   "fluid.terminal_velocity_stokes",
+   "sentence",
+   "thermofluids"
+  ],
+  [
+   "upward push on a submerged object",
+   "fluid.buoyant_force",
+   "keyword",
+   "thermofluids"
+  ],
+  [
+   "How high will water climb by itself in a glass tube with a 0.5 mm radius?",
+   "fluid.capillary_rise",
+   "sentence",
+   "thermofluids"
+  ],
+  [
+   "aircraft speed relative to sound",
+   "fluid.mach",
+   "keyword",
+   "thermofluids"
+  ],
+  [
+   "How acidic is 0.1 M acetic acid if Ka is 1.8e-5?",
+   "chem.ph_weak_acid",
+   "sentence",
+   "thermofluids"
+  ],
+  [
+   "What does one mole of Ca(OH)2 weigh?",
+   "chem.molar_mass",
+   "sentence",
+   "thermofluids"
+  ],
+  [
+   "I have 10 mL of 6 M HCl. To what total volume must I top it up to get 0.5 M?",
+   "chem.dilution_v2",
+   "sentence",
+   "thermofluids"
+  ],
+  [
+   "Did I get the coefficients right in 4 Fe + 3 O2 -> 2 Fe2O3, are all atoms conserved?",
+   "chem.balance_check",
+   "sentence",
+   "thermofluids"
+  ],
+  [
+   "buffer pH from acetate and acetic acid amounts",
+   "chem.henderson_hasselbalch",
+   "keyword",
+   "thermofluids"
+  ]
+ ]
+}

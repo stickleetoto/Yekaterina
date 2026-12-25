@@ -53,6 +53,12 @@ use crate::engine;
 /// scaling data from Phase 9 in hand.
 pub const MAX_AUTO_WORKERS: usize = 8;
 
+/// A thread that is not waited for: the reader of stdin, which ends with the
+/// process. Here because this module is the only one that may create threads.
+pub fn spawn_detached(name: &str, work: impl FnOnce() + Send + 'static) -> std::io::Result<()> {
+    std::thread::Builder::new().name(name.to_string()).spawn(work).map(drop)
+}
+
 /// One unit of pure work.
 ///
 /// `opcode` is the canonical opcode, already resolved and classified

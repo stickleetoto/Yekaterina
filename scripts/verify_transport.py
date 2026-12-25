@@ -21,6 +21,51 @@ import threading
 import time
 
 
+def stress(exe: str) -> list[str]:
+    """Lines no client should send, each between two valid requests of one session."""
+    def call(i: int) -> bytes:
+        return json.dumps({"jsonrpc": "2.0", "id": i, "method": "tools/call",
+                           "params": {"name": "yk.compute", "arguments": {"op": "math.add", "a": [i, 1]}}}).encode()
+
+    start = [json.dumps({"jsonrpc": "2.0", "id": 0, "method": "initialize", "params": {
+        "protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "t", "version": "1"}}}).encode(),
+        b'{"jsonrpc":"2.0","method":"notifications/initialized"}']
+    nested = b'{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"yk.compute","arguments":{"op":"math.abs","a":[%s1%s]}}}'
+    lines = {
+        "100,000 nested lists": [nested % (b"[" * 100_000, b"]" * 100_000)],
+        "a 5 MB line that is not JSON": [b"x" * 5_000_000],
+        "a 3 MB list": [nested % (b"[" + b"1," * 1_500_000, b"]")],
+        "1 MB of bytes that are not UTF-8": [b"\xff" * 1_000_000],
+        "control characters": [b"\x00\x01\x02", b"\r", b"\x1b[31m"],
+        "JSON that is no request": [b"[]", b"{}", b"3", b"null", b'"text"', b'{"jsonrpc":"2.0"}'],
+        "an unknown method and tool": [b'{"jsonrpc":"2.0","id":7,"method":"no/such"}',
+                                       b'{"jsonrpc":"2.0","id":8,"method":"tools/call","params":{"name":"no.such","arguments":{}}}'],
+        "Windows line ends": [call(7) + b"\r", b"\r"],
+        # written in one go, before a single reply is read
+        "5,000 requests at once": [call(i) for i in range(100, 5_100)],
+    }
+    failures = []
+    for name, middle in lines.items():
+        p = subprocess.Popen([exe], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        try:
+            # the last request has no newline: the input just ends
+            out, _ = p.communicate(b"\n".join([*start, call(1), *middle, call(99)]), timeout=60)
+        except subprocess.TimeoutExpired:
+            p.kill()
+            failures.append(f"{name}: no end within 60 s")
+            continue
+        replies = {}
+        for line in out.splitlines():
+            msg = json.loads(line)
+            replies[json.dumps(msg.get("id"))] = msg
+        expected = {1, 99} | ({*range(100, 5_100)} if len(middle) > 1000 else set())
+        wrong = [i for i in expected
+                 if json.loads(replies.get(str(i), {}).get("result", {}).get("content", [{"text": "null"}])[0]["text"]) != {"r": i + 1.0}]
+        if wrong or p.returncode != 0:
+            failures.append(f"{name}: exit code {p.returncode}, {len(wrong)} valid requests without their answer")
+    return failures
+
+
 def main() -> int:
     exe = sys.argv[1]
     p = subprocess.Popen([exe], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
@@ -90,6 +135,7 @@ def main() -> int:
         failures.append(f"after the errors: {replies.get('4')}")
     if code != 0:
         failures.append(f"exit code after stdin closed: {code}")
+    failures += stress(exe)
     for f in failures:
         print("FAIL:", f)
     print("TRANSPORT PASS" if not failures else f"TRANSPORT FAIL: {len(failures)}")

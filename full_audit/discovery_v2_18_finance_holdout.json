@@ -1,0 +1,158 @@
+{
+ "version": "2.18",
+ "note": "Held-out requests for theme v2.18 Finance 2 (fin), written 2026-12-26 before the operations existed. Never use it to tune yk.find.",
+ "floor_top1": 0.63,
+ "floor_top5": 0.93,
+ "queries": [
+  [
+   "How many days are there between 2026-03-31 and 2026-09-30 if every month is treated as having 30 days, the way bond markets often count?",
+   "fin.day_count",
+   "sentence"
+  ],
+  [
+   "I need the number of interest days from one date to another under our loan's counting basis, including the start date but not the end date.",
+   "fin.day_count",
+   "sentence"
+  ],
+  [
+   "30/360 days between dates",
+   "fin.day_count",
+   "keyword"
+  ],
+  [
+   "What fraction of a year passes from 2027-11-15 to 2028-02-15 when leap-year days are divided by 366 and the rest by 365?",
+   "fin.year_fraction",
+   "sentence"
+  ],
+  [
+   "Turn the gap between these two dates into years for interest purposes, using actual days over a 360-day year.",
+   "fin.year_fraction",
+   "sentence"
+  ],
+  [
+   "ACT/365 portion of year",
+   "fin.year_fraction",
+   "keyword"
+  ],
+  [
+   "I pay out 50,000 on 2027-01-10 and get back 12,000 on 2027-04-02, 18,500 on 2027-11-20 and 27,000 on 2028-06-05; what is all of that worth on the first date if I discount at 9 percent a year?",
+   "fin.xnpv",
+   "sentence"
+  ],
+  [
+   "Discount a set of payments that fall on irregular calendar dates back to today's value at my chosen annual rate.",
+   "fin.xnpv",
+   "sentence"
+  ],
+  [
+   "NPV with uneven dates",
+   "fin.xnpv",
+   "keyword"
+  ],
+  [
+   "I invested 10,000 on 2024-02-14, added 2,500 on 2024-09-03, and the account was worth 14,200 on 2026-12-01; what yearly return did I actually earn?",
+   "fin.xirr",
+   "sentence"
+  ],
+  [
+   "Work out the annualised return for money that went in and came out on random days, not at regular monthly or yearly intervals.",
+   "fin.xirr",
+   "sentence"
+  ],
+  [
+   "IRR for dated cash flows",
+   "fin.xirr",
+   "keyword"
+  ],
+  [
+   "My lease charges 1,500 at the beginning of every month for 36 months; at 0.5 percent a month, what is the whole lease worth in today's money?",
+   "fin.annuity_due_pv",
+   "sentence"
+  ],
+  [
+   "What lump sum now equals a string of equal rent payments when each one is made up front at the start of its period?",
+   "fin.annuity_due_pv",
+   "sentence"
+  ],
+  [
+   "annuity due present value",
+   "fin.annuity_due_pv",
+   "keyword"
+  ],
+  [
+   "If I put 300 into savings on the first day of each month for 10 years and earn 0.4 percent monthly, how much will I have at the end?",
+   "fin.annuity_due_fv",
+   "sentence"
+  ],
+  [
+   "How big will the pot grow if the same deposit goes in at the start of every period and compounds until the last period is over?",
+   "fin.annuity_due_fv",
+   "sentence"
+  ],
+  [
+   "future value, payments in advance",
+   "fin.annuity_due_fv",
+   "keyword"
+  ],
+  [
+   "I'm buying a bond with 1,000 face and a 6 percent annual coupon that last paid on 2026-10-15, settling 2026-12-26 on a 30/360 basis; how much interest do I owe the seller?",
+   "fin.accrued_interest",
+   "sentence"
+  ],
+  [
+   "Figure out the coupon that has built up on a bond since its previous payment date but hasn't been paid out yet.",
+   "fin.accrued_interest",
+   "sentence"
+  ],
+  [
+   "bond interest since last coupon",
+   "fin.accrued_interest",
+   "keyword"
+  ],
+  [
+   "A bond trading at 942.50 pays a 25 coupon every half-year on 1,000 face and matures after 14 payments; what rate per period is the market implying?",
+   "fin.bond_ytm",
+   "sentence"
+  ],
+  [
+   "Given what I'd have to pay for this bond today, its coupon and how many periods are left, what return do I lock in by holding it to the end?",
+   "fin.bond_ytm",
+   "sentence"
+  ],
+  [
+   "yield to maturity",
+   "fin.bond_ytm",
+   "keyword"
+  ],
+  [
+   "For a 10-period bond with 100 face, a 5 percent coupon per period and a 6 percent market rate, how long on average, weighted by present value, until I get my money?",
+   "fin.bond_duration",
+   "sentence"
+  ],
+  [
+   "Roughly how sensitive is this bond's price to a small move in interest rates, expressed as the first-order measure traders quote in periods?",
+   "fin.bond_duration",
+   "sentence"
+  ],
+  [
+   "Macaulay and modified duration",
+   "fin.bond_duration",
+   "keyword"
+  ],
+  [
+   "Take a bond with face 1,000, 4 percent coupon per period, 4.5 percent market yield and 20 periods left, and tell me how much the price-yield curve bends.",
+   "fin.bond_convexity",
+   "sentence"
+  ],
+  [
+   "My duration estimate misses on big rate swings; I want the second-order term that corrects for the curvature of the bond's price.",
+   "fin.bond_convexity",
+   "sentence"
+  ],
+  [
+   "bond price curvature measure",
+   "fin.bond_convexity",
+   "keyword"
+  ]
+ ]
+}

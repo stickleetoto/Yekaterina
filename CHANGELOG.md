@@ -1,3 +1,103 @@
+# Yekaterina v2.21.0 (2026-12-26)
+
+Theme v2.21, Hardening (`docs/THEME_HARDENING.md`). Release notes: `releases/v2.21.0/RELEASE_NOTES.md`. 1,646 operations; still 3 MCP tools, schema unchanged. Contains v2.16 to v2.20.
+
+**Added**
+- `scripts/fuzz_operations.py`, `docs/ERROR_CODES.md`, `SECURITY.md`, a weekly dependency audit.
+
+**Changed**
+- A value outside the double range is `NONFINITE` in some fifty operations that answered `null`.
+- `disc.multiset` and `disc.weak_compositions` answer `LIMIT`, not `DOMAIN`, past 64 bits.
+- New stdin and stdout transport (`src/stdio.rs`): in the formal run a single call takes 16 % less time than in v2.15.0, a batch of 100 takes 23 % less, one of 10,000 takes 30 % less.
+- rmcp 3.9.0, serde_json 1.0.157, tokio 1.53.4, serde 1.0.230.
+- Factorials, binomials, permutations and Bell numbers are 8 to 190 times faster.
+
+**Fixed**
+- `prob.f_cdf`, `prob.f_sf`, `prob.f_ppf`, `prob.t_ppf`, `prob.chi2_*` and `special.gamma_*` at large degrees of freedom; `special.gamma_q` for small arguments; `disc.sum_n(2^64 - 1)`.
+
+**Security**
+- Dependencies with published advisories moved to patched versions, among them RUSTSEC-2026-0650 (serde_json, stack overflow on untrusted input).
+
+**Verification**
+- `verify/themes/hardening_v221.py`: 319 values, 21 errors and 2 laws.
+
+**Speed** (`bench/GATE_PROTOCOL_V215.md`): against v2.15.0 the median of the 56 cases is 20.5 % faster and none of the 54 decidable cases is more than 2 % slower (second run; the first, before the dependency updates, passed with -4.2 %). v2.16, v2.17, v2.18 and v2.20 did not pass this gate; their runs are in their theme documents.
+
+# Yekaterina v2.20.0 (2026-12-26)
+
+Not published on its own; released as part of v2.21.0.
+
+Theme v2.20, Thermodynamics 2 (`docs/THEME_THERMO2.md`). Release notes: `releases/v2.20.0/RELEASE_NOTES.md`. 1,646 operations; still 3 MCP tools, schema unchanged. Contains v2.16 to v2.19.
+
+**Added**
+- `thermo.ideal_gas_mass`, `thermo.clausius_clapeyron`, `thermo.antoine_pressure`, `thermo.antoine_temperature`, `thermo.saturation_vapor_pressure`, `thermo.dew_point`, `thermo.relative_humidity`, `thermo.humidity_ratio`, `thermo.moist_air_density`, `thermo.wet_bulb` (`src/thermo2_v2.rs`).
+
+**Verification**
+- `verify/themes/thermo2.py`: 562 values, 225 errors and 11 laws, written without reading the implementation.
+
+# Yekaterina v2.19.0 (2026-12-26)
+
+Not published on its own; released as part of v2.21.0.
+
+Theme v2.19, Geodesy 2 and colour 2 (`docs/THEME_GEODESY2.md`). Release notes: `releases/v2.19.0/RELEASE_NOTES.md`. 1,636 operations; still 3 MCP tools, schema unchanged. Contains v2.16 to v2.18.
+
+**Added**
+- `geod.geodesic_inverse`, `geod.geodesic_direct`, `geod.ups_forward`, `geod.ups_inverse`, `geod.mgrs_encode`, `geod.mgrs_decode` (`src/geodesic_v2.rs`).
+- `color.lab_to_lch`, `color.lch_to_lab`, `color.rgb_to_xyz`, `color.xyz_to_rgb`, `color.xyz_to_luv`, `color.luv_to_xyz`, `color.delta_e_cmc` (`src/colour_v2.rs`).
+
+**Verification**
+- `verify/themes/geodesy2.py` and `colour2.py`: 2,316 values, 481 errors and 16 laws, written without reading the implementation.
+
+# Yekaterina v2.18.0 (2026-12-26)
+
+Not published on its own; released as part of v2.21.0.
+
+Theme v2.18, Finance 2 (`docs/THEME_FINANCE2.md`). Release notes: `releases/v2.18.0/RELEASE_NOTES.md`. 1,623 operations; still 3 MCP tools, schema unchanged. Contains v2.16 and v2.17.
+
+**Added**
+- `fin.xnpv`, `fin.xirr`, `fin.day_count`, `fin.year_fraction`, `fin.annuity_due_pv`, `fin.annuity_due_fv`, `fin.accrued_interest`, `fin.bond_ytm`, `fin.bond_duration`, `fin.bond_convexity` (`src/fin_v2.rs`).
+
+**Changed**
+- `yk.find`: an operation named like another plus one word stands behind the plain one when nothing in the request points to the special case.
+- Solvers over an expression (`num.`, `ode.`, `optimize.`, `series.`) take less than half the time: a compiled expression reads variables by position. Results are bit-identical.
+
+**Verification**
+- `verify/themes/finance2.py`: 680 values, 185 errors and 8 laws, written without reading the implementation.
+
+# Yekaterina v2.17.0 (2026-12-26)
+
+Not published on its own; released as part of v2.21.0.
+
+Theme v2.17, Installation and platforms (`docs/THEME_INSTALL.md`). Release notes: `releases/v2.17.0/RELEASE_NOTES.md`. 1,613 operations (no new ones); still 3 MCP tools, schema unchanged.
+
+**Added**
+- `yekaterina install [host]`, `uninstall [host]` and `doctor` for Claude Desktop, Claude Code and Codex (`src/install.rs`). The configuration is edited as text, a copy is kept, and a file that cannot be read with certainty is left alone.
+- Release archives for Linux x64 (glibc 2.35 or later) and macOS arm64 beside Windows x64.
+
+**Changed**
+- Release builds for x86-64 align branch targets to 32 bytes (`.cargo/config.toml`), so that the speed of a short loop no longer depends on unrelated code. The Windows program grows by 0.7 MB.
+- The service reads stdin through the line filter directly instead of through a task and an in-memory pipe; input arrives in pieces of 64 KB instead of 8.
+
+**Verification**
+- `scripts/verify_install.py` (CI): the real program in temporary homes.
+- `.github/workflows/platforms.yml`: every theme reference on Windows, macOS arm64 and Linux.
+# Yekaterina v2.16.0 (2026-12-26)
+
+Not published on its own; released as part of v2.21.0.
+
+Theme v2.16, Discovery (`docs/THEME_DISCOVERY.md`). Release notes: `releases/v2.16.0/RELEASE_NOTES.md`. 1,613 operations (no new ones); still 3 MCP tools, schema unchanged.
+
+**Changed**
+- `yk.find` ranks plain-English requests over weighted fields and a new table of search terms, one line per visible operation (`src/find_v2.rs`, `src/find_terms.tsv`). Fresh held-out set (150 requests, written before the change, measured once): top-1 4.0 -> 74.7 %, top-5 5.3 -> 92.0 %. No older held-out set dropped; 17 of 18 improved at top-1.
+- Formulas in a request are set apart, two units of one quantity make it a conversion, unknown words no longer count against every operation, and results scoring below half of the best are left out.
+
+**Fixed**
+- 39 operations of the form `a b c`, `a b / c` or `a / (b c)` in thermo, fluid, chem, mech, elec, phys, eng, optics and geo answered NONFINITE, 0 or a value short of digits when a partial product left the double range although the result did not (`src/product_v2.rs`). Other results are unchanged.
+
+**Verification**
+- `verify/themes/products_v216.py` (exact rational references); the 31 defects recorded in `gaps_v215.py` are asserted again.
+- `scripts/check_discovery_sets.py` (CI) keeps tuning and held-out requests apart; every discovery floor raised to the new level.
+
 # Yekaterina v2.15.0 (2026-12-26)
 
 Theme v2.15, Performance: fix-layer routing (`docs/THEME_PERF_ROUTING.md`). Release notes: `releases/v2.15.0/RELEASE_NOTES.md`. 1,613 operations (no new ones); still 3 MCP tools, schema unchanged.

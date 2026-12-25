@@ -1,8 +1,8 @@
 {
  "version": "2.4.1",
  "note": "Held-out requests for theme v2.4.1 (matrix exponential and rotation helpers), written 2026-12-20 after the operations were registered but before any discovery measurement. Never use it to tune yk.find. Measured once for v2.4.1: top-1 50.0%, top-5 80.0%.",
- "floor_top1": 0.5,
- "floor_top5": 0.8,
+ "floor_top1": 0.7,
+ "floor_top5": 0.9,
  "queries": [
   [
    "matrix exponential of a 2x2 matrix",

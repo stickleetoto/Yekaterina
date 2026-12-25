@@ -2,7 +2,7 @@
  "version": "1.5",
  "note": "Held-out CAD requests, one per operation, written before the yk.find token matcher was tuned on full_audit/cad_discovery_v15.json and not used to tune it. Measured with scripts/measure_cad_discovery.py --queries. Measured once after tuning: top-1 84.2% / top-5 98.2%.",
  "floor_top1": 0.84,
- "floor_top5": 0.98,
+ "floor_top5": 1.0,
  "queries": [
   [
    "compute intersection of line AB and line CD",

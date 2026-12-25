@@ -8,6 +8,7 @@ use serde_json::{json, Value};
 use crate::advanced_probability::{normal_cdf_std, normal_sf_std};
 use crate::dist_v2::{dbinom_raw, dgamma, dpois_raw};
 use crate::engine_v14;
+use crate::dist_large_v2::{f_tails, t_tail_large};
 use crate::special_functions::{beta_inc_xy, gamma_p, gamma_q, log_beta_accurate};
 use crate::stats_v2::{invert, invert_increasing};
 
@@ -33,6 +34,7 @@ pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> 
         "prob.t_pdf" | "prob.t_cdf" | "prob.t_sf" => t_dist(op, args),
         "prob.t_ppf" => t_ppf(args),
         "prob.chi2_ppf" => chi2_ppf(args),
+        "prob.f_cdf" | "prob.f_sf" | "prob.f_ppf" => f_large(op, args)?,
         "prob.normal_ppf" => normal_ppf(args),
         "prob.exponential_cdf" => exponential_cdf(args),
         "prob.geometric_pmf" | "prob.geometric_cdf" => geometric(op, args),
@@ -586,7 +588,7 @@ fn t_cdf_value(t: f64, df: f64) -> f64 {
         let central = beta_inc_xy(0.5, df / 2.0, x, y);
         0.5 + 0.5 * central.copysign(t)
     } else {
-        let tail = 0.5 * beta_inc_xy(df / 2.0, 0.5, y, x);
+        let tail = if df > 1e6 { t_tail_large(t.abs(), df) } else { 0.5 * beta_inc_xy(df / 2.0, 0.5, y, x) };
         if t < 0.0 { tail } else { 1.0 - tail }
     }
 }
@@ -631,6 +633,30 @@ fn t_ppf(args: &[Value]) -> Result<Value, &'static str> {
     // sf(t) = q on t >= 0, as an increasing function -sf (1 - q would round to 1).
     let t = invert_increasing(-q, |x| -t_sf_value(x, df), 0.0, f64::INFINITY)?;
     out(if p < 0.5 { -t } else { t })
+}
+
+/// The F distribution with a large degree of freedom (v2.21): from 1e4 up the
+/// frozen code loses digits to 1 - x, and from about 1e17 its values mean
+/// nothing. None: the frozen operation answers.
+fn f_large(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> {
+    let [first, d1, d2] = args else { return None };
+    let (first, d1, d2) = (first.as_f64()?, d1.as_f64()?, d2.as_f64()?);
+    if !(d1 > 0.0 && d2 > 0.0 && d1.max(d2) > 1e4 && first > 0.0) {
+        return None;
+    }
+    if op != "prob.f_ppf" {
+        let (cdf, sf) = f_tails(first, d1, d2);
+        return Some(out_or_domain(if op == "prob.f_cdf" { cdf } else { sf }));
+    }
+    if first >= 1.0 {
+        return None;
+    }
+    let quantile = invert(first, |f| f_tails(f, d1, d2).0, |f| f_tails(f, d1, d2).1, 0.0, f64::INFINITY);
+    Some(quantile.and_then(out_or_domain))
+}
+
+fn out_or_domain(x: f64) -> Result<Value, &'static str> {
+    if x.is_nan() { Err("DOMAIN") } else { out(x) }
 }
 
 /// 2 x the gamma(df/2) quantile, bisected to the last bit (the frozen fixed

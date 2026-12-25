@@ -1,8 +1,8 @@
 {
  "version": "1.5",
  "note": "Natural-language requests for operations outside the CAD layer: a stratified random sample (seed 20261216, about 15 % of each family, hidden duplicates excluded) of the 1,316 visible v1.4 operations, two requests per operation: a sentence as a user would phrase it, and a short keyword query as an agent might type. Measured by scripts/measure_cad_discovery.py --queries. Held-out set: never use it to tune yk.find. Operations that docs/V15_DUPLICATE_AUDIT.md records as giving the same values while both stay visible accept either opcode; no other alternative was added after measuring.",
- "floor_top1": 0.76,
- "floor_top5": 0.949,
+ "floor_top1": 0.79,
+ "floor_top5": 1.0,
  "queries": [
   [
    "roots of a quadratic equation",
