@@ -17,7 +17,11 @@ Theme v2.21, Hardening (`docs/THEME_HARDENING.md`). Release notes: `releases/v2.
 **Verification**
 - `verify/themes/hardening_v221.py`: 319 values, 21 errors and 2 laws.
 
+**Speed** (`bench/GATE_PROTOCOL_V215.md`): against v2.15.0 the median of the 56 cases is 4.2 % faster and none of the 54 decidable cases is more than 2 % slower (one run). v2.16, v2.17, v2.18 and v2.20 did not pass this gate; their runs are in their theme documents.
+
 # Yekaterina v2.20.0 (2026-12-26)
+
+Not published on its own; released as part of v2.21.0.
 
 Theme v2.20, Thermodynamics 2 (`docs/THEME_THERMO2.md`). Release notes: `releases/v2.20.0/RELEASE_NOTES.md`. 1,646 operations; still 3 MCP tools, schema unchanged. Contains v2.16 to v2.19.
 
@@ -29,6 +33,8 @@ Theme v2.20, Thermodynamics 2 (`docs/THEME_THERMO2.md`). Release notes: `release
 
 # Yekaterina v2.19.0 (2026-12-26)
 
+Not published on its own; released as part of v2.21.0.
+
 Theme v2.19, Geodesy 2 and colour 2 (`docs/THEME_GEODESY2.md`). Release notes: `releases/v2.19.0/RELEASE_NOTES.md`. 1,636 operations; still 3 MCP tools, schema unchanged. Contains v2.16 to v2.18.
 
 **Added**
@@ -39,6 +45,8 @@ Theme v2.19, Geodesy 2 and colour 2 (`docs/THEME_GEODESY2.md`). Release notes: `
 - `verify/themes/geodesy2.py` and `colour2.py`: 2,316 values, 481 errors and 16 laws, written without reading the implementation.
 
 # Yekaterina v2.18.0 (2026-12-26)
+
+Not published on its own; released as part of v2.21.0.
 
 Theme v2.18, Finance 2 (`docs/THEME_FINANCE2.md`). Release notes: `releases/v2.18.0/RELEASE_NOTES.md`. 1,623 operations; still 3 MCP tools, schema unchanged. Contains v2.16 and v2.17.
 
@@ -54,7 +62,9 @@ Theme v2.18, Finance 2 (`docs/THEME_FINANCE2.md`). Release notes: `releases/v2.1
 
 # Yekaterina v2.17.0 (2026-12-26)
 
-Theme v2.17, Installation and platforms (`docs/THEME_INSTALL.md`). Release notes: `releases/v2.17.0/RELEASE_NOTES.md`. 1,613 operations (no new ones); still 3 MCP tools, schema unchanged. v2.16 (discovery) is held back: it did not pass the speed gate, and nothing of it is in this version.
+Not published on its own; released as part of v2.21.0.
+
+Theme v2.17, Installation and platforms (`docs/THEME_INSTALL.md`). Release notes: `releases/v2.17.0/RELEASE_NOTES.md`. 1,613 operations (no new ones); still 3 MCP tools, schema unchanged.
 
 **Added**
 - `yekaterina install [host]`, `uninstall [host]` and `doctor` for Claude Desktop, Claude Code and Codex (`src/install.rs`). The configuration is edited as text, a copy is kept, and a file that cannot be read with certainty is left alone.
@@ -68,6 +78,8 @@ Theme v2.17, Installation and platforms (`docs/THEME_INSTALL.md`). Release notes
 - `scripts/verify_install.py` (CI): the real program in temporary homes.
 - `.github/workflows/platforms.yml`: every theme reference on Windows, macOS arm64 and Linux.
 # Yekaterina v2.16.0 (2026-12-26)
+
+Not published on its own; released as part of v2.21.0.
 
 Theme v2.16, Discovery (`docs/THEME_DISCOVERY.md`). Release notes: `releases/v2.16.0/RELEASE_NOTES.md`. 1,613 operations (no new ones); still 3 MCP tools, schema unchanged.
 

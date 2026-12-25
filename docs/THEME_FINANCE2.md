@@ -72,5 +72,5 @@ The first was real and is fixed: solvers that evaluate an expression many times 
 For the second no cause was found in the code. Ten `math.add` take under 1 us of the 72 us
 round trip, the number of runtime threads makes no difference, and the case won 13 of 25 paired
 rounds; over six runs of three versions it read +1.2, +4.7, +2.7, -0.9, +0.1 and +3.5 %, and
-between copies of one program +3.3 to -2.2 %. The rule is not relaxed for that: the version stays
-on its branch until the gate passes or the rule is changed.
+between copies of one program +3.3 to -2.2 %. The rule was not relaxed for that: the version
+stayed on its branch until v2.21, which contains it, passed the gate.

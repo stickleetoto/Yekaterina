@@ -39,3 +39,10 @@ The constants were compared with the WMO Guide. It found two mistakes before rel
 33 requests written before the operations existed, measured once: 81.8 % top-1, 97.0 % top-5. The
 theme then had an eleventh operation, a duplicate of `fluid.ideal_gas_density`; it was dropped and
 its three requests now expect the older operation: 81.8 % and 100 %.
+
+## Speed
+
+**Speed gate: not passed.** One full run against v2.15.0 (`bench/GATE_PROTOCOL_V215.md`): median
+-1.6 %, 4 of 48 decidable cases over +2 %: `batch.scalar_10` +4.5 %, `protocol.tools_list` +4.2 %,
+`dependent.chain_64` +2.5 %, `batch.scalar_100` +2.2 %. v2.19 was not measured on its own; it is
+part of that run. v2.21 shortened the way of a request through the program and passed.

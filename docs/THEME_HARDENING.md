@@ -40,6 +40,14 @@ The integer operations were also compared with Python's integers at the ends of 
   not UTF-8, control characters, JSON that is no request, 5,000 requests before reading a reply, and
   a last line without its newline. Each session must still answer the valid requests around them.
 
+## Speed
+
+One full run against v2.15.0 on 2026-12-26 (`bench/GATE_PROTOCOL_V215.md`; CPU 3.0 % and 7.1 %
+before A/A and A/B): **passed.** Median -4.2 % over 56 cases, 54 decidable, none more than 2 %
+slower; `yk.find` 33 % faster. Undecidable: `heavy.fft512_x8` (-2.9 %) and
+`pipeline.cumsum100_all_10` (+0.5 %). It is the first version since v2.15 to pass, and the five
+before it, v2.16 to v2.20, are published with it.
+
 ## Dependencies and documents
 
 - `.github/workflows/audit.yml` checks the pinned crates against RustSec weekly and on every change

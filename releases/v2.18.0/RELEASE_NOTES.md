@@ -1,5 +1,7 @@
 # Yekaterina v2.18.0 - Release Notes
 
+> Not published on its own; released as part of v2.21.0.
+
 Theme **v2.18 Finance 2**: ten new operations, 1,623 in all.
 
 - **Cash flows on real dates:** `fin.xnpv` and `fin.xirr`, as spreadsheets define them.

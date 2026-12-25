@@ -1,5 +1,7 @@
 # Yekaterina v2.16.0 - Release Notes
 
+> Not published on its own; released as part of v2.21.0.
+
 Theme **v2.16 Discovery**. No new operations; the three MCP tools and their schema are
 unchanged.
 

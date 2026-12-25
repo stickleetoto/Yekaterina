@@ -128,4 +128,5 @@ CPU 8.7 % and 9.4 % before A/A and A/B): median +0.6 % over 56 cases, `yk.find` 
 No code these cases run was changed in v2.16, and a Windows maintenance process
 (CompatTelRunner) was seen using 60 % of a core right after the run; neither proves that
 the differences are noise. The run was not repeated: results are not re-run to obtain a
-better verdict. v2.16 is therefore not merged into `main` and not published.
+better verdict. v2.16 was therefore not published on its own. v2.21, which contains it, passed the gate
+(`docs/THEME_HARDENING.md`).

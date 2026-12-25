@@ -1,5 +1,7 @@
 # Yekaterina v2.19.0 - Release Notes
 
+> Not published on its own; released as part of v2.21.0.
+
 Theme **v2.19 Geodesy 2 and colour 2**: thirteen new operations, 1,636 in all.
 
 - **Geodesics for every pair of points:** `geod.geodesic_inverse` and `geod.geodesic_direct` on

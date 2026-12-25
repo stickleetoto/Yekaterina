@@ -1,5 +1,7 @@
 # Yekaterina v2.17.0 - Release Notes
 
+> Not published on its own; released as part of v2.21.0.
+
 Theme **v2.17 Installation and platforms**. No new operations; results, the three MCP tools
 and their schema are unchanged.
 
@@ -28,7 +30,4 @@ value reference of the engine passes on all three in CI. Intel Macs are not incl
 references miss their tolerance there. The programs are not
 signed; macOS asks for confirmation the first time.
 
-## Not in this version
-
-v2.16 (plain-English search) is finished but held back: seven of its benchmark cases measured
-2.1 to 3.7 % slower than v2.15.0, over the 2 % limit.
+v2.16 (plain-English search) is not in this version; v2.18 and later contain both.

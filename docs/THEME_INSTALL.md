@@ -79,7 +79,7 @@ and +7.5 %); the same source with branch targets aligned to 32 bytes was not (-0
 -2.1 %). The new module had moved short loops across 32-byte boundaries. Release builds for
 x86-64 now align them (`.cargo/config.toml`).
 
-**All three full runs failed; the version is held.** Each followed a code change, and each is
+**All three full runs failed; the version was held** until v2.21, which contains it, passed. Each followed a code change, and each is
 reported here. Decidable cases more than 2 % slower than v2.15.0:
 
 | Run | Change before it | Median, 56 cases | Over 2 % | Largest |

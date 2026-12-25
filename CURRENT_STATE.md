@@ -10,7 +10,7 @@ v1.5.0 (2026-12-14) was the first release under the Apache License 2.0. Developm
 
 | Item | State |
 |---|---|
-| Published stable | **v2.21.0** (2026-12-26); previous v2.20.0 (2026-12-26) |
+| Published stable | **v2.21.0** (2026-12-26); previous v2.15.0 (2026-12-26); v2.16 to v2.20 were not published on their own |
 | Development branch | **`dev/v2`**; theme work on short `feat/*` branches, deleted once merged |
 | `main` | carries the full source since 2026-12-20 (PR #57 merged `dev/v2` into the former distribution-only `main`); a release adds `releases/vX.Y.Z/SOURCE_PROVENANCE.txt` on `main`, which triggers the promote workflow |
 | Package metadata | `2.21.0` |
@@ -20,7 +20,7 @@ v1.5.0 (2026-12-14) was the first release under the Apache License 2.0. Developm
 | Golden gate | **527/527** |
 | Frozen v1.2 full audit | **1,410/1,410** |
 | Benchmark baseline | `bench_results/v1.5.0-frozen/` (previous `bench_results/v1.4.0-frozen/`) |
-| Live registry | `src/registry_v15.rs` (argument-name overlay over v1.4, plus 57 CAD operations and the 127 v2 theme operations) |
+| Live registry | `src/registry_v15.rs` (argument-name overlay over v1.4, plus 57 CAD operations and the 160 v2 theme operations) |
 | Live engine | `src/engine_v15.rs`: input guards and a panic guard, then one match on the opcode's family that calls only the modules owning that family, in a fixed order (the correction layers `src/fixes_*_v2.rs`, the CAD modules, the v2 operation modules, the family's theme module), then the frozen v1.4 engine (`docs/THEME_PERF_ROUTING.md`) |
 | Rust toolchain | 2024 / pinned 1.98.0 |
 | License | Apache-2.0 |

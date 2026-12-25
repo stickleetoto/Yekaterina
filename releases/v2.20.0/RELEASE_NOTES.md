@@ -1,5 +1,7 @@
 # Yekaterina v2.20.0 - Release Notes
 
+> Not published on its own; released as part of v2.21.0.
+
 Theme **v2.20 Thermodynamics 2**: ten new operations, 1,646 in all.
 
 - **Vapour pressure:** `thermo.antoine_pressure`, `thermo.antoine_temperature`,
