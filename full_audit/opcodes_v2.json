@@ -1,6 +1,6 @@
 {
  "version": "2",
- "count": 150,
+ "count": 160,
  "registry_status": "registered",
  "note": "Operations added by the v2 themes (docs/ROADMAP.md), registered in src/registry_v15.rs V2_OPERATIONS in this order. modules names the file that dispatches each theme's operations; values are checked by verify/themes/.",
  "themes": {
@@ -243,6 +243,21 @@
     "color.luv_to_xyz",
     "color.delta_e_cmc"
    ]
+  },
+  "v2.20 Thermodynamics 2": {
+   "module": "src/thermo2_v2.rs",
+   "opcodes": [
+    "thermo.ideal_gas_mass",
+    "thermo.clausius_clapeyron",
+    "thermo.antoine_pressure",
+    "thermo.antoine_temperature",
+    "thermo.saturation_vapor_pressure",
+    "thermo.dew_point",
+    "thermo.relative_humidity",
+    "thermo.humidity_ratio",
+    "thermo.moist_air_density",
+    "thermo.wet_bulb"
+   ]
   }
  },
  "opcodes": [
@@ -395,6 +410,16 @@
   "color.xyz_to_rgb",
   "color.xyz_to_luv",
   "color.luv_to_xyz",
-  "color.delta_e_cmc"
+  "color.delta_e_cmc",
+  "thermo.ideal_gas_mass",
+  "thermo.clausius_clapeyron",
+  "thermo.antoine_pressure",
+  "thermo.antoine_temperature",
+  "thermo.saturation_vapor_pressure",
+  "thermo.dew_point",
+  "thermo.relative_humidity",
+  "thermo.humidity_ratio",
+  "thermo.moist_air_density",
+  "thermo.wet_bulb"
  ]
 }

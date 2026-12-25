@@ -28,7 +28,7 @@ pub const V15_SIGNATURE_COUNT: usize = 320;
 
 pub const V14_BUILTIN_COUNT: usize = 1429;
 pub const V15_CAD_COUNT: usize = 57;
-pub const V2_COUNT: usize = 150;
+pub const V2_COUNT: usize = 160;
 pub const BUILTIN_COUNT: usize = V14_BUILTIN_COUNT + V15_CAD_COUNT + V2_COUNT;
 
 /// v1.5 2D CAD geometry, implemented in `src/cad_v15.rs`. Points are `[x, y]`,
@@ -534,6 +534,27 @@ pub const V2_OPERATIONS: &[OperationSpec] = &[
         "XYZ tristimulus values of a CIE L*u*v* (CIELUV) colour, for a white point (default D65)"),
     op("color.delta_e_cmc", &["cmc_color_difference", "delta_e_cmc_lc"], &["lab_standard", "lab_sample", "l?", "c?"], "number",
         "CMC l:c colour difference of a sample from a standard in CIE L*a*b*, for textiles (default 2:1)"),
+    // Theme v2.20 Thermodynamics 2 (docs/THEME_THERMO2.md).
+    op("thermo.ideal_gas_mass", &["gas_mass"], &["pressure_pa", "volume_m3", "temp_k", "molar_mass_g"], "number",
+        "mass in kg of an ideal gas from pressure in Pa, volume in m3, temperature in K and molar mass in g/mol"),
+    op("thermo.clausius_clapeyron", &["vapor_pressure_change"], &["p1", "t1_k", "t2_k", "latent_heat_molar"], "number",
+        "vapour pressure at a second temperature from one known point and the molar latent heat in J/mol (Clausius-Clapeyron)"),
+    op("thermo.antoine_pressure", &["antoine_equation", "antoine_vapor_pressure"], &["a", "b", "c", "temperature"], "number",
+        "vapour pressure from Antoine coefficients (log10 form) at a temperature, in the units of the coefficients"),
+    op("thermo.antoine_temperature", &["antoine_boiling_point"], &["a", "b", "c", "pressure"], "number",
+        "boiling temperature at a pressure from Antoine coefficients (log10 form), in the units of the coefficients"),
+    op("thermo.saturation_vapor_pressure", &["magnus_formula", "saturated_vapor_pressure"], &["temp_c", "over?"], "number",
+        "saturation vapour pressure of water in Pa over liquid water or ice at a temperature in degrees Celsius (Magnus formula, WMO)"),
+    op("thermo.dew_point", &["dewpoint", "dew_point_magnus"], &["temp_c", "relative_humidity"], "number",
+        "dew point in degrees Celsius from air temperature and relative humidity in percent"),
+    op("thermo.relative_humidity", &["rh_from_dew_point"], &["temp_c", "dew_point_c"], "number",
+        "relative humidity in percent from air temperature and dew point in degrees Celsius"),
+    op("thermo.humidity_ratio", &["mixing_ratio", "absolute_humidity_ratio"], &["temp_c", "relative_humidity", "pressure_pa?"], "number",
+        "humidity ratio of moist air in kg water per kg dry air from temperature in degrees Celsius, relative humidity and pressure (psychrometrics)"),
+    op("thermo.moist_air_density", &["humid_air_density", "air_density"], &["temp_c", "relative_humidity", "pressure_pa?"], "number",
+        "density of humid air in kg/m3 from temperature in degrees Celsius, relative humidity and pressure"),
+    op("thermo.wet_bulb", &["wet_bulb_temperature"], &["temp_c", "relative_humidity", "pressure_pa?"], "number",
+        "wet-bulb temperature in degrees Celsius from air temperature, relative humidity and pressure (psychrometer equation)"),
 ];
 
 const fn op(
@@ -752,6 +773,7 @@ pub fn cost_code(opcode: &str) -> &'static str {
         "fin.xnpv" | "fin.bond_duration" | "fin.bond_convexity" => "n",
         "fin.xirr" | "fin.bond_ytm" => "h",
         "geod.geodesic_inverse" | "geod.geodesic_direct" => "h",
+        "thermo.wet_bulb" => "h",
         _ if cad_spec(opcode).is_some() || v2_spec(opcode).is_some() => "1",
         _ => legacy::cost_code(opcode),
     }
@@ -2494,8 +2516,8 @@ mod tests {
         assert_eq!(legacy::OPERATIONS.len(), V14_BUILTIN_COUNT);
         assert_eq!(V15_CAD_OPERATIONS.len(), V15_CAD_COUNT);
         assert_eq!(V2_OPERATIONS.len(), V2_COUNT);
-        assert_eq!(OPERATIONS.len(), 1636);
-        assert_eq!(OPERATIONS.iter().count(), 1636);
+        assert_eq!(OPERATIONS.len(), 1646);
+        assert_eq!(OPERATIONS.iter().count(), 1646);
         let left: Vec<&str> = OPERATIONS
             .iter()
             .filter(|spec| spec.args == UNNAMED_ARGS)

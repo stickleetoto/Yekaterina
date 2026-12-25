@@ -37,26 +37,26 @@ pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> 
     Some(result)
 }
 
-fn arity(args: &[Value], n: usize) -> Result<(), &'static str> {
+pub(crate) fn arity(args: &[Value], n: usize) -> Result<(), &'static str> {
     if args.len() == n { Ok(()) } else { Err("ARG") }
 }
 
-fn num(v: &Value) -> Result<f64, &'static str> {
+pub(crate) fn num(v: &Value) -> Result<f64, &'static str> {
     let x = v.as_f64().ok_or("TYPE")?;
     if x.is_finite() { Ok(x) } else { Err("NONFINITE") }
 }
 
-fn positive(v: &Value) -> Result<f64, &'static str> {
+pub(crate) fn positive(v: &Value) -> Result<f64, &'static str> {
     let x = num(v)?;
     if x > 0.0 { Ok(x) } else { Err("DOMAIN") }
 }
 
-fn nonneg(v: &Value) -> Result<f64, &'static str> {
+pub(crate) fn nonneg(v: &Value) -> Result<f64, &'static str> {
     let x = num(v)?;
     if x >= 0.0 { Ok(x) } else { Err("DOMAIN") }
 }
 
-fn finite(x: f64) -> Result<f64, &'static str> {
+pub(crate) fn finite(x: f64) -> Result<f64, &'static str> {
     if x.is_finite() { Ok(x) } else { Err("NONFINITE") }
 }
 
