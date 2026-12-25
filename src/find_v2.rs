@@ -11,6 +11,7 @@
 //! - a formula in it (`x^3 - 2x - 5`) is taken out, and a request that is only
 //!   a formula is one for `expr.eval`;
 //! - two units of one quantity (`km` and `miles`) make it a conversion;
+//! - two dates, or `between ... dates`, make it one about the time between them;
 //! - a unit after a number (`5 kg`) says little about the operation wanted.
 //!
 //! The weights were chosen on the tuning sets only (`docs/THEME_DISCOVERY.md`).
@@ -38,6 +39,9 @@ const PHRASE: f64 = 0.5;
 const DIRECTION: f64 = 0.35;
 const CONVERSION: f64 = 2.5;
 const FORMULA: f64 = 3.0;
+/// For the operations on a pair of dates, when the request holds one.
+const PERIOD: f64 = 0.8;
+const PERIODS: &[&str] = &["date.diff", "date.business_days", "date.age", "fin.day_count", "fin.year_fraction"];
 const UNIT_AFTER_NUMBER: f64 = 0.35;
 /// Results scoring below this share of the best one are left out: they cost
 /// the reader tokens and are almost never the answer.
@@ -161,9 +165,11 @@ fn words(text: &str) -> Vec<String> {
     out
 }
 
-/// Lower case, `1,250` as one number, `%` as the word.
+/// Lower case, `1,250` as one number, `%` as the word, `30/360` as a name.
 fn normalise(query: &str) -> String {
-    let c: Vec<char> = query.to_lowercase().chars().collect();
+    // the names of day-count conventions, not fractions
+    let query = query.to_lowercase().replace("30/360", " thirtythreesixty ").replace("30e/360", " thirtythreesixty ");
+    let c: Vec<char> = query.chars().collect();
     let mut out = String::with_capacity(c.len() + 8);
     for (i, &ch) in c.iter().enumerate() {
         match ch {
@@ -436,7 +442,10 @@ fn build() -> Index {
         };
         let spaced = |s: &str| s.replace(['.', '_'], " ");
         let name = spec.opcode.split_once('.').map_or(spec.opcode, |(_, n)| n);
-        add(&set(&spaced(spec.opcode)), NAME);
+        // Every `date.*` name holds the word people use for the input of finance
+        // and other operations too; it says what is given, as an argument does.
+        let named = if spec.opcode.starts_with("date.") { name } else { spec.opcode };
+        add(&set(&spaced(named)), NAME);
         add(&set(&spaced(&spec.aliases.join(" "))), ALIAS);
         add(&set(&spec.summary.to_lowercase()), SUMMARY);
         add(&set(&spaced(&spec.args.join(" "))), ARGS);
@@ -475,6 +484,18 @@ fn build() -> Index {
         });
     }
     Index { entries, ids, idf, postings, average_length, position }
+}
+
+/// Whether the request holds two dates, or speaks of the time between dates.
+fn two_dates(query: &str) -> bool {
+    const MONTHS: &str = "january february march april june july august september october november december";
+    let words = || query.split(|c: char| !c.is_ascii_alphanumeric() && c != '-');
+    let iso = |w: &str| w.len() >= 10 && w.bytes().take(10).enumerate().all(|(i, b)| if i == 4 || i == 7 { b == b'-' } else { b.is_ascii_digit() });
+    let month = |w: &str| w.len() > 3 && MONTHS.split(' ').any(|m| m == w);
+    if words().filter(|w| iso(w) || month(w)).count() >= 2 {
+        return true;
+    }
+    words().skip_while(|w| *w != "between").any(|w| w == "dates")
 }
 
 /// The text before and after the first of the words to, into, in, as.
@@ -541,6 +562,13 @@ pub fn search(query: &str, limit: usize) -> Vec<&'static OperationSpec> {
                 } else if meets(before, y) && meets(after, x) {
                     *s -= DIRECTION;
                 }
+            }
+        }
+    }
+    if two_dates(&query) {
+        for i in PERIODS.iter().filter_map(|o| index.position.get(o)) {
+            if score[*i] > 0.0 {
+                score[*i] += PERIOD;
             }
         }
     }
@@ -639,6 +667,18 @@ mod tests {
         assert_eq!(cut("points (1,2) and (4,6)").1, false);
         assert_eq!(normalise("15% of 1,250"), "15 percent  of 1250");
         assert_eq!(unit_tokens("5kg at 3.5 m/s2, ft-lbs"), ["5", "kg", "at", "3.5", "m/s2", "ft-lb"]);
+    }
+
+    #[test]
+    fn a_pair_of_dates_is_seen() {
+        for q in ["days between 2024-01-01 and 2024-03-01", "from january 3 to march 5", "weeks between these dates"] {
+            assert!(two_dates(q), "{q}");
+        }
+        for q in ["30 days after 2024-01-01", "distance between two points", "dates of the project between", "may i march in may"] {
+            assert!(!two_dates(q), "{q}");
+        }
+        assert_eq!(first("how many weeks between two dates"), "date.diff");
+        assert_eq!(first("days between two dates under 30/360"), "fin.day_count");
     }
 
     #[test]
