@@ -2325,10 +2325,46 @@ fn slow_resolve(name: &str) -> Option<&'static OperationSpec> {
     legacy::resolve(name).map(overlay).or_else(|| cad_resolve(name))
 }
 
-fn name_table() -> &'static HashMap<&'static str, &'static OperationSpec> {
-    static TABLE: OnceLock<HashMap<&'static str, &'static OperationSpec>> = OnceLock::new();
+/// Hash of an operation name, eight bytes at a time. One batch item looks its
+/// name up in every layer, six to eight times, and the standard hash was most
+/// of that. That one resists input chosen to collide in a growing table; here
+/// the table is fixed when the program is built, so no input can fill it.
+#[derive(Default)]
+struct NameHasher(u64);
+
+impl NameHasher {
+    fn mix(&mut self, word: u64) {
+        let product = u128::from(self.0 ^ word) * 0x9e37_79b9_7f4a_7c15;
+        self.0 = (product as u64) ^ ((product >> 64) as u64);
+    }
+}
+
+impl std::hash::Hasher for NameHasher {
+    fn write(&mut self, bytes: &[u8]) {
+        let (words, rest) = bytes.as_chunks::<8>();
+        for word in words {
+            self.mix(u64::from_le_bytes(*word));
+        }
+        let mut last = [0u8; 8];
+        last[..rest.len()].copy_from_slice(rest);
+        // the length tells apart names that differ in trailing zero bytes only
+        self.mix(u64::from_le_bytes(last) ^ (bytes.len() as u64).rotate_left(56));
+    }
+
+    /// The end mark of `str`; the length is in the hash already.
+    fn write_u8(&mut self, _: u8) {}
+
+    fn finish(&self) -> u64 {
+        self.0
+    }
+}
+
+type NameTable = HashMap<&'static str, &'static OperationSpec, std::hash::BuildHasherDefault<NameHasher>>;
+
+fn name_table() -> &'static NameTable {
+    static TABLE: OnceLock<NameTable> = OnceLock::new();
     TABLE.get_or_init(|| {
-        let mut table = HashMap::new();
+        let mut table = NameTable::default();
         for spec in OPERATIONS.iter() {
             for name in std::iter::once(spec.opcode).chain(spec.aliases.iter().copied()) {
                 if let Some(found) = slow_resolve(name) {
@@ -2397,7 +2433,7 @@ fn ranked(query: &str, limit: usize) -> Vec<&'static OperationSpec> {
     }
 
 
-    for spec in legacy::search(q, limit) { push_unique(&mut out, overlay(spec), limit); }
+    for spec in crate::search_v1::search(q, limit) { push_unique(&mut out, overlay(spec), limit); }
 
     // Then the ranking for plain English (v2.16), which replaced the v1.5 word
     // matchers: after the whole-query search, so an exact name, alias or
@@ -2567,6 +2603,21 @@ mod tests {
             assert_eq!(&after[..expected.len()], &expected[..], "search order changed for {query:?}");
         }
         assert!(search("arithmetic_sum", 5).iter().all(|spec| spec.args != UNNAMED_ARGS));
+    }
+
+    #[test]
+    fn names_hash_apart() {
+        use std::hash::BuildHasher;
+        let hash = |s: &str| std::hash::BuildHasherDefault::<NameHasher>::default().hash_one(s);
+        let names: Vec<&str> = name_table().keys().copied().collect();
+        let full: HashSet<u64> = names.iter().map(|n| hash(n)).collect();
+        assert_eq!(full.len(), names.len());
+        // the table picks a slot by the low bits and tells names apart in it by the top seven
+        let slots: HashSet<u64> = names.iter().map(|n| hash(n) % 8192).collect();
+        assert!(slots.len() * 10 > names.len() * 7, "{} of {}", slots.len(), names.len());
+        let tags: HashSet<u64> = names.iter().map(|n| hash(n) >> 57).collect();
+        assert_eq!(tags.len(), 128);
+        assert_ne!(hash("a"), hash("a\0"));
     }
 
     #[test]
