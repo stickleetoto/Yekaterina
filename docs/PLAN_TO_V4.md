@@ -128,7 +128,10 @@ built-in table), `thermo.dew_point_magnus`, `thermo.humidity_ratio`,
 corpus (over 190,000 requests) and the hostile corpus, except the changes listed here.
 Per-call cost and `yk.find` latency lower than v2.21, never higher in a decidable case.
 
-## v3.1 Dates and durations (M)
+## v3.1 Dates and durations (M): moved forward, done as v2.22
+
+Built on 2026-12-26 without the v3.0 engine; the number v3.1 stays free. What was built:
+`docs/THEME_DATES.md`. The plan was:
 
 `date.parse`, `date.format`, `date.add`, `date.diff`, `date.weekday`, `date.iso_week`,
 `date.from_iso_week`, `date.day_of_year`, `date.julian_day`, `date.from_julian_day`,

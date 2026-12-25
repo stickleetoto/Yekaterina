@@ -1,3 +1,17 @@
+# Yekaterina v2.22.0 (2026-12-26)
+
+Theme v2.22, Dates and durations (`docs/THEME_DATES.md`). Release notes: `releases/v2.22.0/RELEASE_NOTES.md`. 1,669 operations; still 3 MCP tools, schema unchanged.
+
+**Added**
+- `date.parse`, `date.format`, `date.add`, `date.diff`, `date.age`, `date.weekday`, `date.next_weekday`, `date.nth_weekday`, `date.iso_week`, `date.from_iso_week`, `date.day_of_year`, `date.from_day_of_year`, `date.month_end`, `date.business_days`, `date.add_business_days`, `date.easter`, `date.julian_day`, `date.from_julian_day`, `date.to_unix`, `date.from_unix`, `date.to_offset`, `date.duration_parse`, `date.duration_format` (`src/date_v2.rs`).
+
+**Changed**
+- `yk.find` uses the form of a value: a date, weekday, UTC offset, clock time or epoch number in a request counts as that word, and two dates make it a request about the time between them.
+- Batches are a few percent faster (hash of operation names), stored operations are saved with one directory scan less.
+
+**Verification**
+- `verify/themes/dates.py`: 1,603 values, 1,014 errors and 16 laws, written without reading the implementation.
+
 # Yekaterina v2.21.0 (2026-12-26)
 
 Theme v2.21, Hardening (`docs/THEME_HARDENING.md`). Release notes: `releases/v2.21.0/RELEASE_NOTES.md`. 1,646 operations; still 3 MCP tools, schema unchanged. Contains v2.16 to v2.20.

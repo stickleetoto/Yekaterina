@@ -47,13 +47,14 @@
 | v2.19.0 | 2026-12-26 | Geodesy 2 and colour 2 |
 | v2.20.0 | 2026-12-26 | Thermodynamics 2: vapour pressure and moist air |
 | v2.21.0 | 2026-12-26 | Hardening |
+| v2.22.0 | 2026-12-26 | Dates and durations |
 
 ## Where it stands (2026-12-21, after v2.11.0)
 
 | Area | Measure | Now |
 |---|---|---|
-| Operations | registered | 1,646 (1,429 + 57 CAD + 160 v2) |
-| Correctness | visible operations value-checked (`value_coverage.py`) | 1,533 of 1,533 = 100 % after v2.21 (v2.0: 726 of 1,373) |
+| Operations | registered | 1,669 (1,429 + 57 CAD + 183 v2) |
+| Correctness | visible operations value-checked (`value_coverage.py`) | 1,556 of 1,556 = 100 % after v2.22 (v2.0: 726 of 1,373) |
 | Correctness | defects found and fixed by the theme references | 584 across v2.1 - v2.11 |
 | Discovery, general held-out | sentence / keyword top-1 | 73.9 % / 78.3 % (v1.5.0: 13.0 % / 65.2 %) |
 | Discovery, theme held-out sets | top-1 (v2.1 - v2.11) | math 74.0, numeric 47.7, stats 76.1, linalg 72.2, geometry 54.5, mechanics 72.7, electrical 81.8, thermofluids 68.2, waves/geodesy 77.3, data 77.3, finance 59.1 % |
@@ -75,7 +76,7 @@ Operations still without a value reference: `signal` 23 of 39, `udo` 7 of 7
 | v2.13 CAD standards | O-ring housing dimensions (ISO 3601-2) | open: no legally public copy or adoption found |
 | v2.8 Thermofluids | unit-explicit ideal gas, phase change | v2.20 (done) |
 | v2.9 Geodesy | Karney geodesics (antipode-robust), MGRS / UPS | v2.19 (done) |
-| v2.10 Data | LCh colour, ISO week dates, Julian day numbers, time zones | colour items in v2.19 (done), dates in v3.1 |
+| v2.10 Data | LCh colour, ISO week dates, Julian day numbers, time zones | colour items in v2.19 (done), dates in v2.22 (done) |
 | v2.11 Finance | XIRR / XNPV, day-count conventions, annuity due | v2.18 (done) |
 | v2.11 Finance | unit-conversion discovery at 59 % | v2.16 (done: 90.9 %; 68 % on the harder fresh set) |
 | v2.14 Expressions | expr / udo discovery from sentences at 58 % | v2.16 (done: 85.7 %; 64 % on the harder fresh set) |
@@ -342,11 +343,11 @@ and every theme file.
 Contents, references, gates and dependencies of each version: `docs/PLAN_TO_V4.md`.
 On 2026-12-26 installation and platforms moved forward from v3.11 to v2.17 (reach is now
 the weakest point), the later v2 themes moved by one, and v4 was planned.
+The same day dates moved forward from v3.1 to v2.22: they do not need the v3.0 engine.
 
 | Version | Theme | Size |
 |---|---|---|
 | v3.0 | One engine: one registry, one dispatcher, byte-identical results | L |
-| v3.1 | Dates and durations | M |
 | v3.2 | Hashes and encodings | M |
 | v3.3 | Strings and text | M |
 | v3.4 | Identifiers and versions | S |
