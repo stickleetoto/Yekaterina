@@ -42,8 +42,13 @@ pub const MAX_DEPTH: usize = 64;
 /// the compiled form on every call (`run`); see `Program` for why the
 /// results and errors are the ones [`eval`] gives. An expression that does
 /// not compile is evaluated by [`eval`] on every call, as before.
+///
+/// v2.18: the values are kept in a list, and a compiled expression reads a
+/// variable by its place there instead of looking its name up on every read.
 pub struct Env {
-    vars: RefCell<HashMap<String, f64>>,
+    /// Loop variables first, so that [`Env::set`] finds them at once.
+    names: Vec<Box<str>>,
+    values: RefCell<Vec<f64>>,
     /// The last expression and its compiled form (`None`: evaluate by [`eval`]).
     compiled: RefCell<Option<(Box<str>, Option<Program>)>>,
     /// Reused operand stack of [`run`].
@@ -53,30 +58,37 @@ pub struct Env {
 impl Env {
     /// Clone `base` once and reserve a slot for each loop variable.
     pub fn new(base: &HashMap<String, f64>, names: &[&str]) -> Self {
-        let mut vars = base.clone();
+        let mut list: Vec<Box<str>> = Vec::with_capacity(names.len() + base.len());
+        let mut values = Vec::with_capacity(names.len() + base.len());
         for name in names {
-            vars.insert((*name).to_string(), 0.0);
+            list.push((*name).into());
+            values.push(0.0);
         }
-        Self { vars: RefCell::new(vars), compiled: RefCell::new(None), stack: RefCell::new(Vec::new()) }
+        for (name, value) in base.iter().filter(|(n, _)| !names.contains(&n.as_str())) {
+            list.push(name.as_str().into());
+            values.push(*value);
+        }
+        Self { names: list, values: RefCell::new(values), compiled: RefCell::new(None), stack: RefCell::new(Vec::new()) }
     }
 
     /// Overwrite a loop variable in place. Names not reserved by [`Env::new`]
     /// are ignored, which cannot happen for the fixed loop variables the
     /// solvers use.
     pub fn set(&self, name: &str, value: f64) {
-        if let Some(slot) = self.vars.borrow_mut().get_mut(name) {
-            *slot = value;
+        if let Some(at) = self.names.iter().position(|n| **n == *name) {
+            self.values.borrow_mut()[at] = value;
         }
     }
 
     pub fn eval(&self, expr: &str) -> Result<f64, &'static str> {
         let mut cache = self.compiled.borrow_mut();
         if cache.as_ref().is_none_or(|(cached, _)| **cached != *expr) {
-            *cache = Some((expr.into(), compile(expr)));
+            *cache = Some((expr.into(), compile(expr, &self.names)));
         }
         match cache.as_ref().and_then(|(_, program)| program.as_ref()) {
-            Some(program) => run(program, &self.vars.borrow(), &mut self.stack.borrow_mut()),
-            None => eval(expr, &self.vars.borrow()),
+            Some(program) => run(program, &self.values.borrow(), &mut self.stack.borrow_mut()),
+            // always an error, which ends the solver: the map is built once
+            None => eval(expr, &self.names.iter().map(|n| n.to_string()).zip(self.values.borrow().iter().copied()).collect()),
         }
     }
 }
@@ -106,7 +118,10 @@ struct Program {
 enum Step {
     /// a literal, parsed by the same `str::parse::<f64>`
     Lit(f64),
-    Var(Box<str>),
+    /// a variable, by its place in the list of names
+    Var(usize),
+    /// a name that is not in the list: VAR when it is reached
+    Unknown,
     Neg,
     Add,
     Sub,
@@ -118,9 +133,9 @@ enum Step {
 
 /// Parses `expr` with the grammar and limits of [`eval`]; `None` wherever
 /// [`eval`] can report a syntax or limit error.
-fn compile(expr: &str) -> Option<Program> {
+fn compile(expr: &str, names: &[Box<str>]) -> Option<Program> {
     if expr.len() > MAX_EXPR_LEN { return None; }
-    let mut c = Compiler { bytes: expr.as_bytes(), pos: 0, depth: 0, code: Vec::new() };
+    let mut c = Compiler { bytes: expr.as_bytes(), names, pos: 0, depth: 0, code: Vec::new() };
     c.expr().ok()?;
     c.skip_ws();
     if c.pos != c.bytes.len() { return None; }
@@ -128,7 +143,7 @@ fn compile(expr: &str) -> Option<Program> {
 }
 
 /// Runs a compiled expression with [`eval`]'s arithmetic, checks and error order.
-fn run(program: &Program, vars: &HashMap<String, f64>, stack: &mut Vec<f64>) -> Result<f64, &'static str> {
+fn run(program: &Program, values: &[f64], stack: &mut Vec<f64>) -> Result<f64, &'static str> {
     stack.clear();
     let mut overflowed = false;
     for step in &program.code {
@@ -137,7 +152,8 @@ fn run(program: &Program, vars: &HashMap<String, f64>, stack: &mut Vec<f64>) -> 
                 if !v.is_finite() { overflowed = true; }
                 *v
             }
-            Step::Var(name) => vars.get(&**name).copied().ok_or("VAR")?,
+            Step::Var(at) => values[*at],
+            Step::Unknown => return Err("VAR"),
             Step::Neg => -pop(stack),
             Step::Rem => {
                 let rhs = pop(stack);
@@ -177,6 +193,7 @@ fn pop(stack: &mut Vec<f64>) -> f64 {
 /// [`Parser`]'s grammar and limits, emitting steps instead of evaluating.
 struct Compiler<'a> {
     bytes: &'a [u8],
+    names: &'a [Box<str>],
     pos: usize,
     depth: usize,
     code: Vec<Step>,
@@ -247,7 +264,7 @@ impl Compiler<'_> {
             self.pos += 1;
             while self.peek().is_some_and(|b| b.is_ascii_alphanumeric() || b == b'_') { self.pos += 1; }
             let name = std::str::from_utf8(&self.bytes[start..self.pos]).map_err(|_| ())?;
-            self.code.push(Step::Var(name.into()));
+            self.code.push(self.names.iter().position(|n| **n == *name).map_or(Step::Unknown, Step::Var));
             return Ok(());
         }
         Err(())
@@ -565,7 +582,7 @@ mod compiled_env_tests {
                     expr(&mut r, d)
                 }
             };
-            if compile(&e).is_some() { compiled += 1 } else { fallback += 1 }
+            if compile(&e, &[]).is_some() { compiled += 1 } else { fallback += 1 }
             // each expression with three bindings, through the cache each time
             for _ in 0..3 {
                 let (x, y) = (VALUES[r.below(VALUES.len())], VALUES[r.below(VALUES.len())]);
@@ -603,6 +620,6 @@ mod compiled_env_tests {
         assert_eq!(env.eval("1/y + q"), Err("DIV0"));
         assert_eq!(env.eval("1/y +"), Err("DIV0"));
         assert_eq!(env.eval("(x"), Err("EXPR"));
-        assert!(compile("1/y +").is_none() && compile("x*x").is_some());
+        assert!(compile("1/y +", &[]).is_none() && compile("x*x", &[]).is_some());
     }
 }
