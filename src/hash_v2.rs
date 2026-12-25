@@ -34,10 +34,13 @@ pub fn execute(op: &str, args: &[Value]) -> Option<R<Value>> {
         "enc.base64_decode" => decode(args, |s| read_bits(s.as_bytes(), BASE64, 6, 4)),
         "enc.base64url_decode" => decode(args, |s| read_bits(s.as_bytes(), BASE64URL, 6, 4)),
         "enc.percent_decode" => decode(args, percent_decode),
-        "hash.md5" | "hash.sha1" | "hash.sha256" | "hash.sha384" | "hash.sha512" | "hash.sha3_256" | "hash.sha3_512" => {
-            let (digest, _) = algorithm(op.strip_prefix("hash.")?)?;
-            encode(args, |b| Ok(hex(&digest(b))))
-        }
+        "hash.md5" => digest(args, md5),
+        "hash.sha1" => digest(args, sha1),
+        "hash.sha256" => digest(args, sha256),
+        "hash.sha384" => digest(args, sha384),
+        "hash.sha512" => digest(args, sha512),
+        "hash.sha3_256" => digest(args, sha3_256),
+        "hash.sha3_512" => digest(args, sha3_512),
         _ => return None,
     })
 }
@@ -81,6 +84,10 @@ fn arity(args: &[Value], least: usize, most: usize) -> R<()> {
 fn encode(args: &[Value], f: impl Fn(&[u8]) -> R<String>) -> R<Value> {
     arity(args, 1, 2)?;
     Ok(json!(f(&bytes(&args[0], is_hex(args.get(1))?)?)?))
+}
+
+fn digest(args: &[Value], f: Digest) -> R<Value> {
+    encode(args, |b| Ok(hex(&f(b))))
 }
 
 fn decode(args: &[Value], f: impl Fn(&str) -> R<Vec<u8>>) -> R<Value> {
@@ -248,8 +255,8 @@ fn algorithm(name: &str) -> Option<(Digest, usize)> {
         "sha256" => (sha256, 64),
         "sha384" => (sha384, 128),
         "sha512" => (sha512, 128),
-        "sha3_256" => (|d| sha3(d, 32), 136),
-        "sha3_512" => (|d| sha3(d, 64), 72),
+        "sha3_256" => (sha3_256, 136),
+        "sha3_512" => (sha3_512, 72),
         _ => return None,
     })
 }
@@ -499,6 +506,14 @@ fn sha3(data: &[u8], out: usize) -> Vec<u8> {
         keccak(&mut state);
     }
     state.iter().flat_map(|x| x.to_le_bytes()).take(out).collect()
+}
+
+fn sha3_256(data: &[u8]) -> Vec<u8> {
+    sha3(data, 32)
+}
+
+fn sha3_512(data: &[u8]) -> Vec<u8> {
+    sha3(data, 64)
 }
 
 fn blake2b_op(args: &[Value]) -> R<Value> {
