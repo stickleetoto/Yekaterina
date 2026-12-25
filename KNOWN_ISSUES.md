@@ -23,11 +23,9 @@ v1.5 operation first on ties. The frozen v1.2 implementation is unchanged.
 
 ### Minor error codes in `disc.*` (found by theme v2.1)
 
-`verify/themes/math_number_theory.py` records them: `disc.digit_sum` and
-`disc.digital_root` answer `TYPE` instead of `LIMIT` for a string of more than
-a million digits, and `disc.weak_compositions` and `disc.multiset` answer
-`DOMAIN` instead of `LIMIT` when the result would overflow near 2^64. The
-values are never wrong; only the error code differs from the contract.
+`disc.digit_sum` and `disc.digital_root` answer `TYPE` instead of `LIMIT` for a
+string of more than a million digits. Only the error code differs from the
+contract. (`disc.weak_compositions` and `disc.multiset` were fixed in v2.21.)
 
 ### `alg.crt_pair` and `int.crt` overlap (found by theme v2.1.1)
 

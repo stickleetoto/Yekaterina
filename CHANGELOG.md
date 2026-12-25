@@ -1,3 +1,22 @@
+# Yekaterina v2.21.0 (2026-12-26)
+
+Theme v2.21, Hardening (`docs/THEME_HARDENING.md`). Release notes: `releases/v2.21.0/RELEASE_NOTES.md`. 1,646 operations; still 3 MCP tools, schema unchanged. Contains v2.16 to v2.20.
+
+**Added**
+- `scripts/fuzz_operations.py`, `docs/ERROR_CODES.md`, `SECURITY.md`, a weekly dependency audit.
+
+**Changed**
+- A value outside the double range is `NONFINITE` in some fifty operations that answered `null`.
+- `disc.multiset` and `disc.weak_compositions` answer `LIMIT`, not `DOMAIN`, past 64 bits.
+- Standard input is read on its own thread; round trips are about 5 % shorter.
+- Factorials, binomials, permutations and Bell numbers are 8 to 190 times faster.
+
+**Fixed**
+- `prob.f_cdf`, `prob.f_sf`, `prob.f_ppf`, `prob.t_ppf`, `prob.chi2_*` and `special.gamma_*` at large degrees of freedom; `special.gamma_q` for small arguments; `disc.sum_n(2^64 - 1)`.
+
+**Verification**
+- `verify/themes/hardening_v221.py`: 319 values, 21 errors and 2 laws.
+
 # Yekaterina v2.20.0 (2026-12-26)
 
 Theme v2.20, Thermodynamics 2 (`docs/THEME_THERMO2.md`). Release notes: `releases/v2.20.0/RELEASE_NOTES.md`. 1,646 operations; still 3 MCP tools, schema unchanged. Contains v2.16 to v2.19.

@@ -46,13 +46,14 @@
 | v2.18.0 | 2026-12-26 | Finance 2: dated cash flows, day counts, bonds |
 | v2.19.0 | 2026-12-26 | Geodesy 2 and colour 2 |
 | v2.20.0 | 2026-12-26 | Thermodynamics 2: vapour pressure and moist air |
+| v2.21.0 | 2026-12-26 | Hardening |
 
 ## Where it stands (2026-12-21, after v2.11.0)
 
 | Area | Measure | Now |
 |---|---|---|
 | Operations | registered | 1,646 (1,429 + 57 CAD + 160 v2) |
-| Correctness | visible operations value-checked (`value_coverage.py`) | 1,533 of 1,533 = 100 % after v2.20 (v2.0: 726 of 1,373) |
+| Correctness | visible operations value-checked (`value_coverage.py`) | 1,533 of 1,533 = 100 % after v2.21 (v2.0: 726 of 1,373) |
 | Correctness | defects found and fixed by the theme references | 584 across v2.1 - v2.11 |
 | Discovery, general held-out | sentence / keyword top-1 | 73.9 % / 78.3 % (v1.5.0: 13.0 % / 65.2 %) |
 | Discovery, theme held-out sets | top-1 (v2.1 - v2.11) | math 74.0, numeric 47.7, stats 76.1, linalg 72.2, geometry 54.5, mechanics 72.7, electrical 81.8, thermofluids 68.2, waves/geodesy 77.3, data 77.3, finance 59.1 % |
@@ -344,7 +345,6 @@ the weakest point), the later v2 themes moved by one, and v4 was planned.
 
 | Version | Theme | Size |
 |---|---|---|
-| v2.21 | Hardening: fuzz, transport, dependency audit; closes v2 | L |
 | v3.0 | One engine: one registry, one dispatcher, byte-identical results | L |
 | v3.1 | Dates and durations | M |
 | v3.2 | Hashes and encodings | M |
