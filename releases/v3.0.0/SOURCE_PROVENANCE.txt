@@ -1,0 +1,25 @@
+Yekaterina v3.0.0 stable promotion source
+
+Development repository: stickleetoto/Yekaterina
+Source commit: c818aa890a7a61f3c78f79c5dc508ed464bd8c5e
+Source branch: dev/v2 (also merged into main by PR #92)
+Release PR: stickleetoto/Yekaterina#91
+Source CI run: 51891215353
+Source CI: completed / success
+Theme: v3.0 One engine
+Selftest: 30/30
+Transport check: one reply per request line; damaged lines; 20,000 requests written before the first read
+Property fuzz: 1686 operations, damaged input, no undocumented error, no null result
+Value-checked visible operations: 1578 of 1578
+Identity with the published v2.23.0: 227385 requests and 72756 hostile inputs byte-identical but for 4 replies of expr.eval (TYPE instead of ARG for an e that is not a string)
+Golden regression: 527/527
+Frozen v1.2 Full Capability Audit: 1410/1410 --strict
+Source integrity record: verified in CI (static_audit_v15)
+Formal paired A/B vs v2.23.0: median -1.4%, no decidable case slower than 2% (46 of 56 cases decidable; second measurement: the first build failed with 4 cases slower, the formula evaluator was then changed)
+Aggregate operation count: 1691
+MCP tools: 3
+MCP schema footprint: 412 tokens / 1725 bytes
+Package version: 3.0.0
+MCP advertised version: 1.0.0
+License: Apache-2.0
+GitHub Release publication: automated by the promote workflow
