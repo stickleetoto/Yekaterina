@@ -30,6 +30,8 @@ import threading
 import time
 from pathlib import Path
 
+from operation_table import opcodes
+
 ROOT = Path(__file__).resolve().parents[1]
 CODES = set(re.findall(r"^\| `([A-Z0-9_]+)` \|", (ROOT / "docs/ERROR_CODES.md").read_text(encoding="utf-8"), re.M))
 # Where null is an answer ("none", "undefined"): operation -> keys of the result ("" is the result itself).
@@ -59,11 +61,7 @@ OTHERS = [None, True, False, [], {}, [[]], [None], [0], {"e": 1}, {"e": "x"}]
 
 
 def operations() -> list[str]:
-    ops: set[str] = set()
-    for name in ("registry.rs", "registry_v13.rs", "registry_v14.rs", "registry_v15.rs"):
-        path = ROOT / "src" / name
-        if path.exists():
-            ops |= set(re.findall(r'op\(\s*"([a-z_0-9]+\.[a-z_0-9]+)"', path.read_text(encoding="utf-8")))
+    ops: set[str] = set(opcodes())
 
     def walk(value):
         if isinstance(value, str):
