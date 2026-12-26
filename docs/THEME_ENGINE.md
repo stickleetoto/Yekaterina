@@ -27,7 +27,7 @@ whether the name was theirs before the sixth added the numbers.
 
 ```rust
 op("eng.power_vr", &["power_vr"], &["voltage_v", "resistance_ohm"], "number", "d", "1", engineering, "...")
-    .fixed(&[fixes_physics_v2]).nonneg(&[1]).hidden("elec.power_vr", &[]),
+    .fixed(&[fixes_physics_v2]).nonneg(&[1]).was("eng power vr"),
 ```
 
 | Column | Meaning |
@@ -64,14 +64,14 @@ byte (their hashes stay pinned). They are compiled for tests only, which compare
 - The correction modules stay separate files. Moving their text into the v1
   modules would change audited numerical code for no reader and no request;
   the table already says which one runs. They reach the code they correct through
-  `engine::base`.
+  `engine::uncorrected`.
 - `safety::control_op` stays the one place that says what the server handles itself.
 - Three tools, 412 tokens, `initialize` 1.0.0.
 
 ## Changes of behaviour
 
-Everything else is byte-identical to v2.23.0. These two are defects, fixed in
-their own commits after the identity run:
+Everything else is byte-identical to v2.23.0. These are defects, fixed in their
+own commits after the identity run:
 
 1. `expr.eval` with an `e` that is not a string gives `TYPE`; it gave `ARG`.
 2. `MAE`, ` mae ` and other spellings of the five shared aliases mean what `mae`

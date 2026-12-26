@@ -84,7 +84,7 @@ Every `yk.compute` matched the opcode against each `fixes_*_v2` layer, the
 CAD modules and the v2 math modules in turn (about 400 string compares for an
 operation no layer claims, such as `math.add`), and the physics and data fix
 layers copied the arguments of `time.*` / `data.*` aliases of `unit.*`
-operations they can never fix. `engine_v15` now calls each module only for
+operations they can never fix. `engine_v15` then called each module only for
 the opcode families it owns, in the earlier order (`docs/THEME_PERF_ROUTING.md`).
 Results are byte-identical (`scripts/identity_ab.py`). Paired against v2.5.0
 on a quiet machine (`bench/ab_gate.py`, 2026-12-26): median 6.4 % faster over 56 cases,

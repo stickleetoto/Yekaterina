@@ -49,8 +49,8 @@ serial parsing. — `src/scheduler.rs` doc comment on `estimated_cost`,
 
 ## The scheduler may use prefix heuristics; `safety.rs` may not
 
-**Decision:** `registry::cost_code` classifies by `starts_with`; `safety.rs`
-deliberately contains no prefix matching.
+**Decision:** the scheduler reads the cost column of the operation table, a
+class given by family in v1; `safety.rs` reads neither it nor any prefix.
 **Reason:** a wrong cost estimate can only pick a worse schedule, never a
 different result. A wrong safety classification is a race.
 — `src/safety.rs` module doc, `src/scheduler.rs` doc comment on `estimated_cost`
@@ -311,6 +311,7 @@ type, so unnamed arguments left models guessing order and units. An overlay
 fixes what models see without touching audited code or `yk.find` ranking. —
 `src/registry_v15.rs` module doc, `scripts/static_audit_v15.py`
 **Reconsider only if:** the v1.2 layer is deliberately unfrozen.
+**Superseded in v3.0:** one table, `src/operations.rs`; see the last entry.
 
 ## CAD geometry joins Core as `geo.*`, in radians
 
@@ -346,7 +347,7 @@ density, resistance, capacitance, inductance, frequency, length, spring
 constant, elapsed time, size) gives `DOMAIN` when negative, for the 18
 operations that previously returned a number (2026-12-11). Signed quantities
 stay accepted; zero keeps its existing behaviour. The check runs in
-`src/guards_v15.rs` before dispatch.
+`src/engine.rs` before dispatch (the `.nonneg` column of the table; until v2.23 `src/guards_v15.rs`).
 **Reason:** for each of these an operation of the same concept already
 returned `DOMAIN`, so the two disagreed and one gave a physically meaningless
 answer. The looser code lives in frozen v1.2 modules, so the rule is layered
@@ -426,3 +427,19 @@ what was not found. The general tuning rate differs by 0.4 points top-5
 between the two orders. — `docs/V15_DISCOVERY_MEASUREMENT.md`
 **Reconsider only if:** a single weighting scores at least as well on both
 held-out sets.
+
+## One operation table; the old layers judge it but do not run
+
+**Decision:** `src/operations.rs` holds one row per operation with everything
+about it, including the module that computes it and the modules that correct
+it. The registries and engines of v1.2 to v1.4 moved to `src/legacy/`, unchanged
+and hash-pinned, and are compiled for tests only (v3.0, 2026-12-26).
+**Reason:** an operation was described in up to seven places and found through
+five layers. The frozen files were kept in the program because audits compared
+hashes, not because anything needed their code; as a reference in the tests they
+still prove that no name, answer or search result changed.
+The correction modules stay apart from the v1 modules they correct: moving
+their text would change audited numerical code without changing an answer.
+— `docs/THEME_ENGINE.md`
+**Reconsider only if:** a v1 module is rewritten for another reason; its
+corrections can then move into it.
