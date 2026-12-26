@@ -78,6 +78,11 @@ own commits after the identity run:
    means (`stat.mae`, the error between two lists). They still meant the
    statistic of a fitted line, `reg.mae`, which v2.3 corrected for the exact
    spelling only.
+3. `yk.find` gives the same order in every process. Operations with equal scores
+   are listed in table order, but the scores were summed in the order of a hash
+   map, which differs per process, and the last bit of a sum then chose between
+   them: of 51,104 requests, 254 were answered in more than one order over 24
+   runs of v2.23.0. Terms are now summed in a fixed order.
 
 ## Gates
 

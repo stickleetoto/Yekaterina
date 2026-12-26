@@ -17,7 +17,7 @@
 //!
 //! The weights were chosen on the tuning sets only (`docs/THEME_DISCOVERY.md`).
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::sync::OnceLock;
 
 use crate::registry::{OperationSpec, OPERATIONS};
@@ -451,9 +451,11 @@ fn build() -> Index {
         v
     };
     let mut entries = Vec::new();
-    let mut counts: Vec<HashMap<u32, f64>> = Vec::new();
+    // Ordered: adding the same numbers in another order changes the last bit, and
+    // that decided between equal operations differently in every process (v2.23).
+    let mut counts: Vec<BTreeMap<u32, f64>> = Vec::new();
     for (at, spec) in OPERATIONS.iter().enumerate().filter(|(_, s)| s.hidden.is_none()) {
-        let mut tf: HashMap<u32, f64> = HashMap::new();
+        let mut tf: BTreeMap<u32, f64> = BTreeMap::new();
         let mut add = |list: &[u32], weight: f64| {
             for run in list.chunk_by(|a, b| a == b) {
                 *tf.entry(run[0]).or_default() += weight * (run.len() as f64).min(REPEAT_CAP);
@@ -732,6 +734,18 @@ mod tests {
         visible.sort_unstable();
         assert_eq!(listed, visible, "find_terms.tsv: one line per visible operation, sorted");
         assert!(TERMS.is_ascii());
+    }
+
+    /// Every hash map of a process has its own order, so two builds differ in
+    /// whatever depends on one.
+    #[test]
+    fn the_index_is_the_same_in_every_process() {
+        let bits = |index: &Index| {
+            let lengths: Vec<u64> = index.entries.iter().map(|e| e.length.to_bits()).collect();
+            let weights: Vec<u64> = index.idf.iter().map(|w| w.to_bits()).collect();
+            (lengths, weights, index.average_length.to_bits(), index.postings.clone())
+        };
+        assert!(bits(&build()) == bits(&build()));
     }
 
     #[test]
