@@ -2,7 +2,7 @@
  "version": "2",
  "count": 205,
  "registry_status": "registered",
- "note": "Operations added by the v2 themes (docs/ROADMAP.md), registered in src/registry_v15.rs V2_OPERATIONS in this order. modules names the file that dispatches each theme's operations; values are checked by verify/themes/.",
+ "note": "Operations added by the v2 themes (docs/ROADMAP.md), the last rows of src/operations.rs, in this order. modules names the file that dispatches each theme's operations; values are checked by verify/themes/.",
  "themes": {
   "v2.1 Math": {
    "module": "src/math_v2.rs",

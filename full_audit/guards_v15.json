@@ -1,7 +1,7 @@
 {
  "version": "1.5",
  "count": 18,
- "note": "Arguments that must not be negative, enforced by src/guards_v15.rs before dispatch (negative -> DOMAIN). Each entry names the operation of the same concept that already rejected negatives (strict_partner). Evidence: docs/V15_DUPLICATE_AUDIT.md.",
+ "note": "Arguments that must not be negative, the .nonneg column of src/operations.rs, checked before dispatch (negative -> DOMAIN). Each entry names the operation of the same concept that already rejected negatives (strict_partner). Evidence: docs/V15_DUPLICATE_AUDIT.md.",
  "guards": {
   "fluid.flow_rate": {
    "nonnegative_args": [

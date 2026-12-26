@@ -2,7 +2,7 @@
   "version": "1.5",
   "count": 57,
   "registry_status": "registered",
-  "note": "v1.5 CAD operations (CAD-month weeks 1-4): geo.* in src/cad_v15.rs, cad.* and drafting unit.* in src/cad_std_v15.rs, sheet metal, ISO metric threads and section properties in src/cad_mech_v15.rs, 3D planes, segments, rotation and meshes in src/cad_3d_v15.rs, registered in src/registry_v15.rs.",
+  "note": "v1.5 CAD operations (CAD-month weeks 1-4): geo.* in src/cad_v15.rs, cad.* and drafting unit.* in src/cad_std_v15.rs, sheet metal, ISO metric threads and section properties in src/cad_mech_v15.rs, 3D planes, segments, rotation and meshes in src/cad_3d_v15.rs, registered in src/operations.rs.",
   "opcodes": [
     "geo.line_intersection",
     "geo.segment_intersection",

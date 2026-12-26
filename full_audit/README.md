@@ -2,7 +2,7 @@
 
 This audit is deliberately separate from the mathematical Golden/property suites.
 
-It uses the frozen `opcodes_alpha12.json` list of exactly **1,387** opcodes. Static validation requires that list to match `src/registry.rs` exactly in count, uniqueness, order, and content. At runtime it then:
+It uses the frozen `opcodes_alpha12.json` list of exactly **1,387** opcodes. Static validation requires that list to match the first rows of `src/operations.rs` exactly in count, uniqueness, order, and content. At runtime it then:
 
 1. calls `yk.spec` for all 1,387 opcodes,
 2. obtains/reuses a valid canonical fixture,
