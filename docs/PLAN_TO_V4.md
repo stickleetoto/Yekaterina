@@ -118,8 +118,9 @@ built-in table), `thermo.dew_point_magnus`, `thermo.humidity_ratio`,
 **Goal.** One registry and one dispatcher instead of the v1.2 -> v1.5 -> v2 stack.
 
 - One table generates names, aliases, argument names, summaries, cost codes and dispatch.
-- The correction layers merge into the operations they correct; the frozen files retire
-  to `src/legacy/` for the equivalence test only.
+- The table names, per operation, the correction that runs before the v1 code; the frozen
+  registry and engine files retire to `src/legacy/` for the equivalence test only. (The
+  correction files stay separate: `docs/THEME_ENGINE.md` says why.)
 - `yk.find` rebuilt on one index (O2b): today 0.94 of 1.06 ms per query re-tokenizes
   summaries.
 - `expr.eval` answers TYPE for a non-string expression.

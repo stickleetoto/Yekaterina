@@ -35,7 +35,7 @@
 #[path = "../src/advanced_numerical.rs"] mod advanced_numerical;
 #[path = "../src/physics.rs"] mod physics;
 #[path = "../src/engineering.rs"] mod engineering;
-#[path = "../src/registry.rs"]
+#[path = "../src/legacy/registry.rs"]
 mod registry;
 #[path = "../src/precision.rs"]
 mod precision;
@@ -51,7 +51,7 @@ mod geometry;
 mod practical;
 #[path = "../src/signal.rs"]
 mod signal;
-#[path = "../src/engine.rs"]
+#[path = "../src/legacy/engine.rs"]
 mod engine;
 
 #[path = "../src/matrix.rs"]

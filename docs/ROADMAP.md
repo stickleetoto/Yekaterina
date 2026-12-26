@@ -50,13 +50,14 @@
 | v2.21.1 | 2026-12-26 | Hardening: a client may write all its requests first |
 | v2.22.0 | 2026-12-26 | Dates and durations |
 | v2.23.0 | 2026-12-26 | Hashes and encodings |
+| v3.0.0 | 2026-12-26 | One engine |
 
 ## Where it stands (2026-12-21, after v2.11.0)
 
 | Area | Measure | Now |
 |---|---|---|
 | Operations | registered | 1,691 (1,429 + 57 CAD + 205 v2) |
-| Correctness | visible operations value-checked (`value_coverage.py`) | 1,578 of 1,578 = 100 % after v2.23 (v2.0: 726 of 1,373) |
+| Correctness | visible operations value-checked (`value_coverage.py`) | 1,578 of 1,578 = 100 % after v3.0 (v2.0: 726 of 1,373) |
 | Correctness | defects found and fixed by the theme references | 584 across v2.1 - v2.11 |
 | Discovery, general held-out | sentence / keyword top-1 | 73.9 % / 78.3 % (v1.5.0: 13.0 % / 65.2 %) |
 | Discovery, theme held-out sets | top-1 (v2.1 - v2.11) | math 74.0, numeric 47.7, stats 76.1, linalg 72.2, geometry 54.5, mechanics 72.7, electrical 81.8, thermofluids 68.2, waves/geodesy 77.3, data 77.3, finance 59.1 % |
@@ -349,7 +350,6 @@ The same day dates moved forward from v3.1 to v2.22: they do not need the v3.0 e
 
 | Version | Theme | Size |
 |---|---|---|
-| v3.0 | One engine: one registry, one dispatcher, byte-identical results | L |
 | v3.3 | Strings and text | M |
 | v3.4 | Identifiers and versions | S |
 | v3.5 | Tables and aggregation | L |
@@ -407,7 +407,7 @@ if it wins outside noise and changes no result; record the numbers.
 |---|---|---|---|
 | O1 | first `yk.find` in a fresh process 11.7 ms (word index 6.5 ms of it) | 9.7 ms | stop words and synonyms in hash sets, plural endings removed in place (2 rounds x 10 processes, alternating) |
 | O2 | CAD phrases split into words on every query | split once | no measurable change per query (3 us of 1.06 ms); kept because it is free |
-| O2b | per `yk.find` in process 1.06 ms, of which the frozen v1.4 search is 0.94 ms (its fallback re-tokenizes all 1,429 summaries for every multi-word query) | deferred | the frozen search cannot change in place; a faster equivalent belongs to v3.0, where search is rebuilt behind an equivalence test |
+| O2b | per `yk.find` in process 1.06 ms, of which the frozen v1.4 search is 0.94 ms (its fallback re-tokenizes all 1,429 summaries for every multi-word query) | done (v2.21.1, v3.0) | one index in `src/find.rs`; the frozen search is the reference in a test |
 | O6 | every module above `engine_v14` matched against every opcode (about 400 string compares for `math.add`); `batch.scalar_10000_chunked` +4 to +9 % vs v2.5.0 | one family match calls only the modules that own the family; in process `math.add` dispatch about a third cheaper; vs v2.5.0 `batch.scalar_10000_chunked` -11.8 %, median -6.4 % over 56 cases | v2.15, `docs/THEME_PERF_ROUTING.md`; results byte-identical (`scripts/identity_ab.py`) |
 
 ## How a theme is worked (2026-12-21)

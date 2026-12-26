@@ -17,10 +17,10 @@
 //!
 //! The weights were chosen on the tuning sets only (`docs/THEME_DISCOVERY.md`).
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::sync::OnceLock;
 
-use crate::registry::{hidden_canonical, OperationSpec, OPERATIONS};
+use crate::registry::{OperationSpec, OPERATIONS};
 
 const TERMS: &str = include_str!("find_terms.tsv");
 
@@ -405,6 +405,8 @@ fn units_in(text: &str) -> (Vec<Unit>, Vec<String>) {
 }
 
 struct Entry {
+    /// Its place in the table.
+    at: usize,
     spec: &'static OperationSpec,
     /// Word ids of the operation's phrases, its name and its aliases, each
     /// with the total weight of its words.
@@ -449,9 +451,11 @@ fn build() -> Index {
         v
     };
     let mut entries = Vec::new();
-    let mut counts: Vec<HashMap<u32, f64>> = Vec::new();
-    for spec in OPERATIONS.iter().filter(|s| hidden_canonical(s.opcode).is_none()) {
-        let mut tf: HashMap<u32, f64> = HashMap::new();
+    // Ordered: adding the same numbers in another order changes the last bit, and
+    // that decided between equal operations differently in every process (v2.23).
+    let mut counts: Vec<BTreeMap<u32, f64>> = Vec::new();
+    for (at, spec) in OPERATIONS.iter().enumerate().filter(|(_, s)| s.hidden.is_none()) {
+        let mut tf: BTreeMap<u32, f64> = BTreeMap::new();
         let mut add = |list: &[u32], weight: f64| {
             for run in list.chunk_by(|a, b| a == b) {
                 *tf.entry(run[0]).or_default() += weight * (run.len() as f64).min(REPEAT_CAP);
@@ -477,7 +481,7 @@ fn build() -> Index {
         phrases.extend(spec.aliases.iter().map(|a| (unique(set(&spaced(a))), 0.0)));
         phrases.retain(|(p, _)| !p.is_empty());
         let converter = name.split_once("_to_").map(|(x, y)| (set(&spaced(x)), set(&spaced(y))));
-        entries.push(Entry { spec, phrases, converter, plain: None, length: tf.values().sum() });
+        entries.push(Entry { at, spec, phrases, converter, plain: None, length: tf.values().sum() });
         counts.push(tf);
     }
     let n = entries.len() as f64;
@@ -589,8 +593,9 @@ fn split_direction(text: &str) -> Option<(&str, &str)> {
     None
 }
 
-/// Visible operations for a request, best first; at most `limit`.
-pub fn search(query: &str, limit: usize) -> Vec<&'static OperationSpec> {
+/// Places in the table of the visible operations for a request, best first; at
+/// most `limit`.
+pub fn search(query: &str, limit: usize) -> Vec<usize> {
     let index = index();
     let query = normalise(query);
     let (text, formula) = without_formulas(&query);
@@ -680,7 +685,7 @@ pub fn search(query: &str, limit: usize) -> Vec<&'static OperationSpec> {
     {
         order[..=at].rotate_right(1);
     }
-    order.into_iter().take_while(|&i| score[i] >= floor).take(limit).map(|i| index.entries[i].spec).collect()
+    order.into_iter().take_while(|&i| score[i] >= floor).take(limit).map(|i| index.entries[i].at).collect()
 }
 
 /// Two different units of one quantity and a word such as `to`: the request is
@@ -719,16 +724,28 @@ mod tests {
     use super::*;
 
     fn first(query: &str) -> &'static str {
-        search(query, 5).first().map_or("", |s| s.opcode)
+        search(query, 5).first().map_or("", |&i| OPERATIONS[i].opcode)
     }
 
     #[test]
     fn every_visible_operation_has_terms_and_every_line_an_operation() {
         let listed: Vec<&str> = TERMS.lines().filter(|l| !l.starts_with('#')).map(|l| l.split_once('\t').expect("tab").0).collect();
-        let mut visible: Vec<&str> = OPERATIONS.iter().map(|s| s.opcode).filter(|op| hidden_canonical(op).is_none()).collect();
+        let mut visible: Vec<&str> = OPERATIONS.iter().filter(|s| s.hidden.is_none()).map(|s| s.opcode).collect();
         visible.sort_unstable();
         assert_eq!(listed, visible, "find_terms.tsv: one line per visible operation, sorted");
         assert!(TERMS.is_ascii());
+    }
+
+    /// Every hash map of a process has its own order, so two builds differ in
+    /// whatever depends on one.
+    #[test]
+    fn the_index_is_the_same_in_every_process() {
+        let bits = |index: &Index| {
+            let lengths: Vec<u64> = index.entries.iter().map(|e| e.length.to_bits()).collect();
+            let weights: Vec<u64> = index.idf.iter().map(|w| w.to_bits()).collect();
+            (lengths, weights, index.average_length.to_bits(), index.postings.clone())
+        };
+        assert!(bits(&build()) == bits(&build()));
     }
 
     #[test]

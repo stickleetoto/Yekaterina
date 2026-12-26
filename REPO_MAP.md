@@ -27,12 +27,12 @@ are snapshots, not part of this tree.
 |---|---|---|
 | Process `main` | `src/main.rs` | Resolves worker count, then `Yekaterina::with_workers(n).serve(Stdio::start())`. |
 | Transport | `src/stdio.rs` | Reads stdin on its own thread, one JSON-RPC message per line; answers lines that are not requests. |
-| Library root | `src/lib.rs` | Aliases the frozen v1.2/v1.3/v1.4 registry layers and exposes `registry_v15` as the live `registry`, with `engine_v14` as the live `engine`. |
+| Library root | `src/lib.rs` | Declares the modules; the frozen v1.2 to v1.4 layers in `src/legacy/` are compiled for tests only. |
 | MCP tools | `src/server.rs`, `#[tool_router] impl Yekaterina` | `yk.compute`, `yk.find`, `yk.spec`. |
-| Historical operation dispatch | `src/engine.rs`, `execute` | Frozen v1.2 execution engine for the legacy surface. |
-| Live operation dispatch | `src/engine_v15.rs` | Dispatches the v1.5 CAD operations to `cad_v15` and delegates everything else to `engine_v14` -> `engine_v13` -> the frozen v1.2 engine. |
-| Historical opcode table | `src/registry.rs`, `OPERATIONS` | Frozen v1.2 catalog: 1,410 operations. |
-| Live aggregate opcode table | `src/registry_v15.rs` | v1.4 aggregate (1,429 operations) with real argument names laid over the 320 `args...` entries. |
+| Operation table | `src/operations.rs` | One row per operation (1,691): names, arguments, return type, cost, the module that computes it, its corrections. Grep the opcode here first. |
+| Name lookup | `src/registry.rs`, `resolve` | One hash lookup; aliases and other spellings. |
+| Operation dispatch | `src/engine.rs`, `run` | Sign check, corrections of the row, the operation's own module, check of the result. |
+| Search | `src/find.rs`, `search` | `yk.find`. |
 
 ## Core modules
 
@@ -41,32 +41,29 @@ MCP handler and request orchestration. Owns mutable server state.
 - Symbols include `Yekaterina`, `execute_any`, registry mutation helpers, batch execution, pipeline execution, argument resolution, rendering, and expression evaluation.
 - MCP surface remains exactly three tools: `yk.compute`, `yk.find`, `yk.spec`.
 
-### `registry_v15` — `src/registry_v15.rs`
-The live registry for v1.5. Re-exports the v1.4 aggregate and replaces only `args` for the 320 operations the frozen v1.2 table declares as `args...`.
-- Names come from `full_audit/signatures_v15.json` through `scripts/gen_signatures_v15.py`.
-- `resolve` and `OPERATIONS` return the same operations as v1.4. `search` replaces the 113 hidden duplicates in `V15_HIDDEN` (from `full_audit/hidden_v15.json`) with their canonical operation; see `docs/V15_DUPLICATE_AUDIT.md`.
-- Holds the 57 CAD operation specs. `search` finds them by curated phrases (`CAD_HINTS`, word order kept) and then by `find_v2`; measured by `scripts/measure_cad_discovery.py`, see `docs/V15_CAD_3D.md`.
-- Gated by `scripts/static_audit_v15.py` and `scripts/verify_v15_signatures.py`.
+### `operations` — `src/operations.rs`
+The table of all operations, in registration order. Read it with `scripts/operation_table.py`; add rows with `scripts/register_v2_ops.py`. `scripts/static_audit_v15.py` holds it to the records in `full_audit/` (opcode manifests, argument names, summaries, hidden operations, sign checks). Design: `docs/THEME_ENGINE.md`.
 
-### `search_v1` — `src/search_v1.rs`
-- The search of the frozen v1.2 to v1.4 registries, answered from an index (v2.21.1). Same answers, held by a test.
+### `registry` — `src/registry.rs`
+`OperationSpec` (a row and its columns), `resolve`, and the five shared names. Tests compare every spelling with the frozen layers.
+
+### `engine` — `src/engine.rs`
+`run` answers a row: a panic guard (a panic answers `INTERNAL`), the sign check, the row's corrections, its module, `seal_v2`. `uncorrected` is for the correction modules. A test requires every operation to answer as the layered chain of v2.14 over the frozen engine did.
+
+### `basic` — `src/basic.rs`
+The `math.*` and `stat.*` operations that v1.2 computed inside its dispatcher.
+
+### `find` — `src/find.rs`
+The passes of `yk.find` over one index: curated phrases (CAD, topics), the whole-query search of v1 (same answers as the frozen one, held by a test), `find_v2`; hidden operations are replaced by their canonical one (`docs/V15_DUPLICATE_AUDIT.md`).
+
+### `legacy/` — `src/legacy/*.rs`
+The registry and engine files of v1.2, v1.3 and v1.4, byte for byte, hash-pinned, compiled for tests only.
 
 ### `find_v2` — `src/find_v2.rs`, `src/find_terms.tsv`
 Ranking of `yk.find` for plain-English requests: weighted fields, one line of search terms per visible operation, formulas and unit pairs read from the request. See `docs/THEME_DISCOVERY.md`.
 
 ### `product_v2` — `src/product_v2.rs`
-Products and quotients evaluated with separate exponents when a partial result could leave the double range; called by `fixes_physics_v2` and `engine_v15`.
-
-### `registry_v13` — `src/registry_v13.rs`
-The live aggregate read-only registry for v1.3.
-- Preserves all 1,410 v1.2 operation names and ordering.
-- Appends 15 registered transformer-native operations.
-- Total live built-in/control operation count: **1,425**.
-
-### `registry` historical source — `src/registry.rs`
-Frozen v1.2 static opcode table and name-resolution implementation.
-- Retained as an auditable baseline rather than rewritten during the v1.3 migration.
-- Historical operation count: **1,410**.
+Products and quotients evaluated with separate exponents when a partial result could leave the double range; called by `fixes_physics_v2` and for `geo.*`.
 
 ### `cad_v15` — `src/cad_v15.rs`
 29 2D CAD geometry operations under `geo.*`: intersections, construction, arcs, chamfer and offsets, DXF bulge arcs and polylines, point transforms, hole patterns and distances. Gated by `scripts/static_audit_v15.py` and `scripts/verify_v15_cad_runtime.py`; manifest `full_audit/opcodes_v15_cad.json`, fixtures `full_audit/fixtures_v15_cad.json`.
@@ -79,22 +76,6 @@ Sheet-metal bends, ISO metric threads (ISO 261 combinations, ISO 724 dimensions,
 
 ### `cad_3d_v15` — `src/cad_3d_v15.rs`
 3D planes (`[nx, ny, nz, d]`), 3D segment distance, rotation about an arbitrary axis, and triangle-mesh area, watertight check, volume, centroid and inertia tensor. Docs `docs/V15_CAD_3D.md`; gate `scripts/verify_v15_cad_3d.py`.
-
-### `engine_v15` — `src/engine_v15.rs`
-Live dispatcher: a panic guard (a panic answers `INTERNAL`), the `guards_v15` input check, then one match on the opcode's family that calls only the modules owning that family, in a fixed order (see "v2 layer" below), then the frozen `engine_v14`. A test keeps the unrouted chain and requires every registered operation to answer identically. Design and measurements: `docs/THEME_PERF_ROUTING.md`.
-
-### `guards_v15` — `src/guards_v15.rs`
-Non-negative input guards for 18 operations whose frozen implementations accepted physically impossible negative input. Table generated from `full_audit/guards_v15.json`.
-
-### `engine_v13` — `src/engine_v13.rs`
-Live aggregate dispatcher.
-- Routes `xfmr.*` operations to the transformer-native implementation.
-- Delegates legacy operations to the frozen v1.2 engine.
-
-### `engine` historical source — `src/engine.rs`
-Frozen v1.2 stateless dispatcher for the legacy operation surface.
-- Tries precision execution, then family dispatch, then the inline base math/stat set.
-- Retained unchanged as migration evidence.
 
 ### `safety` — `src/safety.rs`
 Execution-safety classification. Never exposed over MCP.
@@ -154,18 +135,16 @@ The legacy engine dispatches by opcode family prefix. v1.3 additionally exposes 
 | `info` | `information` |
 | `phys`, `eng`, `mech`, `fluid`, `elec`, `optics`, `wave` | `physics`, `engineering`, `mechanics`, `fluids`, `electrical`, `optics`, `waves` |
 | `thermo`, `chem`, `net`, `color`, `astro`, `time`, `geod` | `thermodynamics`, `chemistry`, `networking`, `color`, `astronomy`, `time_ops`, `geodesy` |
-| `xfmr` | v1.3 transformer-native modules `transformer_candidate`, `transformer_winding` through `engine_v13` |
+| `xfmr` | v1.3 transformer-native modules `transformer_candidate`, `transformer_winding` |
 | `test` (multiple comparisons) | `multiplicity` |
-| v1.4 additions | `math_v14` (operations), `registry_v14` (aggregate registry and `yk.find` ranking), through `engine_v14` |
+| v1.4 additions | `math_v14` |
 
-## v2 layer (themes v2.1 to v2.15)
+## v2 modules (themes v2.1 to v2.23)
 
-Every v2 theme adds, above the frozen engine: a correction layer for defects its
-reference found in frozen operations (`fixes_*_v2.rs`; the frozen files are not edited)
-and a module of new operations. `engine_v15` calls, for the family of the opcode and in
-this order, the correction layers, the CAD modules, the v2 operation modules and the
-theme module; the first that claims the opcode answers. Operations are registered in
-`registry_v15.rs` (`V2_OPERATIONS`) and listed per theme in `full_audit/opcodes_v2.json`;
+Every v2 theme adds a module of corrections for defects its reference found in v1
+operations (`fixes_*_v2.rs`; the v1 files are not edited) and a module of new
+operations. The row of an operation in `operations.rs` names both. Operations are
+listed per theme in `full_audit/opcodes_v2.json`;
 each theme has a document `docs/THEME_*.md` and reference files in `verify/themes/`.
 
 | Families | Correction layer | New operations | Theme document |

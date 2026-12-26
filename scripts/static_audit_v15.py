@@ -5,6 +5,8 @@ import json
 import re
 from pathlib import Path
 
+from operation_table import Row, rows
+
 ROOT = Path(__file__).resolve().parents[1]
 V12_COUNT = 1410
 V13_COUNT = 15
@@ -19,23 +21,21 @@ V2_MANIFEST = json.loads((ROOT / "full_audit" / "opcodes_v2.json").read_text(enc
 V2_COUNT = V2_MANIFEST["count"]
 V2_TOTAL_COUNT = V15_TOTAL_COUNT + V2_COUNT
 NAME_RE = re.compile(r"^[a-z][a-z0-9_]{0,23}$")
-EXPECTED_DEV_PACKAGE_VERSION = "2.23.0"
+EXPECTED_DEV_PACKAGE_VERSION = "3.0.0"
 EXPECTED_TOOLS = ["yk.compute", "yk.find", "yk.spec"]
 
-# Git blob ids from the final v1.3.0 development release commit. v1.4 is
-# additive: these historical layer files are not rewritten in place.
-FROZEN_V13_BLOBS = {
-    "src/registry_v13.rs": "00cec483efa0200cb21b44e58b993df857893a30",
-    "src/engine_v13.rs": "9f58404388cbb99e154a77852485bc0d53c11d06",
-    "scripts/static_audit_v13.py": "3f136bf898463b3ed48f62ae13725dbcfe51fe61",
-}
-
-# Git blob ids from the v1.4.0 release source (dev/v1.4 at d227177). v1.5 is
-# additive: the v1.4 layer files are not rewritten in place.
-FROZEN_V14_BLOBS = {
-    "src/registry_v14.rs": "902cbfb71e9dd49802f84e8103c3daa576b9e6c3",
-    "src/engine_v14.rs": "64b6ccfa9a73d8ccf73510ff16a4e89c22f80979",
+# Git blob ids of the registry and engine layers of v1.2, v1.3 and v1.4 as they
+# were released. Since v3.0 they are compiled for the tests only, which compare
+# the one table and dispatcher with them, so they must stay what was released.
+FROZEN_LAYERS = {
+    "src/legacy/registry.rs": "cc34498fedd76ee041b66fcd00b75d0f84396b29",
+    "src/legacy/engine.rs": "9010141c6d21a12b356c5b098fdba1ec4b5d0abc",
+    "src/legacy/registry_v13.rs": "00cec483efa0200cb21b44e58b993df857893a30",
+    "src/legacy/engine_v13.rs": "9f58404388cbb99e154a77852485bc0d53c11d06",
+    "src/legacy/registry_v14.rs": "902cbfb71e9dd49802f84e8103c3daa576b9e6c3",
+    "src/legacy/engine_v14.rs": "64b6ccfa9a73d8ccf73510ff16a4e89c22f80979",
     "src/math_v14.rs": "d9b43fd196d6d91d3017ff06bb8154a162f0dc48",
+    "scripts/static_audit_v13.py": "3f136bf898463b3ed48f62ae13725dbcfe51fe61",
     "scripts/static_audit_v14.py": "259d0aec750551b18bac87956e139546738bac16",
 }
 
@@ -86,9 +86,8 @@ def check_integrity_record(integrity: dict[str, str]) -> None:
         ok(f"SOURCE_INTEGRITY_V12.txt verifies all {len(integrity)} pinned files")
 
 
-def check_v15_signatures(legacy_registry: str) -> None:
-    """The v1.5 overlay names exactly the operations v1.2 declares as args...,
-    and the Rust table is exactly what scripts/gen_signatures_v15.py makes."""
+def check_v15_signatures(table: dict[str, Row], legacy_registry: str) -> None:
+    """The operations v1.2 declares as args... have the recorded names."""
     unnamed = re.findall(
         r'^\s*op\("([^"]+)",\s*&\[[^\]]*\],\s*&\["args\.\.\."\]', legacy_registry, re.M
     )
@@ -114,24 +113,22 @@ def check_v15_signatures(legacy_registry: str) -> None:
     else:
         ok("every v1.5 signature uses valid names matching its fixture arity")
 
-    rust = (ROOT / "src" / "registry_v15.rs").read_text(encoding="utf-8")
-    rows = re.findall(r'^\s*\("([^"]+)", &\[([^\]]*)\]\),$', rust, re.M)
-    table = {op: re.findall(r'"([^"]+)"', names) for op, names in rows}
-    expected = {op: entry.get("args", []) for op, entry in signatures.items()}
-    if list(table) != list(expected) or table != expected:
-        fail("src/registry_v15.rs V15_SIGNATURES differs from full_audit/signatures_v15.json")
+    compare("argument names", {op: table[op].args for op in signatures if op in table},
+            {op: entry.get("args", []) for op, entry in signatures.items()}, "signatures_v15.json")
+
+
+def compare(what: str, actual: dict, recorded: dict, record: str) -> None:
+    """The table says what a record in full_audit/ says."""
+    if actual != recorded:
+        different = [op for op in {**actual, **recorded} if actual.get(op) != recorded.get(op)]
+        fail(f"src/operations.rs {what} differ from full_audit/{record}: {different[:10]}")
     else:
-        ok("src/registry_v15.rs table matches full_audit/signatures_v15.json")
-
-    if "use crate::registry_v14 as legacy;" not in rust:
-        fail("registry_v15 does not layer over registry_v14")
-    else:
-        ok("registry_v15 layers over registry_v14")
+        ok(f"src/operations.rs {what} match full_audit/{record} ({len(recorded)})")
 
 
-def check_v15_guards(v14_ops: list[str]) -> None:
-    """Non-negative guards name registered operations, are wired before
-    dispatch, and the Rust table matches full_audit/guards_v15.json."""
+def check_v15_guards(table: dict[str, Row], v14_ops: list[str]) -> None:
+    """Non-negative guards name registered operations, are checked before any
+    module is asked, and are the ones recorded in full_audit/guards_v15.json."""
     doc = json.loads((ROOT / "full_audit" / "guards_v15.json").read_text(encoding="utf-8"))
     guards = doc.get("guards", {})
     registered = set(v14_ops)
@@ -144,26 +141,21 @@ def check_v15_guards(v14_ops: list[str]) -> None:
     else:
         ok(f"v1.5 guard list: {V15_GUARD_COUNT} registered operations with fixtures")
 
-    rust = (ROOT / "src" / "guards_v15.rs").read_text(encoding="utf-8")
-    rows = re.findall(r'^\s*\("([^"]+)", &\[([0-9, ]*)\]\),$', rust, re.M)
-    table = {op: [int(i) for i in idx.replace(" ", "").split(",") if i] for op, idx in rows}
-    expected = {op: e["nonnegative_args"] for op, e in guards.items()}
-    if list(table) != list(expected) or table != expected:
-        fail("src/guards_v15.rs V15_NONNEGATIVE differs from full_audit/guards_v15.json")
+    compare("sign checks", {op: row.nonneg for op, row in table.items() if row.nonneg},
+            {op: e["nonnegative_args"] for op, e in guards.items()}, "guards_v15.json")
+
+    engine = (ROOT / "src" / "engine.rs").read_text(encoding="utf-8")
+    answer = engine.split("fn answer(", 1)[1].split("\n}\n", 1)[0] if "fn answer(" in engine else ""
+    steps = [answer.find(step) for step in ("signs(spec, args)?;", "for module in spec.fixed", "computed(spec, args)?")]
+    if min(steps) < 0 or steps != sorted(steps):
+        fail("engine.rs does not check signs, ask the corrections, then the operation's own code")
     else:
-        ok("src/guards_v15.rs table matches full_audit/guards_v15.json")
-
-    engine = (ROOT / "src" / "engine_v15.rs").read_text(encoding="utf-8")
-    lib = (ROOT / "src" / "lib.rs").read_text(encoding="utf-8")
-    if "guards_v15::check(spec.opcode, args)?;" not in engine or "pub mod guards_v15;" not in lib:
-        fail("guards_v15 is not wired before dispatch in engine_v15")
-    else:
-        ok("guards_v15 runs before dispatch in engine_v15")
+        ok("engine.rs checks signs first, then asks the corrections, then the operation's own code")
 
 
-def check_v15_summaries(v14_ops: list[str]) -> None:
-    """Summary overlays cover registered, unhidden v1.4 operations with short
-    plain-ASCII text, and the Rust table is exactly what the generator makes."""
+def check_v15_summaries(table: dict[str, Row], v14_ops: list[str]) -> None:
+    """The summaries rewritten in v1.5 are of registered, unhidden v1.4
+    operations, short plain ASCII, and the ones in the table."""
     doc = json.loads((ROOT / "full_audit" / "summaries_v15.json").read_text(encoding="utf-8"))
     summaries = doc.get("summaries", {})
     hidden = json.loads((ROOT / "full_audit" / "hidden_v15.json").read_text(encoding="utf-8")).get("hidden", {})
@@ -176,18 +168,13 @@ def check_v15_summaries(v14_ops: list[str]) -> None:
         fail(f"v1.5 summaries invalid or out of registry order: {bad[:10]}")
     else:
         ok(f"v1.5 summaries: {len(summaries)} registered, unhidden operations with plain short text")
-    rust = (ROOT / "src" / "registry_v15.rs").read_text(encoding="utf-8")
-    block = rust.split("// BEGIN GENERATED V15_SUMMARIES", 1)[1].split("// END GENERATED V15_SUMMARIES", 1)[0]
-    table = dict(re.findall(r'^\s*\("([^"]+)", "([^"]*)"\),$', block, re.M))
-    if table != summaries:
-        fail("src/registry_v15.rs V15_SUMMARIES differs from full_audit/summaries_v15.json")
-    else:
-        ok("src/registry_v15.rs summary table matches full_audit/summaries_v15.json")
+    compare("rewritten summaries", {op: row.summary for op, row in table.items() if row.was is not None},
+            summaries, "summaries_v15.json")
 
 
-def check_v15_hidden(v14_ops: list[str]) -> None:
+def check_v15_hidden(table: dict[str, Row], v14_ops: list[str]) -> None:
     """Hidden duplicates are registered v1.4 operations with registered,
-    unhidden canonicals and a fixture, and the Rust table matches the JSON."""
+    unhidden canonicals and a fixture, and the table hides exactly these."""
     doc = json.loads((ROOT / "full_audit" / "hidden_v15.json").read_text(encoding="utf-8"))
     hidden = doc.get("hidden", {})
     registered = set(v14_ops)
@@ -205,70 +192,43 @@ def check_v15_hidden(v14_ops: list[str]) -> None:
     else:
         ok(f"v1.5 hidden list: {V15_HIDDEN_COUNT} registered duplicates with unhidden canonicals")
 
-    rust = (ROOT / "src" / "registry_v15.rs").read_text(encoding="utf-8")
-    rows = re.findall(r'^\s*\("([^"]+)", "([^"]+)", &\[([^\]]*)\]\),$', rust, re.M)
-    table = {op: (canonical, re.findall(r'"([^"]+)"', extra)) for op, canonical, extra in rows}
-    expected = {op: (e["canonical"], e["extra_args"]) for op, e in hidden.items()}
-    if list(table) != list(expected) or table != expected:
-        fail("src/registry_v15.rs V15_HIDDEN differs from full_audit/hidden_v15.json")
+    compare("hidden operations", {op: row.hidden for op, row in table.items() if row.hidden},
+            {op: (e["canonical"], e["extra_args"]) for op, e in hidden.items()}, "hidden_v15.json")
+
+
+def check_arms(what: str, table: dict[str, Row], owners: dict[str, tuple[str, ...]]) -> None:
+    """Each operation is computed by a module allowed to, which has an arm for it."""
+    bad = []
+    for opcode, modules in owners.items():
+        row = table.get(opcode)
+        if row is None or row.module not in modules:
+            bad.append(f"{opcode}: computed by {row and row.module}, not {modules}")
+        elif f'"{opcode}" =>' not in (ROOT / "src" / f"{row.module}.rs").read_text(encoding="utf-8"):
+            bad.append(f"{opcode}: no arm in {row.module}.rs")
+    if bad:
+        fail(f"{what}: {bad[:10]}")
     else:
-        ok("src/registry_v15.rs hidden table matches full_audit/hidden_v15.json")
+        ok(f"{what}: each of the {len(owners)} operations has an arm in its own module")
 
 
-def check_v15_cad(v14_ops: list[str]) -> None:
-    """The 17 v1.5 CAD operations are registered in manifest order, new,
-    dispatched by cad_v15.rs, wired through engine_v15.rs and fixtured."""
-    manifest = json.loads((ROOT / "full_audit" / "opcodes_v15_cad.json").read_text(encoding="utf-8"))
-    cad_ops = manifest.get("opcodes", [])
-    rust = (ROOT / "src" / "registry_v15.rs").read_text(encoding="utf-8")
-    registered = re.findall(r'^\s*op\("([^"]+)"', rust, re.M)
-    v2_ops = V2_MANIFEST.get("opcodes", [])
-    if manifest.get("count") != V15_CAD_COUNT or manifest.get("registry_status") != "registered":
+def check_modules(table: dict[str, Row]) -> None:
+    """The v1.4, CAD and v2 rows name the modules that own them."""
+    cad = json.loads((ROOT / "full_audit" / "opcodes_v15_cad.json").read_text(encoding="utf-8"))
+    cad_ops = cad.get("opcodes", [])
+    if cad.get("count") != V15_CAD_COUNT or len(cad_ops) != V15_CAD_COUNT or cad.get("registry_status") != "registered":
         fail(f"v1.5 CAD manifest is not exactly {V15_CAD_COUNT} registered operations")
-    elif registered != cad_ops + v2_ops:
-        fail(f"v1.5 CAD + v2 registry specs do not match manifest order: {registered}")
     else:
-        ok(f"v1.5 CAD layer ({V15_CAD_COUNT}) and v2 themes ({V2_COUNT}) registered in manifest order")
+        ok(f"v1.5 CAD manifest is {V15_CAD_COUNT} registered operations")
+    check_arms("v1.5 CAD", table, {op: ("cad_v15", "cad_std_v15", "cad_mech_v15", "cad_3d_v15", "cad_std_v2") for op in cad_ops})
 
-    all_ops = v14_ops + cad_ops + v2_ops
-    if len(all_ops) != V2_TOTAL_COUNT or len(set(all_ops)) != V2_TOTAL_COUNT:
-        fail(f"aggregate registry names are not {V2_TOTAL_COUNT} unique operations")
+    themes = V2_MANIFEST.get("themes", {})
+    v2_ops = V2_MANIFEST.get("opcodes", [])
+    if (V2_MANIFEST.get("registry_status") != "registered" or len(v2_ops) != V2_COUNT
+            or sorted(op for e in themes.values() for op in e["opcodes"]) != sorted(v2_ops)):
+        fail("full_audit/opcodes_v2.json: themes and opcodes do not list the same registered operations")
     else:
-        ok(f"aggregate registry is {V2_TOTAL_COUNT} unique operations")
-
-    v2_bad = []
-    for theme, entry in V2_MANIFEST.get("themes", {}).items():
-        module = (ROOT / entry["module"]).read_text(encoding="utf-8")
-        v2_bad += [op for op in entry["opcodes"] if f'"{op}" =>' not in module]
-        call = f"{Path(entry['module']).stem}::execute(spec.opcode, args)"
-        if call not in (ROOT / "src" / "engine_v15.rs").read_text(encoding="utf-8"):
-            v2_bad.append(f"engine_v15 does not call {call}")
-    if V2_MANIFEST.get("registry_status") != "registered" or len(v2_ops) != V2_COUNT or v2_bad:
-        fail(f"v2 theme operations not dispatched: {v2_bad[:10]}")
-    else:
-        ok(f"every v2 theme operation has a dispatch arm in its theme module")
-
-    if "pub const BUILTIN_COUNT: usize = V14_BUILTIN_COUNT + V15_CAD_COUNT + V2_COUNT;" not in rust:
-        fail("registry_v15 aggregate count expression missing")
-    else:
-        ok("registry_v15 count expression is additive")
-
-    cad_impl = "".join((ROOT / "src" / name).read_text(encoding="utf-8")
-                       for name in ("cad_v15.rs", "cad_std_v15.rs", "cad_mech_v15.rs", "cad_3d_v15.rs"))
-    missing = [op for op in cad_ops if f'"{op}" =>' not in cad_impl]
-    if missing:
-        fail(f"v1.5 CAD dispatch is missing operations: {missing}")
-    else:
-        ok("every v1.5 CAD operation has a cad_v15 dispatch arm")
-
-    engine = (ROOT / "src" / "engine_v15.rs").read_text(encoding="utf-8")
-    if ("cad_v15::execute(spec.opcode, args)" not in engine or "cad_std_v15::execute(spec.opcode, args)" not in engine
-            or "cad_mech_v15::execute(spec.opcode, args)" not in engine
-            or "cad_3d_v15::execute(spec.opcode, args)" not in engine
-            or "engine_v14::execute(spec.opcode, args)" not in engine):
-        fail("engine_v15 does not dispatch CAD first and delegate to engine_v14")
-    else:
-        ok("engine_v15 dispatches CAD first and delegates to the frozen v1.4 engine")
+        ok(f"full_audit/opcodes_v2.json lists {V2_COUNT} operations, each in one theme")
+    check_arms("v2 themes", table, {op: (Path(e["module"]).stem,) for e in themes.values() for op in e["opcodes"]})
 
     fixture_doc = json.loads((ROOT / "full_audit" / "fixtures_v15_cad.json").read_text(encoding="utf-8"))
     fixtures = fixture_doc.get("fixtures", {})
@@ -278,13 +238,47 @@ def check_v15_cad(v14_ops: list[str]) -> None:
         ok(f"v1.5 CAD fixtures cover all {V15_CAD_COUNT} CAD operations")
 
 
+def check_v1_columns(table: list[Row], legacy_registry: str) -> None:
+    """What v1.2 published of an operation is in its row: names, return type,
+    argument names where it had them, and the summary the search still reads."""
+    old = re.findall(
+        r'^\s*op\("([^"]+)",\s*&\[([^\]]*)\],\s*&\[((?:"[^"]*"(?:, )?)*)\],\s*"([^"]+)",\s*"([^"]*)"\)', legacy_registry, re.M)
+    names = lambda text: re.findall(r'"([^"]*)"', text)
+    bad = [op for (op, aliases, args, returns, summary), row in zip(old, table)
+           if (op, names(aliases), returns, summary) != (row.opcode, row.aliases, row.returns, row.summary if row.was is None else row.was)
+           or names(args) not in (["args..."], row.args)]
+    if len(old) != V12_COUNT or bad:
+        fail(f"rows of v1.2 operations changed ({len(old)} read): {bad[:10]}")
+    else:
+        ok(f"the {V12_COUNT} v1.2 rows keep their names, return types and searched summaries")
+
+
+def check_one_engine() -> None:
+    """The old layers are for tests: no other file may use them."""
+    lib = (ROOT / "src" / "lib.rs").read_text(encoding="utf-8")
+    layers = {f"{kind}_{v}": f"legacy/{kind}{'' if v == 'v12' else '_' + v}.rs"
+              for kind in ("engine", "registry") for v in ("v12", "v13", "v14")}
+    bad = [name for name, path in layers.items()
+           if f'#[cfg(test)]\n#[path = "{path}"]\npub mod {name};' not in lib]
+    pattern = re.compile(r"\b(" + "|".join(layers) + r")\b")
+    for path in sorted((ROOT / "src").glob("*.rs")):
+        code = path.read_text(encoding="utf-8").split("#[cfg(test)]\nmod tests", 1)[0]
+        if path.name != "lib.rs" and pattern.search(re.sub(r"//.*", "", code)):
+            bad.append(path.name)
+    for name in ("basic", "engine", "find", "operations", "registry"):
+        if f"\npub mod {name};\n" not in lib:
+            bad.append(f"{name} not declared plainly in lib.rs")
+    if bad:
+        fail(f"the frozen layers are not test-only: {bad}")
+    else:
+        ok("one table and one engine: the frozen layers are compiled for tests only")
+
+
 def main() -> int:
     integrity = source_integrity_map()
     frozen_v12 = [
         "src/model.rs",
         "src/server.rs",
-        "src/registry.rs",
-        "src/engine.rs",
         "scripts/static_audit.py",
         "scripts/static_audit_v11.py",
         "scripts/static_audit_v12.py",
@@ -301,31 +295,22 @@ def main() -> int:
         else:
             ok(f"frozen v1.2 artifact preserved: {rel}")
 
-    for rel, expected in FROZEN_V13_BLOBS.items():
+    for rel, expected in FROZEN_LAYERS.items():
         path = ROOT / rel
         if not path.is_file():
-            fail(f"frozen v1.3 layer artifact missing: {rel}")
+            fail(f"frozen layer missing: {rel}")
         elif git_blob_sha1(path) != expected:
-            fail(f"frozen v1.3 layer artifact drifted: {rel}")
+            fail(f"frozen layer drifted: {rel}")
         else:
-            ok(f"frozen v1.3 layer artifact preserved: {rel}")
+            ok(f"frozen layer preserved: {rel}")
 
-    for rel, expected in FROZEN_V14_BLOBS.items():
-        path = ROOT / rel
-        if not path.is_file():
-            fail(f"frozen v1.4 layer artifact missing: {rel}")
-        elif git_blob_sha1(path) != expected:
-            fail(f"frozen v1.4 layer artifact drifted: {rel}")
-        else:
-            ok(f"frozen v1.4 layer artifact preserved: {rel}")
-
-    # Release metadata is pinned to the package version being released (2.23.0).
+    # Release metadata is pinned to the package version being released (3.0.0).
     cargo_toml = (ROOT / "Cargo.toml").read_text(encoding="utf-8")
     package_version = re.search(r'^\s*version\s*=\s*"([^"]+)"', cargo_toml, re.M)
     if package_version is None or package_version.group(1) != EXPECTED_DEV_PACKAGE_VERSION:
-        fail("release Cargo.toml metadata is not 2.23.0")
+        fail("release Cargo.toml metadata is not 3.0.0")
     else:
-        ok("release package metadata is pinned to 2.23.0")
+        ok("release package metadata is pinned to 3.0.0")
 
     cargo_lock = (ROOT / "Cargo.lock").read_text(encoding="utf-8")
     locked_version = re.search(
@@ -334,9 +319,9 @@ def main() -> int:
         re.M,
     )
     if locked_version is None or locked_version.group(1) != EXPECTED_DEV_PACKAGE_VERSION:
-        fail("release Cargo.lock metadata is not 2.23.0")
+        fail("release Cargo.lock metadata is not 3.0.0")
     else:
-        ok("Cargo.lock is synchronized with 2.23.0 package metadata")
+        ok("Cargo.lock is synchronized with 3.0.0 package metadata")
 
     legacy_manifest = json.loads(
         (ROOT / "full_audit" / "opcodes_alpha12.json").read_text(encoding="utf-8-sig")
@@ -349,23 +334,12 @@ def main() -> int:
     else:
         ok("v1.2 opcode manifest remains 1410 unique operations")
 
-    legacy_registry = (ROOT / "src" / "registry.rs").read_text(encoding="utf-8")
-    registered_v12 = re.findall(r'^\s*op\("([^"]+)"', legacy_registry, re.M)
-    if registered_v12 != v12_ops:
-        fail("frozen src/registry.rs no longer exactly matches the v1.2 manifest")
-    else:
-        ok("frozen src/registry.rs exactly matches the v1.2 manifest in order")
-
     v13_manifest = json.loads(
         (ROOT / "full_audit" / "opcodes_v13_transformer_candidate.json").read_text(encoding="utf-8")
     )
     v13_ops = v13_manifest.get("opcodes", [])
-    v13_registry = (ROOT / "src" / "registry_v13.rs").read_text(encoding="utf-8")
-    registered_v13 = re.findall(r'^\s*op\("(xfmr\.[^"]+)"', v13_registry, re.M)
     if v13_manifest.get("count") != V13_COUNT or v13_manifest.get("registry_status") != "registered":
         fail("v1.3 transformer manifest is not the frozen 15-op registered layer")
-    elif v13_ops != registered_v13:
-        fail("v1.3 registry layer no longer matches its manifest in order")
     else:
         ok("v1.3 transformer layer remains 15 registered operations")
 
@@ -373,55 +347,29 @@ def main() -> int:
         (ROOT / "full_audit" / "opcodes_v14_math_agent.json").read_text(encoding="utf-8")
     )
     v14_ops = v14_manifest.get("opcodes", [])
-    v14_registry = (ROOT / "src" / "registry_v14.rs").read_text(encoding="utf-8")
-    registered_v14 = re.findall(r'^\s*op\(\s*\n?\s*"([^"]+)"', v14_registry, re.M)
     if v14_manifest.get("count") != V14_COUNT or v14_manifest.get("registry_status") != "registered":
         fail("v1.4 math manifest is not exactly four registered operations")
-    elif v14_ops != registered_v14:
-        fail(f"v1.4 registry specs do not match manifest order: {registered_v14}")
     else:
         ok("v1.4 math layer is exactly four registered operations")
 
     all_ops = v12_ops + v13_ops + v14_ops
-    if len(all_ops) != TOTAL_COUNT or len(set(all_ops)) != TOTAL_COUNT:
-        fail("v1.4 aggregate registry names are not 1429 unique operations")
+    cad_ops = json.loads((ROOT / "full_audit" / "opcodes_v15_cad.json").read_text(encoding="utf-8")).get("opcodes", [])
+    expected = all_ops + cad_ops + V2_MANIFEST.get("opcodes", [])
+    table = rows()
+    opcodes = [row.opcode for row in table]
+    if opcodes != expected:
+        at = next((i for i, (a, b) in enumerate(zip(opcodes, expected)) if a != b), min(len(opcodes), len(expected)))
+        fail(f"src/operations.rs differs from the manifests at row {at}: {opcodes[at:at + 1]} against {expected[at:at + 1]}")
+    elif len(set(opcodes)) != V2_TOTAL_COUNT or len(opcodes) != V2_TOTAL_COUNT:
+        fail(f"src/operations.rs does not hold {V2_TOTAL_COUNT} different operations")
     else:
-        ok("v1.4 aggregate registry is 1429 unique operations")
+        ok(f"src/operations.rs is the {V2_TOTAL_COUNT} operations of the manifests, in order")
+    by_name = {row.opcode: row for row in table}
 
-    if "pub const BUILTIN_COUNT: usize = V13_BUILTIN_COUNT + V14_MATH_COUNT;" not in v14_registry:
-        fail("registry_v14 aggregate count expression missing")
-    else:
-        ok("registry_v14 count expression is additive")
-
-    lib = (ROOT / "src" / "lib.rs").read_text(encoding="utf-8")
-    required_wiring = [
-        '#[path = "registry.rs"]\npub mod registry_v12;',
-        '#[path = "registry_v13.rs"]\npub mod registry_v13;',
-        '#[path = "registry_v14.rs"]\npub mod registry_v14;',
-        '#[path = "registry_v15.rs"]\npub mod registry;',
-        '#[path = "engine.rs"]\npub mod engine_v12;',
-        '#[path = "engine_v13.rs"]\npub mod engine_v13;',
-        '#[path = "engine_v14.rs"]\npub mod engine_v14;',
-        '#[path = "engine_v15.rs"]\npub mod engine;',
-        "pub mod math_v14;",
-        "pub mod cad_v15;",
-        "pub mod cad_std_v15;",
-        "pub mod cad_mech_v15;",
-        "pub mod cad_3d_v15;",
-    ]
-    missing_wiring = [needle for needle in required_wiring if needle not in lib]
-    if missing_wiring:
-        fail(f"v1.5 additive module wiring incomplete: {missing_wiring}")
-    else:
-        ok("v1.5 registry/engine/CAD wiring present over the frozen v1.4 layer")
-
-    dispatch = (ROOT / "src" / "engine_v14.rs").read_text(encoding="utf-8")
-    math_impl = (ROOT / "src" / "math_v14.rs").read_text(encoding="utf-8")
-    missing_dispatch = [op for op in v14_ops if f'"{op}"' not in dispatch and f'"{op}"' not in math_impl]
-    if missing_dispatch:
-        fail(f"v1.4 dispatch is missing operations: {missing_dispatch}")
-    else:
-        ok("all v1.4 operations are represented in the new dispatch layer")
+    legacy_registry = (ROOT / "src" / "legacy" / "registry.rs").read_text(encoding="utf-8")
+    check_v1_columns(table, legacy_registry)
+    check_one_engine()
+    check_arms("v1.4 math", by_name, {op: ("math_v14",) for op in v14_ops})
 
     fixture_doc = json.loads(
         (ROOT / "full_audit" / "fixtures_v14_math_agent.json").read_text(encoding="utf-8")
@@ -432,6 +380,7 @@ def main() -> int:
     else:
         ok("v1.4 runtime fixtures cover all four new math operations")
 
+    find = (ROOT / "src" / "find.rs").read_text(encoding="utf-8")
     for phrase in [
         "solve linear equation",
         "system of equations",
@@ -439,17 +388,17 @@ def main() -> int:
         "round to significant figures",
         "quadratic equation",
     ]:
-        if phrase not in v14_registry:
+        if phrase not in find:
             fail(f"agent discovery hint missing: {phrase}")
         else:
             ok(f"agent discovery hint present: {phrase}")
 
     check_integrity_record(integrity)
-    check_v15_signatures(legacy_registry)
-    check_v15_cad(all_ops)
-    check_v15_hidden(all_ops)
-    check_v15_summaries(all_ops)
-    check_v15_guards(all_ops)
+    check_v15_signatures(by_name, legacy_registry)
+    check_modules(by_name)
+    check_v15_hidden(by_name, all_ops)
+    check_v15_summaries(by_name, all_ops)
+    check_v15_guards(by_name, all_ops)
 
     server =(ROOT / "src" / "server.rs").read_text(encoding="utf-8")
     tools = re.findall(r'name\s*=\s*"(yk\.[^"]+)"', server)

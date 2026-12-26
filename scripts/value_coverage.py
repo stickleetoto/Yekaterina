@@ -30,6 +30,8 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+from operation_table import opcodes
+
 ROOT = Path(__file__).resolve().parents[1]
 FLOORS = ROOT / "full_audit" / "value_coverage.json"
 VERIFIERS = [
@@ -44,16 +46,6 @@ VERIFIERS = [
     "src/selftest.rs",
 ]
 OPCODE = re.compile(r'"([a-z][a-z0-9]*\.[a-z0-9_]+)"')
-
-
-def registered() -> list[str]:
-    text = lambda rel: (ROOT / rel).read_text(encoding="utf-8")
-    v12 = re.findall(r'^\s*op\("([^"]+)"', text("src/registry.rs"), re.M)
-    v13 = re.findall(r'^\s*op\("(xfmr\.[^"]+)"', text("src/registry_v13.rs"), re.M)
-    v14 = re.findall(r'^\s*op\(\s*\n?\s*"([^"]+)"', text("src/registry_v14.rs"), re.M)
-    cad = json.loads(text("full_audit/opcodes_v15_cad.json"))["opcodes"]
-    v2 = json.loads(text("full_audit/opcodes_v2.json"))["opcodes"]
-    return v12 + v13 + v14 + cad + v2
 
 
 def visible(ops: list[str]) -> list[str]:
@@ -76,7 +68,7 @@ def checked(ops: set[str]) -> dict[str, set[str]]:
 
 def main() -> int:
     args = sys.argv[1:]
-    ops = visible(registered())
+    ops = visible(opcodes())
     opset = set(ops)
     sources = checked(opset)
     covered = set().union(*sources.values())

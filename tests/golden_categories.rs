@@ -35,7 +35,7 @@
 #[path = "../src/advanced_numerical.rs"] mod advanced_numerical;
 #[path = "../src/physics.rs"] mod physics;
 #[path = "../src/engineering.rs"] mod engineering;
-#[path = "../src/registry.rs"] mod registry;
+#[path = "../src/legacy/registry.rs"] mod registry;
 #[path = "../src/precision.rs"] mod precision;
 #[path = "../src/extra_math.rs"] mod extra_math;
 #[path = "../src/stats.rs"] mod stats;
@@ -48,7 +48,7 @@
 #[path = "../src/numerical.rs"] mod numerical;
 #[path = "../src/radix.rs"] mod radix;
 #[path = "../src/formula.rs"] mod formula;
-#[path = "../src/engine.rs"] mod engine;
+#[path = "../src/legacy/engine.rs"] mod engine;
 
 use serde_json::{Value, json};
 

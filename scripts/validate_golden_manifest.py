@@ -1,10 +1,12 @@
 from __future__ import annotations
-import json, re
+import json
 from collections import Counter
 from pathlib import Path
+
+from operation_table import opcodes
+
 ROOT=Path(__file__).resolve().parents[1]
-registry=(ROOT/'src/registry.rs').read_text(encoding='utf-8')
-ops=set(re.findall(r'^\s*op\("([^"]+)"',registry,re.M))
+ops=set(opcodes())
 data=json.loads((ROOT/'golden/cases.json').read_text(encoding='utf-8-sig'))
 cases=data.get('cases',[])
 errors=[]

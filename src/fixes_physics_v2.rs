@@ -11,8 +11,9 @@
 
 use serde_json::{json, Value};
 
-use crate::engine_v14;
+use crate::engine::{signs, uncorrected};
 use crate::product_v2::{self, Form, F::{A, C}};
+use crate::registry;
 
 const TAU: f64 = std::f64::consts::TAU;
 /// The gas constant of the frozen code (src/thermodynamics.rs, src/chemistry.rs).
@@ -23,7 +24,7 @@ const AB_C: Form = Form { num: &[A(0), A(1)], den: &[A(2)] };
 const A_BC: Form = Form { num: &[A(0)], den: &[A(1), A(2)] };
 
 pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> {
-    // A hidden alias (V15_HIDDEN) must answer exactly as its canonical operation
+    // A hidden operation (`OperationSpec::hidden`) must answer exactly as its canonical operation
     // does, so it gets the canonical operation's fixes (phys.wave_speed is
     // wave.speed).
     // Only the physics and engineering families have fixes here (a cheap
@@ -44,7 +45,7 @@ pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> 
         if let Some(result) = execute_canonical(canonical, &full) {
             // The canonical operation's sign guard has not seen these arguments:
             // the dispatcher checked the alias's own name. Errors keep their order.
-            return Some(result.and_then(|value| crate::guards_v15::check(canonical, &full).map(|()| value)));
+            return Some(result.and_then(|value| signs(registry::resolve(canonical).ok_or("OP")?, &full).map(|()| value)));
         }
     }
     if !fixed_family {
@@ -59,12 +60,9 @@ fn is_fixed_family(op: &str) -> bool {
 
 const PHYSICS_FAMILIES: &[&str] = &["mech", "phys", "eng", "elec", "xfmr", "thermo", "fluid", "chem", "wave", "optics", "astro", "geod"];
 
-/// V15_HIDDEN as a hash map: (canonical, extra arguments) of a hidden alias.
+/// The canonical operation of a hidden one and the arguments to add.
 pub(crate) fn hidden_alias(op: &str) -> Option<(&'static str, &'static [&'static str])> {
-    use std::collections::HashMap;
-    use std::sync::OnceLock;
-    static MAP: OnceLock<HashMap<&'static str, (&'static str, &'static [&'static str])>> = OnceLock::new();
-    MAP.get_or_init(|| crate::registry::V15_HIDDEN.iter().map(|(h, c, e)| (*h, (*c, *e))).collect()).get(op).copied()
+    registry::resolve(op).and_then(|spec| spec.hidden)
 }
 
 fn execute_canonical(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> {
@@ -197,7 +195,7 @@ fn execute_canonical(op: &str, args: &[Value]) -> Option<Result<Value, &'static 
         "wave.sound_speed_air" => return Some(guarded(op, args, |a| a.len() == 1 && a[0] < -273.15, None)),
         "wave.wavelength_temperature_air" => return Some(guarded(op, args, |a| a.len() == 2 && a[1] < -273.15, None)),
         "wave.standing_nodes" | "wave.standing_antinodes" =>
-            return Some(if args.len() == 1 && args[0].as_u64() == Some(0) { Err("DOMAIN") } else { engine_v14::execute(op, args) }),
+            return Some(if args.len() == 1 && args[0].as_u64() == Some(0) { Err("DOMAIN") } else { uncorrected(op, args) }),
         "optics.snell_sin2" => return Some(snell(op, args)),
         "optics.brewster_angle" => return Some(guarded(op, args, |a| a.len() == 2 && a[1] < 0.0, None)),
         "optics.airy_radius" => return Some(guarded(op, args, |a| a.len() == 2 && (a[0] < 0.0 || a[1] < 0.0), None)),
@@ -297,14 +295,14 @@ fn nonneg_then(op: &str, args: &[Value], idx: &[usize], alt: fn(&[f64]) -> Optio
 /// k q / r^n with r > 0: a negative distance passed through r^2, and r^2
 /// underflowed to 0 (DOMAIN) for a valid r near 1e-170.
 fn inverse_square(op: &str, args: &[Value], r_at: usize, alt: fn(&[f64]) -> Option<f64>) -> Result<Value, &'static str> {
-    let Some(a) = numbers(args) else { return engine_v14::execute(op, args) };
+    let Some(a) = numbers(args) else { return uncorrected(op, args) };
     if a.len() != r_at + 1 {
-        return engine_v14::execute(op, args);
+        return uncorrected(op, args);
     }
     if a[r_at] < 0.0 {
         return Err("DOMAIN");
     }
-    match engine_v14::execute(op, args) {
+    match uncorrected(op, args) {
         Err("DOMAIN") if a[r_at] > 0.0 && a.iter().all(|x| x.is_finite()) => match alt(&a) {
             Some(y) if y.is_finite() => Ok(json!(y)),
             _ => Err("NONFINITE"),
@@ -317,7 +315,7 @@ fn inverse_square(op: &str, args: &[Value], r_at: usize, alt: fn(&[f64]) -> Opti
 /// alternating series sum (-1)^(n+1) r^n / (n+1)! (the closed form cancelled:
 /// h/w = 1e-17 was NONFINITE, 1e-8 lost 9 digits).
 fn rogowski(op: &str, args: &[Value]) -> Result<Value, &'static str> {
-    let frozen = engine_v14::execute(op, args);
+    let frozen = uncorrected(op, args);
     if matches!(frozen, Err(e) if e != "NONFINITE") {
         return frozen;
     }
@@ -339,7 +337,7 @@ fn rogowski(op: &str, args: &[Value]) -> Result<Value, &'static str> {
 /// hyperbolic-trigonometric combinations, whose terms are all positive
 /// (the closed form cancelled between x = 1e-3 and about 0.01).
 fn dowell(op: &str, args: &[Value]) -> Result<Value, &'static str> {
-    let frozen = engine_v14::execute(op, args);
+    let frozen = uncorrected(op, args);
     if matches!(frozen, Err(e) if e != "NONFINITE") {
         return frozen;
     }
@@ -379,7 +377,7 @@ const WIEN_B: f64 = 2.8977719551851727e-3;
 
 /// Validation by the frozen code, value by `alt`.
 fn recompute(op: &str, args: &[Value], alt: fn(&[f64]) -> Option<f64>) -> Result<Value, &'static str> {
-    let frozen = engine_v14::execute(op, args);
+    let frozen = uncorrected(op, args);
     if matches!(frozen, Err(e) if e != "NONFINITE") {
         return frozen;
     }
@@ -414,7 +412,7 @@ fn radiation(c: f64, t: f64, s: f64) -> f64 {
 
 /// alpha t / L^2 with L^2 not formed (L = 1e-170 underflowed to a DOMAIN error).
 fn fourier(op: &str, args: &[Value]) -> Result<Value, &'static str> {
-    let frozen = engine_v14::execute(op, args);
+    let frozen = uncorrected(op, args);
     let Some(a) = numbers(args) else { return frozen };
     let underflow = a.len() == 3 && a[0] >= 0.0 && a[1] >= 0.0 && a[2] > 0.0 && a.iter().all(|x| x.is_finite());
     match frozen {
@@ -429,7 +427,7 @@ fn fourier(op: &str, args: &[Value]) -> Result<Value, &'static str> {
 /// Physical magnitudes the frozen code let through negative (a length, a mass,
 /// a concentration, a head) while its siblings refuse them.
 fn refuse_negative(op: &str, args: &[Value], idx: &[usize]) -> Result<Value, &'static str> {
-    refused(args, idx).unwrap_or_else(|| engine_v14::execute(op, args))
+    refused(args, idx).unwrap_or_else(|| uncorrected(op, args))
 }
 
 fn refused(args: &[Value], idx: &[usize]) -> Option<Result<Value, &'static str>> {
@@ -443,7 +441,7 @@ fn refused(args: &[Value], idx: &[usize]) -> Option<Result<Value, &'static str>>
 fn guarded(op: &str, args: &[Value], refuse: fn(&[f64]) -> bool, alt: Option<fn(&[f64]) -> Option<f64>>) -> Result<Value, &'static str> {
     // An error the frozen code already reported (ARG, TYPE, DIV0, ...) stands;
     // only its overflow / underflow outcomes are revisited below.
-    match engine_v14::execute(op, args) {
+    match uncorrected(op, args) {
         Err(e) if e != "NONFINITE" && !(e == "DOMAIN" && alt.is_some()) => return Err(e),
         Err(e) if alt.is_none() => return Err(e),
         _ => {}
@@ -455,21 +453,21 @@ fn guarded(op: &str, args: &[Value], refuse: fn(&[f64]) -> bool, alt: Option<fn(
     }
     match alt {
         // (z1 + z2)^2 underflowing to 0 was refused as DOMAIN for positive inputs
-        Some(f) if matches!(engine_v14::execute(op, args), Err("DOMAIN")) && numbers(args).is_some_and(|a| a.iter().all(|x| *x > 0.0 && x.is_finite())) => {
+        Some(f) if matches!(uncorrected(op, args), Err("DOMAIN")) && numbers(args).is_some_and(|a| a.iter().all(|x| *x > 0.0 && x.is_finite())) => {
             match f(&numbers(args).unwrap()) {
                 Some(y) if y.is_finite() => Ok(json!(y)),
                 _ => Err("NONFINITE"),
             }
         }
         Some(f) => with_fallback(op, args, f),
-        None => engine_v14::execute(op, args),
+        None => uncorrected(op, args),
     }
 }
 
 /// asin(m lambda / d) as atan2(m lambda, sqrt((d - |m lambda|)(d + |m lambda|)))
 /// (accurate near 90 degrees); |m lambda| > d is DOMAIN (was NaN, NONFINITE).
 fn grating(op: &str, args: &[Value]) -> Result<Value, &'static str> {
-    let frozen = engine_v14::execute(op, args);
+    let frozen = uncorrected(op, args);
     if matches!(frozen, Err(e) if e != "NONFINITE") {
         return frozen;
     }
@@ -491,7 +489,7 @@ fn snell(op: &str, args: &[Value]) -> Result<Value, &'static str> {
             return Err("DOMAIN");
         }
     }
-    let frozen = engine_v14::execute(op, args)?;
+    let frozen = uncorrected(op, args)?;
     match frozen.as_f64() {
         // one rounding above 1 at the critical angle is 1, not a refusal
         Some(s) if s.abs() > 1.0 && s.abs() <= 1.0 + 4.0 * f64::EPSILON => Ok(json!(s.signum())),
@@ -531,7 +529,7 @@ fn central_angle(a: &[f64]) -> f64 {
 /// Haversine (the frozen formula) is accurate below a quarter circle and
 /// ill-conditioned near the antipode, where the atan2 form takes over.
 fn near_antipode(op: &str, args: &[Value], scale: f64) -> Result<Value, &'static str> {
-    let frozen = engine_v14::execute(op, args)?;
+    let frozen = uncorrected(op, args)?;
     let Some(a) = numbers(args) else { return Ok(frozen) };
     let angle = frozen.as_f64().unwrap_or(0.0) / scale;
     if angle <= std::f64::consts::FRAC_PI_2 {
@@ -544,7 +542,7 @@ fn near_antipode(op: &str, args: &[Value], scale: f64) -> Result<Value, &'static
 /// The sign of a DMS triple goes on its first non-zero element ([0, -30, 0]
 /// is -0.5 degrees; the frozen form put it on a zero degrees element, -0.0).
 fn deg_to_dms(args: &[Value]) -> Result<Value, &'static str> {
-    let frozen = engine_v14::execute("geod.deg_to_dms", args)?;
+    let frozen = uncorrected("geod.deg_to_dms", args)?;
     let Some(x) = args.first().and_then(Value::as_f64) else { return Ok(frozen) };
     let mut v: Vec<f64> = frozen.as_array().map(|a| a.iter().filter_map(Value::as_f64).collect()).unwrap_or_default();
     if v.len() != 3 {
@@ -565,9 +563,9 @@ fn deg_to_dms(args: &[Value]) -> Result<Value, &'static str> {
 /// non-zero element is; a negative element after the first non-zero one is
 /// DOMAIN ([-1, -30, 0] was silently -0.5).
 fn dms_to_deg(args: &[Value]) -> Result<Value, &'static str> {
-    let Some(v) = numbers(args) else { return engine_v14::execute("geod.dms_to_deg", args) };
+    let Some(v) = numbers(args) else { return uncorrected("geod.dms_to_deg", args) };
     if v.len() != 3 {
-        return engine_v14::execute("geod.dms_to_deg", args);
+        return uncorrected("geod.dms_to_deg", args);
     }
     let first = v.iter().position(|y| *y != 0.0);
     let negative = v[0].is_sign_negative() || first.is_some_and(|i| v[i] < 0.0);
@@ -577,7 +575,7 @@ fn dms_to_deg(args: &[Value]) -> Result<Value, &'static str> {
         }
     }
     let abs: Vec<Value> = v.iter().map(|y| json!(y.abs())).collect();
-    let r = engine_v14::execute("geod.dms_to_deg", &abs)?;
+    let r = uncorrected("geod.dms_to_deg", &abs)?;
     match r.as_f64() {
         Some(y) if negative => Ok(json!(-y)),
         _ => Ok(r),
@@ -588,22 +586,22 @@ fn dms_to_deg(args: &[Value]) -> Result<Value, &'static str> {
 /// code read (radius, mass), so a call by the advertised names was wrong by
 /// a factor of about 1e30. It is astro.orbital_period(M, r).
 fn kepler_period(args: &[Value]) -> Result<Value, &'static str> {
-    let Some(a) = numbers(args) else { return engine_v14::execute("astro.kepler_period", args) };
+    let Some(a) = numbers(args) else { return uncorrected("astro.kepler_period", args) };
     if a.len() != 2 {
-        return engine_v14::execute("astro.kepler_period", args);
+        return uncorrected("astro.kepler_period", args);
     }
     if !(a[0] > 0.0) || !(a[1] > 0.0) {
         return Err("DOMAIN");
     }
     // the same quantity as astro.orbital_period(M, r), with its range fixes
-    execute("astro.orbital_period", args).unwrap_or_else(|| engine_v14::execute("astro.orbital_period", args))
+    execute("astro.orbital_period", args).unwrap_or_else(|| uncorrected("astro.orbital_period", args))
 }
 
 /// Hohmann burns sqrt(mu/r1)(sqrt(2 r2/(r1+r2)) - 1) and
 /// sqrt(mu/r2)(1 - sqrt(2 r1/(r1+r2))) without the subtraction (and with
 /// r1 + r2 on halves): (r2 - r1)/(r1 + r2) / (sqrt(.) + 1).
 fn hohmann(op: &str, args: &[Value]) -> Result<Value, &'static str> {
-    let frozen = engine_v14::execute(op, args);
+    let frozen = uncorrected(op, args);
     if matches!(frozen, Err(e) if e != "NONFINITE") {
         return frozen;
     }
@@ -624,7 +622,7 @@ fn numbers(args: &[Value]) -> Option<Vec<f64>> {
 }
 
 fn with_fallback(op: &str, args: &[Value], alt: fn(&[f64]) -> Option<f64>) -> Result<Value, &'static str> {
-    let frozen = engine_v14::execute(op, args);
+    let frozen = uncorrected(op, args);
     let Some(a) = numbers(args) else { return frozen };
     let broken = match &frozen {
         Err("NONFINITE") => true,
@@ -645,7 +643,7 @@ fn sized(op: &str, args: &[Value]) -> Result<Value, &'static str> {
     if args.first().and_then(Value::as_array).is_some_and(|a| a.len() > 100_000) {
         return Err("LIMIT");
     }
-    engine_v14::execute(op, args)
+    uncorrected(op, args)
 }
 
 /// 1 / sum(1/x), scaled by the smallest value so 1/x cannot overflow
@@ -731,6 +729,6 @@ mod tests {
         assert_eq!(run("fluid.area", json!([2, -1])), Err("DOMAIN"));
         assert!((f(run("xfmr.dowell_foil_ac_factor", json!([0.001, 1, 1]))) - (1.0 + 4e-12 / 45.0)).abs() < 1e-15);
         // ordinary inputs: the frozen value
-        assert_eq!(run("mech.centripetal_accel", json!([3, 2])).unwrap(), engine_v14::execute("mech.centripetal_accel", &[json!(3), json!(2)]).unwrap());
+        assert_eq!(run("mech.centripetal_accel", json!([3, 2])).unwrap(), uncorrected("mech.centripetal_accel", &[json!(3), json!(2)]).unwrap());
     }
 }

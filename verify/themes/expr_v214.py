@@ -532,13 +532,7 @@ KNOWN_DEFECTS = ([(op, a, eng, _expected[(op, repr(a), key)], "") for op, a, key
                  + [(op, a, eng, _err_code[(op, repr(a))], note) for op, a, eng, note in _ERRORS_WRONG])
 
 # v2.14 fixed every recorded defect before release except expr.eval's ARG for a
-# non-string e: that check is in src/server.rs, a frozen v1.2 artifact
-# (KNOWN_ISSUES). The fixed cases are asserted again.
-def _frozen_server(d):
-    return d[0] == "expr.eval" and d[3] == "TYPE"
-
-
-FIXED_IN_V2_14 = [d for d in KNOWN_DEFECTS if not _frozen_server(d)]
-KNOWN_DEFECTS = [d for d in KNOWN_DEFECTS if _frozen_server(d)]
+# non-string e, fixed in v3.0. The fixed cases are asserted again.
+FIXED, KNOWN_DEFECTS = KNOWN_DEFECTS, []
 CASES = CASES + [c for c in _ALL_CASES if _key(c) in _wrong]
-ERRORS = ERRORS + [e for e in _ALL_ERRORS if (e[0], repr(e[1])) in _err_wrong and not (e[0] == "expr.eval" and e[2] == "TYPE")]
+ERRORS = ERRORS + [e for e in _ALL_ERRORS if (e[0], repr(e[1])) in _err_wrong]

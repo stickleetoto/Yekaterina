@@ -11,7 +11,7 @@
 
 use serde_json::{json, Value};
 
-use crate::engine_v14;
+use crate::engine::uncorrected;
 
 pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> {
     let result = match op {
@@ -83,7 +83,7 @@ fn degree(op: &str, n: i32, args: &[Value]) -> Option<i32> {
 
 fn scaled_matrix(op: &str, args: &[Value]) -> Result<Value, &'static str> {
     // A frozen result with null inside (an overflowed entry) is NONFINITE.
-    let frozen = match engine_v14::execute(op, args) {
+    let frozen = match uncorrected(op, args) {
         Ok(r) if has_null(&r) => Err("NONFINITE"),
         other => other,
     };
@@ -100,7 +100,7 @@ fn scaled_matrix(op: &str, args: &[Value]) -> Result<Value, &'static str> {
     let Some(d) = degree(op, n, args) else { return frozen };
     let mut scaled = args.to_vec();
     scaled[0] = json!(a.iter().map(|r| r.iter().map(|x| ldexp(*x, -e)).collect::<Vec<_>>()).collect::<Vec<_>>());
-    let r = match engine_v14::execute(op, &scaled) {
+    let r = match uncorrected(op, &scaled) {
         Ok(r) => r,
         // Scaled data cannot make a genuine error disappear; keep the frozen one.
         Err(_) => return frozen,
@@ -133,7 +133,7 @@ fn scaled_matrix(op: &str, args: &[Value]) -> Result<Value, &'static str> {
 /// before. A column whose remainder is below 1e-14 of the largest column is
 /// dependent: SINGULAR.
 fn qr(args: &[Value]) -> Result<Value, &'static str> {
-    let frozen = engine_v14::execute("mat.qr", args);
+    let frozen = uncorrected("mat.qr", args);
     if frozen.as_ref().is_err_and(|e| !matches!(*e, "SINGULAR" | "NONFINITE")) {
         return frozen;
     }
@@ -177,7 +177,7 @@ fn qr(args: &[Value]) -> Result<Value, &'static str> {
 
 /// Frame results that overflowed came back as null inside a success.
 fn no_null(op: &str, args: &[Value]) -> Result<Value, &'static str> {
-    let r = engine_v14::execute(op, args)?;
+    let r = uncorrected(op, args)?;
     if has_null(&r) { Err("NONFINITE") } else { Ok(r) }
 }
 
@@ -199,7 +199,7 @@ mod tests {
         assert_eq!(run("mat.rank", json!([[[1e-13]]])).unwrap(), json!(1));
         assert_eq!(run("mat.inverse", json!([[[1, 2], [2, 4]]])), Err("SINGULAR"));
         // ordinary matrices: the frozen result
-        assert_eq!(run("mat.det", json!([[[1, 2], [3, 4]]])).unwrap(), engine_v14::execute("mat.det", &[json!([[1, 2], [3, 4]])]).unwrap());
+        assert_eq!(run("mat.det", json!([[[1, 2], [3, 4]]])).unwrap(), uncorrected("mat.det", &[json!([[1, 2], [3, 4]])]).unwrap());
     }
 
     #[test]

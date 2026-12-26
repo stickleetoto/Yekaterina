@@ -131,7 +131,7 @@ fn bell(n: u64) -> BigUint {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::engine_v14;
+    use crate::engine::uncorrected;
 
     #[test]
     fn a_sum_beyond_64_bits_is_a_limit() {
@@ -147,12 +147,12 @@ mod tests {
         for n in ns {
             for op in ["alg.factorial", "alg.double_factorial", "disc.bell", "disc.central_binomial"] {
                 let args = [json!(n)];
-                assert_eq!(execute(op, &args).unwrap(), engine_v14::execute(op, &args), "{op} {n}");
+                assert_eq!(execute(op, &args).unwrap(), uncorrected(op, &args), "{op} {n}");
             }
             for k in ns {
                 for op in ["alg.combination_exact", "alg.permutation_exact", "disc.lattice_paths", "disc.ncr", "disc.multiset", "disc.compositions", "disc.weak_compositions"] {
                     let args = [json!(n), json!(k)];
-                    assert_eq!(execute(op, &args).unwrap(), engine_v14::execute(op, &args), "{op} {n} {k}");
+                    assert_eq!(execute(op, &args).unwrap(), uncorrected(op, &args), "{op} {n} {k}");
                 }
             }
         }
@@ -161,7 +161,7 @@ mod tests {
                 if matches!(op, "disc.multiset" | "disc.weak_compositions") && args.last() == Some(&json!(u64::MAX)) {
                     continue; // LIMIT since v2.21, see the test above
                 }
-                assert_eq!(execute(op, &args).unwrap(), engine_v14::execute(op, &args), "{op} {args:?}");
+                assert_eq!(execute(op, &args).unwrap(), uncorrected(op, &args), "{op} {args:?}");
             }
         }
     }

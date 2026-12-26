@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 
 use crate::advanced_probability::{normal_cdf_std, normal_sf_std};
 use crate::dist_v2::{dbinom_raw, dgamma, dpois_raw};
-use crate::engine_v14;
+use crate::engine::uncorrected;
 use crate::dist_large_v2::{f_tails, t_tail_large};
 use crate::special_functions::{beta_inc_xy, gamma_p, gamma_q, log_beta_accurate};
 use crate::stats_v2::{invert, invert_increasing};
@@ -19,7 +19,7 @@ pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> 
         "stat.mean" => mean(args),
         "stat.hmean" => hmean(args),
         "stat.unique_count" | "stat.ranks" | "stat.mode" | "stat.entropy" | "stat.frequency" | "stat.gini_impurity"
-        | "stat.spearman" => engine_v14::execute(op, &without_negative_zero(args)),
+        | "stat.spearman" => uncorrected(op, &without_negative_zero(args)),
         "reg.kendall_tau" => kendall_tau(args),
         "test.mann_whitney_u" | "test.wilcoxon_signed_rank" => rank_test(op, args),
         "test.ks_normal" => ks_normal(args),
@@ -39,7 +39,7 @@ pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> 
         "prob.exponential_cdf" => exponential_cdf(args),
         "prob.geometric_pmf" | "prob.geometric_cdf" => geometric(op, args),
         "prob.binary_entropy" => {
-            engine_v14::execute(op, args).and_then(|_| Ok(json!(entropy_bits(one_number(args)?))))
+            uncorrected(op, args).and_then(|_| Ok(json!(entropy_bits(one_number(args)?))))
         }
         "prob.binary_cross_entropy" => cross_entropy(args),
         "prob.kl_bernoulli" | "prob.js_bernoulli" => kl_js(op, args),
@@ -141,17 +141,17 @@ fn scaled(op: &str, args: &[Value], rule: Rule) -> Result<Value, &'static str> {
     let lists: Vec<Option<Vec<f64>>> = args.iter().take(2).map(list).collect();
     let first = match lists.first() {
         Some(Some(x)) => x.clone(),
-        _ => return engine_v14::execute(op, args),
+        _ => return uncorrected(op, args),
     };
     let second = if matches!(rule, Rule::Each(..) | Rule::Same(_)) {
         match lists.get(1) {
             Some(Some(y)) => Some(y.clone()),
-            _ => return engine_v14::execute(op, args),
+            _ => return uncorrected(op, args),
         }
     } else {
         None
     };
-    let frozen = engine_v14::execute(op, args);
+    let frozen = uncorrected(op, args);
     // Arity, type, size and EMPTY errors exactly as before.
     if frozen.as_ref().is_err_and(|e| *e != "NONFINITE" && *e != "DOMAIN") {
         return frozen;
@@ -182,7 +182,7 @@ fn scaled(op: &str, args: &[Value], rule: Rule) -> Result<Value, &'static str> {
     if let Some(y) = &second {
         new_args[1] = json!(y.iter().map(|v| ldexp(*v, -e2)).collect::<Vec<_>>());
     }
-    let r = engine_v14::execute(op, &new_args)?;
+    let r = uncorrected(op, &new_args)?;
     let k = match rule {
         Rule::Degree(d) | Rule::Same(d) => d * e1,
         Rule::Each(d1, d2) => d1 * e1 + d2 * e2,
@@ -217,7 +217,7 @@ fn one_list(args: &[Value]) -> Result<Vec<f64>, &'static str> {
 
 fn sum(args: &[Value]) -> Result<Value, &'static str> {
     // Arity, types and limits exactly as before.
-    let frozen = engine_v14::execute("stat.sum", args);
+    let frozen = uncorrected("stat.sum", args);
     if frozen.as_ref().is_err_and(|e| *e != "NONFINITE") {
         return frozen;
     }
@@ -228,7 +228,7 @@ fn sum(args: &[Value]) -> Result<Value, &'static str> {
 /// Compensated mean; terms x / n when the sum itself would overflow
 /// (mean([1e308, 1e308]) was NONFINITE).
 fn mean(args: &[Value]) -> Result<Value, &'static str> {
-    let frozen = engine_v14::execute("stat.mean", args);
+    let frozen = uncorrected("stat.mean", args);
     if frozen.as_ref().is_err_and(|e| *e != "NONFINITE") {
         return frozen;
     }
@@ -244,12 +244,12 @@ fn mean(args: &[Value]) -> Result<Value, &'static str> {
 fn hmean(args: &[Value]) -> Result<Value, &'static str> {
     let x = match one_list(args) {
         Ok(x) => x,
-        Err(_) => return engine_v14::execute("stat.hmean", args),
+        Err(_) => return uncorrected("stat.hmean", args),
     };
     if x.iter().any(|v| *v < 0.0) {
         return Err("DOMAIN");
     }
-    let frozen = engine_v14::execute("stat.hmean", args);
+    let frozen = uncorrected("stat.hmean", args);
     // The smallest value dominates a harmonic mean: when its reciprocal
     // overflows (frozen result 0 for positive data), scale by it.
     let smallest = x.iter().copied().fold(f64::INFINITY, f64::min);
@@ -258,7 +258,7 @@ fn hmean(args: &[Value]) -> Result<Value, &'static str> {
     }
     let e = exponent(smallest);
     let scaled_args = [json!(x.iter().map(|v| ldexp(*v, -e)).collect::<Vec<_>>())];
-    let r = engine_v14::execute("stat.hmean", &scaled_args)?;
+    let r = uncorrected("stat.hmean", &scaled_args)?;
     map_numbers(r, &|v| ldexp(v, e))
 }
 
@@ -302,7 +302,7 @@ fn normal_cdf(args: &[Value]) -> Result<Value, &'static str> {
 /// so they leave both factors; the frozen code added them to both
 /// (tau_b([1,1,2,3],[1,1,2,2]) was 0.7303, scipy 0.8944).
 fn kendall_tau(args: &[Value]) -> Result<Value, &'static str> {
-    engine_v14::execute("reg.kendall_tau", args)?; // validation as before
+    uncorrected("reg.kendall_tau", args)?; // validation as before
     let (x, y) = (list(&args[0]).ok_or("TYPE")?, list(&args[1]).ok_or("TYPE")?);
     let n = x.len();
     let (mut c, mut d, mut tx, mut ty) = (0.0f64, 0.0f64, 0.0f64, 0.0f64);
@@ -331,7 +331,7 @@ fn kendall_tau(args: &[Value]) -> Result<Value, &'static str> {
 /// at 0: with U = mu the frozen z became +0.5/sigma (p 0.88 for identical
 /// samples). The statistic is the smaller of the two, so z <= 0.
 fn rank_test(op: &str, args: &[Value]) -> Result<Value, &'static str> {
-    let mut r = engine_v14::execute(op, args)?;
+    let mut r = uncorrected(op, args)?;
     if r.get("z").and_then(Value::as_f64).is_some_and(|z| z > 0.0) {
         r["z"] = json!(0.0);
         r["p"] = json!(1.0);
@@ -344,7 +344,7 @@ fn rank_test(op: &str, args: &[Value]) -> Result<Value, &'static str> {
 /// theta-function form 1 - sqrt(2 pi)/lambda sum exp(-(2k-1)^2 pi^2 / (8
 /// lambda^2)) converges in a few terms.
 fn ks_normal(args: &[Value]) -> Result<Value, &'static str> {
-    let mut r = engine_v14::execute("test.ks_normal", args)?;
+    let mut r = uncorrected("test.ks_normal", args)?;
     let n = args[0].as_array().map_or(0, Vec::len) as f64;
     let d = r.get("d").and_then(Value::as_f64).ok_or("TYPE")?;
     let lambda = n.sqrt() * d;
@@ -382,7 +382,7 @@ fn offset(x: &[f64]) -> bool {
 /// Residual statistics of the fitted line do not change when x and y are
 /// shifted, so far from zero they are computed on centred data.
 fn shifted_fit(op: &str, args: &[Value]) -> Result<Value, &'static str> {
-    let frozen = engine_v14::execute(op, args);
+    let frozen = uncorrected(op, args);
     let (Some(x), Some(y)) = (args.first().and_then(list), args.get(1).and_then(list)) else {
         return frozen;
     };
@@ -393,14 +393,14 @@ fn shifted_fit(op: &str, args: &[Value]) -> Result<Value, &'static str> {
     let mut shifted = args.to_vec();
     shifted[0] = json!(x.iter().map(|v| v - cx).collect::<Vec<_>>());
     shifted[1] = json!(y.iter().map(|v| v - cy).collect::<Vec<_>>());
-    engine_v14::execute(op, &shifted)
+    uncorrected(op, &shifted)
 }
 
 /// Polynomial fit far from zero: the normal equations on raw x cancelled to
 /// SINGULAR (x = 1e9 + i). Fit in t = x - c, then expand the polynomial in
 /// (x - c) back to powers of x by repeated synthetic division (Taylor shift).
 fn polynomial(args: &[Value]) -> Result<Value, &'static str> {
-    let frozen = engine_v14::execute("reg.polynomial", args);
+    let frozen = uncorrected("reg.polynomial", args);
     let Some(x) = args.first().and_then(list) else { return frozen };
     if !offset(&x) || args.len() != 3 {
         return frozen;
@@ -408,7 +408,7 @@ fn polynomial(args: &[Value]) -> Result<Value, &'static str> {
     let c = mean_of(&x);
     let mut shifted = args.to_vec();
     shifted[0] = json!(x.iter().map(|v| v - c).collect::<Vec<_>>());
-    let r = engine_v14::execute("reg.polynomial", &shifted)?;
+    let r = uncorrected("reg.polynomial", &shifted)?;
     let t: Vec<f64> = r.as_array().ok_or("TYPE")?.iter().map(|v| v.as_f64().ok_or("TYPE")).collect::<Result<_, _>>()?;
     // p(x) = sum t_k (x - c)^k, highest first; shift by -c.
     let mut a = t.clone();
@@ -464,7 +464,7 @@ fn collinear(cols: &[Vec<f64>]) -> bool {
 /// Multiple regression on centred columns (coefficients, r2, sse and the
 /// standard errors are unchanged by centring; the intercept is moved back).
 fn multiple(args: &[Value]) -> Result<Value, &'static str> {
-    let frozen = engine_v14::execute("reg.multiple", args);
+    let frozen = uncorrected("reg.multiple", args);
     if args.len() != 2 {
         return frozen;
     }
@@ -488,7 +488,7 @@ fn multiple(args: &[Value]) -> Result<Value, &'static str> {
     let cy = mean_of(&y);
     let shifted_rows: Vec<Vec<f64>> = (0..rows.len()).map(|i| centred.iter().map(|c| c[i]).collect()).collect();
     let shifted_y: Vec<f64> = y.iter().map(|v| v - cy).collect();
-    let mut r = engine_v14::execute("reg.multiple", &[json!(shifted_rows), json!(shifted_y)])?;
+    let mut r = uncorrected("reg.multiple", &[json!(shifted_rows), json!(shifted_y)])?;
     let b: Vec<f64> = r["coefficients"].as_array().ok_or("TYPE")?.iter().filter_map(Value::as_f64).collect();
     let a0 = r["intercept"].as_f64().ok_or("TYPE")?;
     let intercept = a0 + cy - b.iter().zip(&means).map(|(b, m)| b * m).sum::<f64>();
@@ -514,7 +514,7 @@ fn entropy_bits(p: f64) -> f64 {
 }
 
 fn binary_entropy(args: &[Value]) -> Result<Value, &'static str> {
-    engine_v14::execute("info.binary_entropy", args)?;
+    uncorrected("info.binary_entropy", args)?;
     Ok(json!(entropy_bits(one_number(args)?)))
 }
 
@@ -522,7 +522,7 @@ fn binary_entropy(args: &[Value]) -> Result<Value, &'static str> {
 /// ((1/2 + d) ln(1 + 2d) + (1/2 - d) ln(1 - 2d)) / ln 2 without cancellation
 /// (it was 0 for p = 0.500000001).
 fn bsc_capacity(args: &[Value]) -> Result<Value, &'static str> {
-    engine_v14::execute("info.channel_capacity_bsc", args)?;
+    uncorrected("info.channel_capacity_bsc", args)?;
     let (b, p) = (num(&args[0])?, num(&args[1])?);
     let d = p - 0.5;
     let c = if d.abs() < 0.25 {
@@ -535,7 +535,7 @@ fn bsc_capacity(args: &[Value]) -> Result<Value, &'static str> {
 
 /// B log2(1 + snr) by ln_1p (shannon_capacity(1, 1e-10) was 8e-8 off).
 fn shannon_capacity(args: &[Value]) -> Result<Value, &'static str> {
-    engine_v14::execute("info.shannon_capacity", args)?;
+    uncorrected("info.shannon_capacity", args)?;
     let (b, snr) = (num(&args[0])?, num(&args[1])?);
     let c = b * snr.ln_1p() / std::f64::consts::LN_2;
     if c.is_finite() { Ok(json!(c)) } else { Err("NONFINITE") }
@@ -544,7 +544,7 @@ fn shannon_capacity(args: &[Value]) -> Result<Value, &'static str> {
 // ---------------------------------------------------------------- probability
 
 fn frozen_error(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> {
-    match engine_v14::execute(op, args) {
+    match uncorrected(op, args) {
         Err(e) if !matches!(e, "NONFINITE" | "LIMIT") => Some(Err(e)),
         _ => None,
     }
@@ -621,10 +621,10 @@ fn t_ppf(args: &[Value]) -> Result<Value, &'static str> {
     }
     let (p, df) = (num(&args[0])?, num(&args[1])?);
     if !(0.0..=1.0).contains(&p) || df.is_nan() || df <= 0.0 || !df.is_finite() {
-        return engine_v14::execute("prob.t_ppf", args);
+        return uncorrected("prob.t_ppf", args);
     }
     if p == 0.0 || p == 1.0 {
-        return engine_v14::execute("prob.t_ppf", args);
+        return uncorrected("prob.t_ppf", args);
     }
     if p == 0.5 {
         return Ok(json!(0.0));
@@ -668,7 +668,7 @@ fn chi2_ppf(args: &[Value]) -> Result<Value, &'static str> {
     }
     let (p, df) = (num(&args[0])?, num(&args[1])?);
     if p == 0.0 || p == 1.0 {
-        return engine_v14::execute("prob.chi2_ppf", args);
+        return uncorrected("prob.chi2_ppf", args);
     }
     let k = df / 2.0;
     out(2.0 * invert(p, |x| gamma_p(k, x), |x| gamma_q(k, x), 0.0, f64::INFINITY)?)
@@ -677,7 +677,7 @@ fn chi2_ppf(args: &[Value]) -> Result<Value, &'static str> {
 /// Below 1e-290 the frozen Halley step overflowed (normal_ppf(5e-324) was
 /// DOMAIN, true -38.47); there the quantile is bisected on the cdf.
 fn normal_ppf(args: &[Value]) -> Result<Value, &'static str> {
-    let frozen = engine_v14::execute("prob.normal_ppf", args);
+    let frozen = uncorrected("prob.normal_ppf", args);
     if args.len() != 3 {
         return frozen;
     }
@@ -792,7 +792,7 @@ fn integer(v: &Value) -> Result<f64, &'static str> {
 /// 2.2e-161, not 1.0. The k <= 170 and n <= 100,000 limits are gone; the cdfs
 /// are regularized incomplete beta / gamma functions.
 fn discrete(op: &str, args: &[Value]) -> Result<Value, &'static str> {
-    let frozen = engine_v14::execute(op, args);
+    let frozen = uncorrected(op, args);
     let allowed = |e: &str| matches!(e, "NONFINITE" | "LIMIT")
         || (e == "DOMAIN" && matches!(op, "prob.poisson_cdf" | "prob.binomial_cdf"));
     if frozen.as_ref().is_err_and(|e| !allowed(e)) {
@@ -872,7 +872,7 @@ fn gamma_pdf(op: &str, args: &[Value]) -> Result<Value, &'static str> {
     let x = num(&args[0])?;
     let (k, theta) = if op == "prob.chi2_pdf" { (num(&args[1])? / 2.0, 2.0) } else { (num(&args[1])?, num(&args[2])?) };
     if x <= 0.0 {
-        return engine_v14::execute(op, args);
+        return uncorrected(op, args);
     }
     out(dgamma(x, k, theta)) // lgamma cancellation at k = 1e6 was 6.8e-10
 }
@@ -886,7 +886,7 @@ fn weibull_pdf(args: &[Value]) -> Result<Value, &'static str> {
     let (x, k, l) = (num(&args[0])?, num(&args[1])?, num(&args[2])?);
     // The frozen DOMAIN also came from inf * 0; parameters are checked here.
     if !(k > 0.0 && l > 0.0) || x <= 0.0 {
-        return engine_v14::execute("prob.weibull_pdf", args);
+        return uncorrected("prob.weibull_pdf", args);
     }
     let z = x / l;
     let ln = (k / l).ln() + (k - 1.0) * z.ln() - z.powf(k);
@@ -894,7 +894,7 @@ fn weibull_pdf(args: &[Value]) -> Result<Value, &'static str> {
 }
 
 fn normalize_weights(args: &[Value]) -> Result<Value, &'static str> {
-    let frozen = engine_v14::execute("prob.normalize_weights", args);
+    let frozen = uncorrected("prob.normalize_weights", args);
     let Some(x) = args.first().and_then(list) else { return frozen };
     let m = largest(&x);
     if frozen.is_err() || m <= 2f64.powi(1000) {
@@ -902,11 +902,11 @@ fn normalize_weights(args: &[Value]) -> Result<Value, &'static str> {
     }
     let e = exponent(m);
     let scaled = [json!(x.iter().map(|v| ldexp(*v, -e)).collect::<Vec<_>>())];
-    engine_v14::execute("prob.normalize_weights", &scaled) // [1e308, 1e308] was [0, 0]
+    uncorrected("prob.normalize_weights", &scaled) // [1e308, 1e308] was [0, 0]
 }
 
 fn uniform_mean(args: &[Value]) -> Result<Value, &'static str> {
-    let frozen = engine_v14::execute("prob.uniform_mean", args);
+    let frozen = uncorrected("prob.uniform_mean", args);
     if frozen != Err("NONFINITE") {
         return frozen;
     }
