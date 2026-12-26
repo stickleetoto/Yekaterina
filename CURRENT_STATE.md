@@ -1,19 +1,19 @@
 # CURRENT_STATE.md
 
-> Snapshot for Yekaterina v2.23, as of 2026-12-26.
+> Snapshot for Yekaterina v3.0, as of 2026-12-26.
 
 ## Current milestone
 
-**v2.23.0 released** (theme: Hashes and encodings, `docs/THEME_HASHES.md`). Development line `dev/v2`; next theme v3.0 One engine (`docs/ROADMAP.md`).
+**v3.0.0 released** (theme: One engine, `docs/THEME_ENGINE.md`). Development line `dev/v2`; next theme v3.3 Strings and text (`docs/ROADMAP.md`).
 
 v1.5.0 (2026-12-14) was the first release under the Apache License 2.0. Development has been open on this repository since; the earlier plan to move post-v1.4 development to a private commercial line was dropped on 2026-12-10.
 
 | Item | State |
 |---|---|
-| Published stable | **v2.23.0** (2026-12-26); previous v2.21.1 (2026-12-26); v2.22 was not published on its own |
+| Published stable | **v3.0.0** (2026-12-26); previous v2.23.0 (2026-12-26) |
 | Development branch | **`dev/v2`**; theme work on short `feat/*` branches, deleted once merged |
 | `main` | carries the full source since 2026-12-20 (PR #57 merged `dev/v2` into the former distribution-only `main`); a release adds `releases/vX.Y.Z/SOURCE_PROVENANCE.txt` on `main`, which triggers the promote workflow |
-| Package metadata | `2.23.0` |
+| Package metadata | `3.0.0` |
 | MCP initialize identity | `1.0.0` (hash-pinned, see `CLAUDE.md`) |
 | Operations | **1,691** (1,429 + 57 CAD + 205 v2) |
 | MCP tools | **3** — `yk.compute`, `yk.find`, `yk.spec` |
