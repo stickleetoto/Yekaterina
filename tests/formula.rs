@@ -1,6 +1,6 @@
 #[path = "../src/formula.rs"]
 mod formula;
-#[path = "../src/registry.rs"]
+#[path = "../src/legacy/registry.rs"]
 mod registry;
 #[path = "../src/user_ops.rs"]
 mod user_ops;

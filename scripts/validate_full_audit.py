@@ -1,7 +1,8 @@
 from __future__ import annotations
 import json
-import re
 from pathlib import Path
+
+from operation_table import rows
 
 ROOT=Path(__file__).resolve().parents[1]
 EXPECTED=1410
@@ -15,8 +16,9 @@ if not all(isinstance(op,str) and op and '.' in op for op in ops):
     print('FAIL: opcode manifest contains invalid entries')
     raise SystemExit(1)
 
-registry=(ROOT/'src/registry.rs').read_text(encoding='utf-8')
-registry_ops=re.findall(r'\bop\(\s*"([^"]+)"', registry)
+# the v1.2 operations are the first rows of the table (src/operations.rs)
+registry=rows()[:EXPECTED]
+registry_ops=[row.opcode for row in registry]
 if len(registry_ops)!=EXPECTED or len(set(registry_ops))!=EXPECTED:
     print(f'FAIL: registry enumeration {len(registry_ops)} entries / {len(set(registry_ops))} unique, expected {EXPECTED}')
     raise SystemExit(1)
@@ -30,14 +32,7 @@ if registry_ops != ops:
     raise SystemExit(1)
 
 allowed_returns={'value','number','integer','u64','boolean','string','opcode','number|null','object','pack','matrix','array','value[]','object[]','opcode[]','number[]','complex[]','number[2]','number[3]','integer[2]','integer[3]','point2'}
-return_specs=[]
-for line in registry.splitlines():
-    if 'op("' not in line: continue
-    m=re.search(r'\],\s*"([^"]+)",\s*"[^"]*"\),?\s*$',line)
-    if not m:
-        print('FAIL: unable to statically parse return spec for:',line[:160])
-        raise SystemExit(1)
-    return_specs.append(m.group(1))
+return_specs=[row.returns for row in registry]
 unknown=sorted(set(return_specs)-allowed_returns)
 if len(return_specs)!=EXPECTED or unknown:
     print(f'FAIL: return-contract vocabulary mismatch: parsed={len(return_specs)}, unknown={unknown}')
@@ -104,5 +99,5 @@ print(f'PASS: full-audit opcode manifest = {EXPECTED}/{EXPECTED}')
 print('PASS: alpha.12 full-audit curated fixtures = 85/85')
 print(f'PASS: v1.2 curated fixtures = {V12_OPS}/{V12_OPS}, disjoint from alpha.12')
 print('PASS: all 1215 v1.1 operations still registered, unrenamed and in order')
-print(f'PASS: src/registry.rs exactly matches the fixed {EXPECTED}-op audit manifest')
+print(f'PASS: the first {EXPECTED} rows of src/operations.rs are exactly the fixed audit manifest')
 print(f'NOTE: runtime agreement is additionally verified by live yk.spec {EXPECTED}/{EXPECTED} inside the audit.')

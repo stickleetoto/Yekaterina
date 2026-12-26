@@ -22,7 +22,8 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 VALIDATOR = ["python", "scripts/validate_full_audit.py"]
-AUDIT = ["python", "scripts/static_audit_v12.py"]
+AUDIT = ["python", "scripts/static_audit_v15.py"]
+TABLE = "src/operations.rs"
 
 
 def run(cmd):
@@ -50,15 +51,14 @@ def check(label, expect_fragment, mutate, cmd=VALIDATOR):
 
 
 def reg_text():
-    return (ROOT / "src/registry.rs").read_text(encoding="utf-8")
+    return (ROOT / TABLE).read_text(encoding="utf-8")
 
 
 def _manifest_from(registry_bytes):
     """Regenerate the manifest from a registry, as a maintainer would."""
     import re as _re
     text = registry_bytes.decode("utf-8")
-    body = text[text.index("pub const OPERATIONS"):]
-    ops = _re.findall(r'^\s*op\("([^"]+)"', body, _re.M)
+    ops = _re.findall(r'^    op\("([^"]+)"', text, _re.M)[:1410]
     man = json.loads((ROOT / "full_audit/opcodes_alpha12.json").read_text(encoding="utf-8"))
     man["opcodes"] = ops
     man["count"] = len(ops)
@@ -69,7 +69,7 @@ def rename_existing_operation():
     """Rename a v1.1 operation AND regenerate the manifest -- the count and the
     manifest still agree, so only the frozen-list gate can see the loss."""
     s = reg_text().replace('op("stat.median"', 'op("stat.median50"', 1).encode("utf-8")
-    return {"src/registry.rs": s, "full_audit/opcodes_alpha12.json": _manifest_from(s)}
+    return {TABLE: s, "full_audit/opcodes_alpha12.json": _manifest_from(s)}
 
 
 def reorder_existing_operations():
@@ -80,7 +80,7 @@ def reorder_existing_operations():
     j = next(k for k, l in enumerate(lines) if 'op("math.cos"' in l)
     lines[i], lines[j] = lines[j], lines[i]
     s = "".join(lines).encode("utf-8")
-    return {"src/registry.rs": s, "full_audit/opcodes_alpha12.json": _manifest_from(s)}
+    return {TABLE: s, "full_audit/opcodes_alpha12.json": _manifest_from(s)}
 
 
 def drop_a_v12_fixture():
@@ -111,6 +111,15 @@ def tamper_with_the_frozen_list():
     return {"full_audit/opcodes_v11_frozen.json": (json.dumps(d, indent=2) + "\n").encode("utf-8")}
 
 
+def edited(path, old, new):
+    """A mutation that replaces `old`, which must be in the file, once."""
+    def mutate():
+        text = (ROOT / path).read_bytes().decode("utf-8")
+        assert old in text, (path, old)
+        return {path: text.replace(old, new, 1).encode("utf-8")}
+    return mutate
+
+
 def main():
     print("mutation tests for the v1.2 gates\n")
     check("a v1.1 operation renamed, with the manifest regenerated to match",
@@ -124,7 +133,21 @@ def main():
     check("the frozen v1.1 opcode list edited",
           "is corrupt", tamper_with_the_frozen_list)
     check("the frozen v1.1 audit script edited",
-          "static_audit_v11.py was modified", tamper_with_the_v11_audit, cmd=AUDIT)
+          "drifted: scripts/static_audit_v11.py", tamper_with_the_v11_audit, cmd=AUDIT)
+    for label, expected, path, old, new in [
+        ("an operation computed by another module", "computed by stats_v2", TABLE,
+         '"n", signal_v2, "', '"n", stats_v2, "'),
+        ("a sign check removed", "sign checks differ", TABLE, ".nonneg(&[1])", ""),
+        ("an argument renamed", "argument names differ", TABLE, '&["mass1_kg", "mass2_kg"', '&["m1_kg", "mass2_kg"'),
+        ("a summary changed", "rewritten summaries differ", TABLE, "sum of two numbers", "sum of 2 numbers"),
+        ("the searched summary of v1.2 changed", "rows of v1.2 operations changed", TABLE, '.was("cube root")', '.was("cubic root")'),
+        ("a hidden operation shown", "hidden operations differ", TABLE, '.hidden("mech.power", &[])', ""),
+        ("a row the audits cannot read", "row not understood", TABLE, 'op("math.tan",', 'op( "math.tan",'),
+        ("a frozen layer edited", "frozen layer drifted: src/legacy/engine_v14.rs", "src/legacy/engine_v14.rs", "\n", "\n\n"),
+        ("a frozen layer used outside the tests", "not test-only", "src/safety.rs", "\nuse ", "\nuse crate::engine_v14;\nuse "),
+        ("the corrections asked before the sign check", "does not check signs", "src/engine.rs", "    signs(spec, args)?;\n    for", "    for"),
+    ]:
+        check(label, expected, edited(path, old, new), cmd=AUDIT)
 
     code, out = run(VALIDATOR)
     print("\ntree restored, validator:", out.strip().splitlines()[0] if code == 0 else f"FAILED\n{out}")

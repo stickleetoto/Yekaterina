@@ -10,7 +10,7 @@
 
 use serde_json::{json, Value};
 
-use crate::engine_v14;
+use crate::engine::uncorrected;
 
 pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> {
     if !is_fixed_family(op) {
@@ -61,7 +61,7 @@ fn execute_canonical(op: &str, args: &[Value]) -> Option<Result<Value, &'static 
             if args.len() == 2 && args[1].as_i64().is_some_and(|m| m < 0) {
                 Err("DOMAIN")
             } else {
-                engine_v14::execute(op, args)
+                uncorrected(op, args)
             }
         }
         "time.midpoint" => guarded(op, args, |_| false, Some(|a| Some(a[0] / 2.0 + a[1] / 2.0))),
@@ -79,7 +79,7 @@ fn numbers(args: &[Value]) -> Option<Vec<f64>> {
 /// underflowed to NONFINITE or a spurious 0, where `alt` recomputes it. An
 /// error the frozen code reported first stands.
 fn guarded(op: &str, args: &[Value], refuse: fn(&[f64]) -> bool, alt: Option<fn(&[f64]) -> Option<f64>>) -> Result<Value, &'static str> {
-    let frozen = engine_v14::execute(op, args);
+    let frozen = uncorrected(op, args);
     if matches!(frozen, Err(e) if e != "NONFINITE") {
         return frozen;
     }
@@ -103,7 +103,7 @@ fn guarded(op: &str, args: &[Value], refuse: fn(&[f64]) -> bool, alt: Option<fn(
 /// ceil(payload / fragment data) in exact integers (payload + per - 1 wrapped
 /// around u64 for a payload near 2^64 and gave 0 fragments).
 fn fragment_count(args: &[Value]) -> Result<Value, &'static str> {
-    engine_v14::execute("net.fragment_count", args)?;
+    uncorrected("net.fragment_count", args)?;
     let payload = args[0].as_u64().ok_or("TYPE")?;
     let mtu = args[1].as_u64().ok_or("TYPE")?;
     let header = args[2].as_u64().ok_or("TYPE")?;
@@ -155,10 +155,10 @@ fn ipv6_cidr(op: &str, args: &[Value]) -> Result<Value, &'static str> {
 
 /// The frozen validation, then `f` on the channels in 0-255 units.
 fn recompute_rgb(op: &str, args: &[Value], f: fn([f64; 3]) -> Vec<f64>) -> Result<Value, &'static str> {
-    engine_v14::execute(op, args)?;
+    uncorrected(op, args)?;
     let c: Vec<f64> = args[0].as_array().ok_or("TYPE")?.iter().filter_map(Value::as_f64).collect();
     if c.len() != 3 {
-        return engine_v14::execute(op, args);
+        return uncorrected(op, args);
     }
     Ok(json!(f([c[0], c[1], c[2]])))
 }
@@ -217,7 +217,7 @@ fn rgb_to_hsl(c: [f64; 3]) -> Vec<f64> {
 
 /// DOMAIN when any number in the (nested) arguments is refused.
 fn refuse_list(op: &str, args: &[Value], refuse: fn(f64) -> bool) -> Result<Value, &'static str> {
-    let frozen = engine_v14::execute(op, args)?;
+    let frozen = uncorrected(op, args)?;
     fn walk(v: &Value, refuse: fn(f64) -> bool, alpha_slot: bool) -> bool {
         match v {
             Value::Array(items) => {
@@ -242,7 +242,7 @@ fn hex_to_rgb(args: &[Value]) -> Result<Value, &'static str> {
             return Err("COLOR");
         }
     }
-    engine_v14::execute("color.hex_to_rgb", args)
+    uncorrected("color.hex_to_rgb", args)
 }
 
 #[cfg(test)]

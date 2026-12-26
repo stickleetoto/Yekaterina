@@ -27,8 +27,7 @@ references start has its own `YEKATERINA_HOME` in a temporary folder.
 
 ## Kept (documented, not changed)
 
-- `expr.eval` with a non-string `e` answers ARG (TYPE would be the rule): the check is
-  in `src/server.rs`, frozen (`KNOWN_ISSUES.md`).
+- `expr.eval` with a non-string `e` answered ARG until v3.0, which answers TYPE.
 - `-2^2` is 4: unary minus binds before `^` (frozen grammar, `KNOWN_ISSUES.md`).
 - An empty formula body is LIMIT, like an empty composite or pack; `expr.eval("")` is
   EXPR.

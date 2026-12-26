@@ -7,7 +7,7 @@
   reading (v2.15; before, it stopped the server with exit code 0 and the
   requests after it were never answered).
 - An operation that used to panic answers, and the server keeps serving
-  (a panic is the error INTERNAL; unit-tested in engine_v15).
+  (a panic is the error INTERNAL; unit-tested in engine.rs).
 - Closing stdin ends the server with exit code 0.
 - A client may write all its requests before it reads the first reply (v2.21.1;
   v2.21.0 stopped reading after some 350, and both sides waited for ever).
@@ -156,7 +156,7 @@ def main() -> int:
     if error_code("null") != -32700:
         failures.append(f"malformed without id: {replies.get('null')}")
     # Any answer will do: the panic itself is fixed (ARG), and a panic anywhere
-    # else answers INTERNAL (engine_v15 unit test a_panicking_operation_is_an_error).
+    # else answers INTERNAL (engine.rs unit test a_panicking_operation_is_an_error).
     if text("3") not in ({"e": "ARG"}, {"e": "INTERNAL"}):
         failures.append(f"former panic: {replies.get('3')}")
     if text("4") != {"r": 4.0}:

@@ -16,7 +16,7 @@ use std::hint::black_box;
 use std::time::{Duration, Instant};
 
 use serde_json::{Value, json};
-use yekaterina::{engine, formula, registry, user_ops};
+use yekaterina::{engine, find, formula, registry, user_ops};
 
 /// Target time per measured case. Iteration count adapts so that cheap cases
 /// still get enough samples to be meaningful and expensive ones stay quick.
@@ -195,10 +195,10 @@ fn main() {
         black_box(registry::resolve(black_box("zzz.nope")));
     }));
     rows.push(bench("registry", "search(\"mean\", 5)", 1, "call", || {
-        black_box(registry::search(black_box("mean"), 5));
+        black_box(find::search(black_box("mean"), 5));
     }));
     rows.push(bench("registry", "search(\"norm\", 20)", 1, "call", || {
-        black_box(registry::search(black_box("norm"), 20));
+        black_box(find::search(black_box("norm"), 20));
     }));
 
     // ---------------------------------------------------- dispatch parsing

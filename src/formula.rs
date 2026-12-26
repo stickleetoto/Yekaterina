@@ -131,6 +131,16 @@ enum Step {
     Div,
     Rem,
     Pow,
+    /// The operation with a finite literal or a variable on its right: what the
+    /// two steps would do, without the operand passing through the stack.
+    AddLit(f64),
+    SubLit(f64),
+    MulLit(f64),
+    DivLit(f64),
+    AddVar(usize),
+    SubVar(usize),
+    MulVar(usize),
+    DivVar(usize),
 }
 
 /// Parses `expr` with the grammar and limits of [`eval`]; `None` wherever
@@ -150,8 +160,8 @@ fn operands(code: &[Step]) -> usize {
     for step in code {
         match step {
             Step::Lit(_) | Step::Var(_) | Step::Unknown => now += 1,
-            Step::Neg => {}
-            _ => now = now.saturating_sub(1),
+            Step::Add | Step::Sub | Step::Mul | Step::Div | Step::Rem | Step::Pow => now = now.saturating_sub(1),
+            _ => {}
         }
         most = most.max(now);
     }
@@ -183,6 +193,28 @@ fn run(program: &Program, values: &[f64], stack: &mut Vec<f64>) -> Result<f64, &
                     }
                     _ => f64::NAN,
                 };
+                continue;
+            }
+            Step::AddLit(_) | Step::SubLit(_) | Step::MulLit(_) | Step::DivLit(_)
+            | Step::AddVar(_) | Step::SubVar(_) | Step::MulVar(_) | Step::DivVar(_) => {
+                top = match step {
+                    Step::AddLit(v) => top + v,
+                    Step::SubLit(v) => top - v,
+                    Step::MulLit(v) => top * v,
+                    Step::AddVar(at) => top + values[*at],
+                    Step::SubVar(at) => top - values[*at],
+                    Step::MulVar(at) => top * values[*at],
+                    _ => {
+                        let divisor = match step {
+                            Step::DivLit(v) => *v,
+                            Step::DivVar(at) => values[*at],
+                            _ => f64::NAN,
+                        };
+                        if divisor == 0.0 { return Err("DIV0"); }
+                        top / divisor
+                    }
+                };
+                overflowed |= !top.is_finite();
                 continue;
             }
             Step::Unknown => return Err("VAR"),
@@ -223,13 +255,31 @@ struct Compiler<'a> {
 }
 
 impl Compiler<'_> {
+    /// Adds an operation. In postfix order a literal or variable just before it
+    /// is its whole right operand, so the two can be one step.
+    fn binary(&mut self, operation: Step) {
+        let joined = match (self.code.last(), &operation) {
+            (Some(Step::Lit(v)), Step::Add) if v.is_finite() => Step::AddLit(*v),
+            (Some(Step::Lit(v)), Step::Sub) if v.is_finite() => Step::SubLit(*v),
+            (Some(Step::Lit(v)), Step::Mul) if v.is_finite() => Step::MulLit(*v),
+            (Some(Step::Lit(v)), Step::Div) if v.is_finite() => Step::DivLit(*v),
+            (Some(Step::Var(at)), Step::Add) => Step::AddVar(*at),
+            (Some(Step::Var(at)), Step::Sub) => Step::SubVar(*at),
+            (Some(Step::Var(at)), Step::Mul) => Step::MulVar(*at),
+            (Some(Step::Var(at)), Step::Div) => Step::DivVar(*at),
+            _ => return self.code.push(operation),
+        };
+        self.code.pop();
+        self.code.push(joined);
+    }
+
     fn expr(&mut self) -> Result<(), ()> {
         self.with_depth(|c| {
             c.term()?;
             loop {
                 c.skip_ws();
-                if c.eat(b'+') { c.term()?; c.code.push(Step::Add); }
-                else if c.eat(b'-') { c.term()?; c.code.push(Step::Sub); }
+                if c.eat(b'+') { c.term()?; c.binary(Step::Add); }
+                else if c.eat(b'-') { c.term()?; c.binary(Step::Sub); }
                 else { break; }
             }
             Ok(())
@@ -240,8 +290,8 @@ impl Compiler<'_> {
         self.power()?;
         loop {
             self.skip_ws();
-            if self.eat(b'*') { self.power()?; self.code.push(Step::Mul); }
-            else if self.eat(b'/') { self.power()?; self.code.push(Step::Div); }
+            if self.eat(b'*') { self.power()?; self.binary(Step::Mul); }
+            else if self.eat(b'/') { self.power()?; self.binary(Step::Div); }
             else if self.eat(b'%') { self.power()?; self.code.push(Step::Rem); }
             else { break; }
         }

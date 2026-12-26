@@ -1,4 +1,4 @@
-#[path = "../src/registry.rs"]
+#[path = "../src/legacy/registry.rs"]
 mod registry;
 
 #[test]

@@ -1,6 +1,6 @@
 {
  "version": "1.5",
- "note": "Argument names for the 320 operations the frozen v1.2 table declares as args.... fixture is an argument list the v1.4.0 binary accepts. Source of the V15_SIGNATURES table in src/registry_v15.rs (scripts/gen_signatures_v15.py).",
+ "note": "Argument names for the 320 operations the frozen v1.2 table declares as args.... fixture is an argument list the v1.4.0 binary accepts. The argument names in src/operations.rs must equal these (scripts/static_audit_v15.py).",
  "count": 320,
  "signatures": {
   "alg.arithmetic_sum": {

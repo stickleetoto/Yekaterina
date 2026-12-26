@@ -10,7 +10,7 @@
 
 use serde_json::{json, Value};
 
-use crate::engine_v14;
+use crate::engine::uncorrected;
 
 pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> {
     let result = match op {
@@ -78,7 +78,7 @@ fn contains_null(v: &Value) -> bool {
 
 /// Frozen result, refused when it carries a null produced from inf.
 fn all_finite(op: &str, args: &[Value]) -> Result<Value, &'static str> {
-    let r = engine_v14::execute(op, args)?;
+    let r = uncorrected(op, args)?;
     if contains_null(&r) { Err("NONFINITE") } else { Ok(r) }
 }
 
@@ -268,11 +268,11 @@ fn geometric_sum(args: &[Value]) -> Result<Value, &'static str> {
         let e = r - 1.0;
         if e.abs() >= 1e-15 && e.abs() < 1e-3 {
             // Limits and errors exactly as before.
-            engine_v14::execute("series.geometric_sum", args)?;
+            uncorrected("series.geometric_sum", args)?;
             return finite(a * (n as f64 * e.ln_1p()).exp_m1() / e);
         }
     }
-    engine_v14::execute("series.geometric_sum", args)
+    uncorrected("series.geometric_sum", args)
 }
 
 /// The singularity test |c - 2b + a| < 1e-15 was absolute, so a sequence of
@@ -298,7 +298,7 @@ fn chebyshev_eval(args: &[Value]) -> Result<Value, &'static str> {
     if args.first().and_then(|v| v.get("c")).and_then(Value::as_array).is_some_and(|c| c.is_empty()) {
         return Err("ARG");
     }
-    engine_v14::execute("series.chebyshev_eval", args)
+    uncorrected("series.chebyshev_eval", args)
 }
 
 // ---------------------------------------------------------------- optimize
@@ -308,7 +308,7 @@ fn chebyshev_eval(args: &[Value]) -> Result<Value, &'static str> {
 /// iteration reported `converged: true` (gradient_descent1d((x-3)^2, 0, 1.5)
 /// ended at x = -3.8e11). Such a result is NO_CONVERGE.
 fn false_convergence(op: &str, args: &[Value]) -> Result<Value, &'static str> {
-    let r = engine_v14::execute(op, args)?;
+    let r = uncorrected(op, args)?;
     let unresolvable = |x: f64| x + 1e-5 == x || x - 1e-5 == x;
     let xs: Vec<f64> = match r.get("x") {
         Some(Value::Array(a)) => a.iter().filter_map(Value::as_f64).collect(),
@@ -407,7 +407,7 @@ fn csqrt(args: &[Value]) -> Result<Value, &'static str> {
     need(args, 1)?;
     let z = c(&args[0])?;
     if z.re == 0.0 && z.im == 0.0 {
-        return engine_v14::execute("cplx.sqrt", args);
+        return uncorrected("cplx.sqrt", args);
     }
     let big = z.re.abs().max(z.im.abs());
     let (x, y, k) = if big > 1e300 {
@@ -457,7 +457,7 @@ fn normalize(args: &[Value]) -> Result<Value, &'static str> {
 /// For n < 0 where z^|n| overflows, (1/z)^|n| (pow_int(2, -1050) was
 /// NONFINITE, the answer is 8.3e-317).
 fn pow_int(args: &[Value]) -> Result<Value, &'static str> {
-    let r = engine_v14::execute("cplx.pow_int", args);
+    let r = uncorrected("cplx.pow_int", args);
     if r != Err("NONFINITE") {
         return r;
     }
@@ -486,7 +486,7 @@ fn pow_real(args: &[Value]) -> Result<Value, &'static str> {
     if z.re == 0.0 && z.im == 0.0 && p >= 0.0 {
         return out(if p == 0.0 { C { re: 1.0, im: 0.0 } } else { C { re: 0.0, im: 0.0 } });
     }
-    engine_v14::execute("cplx.pow_real", args)
+    uncorrected("cplx.pow_real", args)
 }
 
 /// cos and sin of an angle in degrees, reduced modulo 360 first (exact), with

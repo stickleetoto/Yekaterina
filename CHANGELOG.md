@@ -1,3 +1,20 @@
+# Yekaterina v3.0.0 (2026-12-26)
+
+Theme v3.0, One engine (`docs/THEME_ENGINE.md`). Release notes: `releases/v3.0.0/RELEASE_NOTES.md`. 1,691 operations, none added or removed; still 3 MCP tools, schema unchanged.
+
+**Changed**
+- One table (`src/operations.rs`) says what each operation is and which code computes it. One lookup (`src/registry.rs`), one dispatcher (`src/engine.rs`) and one search (`src/find.rs`) replace four registries, five engines and their overlays. The registries and engines of v1.2 to v1.4 are in `src/legacy/`, unchanged, as references of the tests.
+- `scripts/operation_table.py` reads the table for all audits; `scripts/register_v2_ops.py` adds rows to it. `gen_signatures_v15.py`, `register_ops.py` and `operation_manifest_v14.py` are gone with the files they served.
+- A search takes about a quarter less time; a solver evaluates a formula 10 to 20 % faster.
+
+**Fixed**
+- `expr.eval` answers `TYPE`, not `ARG`, when `e` is not a string.
+- `MAE`, ` mae ` and other spellings of `mae`, `mse`, `rmse`, `sse` and `residuals` mean the error between two lists, as the exact spelling does since v2.3.
+- `yk.find` lists operations with equal scores in the same order after every start.
+
+**Verification**
+- 227,385 requests and 72,756 hostile inputs against the published v2.23.0: byte-identical but for the four that show the first fix.
+
 # Yekaterina v2.23.0 (2026-12-26)
 
 Theme v2.23, Hashes and encodings (`docs/THEME_HASHES.md`), published together with v2.22. Release notes: `releases/v2.23.0/RELEASE_NOTES.md`. 1,691 operations; still 3 MCP tools, schema unchanged.

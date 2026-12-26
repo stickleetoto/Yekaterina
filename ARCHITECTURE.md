@@ -94,9 +94,8 @@ rmcp tool_handler  ->  Yekaterina::{compute,find,spec}     [src/server.rs]
         |                         |
         |                    storage::save  (behind store_gate, fsync before publish)
         |
-        +-- None -> engine::execute (engine_v15: guards, then one family match
-        |           -> fix layers, CAD and v2 modules, theme module; else engine_v14
-        |           -> precision / dispatch_module / inline match)
+        +-- None -> engine::run  [the row in src/operations.rs]
+        |           signs -> corrections (fixes_*) -> the module -> seal
         |
         +-- not a built-in -> UserRegistry::lookup -> formula | composite (recurse)
                                            |
