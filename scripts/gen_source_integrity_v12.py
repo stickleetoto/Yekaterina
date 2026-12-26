@@ -21,8 +21,10 @@ RECORD = ROOT / "SOURCE_INTEGRITY_V12.txt"
 SECTIONS = [
     ("manifest and toolchain", [
         "Cargo.toml", "Cargo.lock", "rust-toolchain.toml"]),
-    ("frozen v1.0.0 MCP surface and engine", [
-        "src/model.rs", "src/server.rs", "src/registry.rs", "src/engine.rs"]),
+    ("frozen v1.0.0 MCP surface and v1.2 engine", [
+        "src/model.rs", "src/server.rs", "src/legacy/registry.rs", "src/legacy/engine.rs"]),
+    ("v3.0 table and engine", [
+        "src/operations.rs", "src/registry.rs", "src/engine.rs"]),
     ("v1.1 modules", [
         "src/lib.rs", "src/main.rs", "src/limits.rs", "src/safety.rs",
         "src/pool.rs", "src/scheduler.rs"]),
@@ -40,8 +42,7 @@ SECTIONS = [
         "scripts/validate_golden_manifest.py", "scripts/validate_full_audit.py",
         "scripts/gen_source_integrity_v12.py", "scripts/verify_v12_operations.py",
         "scripts/verify_statistics.py", "scripts/verify_multiplicity.py",
-        "scripts/mutate_gates.py",
-        "scripts/register_ops.py"]),
+        "scripts/mutate_gates.py", "scripts/operation_table.py"]),
     ("benchmark harness", [
         "bench/bench_client.py", "bench/workloads.py", "bench/run_bench.py",
         "bench/paired_ab.py", "bench/stress.py"]),
