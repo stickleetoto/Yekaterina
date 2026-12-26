@@ -435,7 +435,7 @@ impl ServerHandler for Yekaterina {}
 fn eval_expression(args: &[Value]) -> Result<Value, &'static str> {
     if args.len() != 1 { return Err("ARG"); }
     let obj = args[0].as_object().ok_or("TYPE")?;
-    let expr = obj.get("e").and_then(Value::as_str).ok_or("ARG")?;
+    let expr = obj.get("e").ok_or("ARG")?.as_str().ok_or("TYPE")?;
     let vars_obj = match obj.get("v") {
         Some(v) => Some(v.as_object().ok_or("TYPE")?),
         None => None,

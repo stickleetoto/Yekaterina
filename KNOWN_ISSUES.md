@@ -58,12 +58,6 @@ diag(1e100, 1e-100) and similar: one power-of-two scale cannot bring every
 entry near 1, so the frozen pivot tests (now relative to the largest entry)
 still reject them. Recorded in `docs/THEME_LINALG.md`.
 
-### `expr.eval` answers ARG for a non-string `e` (theme v2.14)
-
-`expr.eval` with `e` as a number, null or a list answers ARG where the rule for a wrong
-JSON type is TYPE (user operations answer TYPE since v2.14). The check is in
-`src/server.rs`, a frozen v1.2 artifact; the v3 dispatcher is the place to fix it.
-
 ### Several processes on one UDO store lose definitions (theme v2.14)
 
 Unsupported, as documented: three processes defining 20 operations each on one
@@ -71,6 +65,15 @@ Unsupported, as documented: three processes defining 20 operations each on one
 server per home. A lock file would make the misuse visible (v3).
 
 ## Resolved since the last snapshot
+
+### Three small inconsistencies - fixed in v3.0
+
+- `expr.eval` answered ARG when `e` was there but not a string; it answers TYPE, as
+  every other wrong JSON type does. A missing `e` stays ARG.
+- `MAE`, ` mae ` and other spellings of the aliases `mae`, `mse`, `rmse`, `sse` and
+  `residuals` ran the statistic of a fitted line (`reg.*`); v2.3 had corrected only
+  the exact spelling.
+- `yk.find` could list operations with equal scores in another order after a restart.
 
 ### Products whose partial results leave the double range - fixed in v2.16
 
