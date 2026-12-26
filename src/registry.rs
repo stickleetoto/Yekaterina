@@ -197,7 +197,13 @@ fn exact() -> &'static Names<&'static str> {
 pub fn resolve(name: &str) -> Option<&'static OperationSpec> {
     let i = match exact().get(name) {
         Some(i) => *i,
-        None => first_owner(name)?,
+        None => {
+            let raw = name.trim();
+            match SHARED_NAMES.iter().find(|(shared, _)| shared.eq_ignore_ascii_case(raw)) {
+                Some((_, target)) => names()[target],
+                None => first_owner(raw)?,
+            }
+        }
     };
     OPERATIONS.get(i)
 }
@@ -210,8 +216,9 @@ mod tests {
 
     /// `resolve` of v2.23: the shared names as written, then v1.4, then the
     /// operations added since, in any case.
+    /// The one difference is meant: v2.3 to v2.23 read `MAE` as `reg.mae`.
     fn layered(name: &str) -> Option<&'static str> {
-        if let Some((_, target)) = SHARED_NAMES.iter().find(|(shared, _)| *shared == name) {
+        if let Some((_, target)) = SHARED_NAMES.iter().find(|(shared, _)| *shared == name.trim().to_ascii_lowercase()) {
             return Some(target);
         }
         let raw = name.trim();
@@ -282,7 +289,9 @@ mod tests {
     #[test]
     fn shared_names_mean_the_error_between_two_lists() {
         for (name, target) in SHARED_NAMES {
-            assert_eq!(resolve(name).expect("name").opcode, *target, "{name}");
+            for spelling in [name.to_string(), name.to_uppercase(), format!(" {name} ")] {
+                assert_eq!(resolve(&spelling).expect("name").opcode, *target, "{spelling:?}");
+            }
             // the regression versions keep their full names
             let reg = target.replace("stat.", "reg.");
             assert_eq!(resolve(&reg).expect("reg").opcode, reg);
