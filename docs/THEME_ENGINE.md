@@ -84,6 +84,21 @@ own commits after the identity run:
    them: of 51,104 requests, 254 were answered in more than one order over 24
    runs of v2.23.0. Terms are now summed in a fixed order.
 
+## Speed
+
+Formal paired measurements against the published v2.23.0 (`bench/GATE_PROTOCOL_V215.md`),
+2026-12-26:
+
+1. Failed: median -0.5 %, 4 of 56 cases slower than 2 % (`optimize_argmin_100k` +4.2 %,
+   `optimize_gd2d_x32` +5.0 %, `fft512_x16` +2.4 %, `cumsum_10000` +2.5 %). The first two
+   were slower in 24 and 25 of 25 rounds although neither the solvers nor the formula
+   evaluator had changed: the compiler had laid the evaluator out differently. The other
+   two were not decided (15 of 25 rounds).
+2. The evaluator now does an operation with a literal or a variable on its right in one
+   step instead of two (`Step::AddLit` and others in `src/formula.rs`); the arithmetic,
+   its order and its checks are the same, held bit for bit to `eval` by a test. Passed:
+   median -1.4 %, 46 of 56 cases decidable, none slower than 2 %; `yk.find` -28 %.
+
 ## Gates
 
 | Gate | Requirement |

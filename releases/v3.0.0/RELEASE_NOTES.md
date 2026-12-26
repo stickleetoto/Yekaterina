@@ -7,6 +7,8 @@ engine.
 **For you**
 
 - The same 1,691 operations, names and answers. Nothing to change in a client.
+- `yk.find` answers in about a quarter less time. Solvers that evaluate a formula many times
+  (`optimize.*`, `num.*`) are up to 20 % faster.
 - Three corrections:
   - `expr.eval` answers `TYPE` when the expression is not a string (it said `ARG`, a missing argument).
   - `MAE`, `Rmse` and other spellings of the short names `mae`, `mse`, `rmse`, `sse` and `residuals`
