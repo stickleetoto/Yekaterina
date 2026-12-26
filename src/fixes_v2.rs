@@ -9,7 +9,7 @@ use num_bigint::{BigInt, BigUint};
 use serde_json::{json, Value};
 use std::str::FromStr;
 
-use crate::engine_v14;
+use crate::engine::uncorrected;
 
 pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> {
     if (op.starts_with("int.") || op.starts_with("dec.")) && args.iter().any(has_underscore) {
@@ -137,7 +137,7 @@ fn base(op: &str, args: &[Value]) -> Result<Value, &'static str> {
             radix(&args[1])?;
             match &args[0] {
                 Value::String(s) => (s.as_str(), 10),
-                _ => return engine_v14::execute(op, args),
+                _ => return uncorrected(op, args),
             }
         }
         _ => {
@@ -148,7 +148,7 @@ fn base(op: &str, args: &[Value]) -> Result<Value, &'static str> {
     if text.trim().len() <= 100_000 && !strict_digits(text, r) {
         return if op == "base.is_valid" { Ok(json!(false)) } else { Err("TYPE") };
     }
-    engine_v14::execute(op, args)
+    uncorrected(op, args)
 }
 
 // ---------------------------------------------------------------- int / alg
@@ -164,7 +164,7 @@ fn is_one(v: &Value) -> bool {
 /// Every integer is its own inverse class mod 1: the answer is 0. A negative
 /// operand used to give 1, outside [0, m).
 fn mod_inverse(args: &[Value]) -> Result<Value, &'static str> {
-    let result = engine_v14::execute("int.mod_inverse", args)?;
+    let result = uncorrected("int.mod_inverse", args)?;
     if args.len() == 2 && is_one(&args[1]) { Ok(json!("0")) } else { Ok(result) }
 }
 
@@ -190,7 +190,7 @@ fn div_i64(op: &str, args: &[Value]) -> Result<Value, &'static str> {
 
 /// x^0 mod m is 1 mod m, so 0 when m = 1 (it returned 1).
 fn mod_pow(args: &[Value]) -> Result<Value, &'static str> {
-    let result = engine_v14::execute("alg.mod_pow", args)?;
+    let result = uncorrected("alg.mod_pow", args)?;
     if args.len() == 3 && args[2].as_u64() == Some(1) { Ok(json!(0)) } else { Ok(result) }
 }
 
@@ -263,9 +263,9 @@ fn plain_result(v: Value) -> Value {
 fn decimal(op: &str, args: &[Value]) -> Result<Value, &'static str> {
     let result = if op == "dec.div" {
         let plain: Vec<Value> = args.iter().map(plain_arg).collect();
-        engine_v14::execute(op, &plain)?
+        uncorrected(op, &plain)?
     } else {
-        engine_v14::execute(op, args)?
+        uncorrected(op, args)?
     };
     Ok(match result {
         Value::Array(items) => Value::Array(items.into_iter().map(plain_result).collect()),

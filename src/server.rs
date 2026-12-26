@@ -9,6 +9,7 @@ use serde_json::{Value, json};
 use tokio::sync::{Mutex, RwLock};
 
 use crate::{
+    find,
     engine, formula,
     limits::{self, ResultBudget},
     model::{ComputeParams, FindParams, SpecParams},
@@ -178,7 +179,7 @@ impl Yekaterina {
                         return snap.export_pack(args);
                     }
                     Some(ControlOp::ExprEval) => return eval_expression(args),
-                    None => return engine::execute(spec.opcode, args),
+                    None => return engine::run(spec, args),
                 }
             }
 
@@ -392,7 +393,7 @@ impl Yekaterina {
     )]
     async fn find(&self, Parameters(p): Parameters<FindParams>) -> String {
         let limit = p.l.unwrap_or(5).clamp(1, 20);
-        let mut hits: Vec<String> = registry::search(&p.q, limit).into_iter().map(|spec| spec.opcode.to_string()).collect();
+        let mut hits: Vec<String> = find::search(&p.q, limit).into_iter().map(|spec| spec.opcode.to_string()).collect();
         if hits.len() < limit {
             for hit in self.registry_snapshot().await.find(&p.q, limit - hits.len()) {
                 if !hits.contains(&hit) { hits.push(hit); }
@@ -412,8 +413,8 @@ impl Yekaterina {
                 "a":spec.args,
                 "r":spec.returns,
                 "s":source_code(spec.source),
-                "c":registry::capability_code(spec.opcode),
-                "k":registry::cost_code(spec.opcode)
+                "c":spec.capability,
+                "k":spec.cost
             }));
         }
         match self.registry_snapshot().await.lookup(&p.op) {

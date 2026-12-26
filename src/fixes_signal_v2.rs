@@ -17,7 +17,7 @@ use std::borrow::Cow;
 use std::f64::consts::{LN_10, PI};
 use std::sync::OnceLock;
 
-use crate::engine_v14;
+use crate::engine::uncorrected;
 
 pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> {
     if !op.starts_with("signal.") {
@@ -35,7 +35,7 @@ pub fn execute(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> 
         "signal.mean" => mean(args),
         "signal.crest_factor" => crest(args),
         "signal.snr" => snr(args),
-        "signal.energy" => engine_v14::execute(op, args).map(|v| if v.as_f64() == Some(0.0) { json!(0.0) } else { v }),
+        "signal.energy" => uncorrected(op, args).map(|v| if v.as_f64() == Some(0.0) { json!(0.0) } else { v }),
         "signal.window_hann" | "signal.window_hamming" | "signal.window_blackman" | "signal.window_bartlett"
             if args.len() == 1 && args[0].as_u64() == Some(0) => Err("DOMAIN"),
         "signal.zero_crossings" => crossings(op, args).map(|(n, _)| json!(n)),
@@ -308,7 +308,7 @@ impl Neumaier {
 /// Window sums by a compensated (Neumaier) running sum: the plain running sum
 /// lost the small samples after a large one left the window.
 fn moving_avg(args: &[Value]) -> Result<Value, &'static str> {
-    engine_v14::execute("signal.moving_avg", args)?;
+    uncorrected("signal.moving_avg", args)?;
     let x = reals(&args[0]);
     let w = args[1].as_u64().unwrap_or(1) as usize;
     let averages = |f: f64| -> Vec<f64> {
@@ -335,7 +335,7 @@ fn moving_avg(args: &[Value]) -> Result<Value, &'static str> {
 
 /// An overflowed difference is NONFINITE, never a null inside a success.
 fn diff(args: &[Value]) -> Result<Value, &'static str> {
-    let frozen = engine_v14::execute("signal.diff", args)?;
+    let frozen = uncorrected("signal.diff", args)?;
     let x = reals(&args[0]);
     let d: Vec<f64> = x.windows(2).map(|w| w[1] - w[0]).collect();
     if d.iter().any(|v| !v.is_finite()) {
@@ -353,7 +353,7 @@ fn resample(args: &[Value]) -> Result<Value, &'static str> {
         return Err("ARG");
     }
     // the frozen code validates safely with n = 1
-    engine_v14::execute("signal.resample_linear", &[args[0].clone(), json!(1)])?;
+    uncorrected("signal.resample_linear", &[args[0].clone(), json!(1)])?;
     let x = reals(&args[0]);
     let n = args[1].as_u64().ok_or("TYPE")? as usize;
     if n == 0 || n > 100_000 {
@@ -386,7 +386,7 @@ fn resample(args: &[Value]) -> Result<Value, &'static str> {
 
 /// The mean as stat.mean computes it (no overflow, compensated).
 fn mean(args: &[Value]) -> Result<Value, &'static str> {
-    let frozen = engine_v14::execute("signal.mean", args);
+    let frozen = uncorrected("signal.mean", args);
     if matches!(frozen, Err(e) if e != "NONFINITE") {
         return frozen;
     }
@@ -405,7 +405,7 @@ fn scaled_ms(x: &[f64]) -> (f64, f64) {
 
 /// peak / RMS = 1 / sqrt(mean((x / peak)^2)).
 fn crest(args: &[Value]) -> Result<Value, &'static str> {
-    let frozen = engine_v14::execute("signal.crest_factor", args);
+    let frozen = uncorrected("signal.crest_factor", args);
     if matches!(frozen, Err(e) if e != "DOMAIN" && e != "NONFINITE") {
         return frozen;
     }
@@ -418,7 +418,7 @@ fn crest(args: &[Value]) -> Result<Value, &'static str> {
 
 /// 10 log10(Ps / Pn) = 20 log10(ms / mn) + 10 log10(As / An) on scaled powers.
 fn snr(args: &[Value]) -> Result<Value, &'static str> {
-    let frozen = engine_v14::execute("signal.snr", args);
+    let frozen = uncorrected("signal.snr", args);
     if matches!(frozen, Err(e) if e != "DIV0" && e != "DOMAIN" && e != "NONFINITE") {
         return frozen;
     }
@@ -437,7 +437,7 @@ fn snr(args: &[Value]) -> Result<Value, &'static str> {
 /// Sign changes between successive non-zero samples: touching zero and
 /// returning ([1, 0, 1]) is not a crossing. Returns (count, length).
 fn crossings(op: &str, args: &[Value]) -> Result<(usize, usize), &'static str> {
-    engine_v14::execute(op, args)?;
+    uncorrected(op, args)?;
     let x = reals(&args[0]);
     let mut last: Option<bool> = None;
     let mut n = 0usize;
@@ -457,7 +457,7 @@ fn crossings(op: &str, args: &[Value]) -> Result<(usize, usize), &'static str> {
 /// 10^(x / d) with the rounding of x / d corrected: hi = x / d,
 /// lo = (x - hi d) / d exactly by fma, result 10^hi * 10^lo.
 fn from_db(op: &str, args: &[Value], d: f64) -> Result<Value, &'static str> {
-    let frozen = engine_v14::execute(op, args);
+    let frozen = uncorrected(op, args);
     if matches!(frozen, Err(e) if e != "NONFINITE") {
         return frozen;
     }
@@ -576,7 +576,7 @@ mod tests {
                 if length == Length::AtMost2048 && (257..2048).contains(&n) && args.len() == 1 && args[0] == valid {
                     continue;
                 }
-                let frozen = match engine_v14::execute(op, args) {
+                let frozen = match uncorrected(op, args) {
                     Ok(_) | Err("NONFINITE") => None,
                     Err(e) => Some(e),
                 };

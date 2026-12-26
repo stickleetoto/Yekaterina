@@ -44,7 +44,8 @@
 
 use serde_json::Value;
 
-use crate::{registry, safety, user_ops};
+use crate::registry::{self, OperationSpec};
+use crate::{safety, user_ops};
 
 /// Where one batch item may run.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -105,9 +106,9 @@ fn placement_of(item: &Value) -> Placement {
 /// the part it cannot.
 ///
 /// A wrong estimate can only pick a worse schedule; it can never change a
-/// result. That is why this is allowed to use `registry::cost_code`, which
-/// classifies by opcode prefix -- a heuristic explicitly forbidden in
-/// `safety.rs`, where a wrong answer would be a race rather than a slower run.
+/// result. That is why this may read the cost column of the table, a rough
+/// class: `safety.rs` may not, for there a wrong answer would be a race rather
+/// than a slower run.
 ///
 /// # Why one number was not enough
 ///
@@ -172,9 +173,10 @@ fn iteration_driven(opcode: &str) -> bool {
 const MAGNITUDE_CAP: u64 = 100_000;
 const COMPUTE_CAP: u64 = 1_000_000_000;
 
-pub fn estimated_cost(opcode: &str, args: &[Value]) -> Cost {
+pub fn estimated_cost(spec: &OperationSpec, args: &[Value]) -> Cost {
+    let opcode = spec.opcode;
     let payload = magnitude(args).max(1);
-    let compute = match registry::cost_code(opcode) {
+    let compute = match spec.cost {
         "1" => 1,
         "n" => payload,
         "n3" => payload
@@ -255,7 +257,7 @@ pub fn run_cost(items: &[Value]) -> Cost {
         .iter()
         .map(|item| match user_ops::parse_step_ref(item) {
             Ok((opcode, args)) => match registry::resolve(&opcode) {
-                Some(spec) => estimated_cost(spec.opcode, args),
+                Some(spec) => estimated_cost(spec, args),
                 None => Cost { compute: 1, payload: 1 },
             },
             Err(_) => Cost { compute: 1, payload: 1 },
@@ -398,8 +400,8 @@ mod tests {
     /// Iteration counts arrive as scalar arguments, not as container size.
     #[test]
     fn iteration_driven_operations_are_scored_by_their_step_count() {
-        let cheap = estimated_cost("num.integrate", &[json!({"e": "x*x"}), json!(0), json!(1), json!(10)]);
-        let heavy = estimated_cost("num.integrate", &[json!({"e": "x*x"}), json!(0), json!(1), json!(10000)]);
+        let cheap = estimated_cost(registry::resolve("num.integrate").unwrap(), &[json!({"e": "x*x"}), json!(0), json!(1), json!(10)]);
+        let heavy = estimated_cost(registry::resolve("num.integrate").unwrap(), &[json!({"e": "x*x"}), json!(0), json!(1), json!(10000)]);
         assert!(heavy.compute > cheap.compute * 100, "cheap={cheap:?} heavy={heavy:?}");
         assert!(heavy.compute > heavy.payload * 20, "should be compute-bound: {heavy:?}");
     }
@@ -409,8 +411,8 @@ mod tests {
     fn log_linear_transforms_are_not_scored_as_quadratic() {
         let n = 512;
         let arg = vec![json!((0..n).map(|_| json!(0)).collect::<Vec<_>>())];
-        let fft = estimated_cost("signal.fft", &arg);
-        let dft = estimated_cost("signal.dft", &arg);
+        let fft = estimated_cost(registry::resolve("signal.fft").unwrap(), &arg);
+        let dft = estimated_cost(registry::resolve("signal.dft").unwrap(), &arg);
         assert!(dft.compute > fft.compute * 20, "fft={fft:?} dft={dft:?}");
     }
 
@@ -421,3 +423,4 @@ mod tests {
         assert!(c.compute < 1000, "{c:?}");
     }
 }
+

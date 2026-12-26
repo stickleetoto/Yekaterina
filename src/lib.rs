@@ -6,13 +6,10 @@
 //! execution-only, validation-only and serialization-only timings, so the crate
 //! now also exposes a library target.
 //!
-//! v1.3 keeps the promoted v1.2 registry and engine source files intact as
-//! historical baselines, then places explicit aggregate/dispatch shims in front
-//! of them. v1.4 follows the same pattern: the complete v1.3 surface remains an
-//! explicit layer while a small math/discovery layer is placed in front of it.
-//! v1.5 adds `registry_v15`, which only lays real argument names over the
-//! 320 operations the frozen v1.2 table declares as `args...`, and registers
-//! 17 2D CAD geometry operations (`cad_v15`) dispatched by `engine_v15`.
+//! Since v3.0 `operations` is the one table of operations and `engine` the one
+//! dispatcher over it (`docs/THEME_ENGINE.md`). The registry and engine layers of
+//! v1.2 to v1.4 are in `legacy/`, unchanged, and compiled only for the tests that
+//! compare the two.
 
 pub mod advanced_matrix;
 pub mod advanced_numerical;
@@ -21,6 +18,7 @@ pub mod advanced_signal;
 pub mod advanced_stats;
 pub mod algebra;
 pub mod astronomy;
+pub mod basic;
 pub mod bigint_v2;
 pub mod cad_std_v15;
 pub mod cad_mech_v15;
@@ -36,13 +34,6 @@ pub mod discrete;
 pub mod electrical;
 pub mod dist_large_v2;
 pub mod dist_v2;
-#[path = "engine.rs"]
-pub mod engine_v12;
-#[path = "engine_v13.rs"]
-pub mod engine_v13;
-#[path = "engine_v14.rs"]
-pub mod engine_v14;
-#[path = "engine_v15.rs"]
 pub mod engine;
 pub mod engineering;
 pub mod extra_math;
@@ -53,6 +44,7 @@ pub mod geodesy;
 pub mod geometry;
 pub mod geometry_v2;
 pub mod product_v2;
+pub mod find;
 pub mod find_v2;
 pub mod mech_v2;
 pub mod elec_v2;
@@ -68,7 +60,6 @@ pub mod date_v2;
 pub mod signal_v2;
 pub mod cad_std_v2;
 pub mod cad_tables_v2;
-pub mod guards_v15;
 pub mod hash_v2;
 pub mod inference;
 pub mod information;
@@ -94,6 +85,7 @@ pub mod multiplicity;
 pub mod networking;
 pub mod numerical;
 pub mod ode;
+pub mod operations;
 pub mod optics;
 pub mod optimization;
 pub mod physics;
@@ -103,16 +95,8 @@ pub mod precision;
 pub mod predicate;
 pub mod probability;
 pub mod radix;
-#[path = "registry.rs"]
-pub mod registry_v12;
-#[path = "registry_v13.rs"]
-pub mod registry_v13;
-#[path = "registry_v14.rs"]
-pub mod registry_v14;
-#[path = "registry_v15.rs"]
 pub mod registry;
 pub mod safety;
-pub mod search_v1;
 pub mod scheduler;
 pub mod series;
 pub mod server;
@@ -133,3 +117,22 @@ pub mod user_ops;
 pub mod vector;
 pub mod verification;
 pub mod waves;
+
+#[cfg(test)]
+#[path = "legacy/engine.rs"]
+pub mod engine_v12;
+#[cfg(test)]
+#[path = "legacy/engine_v13.rs"]
+pub mod engine_v13;
+#[cfg(test)]
+#[path = "legacy/engine_v14.rs"]
+pub mod engine_v14;
+#[cfg(test)]
+#[path = "legacy/registry.rs"]
+pub mod registry_v12;
+#[cfg(test)]
+#[path = "legacy/registry_v13.rs"]
+pub mod registry_v13;
+#[cfg(test)]
+#[path = "legacy/registry_v14.rs"]
+pub mod registry_v14;

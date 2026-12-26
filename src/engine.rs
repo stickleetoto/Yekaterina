@@ -1,215 +1,189 @@
-use serde_json::{Value, json};
+//! Runs one operation: the sign check, the corrections of its row in
+//! `operations.rs`, its own code, and the check of the result.
+//!
+//! No state and no `&self`: whatever is answered here may run on any thread
+//! (`safety.rs`).
 
-use crate::{
-    advanced_matrix, advanced_numerical, advanced_probability, advanced_signal, advanced_stats,
-    algebra, complex_math, engineering, extra_math, geometry, matrix, numerical, physics,
-    practical, precision, probability, radix, registry, signal, stats, vector, discrete, chemistry, networking, color, information, astronomy, time_ops, geodesy, thermodynamics, mechanics, fluids, electrical, optics, waves, data_ops, verification, frame, curve, predicate, deep_linalg, special_functions, optimization, ode, series, inference, multiplicity,
-};
+use serde_json::Value;
 
-pub fn execute(opcode: &str, args: &[Value]) -> Result<Value, &'static str> {
-    let spec = registry::resolve(opcode).ok_or("OP")?;
+use crate::registry::{self, OperationSpec};
+use crate::seal_v2::seal;
 
-    if let Some(result) = precision::execute(spec.opcode, args) {
-        return result;
+/// The answer of the operation called `name`.
+pub fn execute(name: &str, args: &[Value]) -> Result<Value, &'static str> {
+    run(registry::resolve(name).ok_or("OP")?, args)
+}
+
+/// The answer of an operation already looked up.
+///
+/// A panic in any module (the theme references found `alg.floor_div(-2^63, -1)`
+/// and `series.chebyshev_eval` with no coefficients) used to end the job
+/// without a reply, so the client waited until its timeout. It is the error
+/// `INTERNAL`, and the server keeps serving.
+pub fn run(spec: &OperationSpec, args: &[Value]) -> Result<Value, &'static str> {
+    guarded(|| answer(spec, args))
+}
+
+fn guarded(f: impl FnOnce() -> Result<Value, &'static str>) -> Result<Value, &'static str> {
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)).unwrap_or(Err("INTERNAL"))
+}
+
+fn answer(spec: &OperationSpec, args: &[Value]) -> Result<Value, &'static str> {
+    signs(spec, args)?;
+    for module in spec.fixed {
+        if let Some(result) = module(spec.opcode, args) {
+            return seal(spec.opcode, result?);
+        }
     }
-    if let Some(result) = dispatch_module(spec.opcode, args) {
-        return result;
+    seal(spec.opcode, computed(spec, args)?)
+}
+
+fn computed(spec: &OperationSpec, args: &[Value]) -> Result<Value, &'static str> {
+    (spec.run)(spec.opcode, args).unwrap_or(Err("NYI"))
+}
+
+/// The operation without its corrections, for the modules that correct it.
+pub fn uncorrected(name: &str, args: &[Value]) -> Result<Value, &'static str> {
+    computed(registry::resolve(name).ok_or("OP")?, args)
+}
+
+/// `DOMAIN` when an argument that cannot be negative is.
+///
+/// Of two v1 operations for one concept, one refused a negative mass, area or
+/// resistance and the other gave a number (`docs/V15_DUPLICATE_AUDIT.md`,
+/// `full_audit/guards_v15.json`). Zero, other types and missing arguments pass,
+/// so the errors for those stay what they are.
+pub(crate) fn signs(spec: &OperationSpec, args: &[Value]) -> Result<(), &'static str> {
+    let negative = |i: &usize| args.get(*i).and_then(Value::as_f64).is_some_and(|x| x < 0.0);
+    if spec.nonneg.iter().any(negative) { Err("DOMAIN") } else { Ok(()) }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{
+        bigint_v2, cad_3d_v15, cad_mech_v15, cad_std_v15, cad_std_v2, cad_v15, colour_v2, data_v2, date_v2, elec_v2, engine_v14, fin_v2,
+        fixes_data_v2, fixes_linalg_v2, fixes_numeric_v2, fixes_physics_v2, fixes_signal_v2, fixes_stats_v2, fixes_v2, geo_v2, geodesic_v2,
+        geometry_v2, hash_v2, math_v2, mech_v2, numeric_v2, numtheory_v2, product_v2, rotation_v2, signal_v2, stats_v2, thermo2_v2, thermo_v2,
+    };
+    use serde_json::json;
+
+    /// The layers of v2.14, each tried in order, over the frozen v1.4 engine:
+    /// the table must answer every opcode exactly as this does.
+    fn layered(opcode: &str, args: &[Value]) -> Result<Value, &'static str> {
+        type Layer = fn(&str, &[Value]) -> Option<Result<Value, &'static str>>;
+        const CHAIN: &[Layer] = &[
+            fixes_v2::execute, fixes_numeric_v2::execute, fixes_stats_v2::execute, fixes_linalg_v2::execute,
+            fixes_physics_v2::execute, fixes_data_v2::execute, fixes_signal_v2::execute, cad_std_v2::execute,
+            cad_v15::execute,
+            cad_std_v15::execute, cad_mech_v15::execute, cad_3d_v15::execute, math_v2::execute,
+            numtheory_v2::execute, numeric_v2::execute, stats_v2::execute, rotation_v2::execute,
+            geometry_v2::execute, product_v2::geometry,
+        ];
+        let spec = registry::resolve(opcode).ok_or("OP")?;
+        signs(spec, args)?;
+        for layer in CHAIN {
+            if let Some(result) = layer(spec.opcode, args) {
+                return seal(spec.opcode, result?);
+            }
+        }
+        let themed = match spec.opcode.split('.').next().unwrap_or("") {
+            "mech" => mech_v2::execute(spec.opcode, args),
+            "elec" => elec_v2::execute(spec.opcode, args),
+            "fluid" | "thermo" | "chem" => {
+                thermo_v2::execute(spec.opcode, args).or_else(|| thermo2_v2::execute(spec.opcode, args))
+            }
+            "geod" | "optics" | "astro" => {
+                geo_v2::execute(spec.opcode, args).or_else(|| geodesic_v2::execute(spec.opcode, args))
+            }
+            "data" | "net" | "color" => {
+                data_v2::execute(spec.opcode, args).or_else(|| colour_v2::execute(spec.opcode, args))
+            }
+            "signal" | "control" => signal_v2::execute(spec.opcode, args),
+            "fin" => fin_v2::execute(spec.opcode, args),
+            "alg" | "disc" => bigint_v2::execute(spec.opcode, args),
+            "date" => date_v2::execute(spec.opcode, args),
+            "hash" | "enc" => hash_v2::execute(spec.opcode, args),
+            _ => None,
+        };
+        let value = themed.unwrap_or_else(|| engine_v14::execute(spec.opcode, args))?;
+        seal(spec.opcode, value)
     }
 
-    match spec.opcode {
-        "math.add" => binary(args, |a, b| a + b),
-        "math.sub" => binary(args, |a, b| a - b),
-        "math.mul" => binary(args, |a, b| a * b),
-        "math.div" => {
-            let (a, b) = two(args)?;
-            if b == 0.0 { return Err("DIV0"); }
-            finite(a / b)
+    #[test]
+    fn every_operation_answers_as_in_the_layers() {
+        let probes = [
+            vec![],
+            vec![json!(0)],
+            vec![json!(-1.0)],
+            vec![json!(2.0), json!(3.0)],
+            vec![json!(2.0), json!(3.0), json!(4.0)],
+            vec![json!([1.0, 2.0, 4.0])],
+            vec![json!([[1.0, 2.0], [3.0, 5.0]])],
+            vec![json!("1_0"), json!("2")],
+            vec![json!("::1/128")],
+            vec![json!(1e308), json!(1e-308)],
+            vec![json!("10.0.0.0/+8")],
+            vec![json!(3), json!(5), json!(7)],
+            vec![json!([1.0, 2.0, 4.0]), json!([2.0, 3.0, 7.0])],
+            vec![json!({"e": "x"}), json!(0), json!(1)],
+        ];
+        let mut checked = 0;
+        for spec in registry::OPERATIONS.iter() {
+            for args in &probes {
+                let now = execute(spec.opcode, args);
+                let then = guarded(|| layered(spec.opcode, args));
+                assert_eq!(now, then, "{} {:?}", spec.opcode, args);
+                checked += 1;
+            }
         }
-        "math.mod" => {
-            let (a, b) = two(args)?;
-            if b == 0.0 { return Err("DIV0"); }
-            finite(a % b)
-        }
-        "math.pow" => binary(args, |a, b| a.powf(b)),
-        "math.sqrt" => {
-            let x = one(args)?;
-            if x < 0.0 { return Err("DOMAIN"); }
-            finite(x.sqrt())
-        }
-        "math.abs" => finite(one(args)?.abs()),
-        "math.round" => {
-            if args.is_empty() || args.len() > 2 { return Err("ARG"); }
-            let x = number(&args[0])?;
-            let digits = if args.len() == 2 {
-                args[1].as_i64().ok_or("TYPE")?.clamp(-12, 12) as i32
-            } else { 0 };
-            let factor = 10_f64.powi(digits);
-            finite((x * factor).round() / factor)
-        }
-        "math.floor" => finite(one(args)?.floor()),
-        "math.ceil" => finite(one(args)?.ceil()),
-        "math.min" => binary(args, f64::min),
-        "math.max" => binary(args, f64::max),
-        "math.clamp" => {
-            if args.len() != 3 { return Err("ARG"); }
-            let x = number(&args[0])?;
-            let lo = number(&args[1])?;
-            let hi = number(&args[2])?;
-            if lo > hi { return Err("DOMAIN"); }
-            finite(x.clamp(lo, hi))
-        }
-        "math.exp" => finite(one(args)?.exp()),
-        "math.ln" => {
-            let x = one(args)?;
-            if x <= 0.0 { return Err("DOMAIN"); }
-            finite(x.ln())
-        }
-        "math.log10" => {
-            let x = one(args)?;
-            if x <= 0.0 { return Err("DOMAIN"); }
-            finite(x.log10())
-        }
-        "math.sin" => finite(one(args)?.sin()),
-        "math.cos" => finite(one(args)?.cos()),
-        "math.tan" => finite(one(args)?.tan()),
-        "stat.sum" => {
-            let xs = array(args)?;
-            finite(xs.iter().sum())
-        }
-        "stat.mean" => {
-            let xs = array(args)?;
-            if xs.is_empty() { return Err("EMPTY"); }
-            finite(xs.iter().sum::<f64>() / xs.len() as f64)
-        }
-        "stat.min" => {
-            let xs = array(args)?;
-            xs.into_iter().reduce(f64::min).map_or(Err("EMPTY"), finite)
-        }
-        "stat.max" => {
-            let xs = array(args)?;
-            xs.into_iter().reduce(f64::max).map_or(Err("EMPTY"), finite)
-        }
-        "stat.count" => {
-            if args.len() != 1 { return Err("ARG"); }
-            let xs = args[0].as_array().ok_or("TYPE")?;
-            Ok(json!(xs.len()))
-        }
-        "stat.variance" => variance(args),
-        "stat.std" => {
-            let v = variance_value(args)?;
-            finite(v.sqrt())
-        }
-        "stat.median" => {
-            let mut xs = array(args)?;
-            if xs.is_empty() { return Err("EMPTY"); }
-            xs.sort_by(f64::total_cmp);
-            let n = xs.len();
-            if n % 2 == 1 { finite(xs[n / 2]) }
-            else { finite((xs[n / 2 - 1] + xs[n / 2]) / 2.0) }
-        }
-        "udo.formula" | "udo.remove" => Err("CONTROL"),
-        _ => Err("NYI"),
+        assert!(checked >= 1691 * probes.len());
     }
-}
 
-fn dispatch_module(op: &str, args: &[Value]) -> Option<Result<Value, &'static str>> {
-    let family = op.split_once('.').map(|(p, _)| p).unwrap_or(op);
-    match family {
-        "math" => extra_math::execute(op, args),
-        // inference is asked first because advanced_stats claims the whole
-        // "test." and "reg." prefixes and would answer OP for anything it does
-        // not itself implement, which would swallow every operation added to
-        // those families afterwards. inference matches an explicit list, so
-        // going first cannot shadow an existing operation.
-        // multiplicity and inference both match explicit opcode lists, so
-        // neither can shadow an operation the other owns; both must precede
-        // advanced_stats, which claims the whole "test." and "reg." prefixes.
-        "stat" | "reg" | "test" => multiplicity::execute(op, args)
-            .or_else(|| inference::execute(op, args))
-            .or_else(|| stats::execute(op, args))
-            .or_else(|| advanced_stats::execute(op, args)),
-        "vec" => vector::execute(op, args),
-        "mat" => matrix::execute(op, args).or_else(|| advanced_matrix::execute(op, args)),
-        "geo" => geometry::execute(op, args),
-        "pct" | "fin" | "unit" => practical::execute(op, args),
-        "signal" => signal::execute(op, args).or_else(|| advanced_signal::execute(op, args)),
-        "prob" => probability::execute(op, args).or_else(|| advanced_probability::execute(op, args)),
-        "num" => numerical::execute(op, args).or_else(|| advanced_numerical::execute(op, args)),
-        "bit" | "base" => radix::execute(op, args),
-        "alg" => algebra::execute(op, args),
-        "cplx" => complex_math::execute(op, args),
-        "phys" => physics::execute(op, args),
-        "eng" => engineering::execute(op, args),
-        "disc" => discrete::execute(op, args),
-        "chem" => chemistry::execute(op, args),
-        "net" => networking::execute(op, args),
-        "color" => color::execute(op, args),
-        "info" => information::execute(op, args),
-        "astro" => astronomy::execute(op, args),
-        "time" => time_ops::execute(op, args),
-        "geod" => geodesy::execute(op, args),
-        "thermo" => thermodynamics::execute(op, args),
-        "mech" => mechanics::execute(op, args),
-        "fluid" => fluids::execute(op, args),
-        "elec" => electrical::execute(op, args),
-        "optics" => optics::execute(op, args),
-        "wave" => waves::execute(op, args),
-        "data" => data_ops::execute(op, args),
-        "verify" => verification::execute(op, args),
-        "frame" => frame::execute(op, args),
-        "curve" => curve::execute(op, args),
-        "predicate" => predicate::execute(op, args),
-        "linalg" => deep_linalg::execute(op, args),
-        "special" => special_functions::execute(op, args),
-        "optimize" => optimization::execute(op, args),
-        "ode" => ode::execute(op, args),
-        "series" => series::execute(op, args),
-        _ => None,
+    #[test]
+    fn earlier_dispatch_is_preserved() {
+        assert_eq!(execute("math.add", &[json!(20), json!(22)]).unwrap(), json!(42.0));
+        assert_eq!(execute("rule_of_three", &[json!(2), json!(5), json!(8)]).unwrap(), json!(20.0));
+        assert!(execute("xfmr.skin_depth", &[json!(60.0), json!(1.724e-8), json!(1.0)]).is_ok());
+        assert_eq!(execute("geo.circle_area", &[json!(1.0)]).unwrap(), json!(std::f64::consts::PI));
     }
-}
 
-fn number(v: &Value) -> Result<f64, &'static str> { v.as_f64().ok_or("TYPE") }
+    #[test]
+    fn guards_apply_to_canonical_names_and_aliases() {
+        assert_eq!(execute("fluid.flow_rate", &[json!(-2.0), json!(3.0)]), Err("DOMAIN"));
+        assert_eq!(execute("eng.flow_rate", &[json!(-2.0), json!(3.0)]), Err("DOMAIN"));
+        assert_eq!(execute("fluid.flow_rate", &[json!(2.0), json!(3.0)]).unwrap(), json!(6.0));
+        assert_eq!(execute("phys.density", &[json!(-4.0), json!(2.0)]), Err("DOMAIN"));
+        // the velocity is signed, zero passes, types are checked by the operation
+        assert!(execute("fluid.flow_rate", &[json!(2.0), json!(-3.0)]).is_ok());
+        assert!(execute("fluid.flow_rate", &[json!(0.0), json!(3.0)]).is_ok());
+        assert_eq!(execute("fluid.flow_rate", &[json!("x"), json!(3.0)]), Err("TYPE"));
+    }
 
-fn one(args: &[Value]) -> Result<f64, &'static str> {
-    if args.len() != 1 { return Err("ARG"); }
-    number(&args[0])
-}
+    #[test]
+    fn a_panicking_operation_is_an_error() {
+        assert_eq!(guarded(|| panic!("a defect")), Err("INTERNAL"));
+        assert_eq!(guarded(|| Ok(json!(1))), Ok(json!(1)));
+        // was a panic (index out of bounds) and no reply; now an argument error
+        assert_eq!(execute("series.chebyshev_eval", &[json!({"c": [], "lo": -1, "hi": 1}), json!(0)]), Err("ARG"));
+    }
 
-fn two(args: &[Value]) -> Result<(f64, f64), &'static str> {
-    if args.len() != 2 { return Err("ARG"); }
-    Ok((number(&args[0])?, number(&args[1])?))
-}
-
-fn binary<F>(args: &[Value], f: F) -> Result<Value, &'static str>
-where
-    F: FnOnce(f64, f64) -> f64,
-{
-    let (a, b) = two(args)?;
-    finite(f(a, b))
-}
-
-fn array(args: &[Value]) -> Result<Vec<f64>, &'static str> {
-    if args.len() != 1 { return Err("ARG"); }
-    let values = args[0].as_array().ok_or("TYPE")?;
-    if values.len() > 100_000 { return Err("LIMIT"); }
-    values.iter().map(number).collect()
-}
-
-fn variance(args: &[Value]) -> Result<Value, &'static str> { finite(variance_value(args)?) }
-
-fn variance_value(args: &[Value]) -> Result<f64, &'static str> {
-    let xs = array(args)?;
-    if xs.is_empty() { return Err("EMPTY"); }
-    let mean = xs.iter().sum::<f64>() / xs.len() as f64;
-    let var = xs.iter().map(|x| {
-        let d = *x - mean;
-        d * d
-    }).sum::<f64>() / xs.len() as f64;
-    if !var.is_finite() { return Err("NONFINITE"); }
-    Ok(var)
-}
-
-fn finite(x: f64) -> Result<Value, &'static str> {
-    if !x.is_finite() { return Err("NONFINITE"); }
-    Ok(json!(x))
+    #[test]
+    fn every_operation_has_code() {
+        for spec in registry::OPERATIONS {
+            let answer = execute(spec.opcode, &[]);
+            assert_ne!(answer, Err("OP"), "{}", spec.opcode);
+            // the server answers these itself
+            let control = crate::safety::control_op(spec.opcode).is_some();
+            assert_eq!(matches!(answer, Err("NYI" | "CONTROL")), control, "{}", spec.opcode);
+        }
+        assert_eq!(
+            execute("intersect_lines", &[json!([0, 0]), json!([2, 2]), json!([0, 2]), json!([2, 0])]).unwrap(),
+            json!([1.0, 1.0])
+        );
+        assert_eq!(
+            execute("pcd_holes", &[json!([0, 0]), json!(1), json!(1), json!(0)]).unwrap(),
+            json!([[1.0, 0.0]])
+        );
+    }
 }

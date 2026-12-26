@@ -30,9 +30,9 @@
 //! `server.rs` matches on [`control_op`] directly, so the classifier and the
 //! dispatcher are the same code and cannot drift apart.
 //!
-//! Deliberately contains no prefix matching. `registry::capability_code` and
-//! `registry::cost_code` classify with `starts_with` for presentation, which
-//! would silently misclassify a future operation if used for scheduling.
+//! Deliberately contains no prefix matching, and does not read the capability
+//! and cost columns of the table: those describe an operation to a reader, and
+//! a wrong one would silently misclassify it here.
 //!
 //! See `docs/V11_SAFETY_MODEL.md` for the options considered and rejected.
 
