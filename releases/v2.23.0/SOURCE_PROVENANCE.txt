@@ -1,0 +1,24 @@
+Yekaterina v2.23.0 stable promotion source
+
+Development repository: stickleetoto/Yekaterina
+Source commit: c2bf25571c1b93eefe398cf4c222faa22c1c6635
+Source branch: dev/v2 (also merged into main by PR #89)
+Release PR: stickleetoto/Yekaterina#87
+Source CI run: 51859032942
+Source CI: completed / success
+Theme: v2.22 Dates and durations, v2.23 Hashes and encodings
+Selftest: 30/30
+Transport check: one reply per request line; damaged lines; 20,000 requests written before the first read
+Property fuzz: 1685 operations, damaged input, no undocumented error, no null result
+Value-checked visible operations: 1578 of 1578
+Golden regression: 527/527
+Frozen v1.2 Full Capability Audit: 1410/1410 --strict
+Source integrity record: verified in CI (static_audit_v15)
+Formal paired A/B vs v2.21.1: median -0.4%, no decidable case slower than 2% (48 of 56 cases decidable; first measurement of this build; v2.22 alone was measured three times and did not pass, and was not released on its own)
+Aggregate operation count: 1691
+MCP tools: 3
+MCP schema footprint: 412 tokens / 1725 bytes
+Package version: 2.23.0
+MCP advertised version: 1.0.0
+License: Apache-2.0
+GitHub Release publication: automated by the promote workflow
